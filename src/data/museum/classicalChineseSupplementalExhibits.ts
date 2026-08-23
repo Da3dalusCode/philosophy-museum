@@ -223,11 +223,11 @@ const exhibits = [
   }),
   supplemental({
     id: 'china-gongsun-long-white-horse',
-    assetId: 'china-gongsun-long-horse-and-groom',
+    assetId: 'china-gongsun-long-night-shining-white',
     displayName: 'Gongsun Long and the School of Names: Is a White Horse a Horse?',
     shortTitle: 'Gongsun Long: White Horse',
     workLabel: 'NAMES AND DISTINCTIONS · WHITE HORSE DIALOGUE',
-    dateLabel: 'Warring States argument · Yuan tomb figure used comparatively',
+    dateLabel: 'Warring States argument · Tang painting used comparatively',
     question: 'When does a more specific name change what can be admitted or selected?',
     frontSubtitle: 'Names, kinds, qualification, reference, disputation, and translation',
     lead: 'The White Horse Dialogue is famous for the claim that a white horse is not a horse. Read as a cheap paradox, it seems merely perverse. Read as an argument about what names select, the role of qualification, and the difference between seeking a horse and seeking a white horse, it becomes a disciplined puzzle about language and classification whose exact force remains debated.',
@@ -237,7 +237,7 @@ const exhibits = [
       'Its form stages disagreement rather than delivering an uncontested theory.',
     ],
     cautions: [
-      'The later horse-and-groom tomb figure is not a portrait or dialogue witness.',
+      'The later Tang painting is not Gongsun Long’s likeness or a dialogue witness.',
       'Mapping the dialogue directly onto modern predicate logic can hide ancient linguistic questions.',
     ],
     sections: [
@@ -246,7 +246,7 @@ const exhibits = [
       {heading: 'A paradox can train attention', paragraphs: ['Even if a visitor rejects the conclusion, following the exchange reveals where an apparently obvious classification depends on context. The exercise belongs to a wider field of debates about names and realities, not an isolated joke detached from governance and communication.']},
     ],
     sources: [
-      {label: 'The Metropolitan Museum of Art — Horse and groom, 2005.25', url: 'https://www.metmuseum.org/art/collection/search/72630', kind: 'collection-record'},
+      {label: 'The Metropolitan Museum of Art — Night-Shining White, 1977.78', url: 'https://www.metmuseum.org/art/collection/search/39901', kind: 'collection-record'},
       {label: 'Stanford Encyclopedia of Philosophy — School of Names', url: 'https://plato.stanford.edu/entries/school-names/', kind: 'academic-reference'},
     ],
     articleRoute: {kind: 'branch', branchId: 'chinese-philosophy'},
@@ -430,19 +430,19 @@ const gallery06ReviewEvidence: Record<string, Gallery06ReviewEvidence> = {
   },
   'china-gongsun-long-white-horse': {
     plaqueTitle: 'White Horse Dialogue',
-    invitation: 'A public-domain Yuan horse-and-groom tomb figure supplies a later material comparison for the White Horse Dialogue while refusing to picture Gongsun Long or turn sculpture into textual evidence.',
-    objectInterpretation: 'The Met’s thirteenth-century Horse and groom, 2005.25, belonged to a larger tomb procession. This much later object offers a concrete horse for conceptual comparison; it is not a likeness of Gongsun Long, a “white horse” selected by the dialogue, or evidence of the argument’s original performance.',
+    invitation: 'Han Gan’s Tang painting of an imperial horse offers a later conceptual comparison for the White Horse Dialogue; it is neither Gongsun Long’s likeness nor evidence for the dialogue’s wording, setting, or performance.',
+    objectInterpretation: 'The Met identifies Night-Shining White as Han Gan’s ca. 750 ink-on-paper painting of a Tang imperial charger. Produced centuries after the dialogue’s conventional Warring States setting, it appears only as a later conceptual comparison: it neither pictures Gongsun Long nor supplies evidence about the dialogue’s wording, setting, or performance.',
     detail: [
-      'The Metropolitan Museum of Art identifies the installed object as Horse and groom, China, thirteenth century, Yuan dynasty, earthenware, accession 2005.25. The collection page marks its image Public Domain and available through Open Access. The group was part of a larger tomb procession, originally brightly painted, and has no documented connection to Gongsun Long. Its stable identity and reuse status do not make it a closer historical witness.',
+      'The Metropolitan Museum of Art identifies the installed object as Night-Shining White, an ink-on-paper handscroll by Han Gan, ca. 750, accession 1977.78. The collection page marks its image Public Domain and available through Open Access. Produced centuries after the dialogue’s conventional Warring States setting, the painting has no documented connection to Gongsun Long. Its stable identity and reuse status do not make it a historical witness to the dialogue.',
       'The dialogue contrasts seeking a horse with seeking a white horse: qualification changes which candidates satisfy a request. Its exchange has generated semantic, pragmatic, metaphysical, and dialectical readings. Translating its pivotal terms into English copula constructions can make one modern class-inclusion problem appear obvious while concealing how names operated in ancient disputation and practical discrimination.',
       'Following the reasoning remains useful even when a visitor rejects its conclusion. The exchange trains attention to shifts between general and qualified terms, to the task a name performs, and to the difference between reconstructing an argument and endorsing it. The Chinese Philosophy article provides the wider argumentative field without pretending that one paradox defines Chinese views of language.',
     ],
     sources: [
-      {id: 'met-horse-groom', label: 'The Metropolitan Museum of Art — Horse and groom, 2005.25', url: 'https://www.metmuseum.org/art/collection/search/72630', kind: 'collection-record'},
+      {id: 'met-night-shining-white', label: 'The Metropolitan Museum of Art — Night-Shining White, 1977.78', url: 'https://www.metmuseum.org/art/collection/search/39901', kind: 'collection-record'},
       {id: 'school-names-sep', label: 'Stanford Encyclopedia of Philosophy — School of Names', url: 'https://plato.stanford.edu/entries/school-names/', kind: 'academic-reference'},
       {id: 'gongsun-ctext', label: 'Chinese Text Project — Gongsun Longzi', url: 'https://ctext.org/gongsunlongzi', kind: 'primary-text'},
     ],
-    sectionSourceIds: [['met-horse-groom', 'school-names-sep'], ['school-names-sep', 'gongsun-ctext'], ['school-names-sep', 'gongsun-ctext']],
+    sectionSourceIds: [['met-night-shining-white', 'school-names-sep'], ['school-names-sep', 'gongsun-ctext'], ['school-names-sep', 'gongsun-ctext']],
     visitorGuide: [
       {heading: 'Following the dialogue', items: [
         {label: 'Qualification', description: 'Adding “white” changes which horses can satisfy the request under discussion.', sourceIds: ['school-names-sep', 'gongsun-ctext']},
@@ -450,12 +450,12 @@ const gallery06ReviewEvidence: Record<string, Gallery06ReviewEvidence> = {
       ]},
       {heading: 'Keeping categories historical', items: [
         {label: 'Later school label', description: '“School of Names” is a retrospective organizing category, not a securely documented membership list.', sourceIds: ['school-names-sep']},
-        {label: 'Later comparison', description: 'The Yuan tomb figure is not Gongsun Long, the dialogue’s chosen example, or evidence of an ancient performance.', sourceIds: ['met-horse-groom', 'school-names-sep']},
-        {label: 'Stable object and rights', description: 'The Met identifies accession 2005.25 and marks its collection image Public Domain under Open Access.', sourceIds: ['met-horse-groom']},
+        {label: 'Later conceptual comparison', description: 'The Tang painting is not Gongsun Long’s likeness, the dialogue’s chosen example, or evidence about its wording, setting, or performance.', sourceIds: ['met-night-shining-white', 'school-names-sep']},
+        {label: 'Stable object and rights', description: 'The Met identifies accession 1977.78 and marks its collection image Public Domain under Open Access.', sourceIds: ['met-night-shining-white']},
       ]},
     ],
     articleTitle: 'Chinese Philosophy', canonicalContexts: [{kind: 'branch', id: 'chinese-philosophy'}], plaqueType: 'work-or-text',
-    resolution: 'Resolved: installed the Met’s public-domain Horse and groom, 2005.25; bounded it as later conceptual context rather than likeness or dialogue evidence; and mapped object, rights, interpretation, guide, and source dependencies.', lock: 'fnv1a64:3346d1f16f6bec3a',
+    resolution: 'Resolved: installed the Met’s public-domain Night-Shining White, 1977.78; bounded it as a later conceptual comparison rather than likeness or dialogue evidence; and remapped object, rights, interpretation, guide, source, derivative, and natural-ratio dependencies.', lock: 'fnv1a64:b074b86ef282637e',
   },
   'china-sunzi-strategic-reason': {
     plaqueTitle: 'The Art of War',
@@ -717,7 +717,7 @@ const gallery06ReviewEvidence: Record<string, Gallery06ReviewEvidence> = {
 const reviewGallery06Exhibit = (input: MuseumSupplementalExhibit): MuseumSupplementalExhibit => {
   const evidence = gallery06ReviewEvidence[input.id];
   if (!evidence) throw new Error(`Missing Gallery 06 review evidence for ${input.id}.`);
-  const reviewedOn = String(input.id) === 'china-gongsun-long-white-horse' ? '2026-08-22' : '2026-08-12';
+  const reviewedOn = String(input.id) === 'china-gongsun-long-white-horse' ? '2026-08-23' : '2026-08-12';
   const basePresentation = input.presentation;
   if (!basePresentation) throw new Error(`Missing Gallery 06 presentation for ${input.id}.`);
   return {
@@ -738,7 +738,9 @@ const reviewGallery06Exhibit = (input: MuseumSupplementalExhibit): MuseumSupplem
     },
     wallPlaque: {type: evidence.plaqueType, title: evidence.plaqueTitle, invitation: evidence.invitation, canonicalContexts: evidence.canonicalContexts},
     review: {
-      status: 'standard-compliant', reviewedOn, method: gallery06ReviewMethod,
+      status: 'standard-compliant', reviewedOn, method: String(input.id) === 'china-gongsun-long-white-horse'
+        ? 'Final Gongsun Long image-and-provenance remediation: a Terra/High read-only dependency review verified the Met object and Open Access route; the Sol parent reconciled object identity, comparison limits, provenance, rights, accessibility, source mapping, derivatives, natural ratio, route parity, and desktop, mobile, and staged-3D presentation.'
+        : gallery06ReviewMethod,
       resolution: evidence.resolution, lock: evidence.lock,
       visualReview: {
         desktop: {reviewedOn, viewport: '1440×900', evidence: `Direct route inspected with the installed object, three-paragraph interpretation, subject-specific sidebar, article CTA, and no horizontal overflow. Evidence: docs/visual-validation/gallery-06-supplementals/desktop/${input.id}.png`},
@@ -763,7 +765,7 @@ export const CLASSICAL_CHINESE_SUPPLEMENTAL_EXHIBIT_LAYOUTS = [
   layout({id: 'china-warring-states-courts', parentExhibitId: 'chinese-philosophy', slotId: 'china-many-ways:west-outer', assetId: 'china-warring-states-map-260-bce', mediaWidth: 2.65, mediaHeight: 2.438828125, installationKind: classicalChineseKind('context'), accent: CLASSICAL_CHINESE_PALETTE.bronze}),
   layout({id: 'china-excavated-bamboo-texts', parentExhibitId: 'chinese-philosophy', slotId: 'china-many-ways:east-room-face', assetId: 'china-warring-states-bamboo-slips', mediaWidth: 3.05, mediaHeight: 2.034921875, installationKind: classicalChineseKind('work'), accent: CLASSICAL_CHINESE_PALETTE.jade, authoredViewpointTarget: true}),
   layout({id: 'china-writing-on-bamboo', parentExhibitId: 'chinese-philosophy', slotId: 'china-many-ways:east-cross-face', assetId: 'china-making-bamboo-slips', mediaWidth: 1.634609375, mediaHeight: 2.45, installationKind: classicalChineseKind('context'), accent: CLASSICAL_CHINESE_PALETTE.bamboo}),
-  layout({id: 'china-gongsun-long-white-horse', parentExhibitId: 'chinese-philosophy', slotId: 'china-many-ways:south-room-face', assetId: 'china-gongsun-long-horse-and-groom', mediaWidth: 3.2, mediaHeight: 2.405, installationKind: classicalChineseKind('concept'), accent: CLASSICAL_CHINESE_PALETTE.indigo, authoredViewpointTarget: true}),
+  layout({id: 'china-gongsun-long-white-horse', parentExhibitId: 'chinese-philosophy', slotId: 'china-many-ways:south-room-face', assetId: 'china-gongsun-long-night-shining-white', mediaWidth: 3.2, mediaHeight: 2.405, installationKind: classicalChineseKind('concept'), accent: CLASSICAL_CHINESE_PALETTE.indigo, authoredViewpointTarget: true}),
   layout({id: 'china-sunzi-strategic-reason', parentExhibitId: 'chinese-philosophy', slotId: 'china-many-ways:south-cross-face', assetId: 'china-sunzi-art-of-war-slips', mediaWidth: 3.05, mediaHeight: 2.034921875, installationKind: classicalChineseKind('work'), accent: CLASSICAL_CHINESE_PALETTE.lacquer}),
   layout({id: 'china-analects-layered-record', parentExhibitId: 'confucius', slotId: 'china-confucian-cultivation:west-cross-face', assetId: 'china-analects-stockholm', mediaWidth: 3.05, mediaHeight: 2.034921875, installationKind: classicalChineseKind('work'), accent: CLASSICAL_CHINESE_PALETTE.lacquer}),
   layout({id: 'china-confucian-ritual-music', parentExhibitId: 'confucianism', slotId: 'china-confucian-cultivation:south-cross-face', assetId: 'china-eastern-zhou-stone-chimes', mediaWidth: 3.05, mediaHeight: 2.034921875, installationKind: classicalChineseKind('context'), accent: CLASSICAL_CHINESE_PALETTE.bronze}),

@@ -381,8 +381,27 @@ const GENERATED_INTERPRETIVE_ASSET_IDS = new Set([
   'philosophy-religion-plural-inquiry-interpretive',
   'south-many-schools-interpretive',
 ]);
-const CODE_NATIVE_INTERPRETIVE_ASSET_IDS = new Set([
-  'nyaya-spitzer-sht810-interpretive',
+const M01_GENERATED_ASSET_IDS = new Set([
+  'phenomenology-intentionality-interpretive',
+  'heidegger-being-time-interpretive',
+  'merleau-perception-interpretive',
+  'existentialism-situated-freedom-interpretive',
+  'sartre-bad-faith-look-interpretive',
+  'moore-open-question-interpretive',
+  'wittgenstein-language-games-interpretive',
+  'quine-web-belief-interpretive',
+  'anscombe-intention-interpretive',
+  'political-authority-interpretive',
+  'arendt-human-condition-interpretive',
+  'rawls-original-position-interpretive',
+  'nozick-entitlement-interpretive',
+  'nussbaum-capabilities-interpretive',
+  'metaphysics-reality-layers-interpretive',
+  'ontology-being-process-interpretive',
+  'epistemology-evidence-lens-interpretive',
+  'philosophy-mind-subjective-objective-interpretive',
+  'philosophy-religion-plural-inquiry-interpretive',
+  'south-many-schools-interpretive',
 ]);
 const FORUM_FIELD_ASSET_IDS = [
   'metaphysics-reality-layers-interpretive',
@@ -463,17 +482,17 @@ const TRUSTED_EXTERNAL_SOURCE_LOCKS = new Map([
     sourceImageUrl: 'https://gallica.bnf.fr/ark:/12148/btv1b8410577m.highres',
     selectedThumbnailUrl: 'https://gallica.bnf.fr/iiif/ark:/12148/btv1b8410577m/f1/full/1600,/0/native.jpg',
   }],
-  ['china-gongsun-long-horse-and-groom', {
-    sourcePageUrl: 'https://www.metmuseum.org/art/collection/search/72630',
-    sourceImageUrl: 'https://images.metmuseum.org/CRDImages/as/original/DP158773.jpg',
-    selectedThumbnailUrl: 'https://collectionapi.metmuseum.org/api/collection/v1/iiif/72630/152281/main-image',
+  ['china-gongsun-long-night-shining-white', {
+    sourcePageUrl: 'https://www.metmuseum.org/art/collection/search/39901',
+    sourceImageUrl: 'https://images.metmuseum.org/CRDImages/as/original/DP153705.jpg',
+    selectedThumbnailUrl: 'https://collectionapi.metmuseum.org/api/collection/v1/iiif/39901/148136/main-image',
   }],
 ]);
 const TRUSTED_EXTERNAL_OBJECT_PAGES = new Map([
   ['saadia-beliefs-landauer', 'https://archive.org/details/kitbalamnt00saaduoft'],
   ['maimonides-mishneh-torah', 'https://www.loc.gov/item/2021667526/'],
   ['feminist-de-gouges-patriotic-tax-print', 'https://catalogue.bnf.fr/ark:/12148/cb40257593r'],
-  ['china-gongsun-long-horse-and-groom', 'https://www.metmuseum.org/art/collection/search/72630'],
+  ['china-gongsun-long-night-shining-white', 'https://www.metmuseum.org/art/collection/search/39901'],
 ]);
 const manifestAssets = modernManifest?.assets ?? {};
 const mediterraneanManifestAssets = mediterraneanManifest?.assets ?? {};
@@ -815,6 +834,7 @@ check('the exact 23 generated assets preserve only durable, recoverable lineage'
     const lineage = generatedAssetLineage.assets[id];
     const asset = assetById.get(id);
     assert(asset, `${id} has lineage but no runtime asset record`);
+    const sourceDetailText = `${asset.license} ${asset.derivativeNotice ?? ''} ${asset.attribution} ${asset.historicalNote}`;
     assert.doesNotMatch(
       `${asset.creator} ${asset.objectDate} ${asset.attribution} ${asset.historicalNote}`,
       /\b2026\b|OpenAI|ImageGen/i,
@@ -824,6 +844,12 @@ check('the exact 23 generated assets preserve only durable, recoverable lineage'
       `${asset.creator} ${asset.objectDate} ${asset.attribution} ${asset.historicalNote}`,
       /unknown|unavailable/i,
       `${id} does not expose incomplete generation lineage`,
+    );
+    assert.match(sourceDetailText, /raw generation-output status (?:is |are )?unknown/i, `${id} does not disclose unknown raw generation-output status`);
+    assert.doesNotMatch(
+      sourceDetailText,
+      /original (?:image|illustration).{0,80}retained|retained.{0,80}original (?:image|illustration)/i,
+      `${id} claims that an original image or illustration was retained`,
     );
     const expectedKind = id === 'levinas-ethical-interruption-interpretive'
       ? 'repository-source-art-input'
@@ -848,10 +874,19 @@ check('the exact 23 generated assets preserve only durable, recoverable lineage'
       : lock.panel.sha256;
     assert.equal(lineage.repositoryArtifactSha256, artifactHash, `${id} recoverable repository artifact hash drifted`);
     if (id === 'levinas-ethical-interruption-interpretive') {
-      assert.match(lineage.repositoryArtifactRole, /source-art input.+raw generation output is unknown/i);
+      assert.match(sourceDetailText, /repository.+source-art input/i);
+      assert.match(lineage.repositoryArtifactRole, /repository source-art input.+raw generation-output status is unknown/i);
     } else {
-      assert.match(lineage.repositoryArtifactRole, /display derivative.+not presented as the original generation output/i);
+      assert.match(sourceDetailText, /repository-pinned display derivative/i);
+      assert.match(lineage.repositoryArtifactRole, /repository-pinned display derivative.+raw generation-output status is unknown/i);
     }
+  }
+  assert.equal(M01_GENERATED_ASSET_IDS.size, 20, 'The exact M-01 remediation set drifted.');
+  for (const id of M01_GENERATED_ASSET_IDS) {
+    assert(GENERATED_INTERPRETIVE_ASSET_IDS.has(id), `${id} is not in the authoritative generated-asset set`);
+    const asset = assetById.get(id);
+    assert(asset, `${id} is absent from the runtime asset registry`);
+    assert.equal(asset.license, 'Repository-pinned display derivative; raw generation-output status is unknown');
   }
   assert.deepEqual(generatedAssetLineage.assets['anscombe-portrait-interpretive'].knownAntecedents, [{
     url: 'https://commons.wikimedia.org/wiki/File:Elisabeth_Anscombe.jpg',
@@ -890,6 +925,10 @@ check('displaced conditional assets and the Samaveda/Vedanta mismatch cannot ret
     'reuse can vary by jurisdiction',
     'levinas-totality-infinity-2002',
     'vedanta-telugu-manuscript',
+    'nyaya-spitzer-sht810-interpretive',
+    'china-gongsun-long-horse-and-groom',
+    'repository://scripts/renderMuseumInterpretivePanels.py#spitzer-sht810',
+    'https://www.metmuseum.org/art/collection/search/72630',
   ]) assert(!activeSource.includes(retiredReference), `Retired active reference returned: ${retiredReference}`);
 
   const publicAssetPaths = walkFiles(museumMediaRoot).map((path) => relative(museumMediaRoot, path).split(sep).join('/'));
@@ -898,23 +937,30 @@ check('displaced conditional assets and the Samaveda/Vedanta mismatch cannot ret
     'china-gongsun-long-yuan-portrait',
     'levinas-totality-infinity-2002',
     'vedanta-telugu-manuscript',
+    'nyaya-spitzer-sht810-interpretive',
+    'china-gongsun-long-horse-and-groom',
   ]) assert.equal(publicAssetPaths.some((path) => path.includes(retiredAssetId)), false, `Retired derivative remains active: ${retiredAssetId}`);
 
-  const spitzer = assetById.get('nyaya-spitzer-sht810-interpretive');
-  assert(spitzer, 'The SHT 810 interpretive replacement is absent.');
-  assert.equal(spitzer.sourcePageUrl, 'https://www.fwf.ac.at/forschungsradar/10.55776/D3658');
+  const spitzer = assetById.get('nyaya-spitzer-kizil-expedition-photograph');
+  assert(spitzer, 'The SHT 810 discovery-context replacement is absent.');
+  assert.equal(spitzer.sourcePageUrl, 'https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg');
   assert.equal(spitzer.role, 'context');
-  assert.equal(spitzer.mediaKind, 'digital-image');
-  assert.match(`${spitzer.title} ${spitzer.alt} ${spitzer.caption} ${spitzer.historicalNote}`, /interpret/i);
-  assert.match(`${spitzer.alt} ${spitzer.caption} ${spitzer.historicalNote}`, /no manuscript image|not manuscript evidence|reproducing no fragment/i);
-  assert.doesNotMatch(`${spitzer.alt} ${spitzer.caption} ${spitzer.historicalNote}`, /folio\s*383|manuscript photograph/i);
+  assert.equal(spitzer.mediaKind, 'photograph');
+  assert.equal(spitzer.license, 'Public Domain Mark 1.0');
+  assert.match(spitzer.derivativeNotice ?? '', /uncolorized and uncropped/i);
+  assert.match(`${spitzer.caption} ${spitzer.historicalNote}`, /documented discovery context|broad discovery context/i);
+  assert.match(`${spitzer.caption} ${spitzer.historicalNote}`, /does not show SHT 810|neither depicts SHT 810/i);
+  assert.match(spitzer.historicalNote, /neither depicts SHT 810 nor establishes the manuscript’s precise findspot or the moment of discovery/i);
+  assert.doesNotMatch(`${spitzer.title} ${spitzer.alt} ${spitzer.caption} ${spitzer.historicalNote}`, /folio\s*383|manuscript pixels|moment (?:of|when) SHT 810 was discovered/i);
 
-  const whiteHorse = assetById.get('china-gongsun-long-horse-and-groom');
+  const whiteHorse = assetById.get('china-gongsun-long-night-shining-white');
   assert(whiteHorse, 'The Gongsun Long historical-object replacement is absent.');
-  assert.equal(whiteHorse.sourcePageUrl, 'https://www.metmuseum.org/art/collection/search/72630');
-  assert.equal(whiteHorse.institution, 'The Metropolitan Museum of Art, 2005.25');
+  assert.equal(whiteHorse.sourcePageUrl, 'https://www.metmuseum.org/art/collection/search/39901');
+  assert.equal(whiteHorse.institution, 'The Metropolitan Museum of Art, 1977.78');
   assert.equal(whiteHorse.license, 'Public domain; The Met Open Access');
-  assert.match(`${whiteHorse.caption} ${whiteHorse.historicalNote}`, /not evidence about Gongsun Long|neither his likeness nor a witness/i);
+  assert.match(`${whiteHorse.caption} ${whiteHorse.historicalNote}`, /later conceptual comparison/i);
+  assert.match(`${whiteHorse.caption} ${whiteHorse.historicalNote}`, /not a likeness of Gongsun Long|does not show Gongsun Long/i);
+  assert.match(`${whiteHorse.caption} ${whiteHorse.historicalNote}`, /not.+evidence for the dialogue|does not.+document the dialogue/i);
 
   const samaveda = assetById.get('samaveda-telugu-manuscript');
   assert(samaveda, 'The reclassified Sāmaveda object is absent.');
@@ -2008,20 +2054,11 @@ check('all asset records carry complete provenance, rights, interpretation, and 
       if (asset.id === 'anscombe-portrait-interpretive') {
         assert.equal(asset.license, 'CC BY-SA 3.0');
         assert.equal(asset.objectPageUrl, 'https://commons.wikimedia.org/wiki/File:Elisabeth_Anscombe.jpg');
-      } else if (asset.id === 'plato-cave-interpretive-illustration') {
-        assert.equal(asset.license, 'Philosophy Atlas Museum interpretive illustration; generation lineage incomplete');
       } else if (asset.id === 'levinas-ethical-interruption-interpretive') {
-        assert.equal(asset.license, 'Repository-held interpretive image; original generation lineage incomplete');
+        assert.equal(asset.license, 'Repository-held interpretive source-art input; raw generation-output status is unknown');
       } else {
-        assert.equal(asset.license, 'Original Philosophy Atlas Museum interpretive illustration');
+        assert.equal(asset.license, 'Repository-pinned display derivative; raw generation-output status is unknown');
       }
-    } else if (CODE_NATIVE_INTERPRETIVE_ASSET_IDS.has(asset.id)) {
-      assert.equal(asset.id, 'nyaya-spitzer-sht810-interpretive');
-      assert.equal(asset.sourcePageUrl, 'https://www.fwf.ac.at/forschungsradar/10.55776/D3658');
-      assert.equal(asset.role, 'context');
-      assert.equal(asset.mediaKind, 'digital-image');
-      assert.match(`${asset.title} ${asset.alt} ${asset.caption} ${asset.historicalNote}`, /interpret/i);
-      assert.doesNotMatch(`${asset.title} ${asset.alt} ${asset.caption} ${asset.historicalNote}`, /folio\s*383|manuscript photograph|photograph of.+fragment/i);
     } else if (asset.id === 'plato-republic-justice-ideal-city') {
       assert.equal(sourcePage.hostname, 'www.nga.gov');
       assert.equal(asset.objectPageUrl, 'https://art.thewalters.org/object/37.677/');
@@ -2037,7 +2074,6 @@ check('all asset records carry complete provenance, rights, interpretation, and 
     } else {
       assert(
         GENERATED_INTERPRETIVE_ASSET_IDS.has(asset.id)
-          || CODE_NATIVE_INTERPRETIVE_ASSET_IDS.has(asset.id)
           || asset.id === 'plato-republic-justice-ideal-city',
         `${asset.id} needs a license or rights-status URL`,
       );
@@ -2135,10 +2171,7 @@ check('the 318-source modern-manifest subset excludes all separately locked Gall
     assert.equal(lock.sourcePageUrl, asset.sourcePageUrl, `${asset.id} lock source page differs from provenance`);
     for (const field of ['sourcePageUrl', 'sourceImageUrl', 'selectedThumbnailUrl']) {
       const value = lock[field];
-      const localRendererReference = lock.sourceKind === 'repository-code-native-interpretive'
-        && field !== 'sourcePageUrl'
-        && value === 'repository://scripts/renderMuseumInterpretivePanels.py#spitzer-sht810';
-      assert(value?.startsWith('https://') || localRendererReference, `${asset.id}.${field} must be locked HTTPS or an exact reviewed local renderer reference`);
+      assert(value?.startsWith('https://'), `${asset.id}.${field} must be locked HTTPS`);
     }
     const trustedExternalSource = legacyStandaloneReplacementIds.has(asset.id)
       ? undefined
@@ -2151,12 +2184,6 @@ check('the 318-source modern-manifest subset excludes all separately locked Gall
       assert.equal(new URL(lock.sourcePageUrl).hostname, 'github.com', `${asset.id} immutable repository reference must use GitHub`);
       assert.equal(new URL(lock.sourceImageUrl).hostname, 'raw.githubusercontent.com', `${asset.id} immutable source reference must use the repository`);
       assert.equal(new URL(lock.selectedThumbnailUrl).hostname, 'raw.githubusercontent.com', `${asset.id} immutable selected reference must use the repository`);
-    } else if (lock.sourceKind === 'repository-code-native-interpretive') {
-      assert.equal(asset.id, 'nyaya-spitzer-sht810-interpretive');
-      assert.equal(lock.sourcePageUrl, 'https://www.fwf.ac.at/forschungsradar/10.55776/D3658');
-      assert.equal(lock.sourceImageUrl, 'repository://scripts/renderMuseumInterpretivePanels.py#spitzer-sht810');
-      assert.equal(lock.selectedThumbnailUrl, 'repository://scripts/renderMuseumInterpretivePanels.py#spitzer-sht810');
-      assert.equal(lock.localRenderer, 'scripts/renderMuseumInterpretivePanels.py#spitzer-sht810');
     } else if (trustedExternalSource) {
       assert.equal(lock.sourcePageUrl, trustedExternalSource.sourcePageUrl, `${asset.id} trusted source page changed`);
       assert.equal(lock.sourceImageUrl, trustedExternalSource.sourceImageUrl, `${asset.id} trusted source image changed`);

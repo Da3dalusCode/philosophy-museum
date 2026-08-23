@@ -3743,24 +3743,23 @@
         "sha256": "c4ce548e76b8c957be640f62d0e43eed50c20f85ab461629195b6713ab42d16e"
       }
     },
-    "nyaya-spitzer-sht810-interpretive": {
+    "nyaya-spitzer-kizil-expedition-photograph": {
       "hallFolder": "classical-south-asian-worlds",
-      "sourcePageUrl": "https://www.fwf.ac.at/forschungsradar/10.55776/D3658",
-      "sourceImageUrl": "repository://scripts/renderMuseumInterpretivePanels.py#spitzer-sht810",
-      "selectedThumbnailUrl": "repository://scripts/renderMuseumInterpretivePanels.py#spitzer-sht810",
-      "sourceKind": "repository-code-native-interpretive",
-      "localRenderer": "scripts/renderMuseumInterpretivePanels.py#spitzer-sht810",
+      "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg",
+      "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/87/German_Expedition_at_Kizil%2C_Cave_4%2C_in_1906-1907.jpg",
+      "selectedThumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/8/87/German_Expedition_at_Kizil%2C_Cave_4%2C_in_1906-1907.jpg",
+      "preserveNaturalAspectRatio": true,
       "scene": {
         "width": 640,
-        "height": 360,
-        "bytes": 14840,
-        "sha256": "b2b4e9205cc23c668d65ea4c4dc78c551834af5b6456cf652391320713b89056"
+        "height": 454,
+        "bytes": 58946,
+        "sha256": "90a802f1353aca7f4e73ead63e24866ac6d59741da3e4c244f6974d5e0886d23"
       },
       "panel": {
         "width": 1280,
-        "height": 720,
-        "bytes": 42924,
-        "sha256": "5a157a260ddf6b65728f99c12fbe1fcee03cc6ab6f72756ece58f5d9774888bd"
+        "height": 908,
+        "bytes": 216650,
+        "sha256": "a837c52c8a739c5d90c54f26ef61563c6cbfa120708f75fbcdff12592002eaa7"
       }
     },
     "nyaya-smoke-fire-inference": {
@@ -4357,22 +4356,22 @@
         "sha256": "84526a27fd49a737358bc8062c6f0450905f7b4f1c13ecdbf324e8da21e192b8"
       }
     },
-    "china-gongsun-long-horse-and-groom": {
+    "china-gongsun-long-night-shining-white": {
       "hallFolder": "classical-chinese-traditions",
-      "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/72630",
-      "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP158773.jpg",
-      "selectedThumbnailUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/72630/152281/main-image",
+      "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/39901",
+      "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153705.jpg",
+      "selectedThumbnailUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/39901/148136/main-image",
       "scene": {
         "width": 640,
         "height": 481,
-        "bytes": 17868,
-        "sha256": "2f7f3e447092334e2d0c6d8ad666f749bb2ff6b2351c91568d8ca5034d8adc89"
+        "bytes": 44038,
+        "sha256": "a9422df585b2fec5655d85943bb25d601a4eb85c011bdb2ac5bd2e6b1d475ea6"
       },
       "panel": {
         "width": 1200,
         "height": 901,
-        "bytes": 75662,
-        "sha256": "bba6560c3c65d616dfdc7d5755c65e2b6b635ce1aaefcaea6622555f9c4a410a"
+        "bytes": 236840,
+        "sha256": "96c521aef07c28f4814037d00785c1793594880667f32902b15f3c3ad7a2a42a"
       }
     },
     "china-sunzi-art-of-war-slips": {

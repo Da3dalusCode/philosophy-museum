@@ -1,5 +1,5 @@
 {
-  "dataAsOf": "2026-08-22",
+  "dataAsOf": "2026-08-23",
   "museumProgramContext": {
     "primaryExhibits": 192,
     "museumStops": 603
@@ -1698,17 +1698,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/ancient-greek/plato-cave-interpretive-illustration-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "A contemporary Museum interpretive illustration created for this exhibit—not an ancient image, archaeological reconstruction, or historical witness.",
-            "derivativeNotice": "Repository-pinned display derivative retained without cropping and converted to WebP for this installation; it is not identified as a raw generation output.",
+            "derivativeNotice": "Uncropped and converted to WebP for this installation.",
             "manifestFiles": [
               "museumMediterraneanAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Philosophy Atlas Museum interpretive illustration; generation lineage incomplete",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "Philosophy Atlas Museum interpretive illustration of the Cave’s shadows, awakening, and ascent toward the light.",
@@ -1759,17 +1759,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/ancient-greek/plato-cave-interpretive-illustration-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "A contemporary Museum interpretive illustration created for this exhibit—not an ancient image, archaeological reconstruction, or historical witness.",
-            "derivativeNotice": "Repository-pinned display derivative retained without cropping and converted to WebP for this installation; it is not identified as a raw generation output.",
+            "derivativeNotice": "Uncropped and converted to WebP for this installation.",
             "manifestFiles": [
               "museumMediterraneanAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Philosophy Atlas Museum interpretive illustration; generation lineage incomplete",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "Philosophy Atlas Museum interpretive illustration of the Cave’s shadows, awakening, and ascent toward the light.",
@@ -13290,16 +13290,16 @@
       "exhibitReview": {
         "authoredStatus": "standard-compliant",
         "effectiveStatus": "standard-compliant",
-        "reviewedOn": "2026-08-22",
-        "method": "Gallery 04 supplemental review: two non-overlapping Terra/High evidence scopes reconciled by the Sol parent across installed-object identity, attribution, dating, institution, source record, rights, claim mapping, accessibility, provenance, routes, and aspect-safe presentation.",
-        "resolution": "Resolved: installed a code-native fact map based on the FWF institutional research record and labeled the image, plaque, caption, alt text, provenance, and interpretation as non-manuscript evidence.",
+        "reviewedOn": "2026-08-23",
+        "method": "Final SHT 810 image-and-provenance remediation: one bounded Terra/High institutional search checked three authoritative catalog routes; after no authenticated reusable manuscript image was verifiable, the Sol parent reconciled the prescribed public-domain Kizil photograph across identity, context limits, provenance, rights, accessibility, source mapping, derivatives, natural ratio, route parity, and desktop, mobile, and staged-3D presentation.",
+        "resolution": "Resolved: after a bounded institutional search found no authenticated reusable SHT 810 image, installed Albert Grünwedel’s uncolorized public-domain 1906–07 Kizil expedition photograph as documented discovery context only; remapped image, plaque, caption, alt text, provenance, rights, interpretation, derivative, and natural-ratio dependencies.",
         "lockPresent": true,
         "lockCurrent": true
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "This contemporary Museum diagram links SHT 810’s Kizil discovery context, fragmentary form, and Berlin holding. It is interpretation rather than manuscript evidence and makes no claim to show a leaf, a reconstructed folio, or any authenticated fragment pixels.",
-        "mainWordCount": 377,
+        "objectInterpretation": "Albert Grünwedel’s 1906–07 photograph shows members of a German expedition inside Cave 4 at Kizil. It supplies documented discovery context only: it does not show SHT 810, locate the manuscript’s precise findspot, or capture its discovery.",
+        "mainWordCount": 391,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -13309,15 +13309,15 @@
             "heading": "Reading the installed object",
             "items": [
               {
-                "label": "SHT 810 Verified Fact Map",
-                "description": "This contemporary Museum diagram links SHT 810’s Kizil discovery context, fragmentary form, and Berlin holding. It is interpretation rather than manuscript evidence and makes no claim to show a leaf, a reconstructed folio, or any authenticated fragment pixels.",
+                "label": "German Expedition at Kizil, Cave 4",
+                "description": "Albert Grünwedel’s 1906–07 photograph shows members of a German expedition inside Cave 4 at Kizil. It supplies documented discovery context only: it does not show SHT 810, locate the manuscript’s precise findspot, or capture its discovery.",
                 "sourceIds": [
                   "nyaya-spitzer-philosophy-fragments-image"
                 ]
               },
               {
                 "label": "Evidentiary limit",
-                "description": "No manuscript fragment, folio, join, or photograph appears in this panel.",
+                "description": "The photograph neither shows SHT 810 nor establishes its precise findspot or moment of discovery.",
                 "sourceIds": [
                   "nyaya-spitzer-philosophy-fragments-image",
                   "nyaya-spitzer-philosophy-fragments-reference"
@@ -13330,14 +13330,14 @@
             "items": [
               {
                 "label": "Central question",
-                "description": "What may an institutional research record support when no verified reusable object image is installed?",
+                "description": "What can a documented expedition photograph establish about a fragmentary manuscript it does not show?",
                 "sourceIds": [
                   "nyaya-spitzer-philosophy-fragments-reference"
                 ]
               },
               {
                 "label": "Keep in view",
-                "description": "An interpretive diagram must identify itself as interpretation.",
+                "description": "A discovery-context photograph must remain distinct from manuscript evidence.",
                 "sourceIds": [
                   "nyaya-spitzer-philosophy-fragments-reference"
                 ]
@@ -13350,8 +13350,8 @@
         "sources": [
           {
             "id": "nyaya-spitzer-philosophy-fragments-image",
-            "label": "Philosophy Atlas Museum — deterministic SHT 810 panel renderer",
-            "url": "https://github.com/Da3dalusCode/philosophy-museum/blob/a3497772b8688680f7fea5f37f83a0280775997c/scripts/renderMuseumInterpretivePanels.py",
+            "label": "Wikimedia Commons — German Expedition at Kizil, Cave 4, 1906–07",
+            "url": "https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg",
             "kind": "collection-record"
           },
           {
@@ -13364,7 +13364,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 152,
+            "wordCount": 150,
             "sourceIds": [
               "nyaya-spitzer-philosophy-fragments-image",
               "nyaya-spitzer-philosophy-fragments-reference"
@@ -13373,7 +13373,7 @@
           },
           {
             "paragraph": 2,
-            "wordCount": 111,
+            "wordCount": 116,
             "sourceIds": [
               "nyaya-spitzer-philosophy-fragments-reference",
               "nyaya-spitzer-philosophy-fragments-image"
@@ -13382,7 +13382,7 @@
           },
           {
             "paragraph": 3,
-            "wordCount": 114,
+            "wordCount": 125,
             "sourceIds": [
               "nyaya-spitzer-philosophy-fragments-reference",
               "nyaya-spitzer-philosophy-fragments-image"
@@ -13394,8 +13394,8 @@
           {
             "row": 1,
             "heading": "Reading the installed object",
-            "label": "SHT 810 Verified Fact Map",
-            "descriptionWordCount": 38,
+            "label": "German Expedition at Kizil, Cave 4",
+            "descriptionWordCount": 37,
             "sourceIds": [
               "nyaya-spitzer-philosophy-fragments-image"
             ],
@@ -13405,7 +13405,7 @@
             "row": 2,
             "heading": "Reading the installed object",
             "label": "Evidentiary limit",
-            "descriptionWordCount": 11,
+            "descriptionWordCount": 15,
             "sourceIds": [
               "nyaya-spitzer-philosophy-fragments-image",
               "nyaya-spitzer-philosophy-fragments-reference"
@@ -13426,7 +13426,7 @@
             "row": 4,
             "heading": "Philosophical relationship",
             "label": "Keep in view",
-            "descriptionWordCount": 8,
+            "descriptionWordCount": 9,
             "sourceIds": [
               "nyaya-spitzer-philosophy-fragments-reference"
             ],
@@ -13436,48 +13436,48 @@
       },
       "assets": {
         "principal": {
-          "id": "nyaya-spitzer-sht810-interpretive",
+          "id": "nyaya-spitzer-kizil-expedition-photograph",
           "status": "registered",
           "identity": {
-            "title": "SHT 810 verified fact map",
+            "title": "German Expedition at Kizil, Cave 4",
             "entityKind": "philosopher",
             "entityId": "kanada",
             "role": "context",
-            "mediaKind": "digital-image",
-            "creator": "Philosophy Atlas Museum; deterministic code-native diagram",
-            "objectDate": "Contemporary interpretation",
+            "mediaKind": "photograph",
+            "creator": "Albert Grünwedel",
+            "objectDate": "1906–07",
             "imageCreator": null,
-            "institution": "Philosophy Atlas Museum; facts from the Austrian Science Fund project record",
+            "institution": "Staatliche Museen zu Berlin, Museum für Asiatische Kunst, object 1856673",
             "likenessStatus": "not-applicable"
           },
           "provenance": {
-            "sourcePageUrl": "https://www.fwf.ac.at/forschungsradar/10.55776/D3658",
+            "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg",
             "objectPageUrl": null,
-            "historicalNote": "The Austrian Science Fund record identifies SHT 810 as about one thousand mostly small fragments of a third-century, noncanonical Abhidharma tract found at Kizil and held by the Staatsbibliothek zu Berlin; it also reports a discussion of Vaiśeṣika guṇa theory. This Museum diagram makes no claim about any folio, join, fragment image, or exact provenance chain for manuscript pixels.",
-            "derivativeNotice": "Deterministically rendered from repository code, resized, and converted to WebP for the Museum scene and detail panel.",
+            "historicalNote": "This photograph documents an expedition at Kizil in 1906–07. It provides broad discovery context only; it neither depicts SHT 810 nor establishes the manuscript’s precise findspot or the moment of discovery.",
+            "derivativeNotice": "The public-domain grayscale photograph remains uncolorized and uncropped; resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas code-native interpretive panel",
-            "licenseUrl": null,
+            "license": "Public Domain Mark 1.0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum, SHT 810 verified fact map. Original code-native interpretation."
+            "attribution": "Albert Grünwedel, German Expedition at Kizil, Cave 4, 1906–07, Staatliche Museen zu Berlin, object 1856673. Public domain."
           },
           "accessibility": {
-            "caption": "An interpretive fact map about SHT 810, explicitly not manuscript evidence and reproducing no fragment or folio.",
-            "alt": "Code-native fact map linking Kizil, the fragmentary SHT 810 witness, and its Berlin holding; a visible label states that no manuscript image is reproduced."
+            "caption": "A 1906–07 German-expedition photograph at Kizil provides documented discovery context for the Spitzer manuscript; it does not show SHT 810.",
+            "alt": "Black-and-white photograph of members of a German expedition seated and standing inside Cave 4 at Kizil."
           },
           "dimensions": {
             "scene": {
               "width": 640,
-              "height": 360
+              "height": 454
             },
             "panel": {
               "width": 1280,
-              "height": 720
+              "height": 908
             }
           },
           "installedFile": {
@@ -13485,60 +13485,60 @@
             "variants": {
               "scene": {
                 "status": "verified",
-                "bytes": 14840,
-                "sha256": "b2b4e9205cc23c668d65ea4c4dc78c551834af5b6456cf652391320713b89056"
+                "bytes": 58946,
+                "sha256": "90a802f1353aca7f4e73ead63e24866ac6d59741da3e4c244f6974d5e0886d23"
               },
               "panel": {
                 "status": "verified",
-                "bytes": 42924,
-                "sha256": "5a157a260ddf6b65728f99c12fbe1fcee03cc6ab6f72756ece58f5d9774888bd"
+                "bytes": 216650,
+                "sha256": "a837c52c8a739c5d90c54f26ef61563c6cbfa120708f75fbcdff12592002eaa7"
               }
             }
           }
         },
         "physical": {
-          "id": "nyaya-spitzer-sht810-interpretive",
+          "id": "nyaya-spitzer-kizil-expedition-photograph",
           "status": "registered",
           "identity": {
-            "title": "SHT 810 verified fact map",
+            "title": "German Expedition at Kizil, Cave 4",
             "entityKind": "philosopher",
             "entityId": "kanada",
             "role": "context",
-            "mediaKind": "digital-image",
-            "creator": "Philosophy Atlas Museum; deterministic code-native diagram",
-            "objectDate": "Contemporary interpretation",
+            "mediaKind": "photograph",
+            "creator": "Albert Grünwedel",
+            "objectDate": "1906–07",
             "imageCreator": null,
-            "institution": "Philosophy Atlas Museum; facts from the Austrian Science Fund project record",
+            "institution": "Staatliche Museen zu Berlin, Museum für Asiatische Kunst, object 1856673",
             "likenessStatus": "not-applicable"
           },
           "provenance": {
-            "sourcePageUrl": "https://www.fwf.ac.at/forschungsradar/10.55776/D3658",
+            "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg",
             "objectPageUrl": null,
-            "historicalNote": "The Austrian Science Fund record identifies SHT 810 as about one thousand mostly small fragments of a third-century, noncanonical Abhidharma tract found at Kizil and held by the Staatsbibliothek zu Berlin; it also reports a discussion of Vaiśeṣika guṇa theory. This Museum diagram makes no claim about any folio, join, fragment image, or exact provenance chain for manuscript pixels.",
-            "derivativeNotice": "Deterministically rendered from repository code, resized, and converted to WebP for the Museum scene and detail panel.",
+            "historicalNote": "This photograph documents an expedition at Kizil in 1906–07. It provides broad discovery context only; it neither depicts SHT 810 nor establishes the manuscript’s precise findspot or the moment of discovery.",
+            "derivativeNotice": "The public-domain grayscale photograph remains uncolorized and uncropped; resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas code-native interpretive panel",
-            "licenseUrl": null,
+            "license": "Public Domain Mark 1.0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum, SHT 810 verified fact map. Original code-native interpretation."
+            "attribution": "Albert Grünwedel, German Expedition at Kizil, Cave 4, 1906–07, Staatliche Museen zu Berlin, object 1856673. Public domain."
           },
           "accessibility": {
-            "caption": "An interpretive fact map about SHT 810, explicitly not manuscript evidence and reproducing no fragment or folio.",
-            "alt": "Code-native fact map linking Kizil, the fragmentary SHT 810 witness, and its Berlin holding; a visible label states that no manuscript image is reproduced."
+            "caption": "A 1906–07 German-expedition photograph at Kizil provides documented discovery context for the Spitzer manuscript; it does not show SHT 810.",
+            "alt": "Black-and-white photograph of members of a German expedition seated and standing inside Cave 4 at Kizil."
           },
           "dimensions": {
             "scene": {
               "width": 640,
-              "height": 360
+              "height": 454
             },
             "panel": {
               "width": 1280,
-              "height": 720
+              "height": 908
             }
           },
           "installedFile": {
@@ -13546,13 +13546,13 @@
             "variants": {
               "scene": {
                 "status": "verified",
-                "bytes": 14840,
-                "sha256": "b2b4e9205cc23c668d65ea4c4dc78c551834af5b6456cf652391320713b89056"
+                "bytes": 58946,
+                "sha256": "90a802f1353aca7f4e73ead63e24866ac6d59741da3e4c244f6974d5e0886d23"
               },
               "panel": {
                 "status": "verified",
-                "bytes": 42924,
-                "sha256": "5a157a260ddf6b65728f99c12fbe1fcee03cc6ab6f72756ece58f5d9774888bd"
+                "bytes": 216650,
+                "sha256": "a837c52c8a739c5d90c54f26ef61563c6cbfa120708f75fbcdff12592002eaa7"
               }
             }
           }
@@ -13560,18 +13560,18 @@
       },
       "aspectRatios": {
         "principalSceneToPanel": {
-          "scene": 1.7777777777777777,
-          "panel": 1.7777777777777777,
+          "scene": 1.4096916299559472,
+          "panel": 1.4096916299559472,
           "status": "match"
         },
         "physicalSceneToPanel": {
-          "scene": 1.7777777777777777,
-          "panel": 1.7777777777777777,
+          "scene": 1.4096916299559472,
+          "panel": 1.4096916299559472,
           "status": "match"
         },
         "mediaMountToPhysicalScene": {
-          "mount": 1.777777777777778,
-          "scene": 1.7777777777777777,
+          "mount": 1.4096916299559472,
+          "scene": 1.4096916299559472,
           "status": "match"
         },
         "nonUniformScalingProtected": true
@@ -13582,7 +13582,7 @@
           "status": "pass"
         },
         "detailObjectPreview": {
-          "assetId": "nyaya-spitzer-sht810-interpretive",
+          "assetId": "nyaya-spitzer-kizil-expedition-photograph",
           "status": "pass"
         },
         "fullArticleCta": {
@@ -13596,7 +13596,7 @@
         "desktop": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-22",
+            "reviewedOn": "2026-08-23",
             "viewport": "1440×900",
             "evidence": "Direct route inspected with the installed object, three-paragraph interpretation, subject-specific sidebar, article CTA, and no horizontal overflow. Evidence: docs/visual-validation/gallery-04-supplementals/desktop/nyaya-spitzer-philosophy-fragments.png"
           }
@@ -13604,7 +13604,7 @@
         "mobile": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-22",
+            "reviewedOn": "2026-08-23",
             "viewport": "390×844",
             "evidence": "Direct route inspected with wrapped copy, loaded object preview, scrollable interpretation, visible controls, and no horizontal overflow. Evidence: docs/visual-validation/gallery-04-supplementals/mobile/nyaya-spitzer-philosophy-fragments.png"
           }
@@ -13612,7 +13612,7 @@
         "threeDimensional": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-22",
+            "reviewedOn": "2026-08-23",
             "viewport": "1280×720 fresh direct-route session",
             "evidence": "Fresh-session authored viewpoint inspected with a live 3D canvas, closed detail panel, readable plaque, distinct installation, and the image mounted at its natural scene ratio. Evidence: docs/visual-validation/gallery-04-supplementals/staged-3d/nyaya-spitzer-philosophy-fragments.png"
           }
@@ -26482,16 +26482,16 @@
       "exhibitReview": {
         "authoredStatus": "standard-compliant",
         "effectiveStatus": "standard-compliant",
-        "reviewedOn": "2026-08-22",
-        "method": "Gallery 06 supplemental review: two non-overlapping Terra/High read-only evidence scopes of six exhibits each were reconciled by the Sol parent across installed-object identity, interpretation, claim-level sourcing, attribution, date, institution, provenance, rights, accessibility, article relationship, routes, review locks, and desktop, mobile, and staged-3D presentation.",
-        "resolution": "Resolved: installed the Met’s public-domain Horse and groom, 2005.25; bounded it as later conceptual context rather than likeness or dialogue evidence; and mapped object, rights, interpretation, guide, and source dependencies.",
+        "reviewedOn": "2026-08-23",
+        "method": "Final Gongsun Long image-and-provenance remediation: a Terra/High read-only dependency review verified the Met object and Open Access route; the Sol parent reconciled object identity, comparison limits, provenance, rights, accessibility, source mapping, derivatives, natural ratio, route parity, and desktop, mobile, and staged-3D presentation.",
+        "resolution": "Resolved: installed the Met’s public-domain Night-Shining White, 1977.78; bounded it as a later conceptual comparison rather than likeness or dialogue evidence; and remapped object, rights, interpretation, guide, source, derivative, and natural-ratio dependencies.",
         "lockPresent": true,
         "lockCurrent": true
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "The Met’s thirteenth-century Horse and groom, 2005.25, belonged to a larger tomb procession. This much later object offers a concrete horse for conceptual comparison; it is not a likeness of Gongsun Long, a “white horse” selected by the dialogue, or evidence of the argument’s original performance.",
-        "mainWordCount": 431,
+        "objectInterpretation": "The Met identifies Night-Shining White as Han Gan’s ca. 750 ink-on-paper painting of a Tang imperial charger. Produced centuries after the dialogue’s conventional Warring States setting, it appears only as a later conceptual comparison: it neither pictures Gongsun Long nor supplies evidence about the dialogue’s wording, setting, or performance.",
+        "mainWordCount": 433,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -26528,18 +26528,18 @@
                 ]
               },
               {
-                "label": "Later comparison",
-                "description": "The Yuan tomb figure is not Gongsun Long, the dialogue’s chosen example, or evidence of an ancient performance.",
+                "label": "Later conceptual comparison",
+                "description": "The Tang painting is not Gongsun Long’s likeness, the dialogue’s chosen example, or evidence about its wording, setting, or performance.",
                 "sourceIds": [
-                  "met-horse-groom",
+                  "met-night-shining-white",
                   "school-names-sep"
                 ]
               },
               {
                 "label": "Stable object and rights",
-                "description": "The Met identifies accession 2005.25 and marks its collection image Public Domain under Open Access.",
+                "description": "The Met identifies accession 1977.78 and marks its collection image Public Domain under Open Access.",
                 "sourceIds": [
-                  "met-horse-groom"
+                  "met-night-shining-white"
                 ]
               }
             ]
@@ -26549,9 +26549,9 @@
       "claimEvidence": {
         "sources": [
           {
-            "id": "met-horse-groom",
-            "label": "The Metropolitan Museum of Art — Horse and groom, 2005.25",
-            "url": "https://www.metmuseum.org/art/collection/search/72630",
+            "id": "met-night-shining-white",
+            "label": "The Metropolitan Museum of Art — Night-Shining White, 1977.78",
+            "url": "https://www.metmuseum.org/art/collection/search/39901",
             "kind": "collection-record"
           },
           {
@@ -26570,9 +26570,9 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 177,
+            "wordCount": 178,
             "sourceIds": [
-              "met-horse-groom",
+              "met-night-shining-white",
               "school-names-sep"
             ],
             "valid": true
@@ -26588,7 +26588,7 @@
           },
           {
             "paragraph": 3,
-            "wordCount": 125,
+            "wordCount": 126,
             "sourceIds": [
               "school-names-sep",
               "gongsun-ctext"
@@ -26631,10 +26631,10 @@
           {
             "row": 4,
             "heading": "Keeping categories historical",
-            "label": "Later comparison",
-            "descriptionWordCount": 18,
+            "label": "Later conceptual comparison",
+            "descriptionWordCount": 20,
             "sourceIds": [
-              "met-horse-groom",
+              "met-night-shining-white",
               "school-names-sep"
             ],
             "valid": true
@@ -26645,7 +26645,7 @@
             "label": "Stable object and rights",
             "descriptionWordCount": 16,
             "sourceIds": [
-              "met-horse-groom"
+              "met-night-shining-white"
             ],
             "valid": true
           }
@@ -26653,24 +26653,24 @@
       },
       "assets": {
         "principal": {
-          "id": "china-gongsun-long-horse-and-groom",
+          "id": "china-gongsun-long-night-shining-white",
           "status": "registered",
           "identity": {
-            "title": "Horse and groom",
+            "title": "Night-Shining White",
             "entityKind": "branch",
             "entityId": "chinese-philosophy",
             "role": "context",
-            "mediaKind": "sculpture-photograph",
-            "creator": "Unknown Chinese artist",
-            "objectDate": "13th century; Yuan dynasty (1279–1368)",
+            "mediaKind": "painting",
+            "creator": "Han Gan (Chinese, active ca. 742–756)",
+            "objectDate": "ca. 750; Tang dynasty (618–907)",
             "imageCreator": null,
-            "institution": "The Metropolitan Museum of Art, 2005.25",
+            "institution": "The Metropolitan Museum of Art, 1977.78",
             "likenessStatus": "not-applicable"
           },
           "provenance": {
-            "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/72630",
-            "objectPageUrl": "https://www.metmuseum.org/art/collection/search/72630",
-            "historicalNote": "The Met identifies this public-domain earthenware group as part of a larger tomb procession. It postdates the conventional Warring States setting of Gongsun Long by many centuries and is neither his likeness nor a witness to the White Horse Dialogue.",
+            "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/39901",
+            "objectPageUrl": "https://www.metmuseum.org/art/collection/search/39901",
+            "historicalNote": "Produced centuries after the conventional Warring States setting, this Tang painting does not show Gongsun Long, document the dialogue, or establish its original setting or performance.",
             "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
@@ -26681,11 +26681,11 @@
             "license": "Public domain; The Met Open Access",
             "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
             "rightsKind": "rights-status",
-            "attribution": "Unknown Chinese artist, Horse and groom, 13th century, earthenware, The Metropolitan Museum of Art, 2005.25. Public domain."
+            "attribution": "Han Gan, Night-Shining White, ca. 750, handscroll; ink on paper, The Metropolitan Museum of Art, 1977.78. Public domain."
           },
           "accessibility": {
-            "caption": "A thirteenth-century Yuan tomb figure supplies a later material horse for conceptual comparison, not evidence about Gongsun Long or his dialogue.",
-            "alt": "Small Yuan-dynasty earthenware tomb figures of a standing groom beside a saddled horse."
+            "caption": "Han Gan’s ca. 750 painting is a later conceptual comparison for the White Horse Dialogue, not a likeness of Gongsun Long or evidence for the dialogue.",
+            "alt": "Ink-on-paper painting of a white horse tethered to a post, with later seals and inscriptions around the image."
           },
           "dimensions": {
             "scene": {
@@ -26702,36 +26702,36 @@
             "variants": {
               "scene": {
                 "status": "verified",
-                "bytes": 17868,
-                "sha256": "2f7f3e447092334e2d0c6d8ad666f749bb2ff6b2351c91568d8ca5034d8adc89"
+                "bytes": 44038,
+                "sha256": "a9422df585b2fec5655d85943bb25d601a4eb85c011bdb2ac5bd2e6b1d475ea6"
               },
               "panel": {
                 "status": "verified",
-                "bytes": 75662,
-                "sha256": "bba6560c3c65d616dfdc7d5755c65e2b6b635ce1aaefcaea6622555f9c4a410a"
+                "bytes": 236840,
+                "sha256": "96c521aef07c28f4814037d00785c1793594880667f32902b15f3c3ad7a2a42a"
               }
             }
           }
         },
         "physical": {
-          "id": "china-gongsun-long-horse-and-groom",
+          "id": "china-gongsun-long-night-shining-white",
           "status": "registered",
           "identity": {
-            "title": "Horse and groom",
+            "title": "Night-Shining White",
             "entityKind": "branch",
             "entityId": "chinese-philosophy",
             "role": "context",
-            "mediaKind": "sculpture-photograph",
-            "creator": "Unknown Chinese artist",
-            "objectDate": "13th century; Yuan dynasty (1279–1368)",
+            "mediaKind": "painting",
+            "creator": "Han Gan (Chinese, active ca. 742–756)",
+            "objectDate": "ca. 750; Tang dynasty (618–907)",
             "imageCreator": null,
-            "institution": "The Metropolitan Museum of Art, 2005.25",
+            "institution": "The Metropolitan Museum of Art, 1977.78",
             "likenessStatus": "not-applicable"
           },
           "provenance": {
-            "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/72630",
-            "objectPageUrl": "https://www.metmuseum.org/art/collection/search/72630",
-            "historicalNote": "The Met identifies this public-domain earthenware group as part of a larger tomb procession. It postdates the conventional Warring States setting of Gongsun Long by many centuries and is neither his likeness nor a witness to the White Horse Dialogue.",
+            "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/39901",
+            "objectPageUrl": "https://www.metmuseum.org/art/collection/search/39901",
+            "historicalNote": "Produced centuries after the conventional Warring States setting, this Tang painting does not show Gongsun Long, document the dialogue, or establish its original setting or performance.",
             "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
@@ -26742,11 +26742,11 @@
             "license": "Public domain; The Met Open Access",
             "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
             "rightsKind": "rights-status",
-            "attribution": "Unknown Chinese artist, Horse and groom, 13th century, earthenware, The Metropolitan Museum of Art, 2005.25. Public domain."
+            "attribution": "Han Gan, Night-Shining White, ca. 750, handscroll; ink on paper, The Metropolitan Museum of Art, 1977.78. Public domain."
           },
           "accessibility": {
-            "caption": "A thirteenth-century Yuan tomb figure supplies a later material horse for conceptual comparison, not evidence about Gongsun Long or his dialogue.",
-            "alt": "Small Yuan-dynasty earthenware tomb figures of a standing groom beside a saddled horse."
+            "caption": "Han Gan’s ca. 750 painting is a later conceptual comparison for the White Horse Dialogue, not a likeness of Gongsun Long or evidence for the dialogue.",
+            "alt": "Ink-on-paper painting of a white horse tethered to a post, with later seals and inscriptions around the image."
           },
           "dimensions": {
             "scene": {
@@ -26763,13 +26763,13 @@
             "variants": {
               "scene": {
                 "status": "verified",
-                "bytes": 17868,
-                "sha256": "2f7f3e447092334e2d0c6d8ad666f749bb2ff6b2351c91568d8ca5034d8adc89"
+                "bytes": 44038,
+                "sha256": "a9422df585b2fec5655d85943bb25d601a4eb85c011bdb2ac5bd2e6b1d475ea6"
               },
               "panel": {
                 "status": "verified",
-                "bytes": 75662,
-                "sha256": "bba6560c3c65d616dfdc7d5755c65e2b6b635ce1aaefcaea6622555f9c4a410a"
+                "bytes": 236840,
+                "sha256": "96c521aef07c28f4814037d00785c1793594880667f32902b15f3c3ad7a2a42a"
               }
             }
           }
@@ -26799,7 +26799,7 @@
           "status": "pass"
         },
         "detailObjectPreview": {
-          "assetId": "china-gongsun-long-horse-and-groom",
+          "assetId": "china-gongsun-long-night-shining-white",
           "status": "pass"
         },
         "fullArticleCta": {
@@ -26813,7 +26813,7 @@
         "desktop": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-22",
+            "reviewedOn": "2026-08-23",
             "viewport": "1440×900",
             "evidence": "Direct route inspected with the installed object, three-paragraph interpretation, subject-specific sidebar, article CTA, and no horizontal overflow. Evidence: docs/visual-validation/gallery-06-supplementals/desktop/china-gongsun-long-white-horse.png"
           }
@@ -26821,7 +26821,7 @@
         "mobile": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-22",
+            "reviewedOn": "2026-08-23",
             "viewport": "390×844",
             "evidence": "Direct route inspected with wrapped copy, loaded full-composition object preview, scrollable interpretation, visible controls, and no horizontal overflow. Evidence: docs/visual-validation/gallery-06-supplementals/mobile/china-gongsun-long-white-horse.png"
           }
@@ -26829,7 +26829,7 @@
         "threeDimensional": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-22",
+            "reviewedOn": "2026-08-23",
             "viewport": "1280×720 fresh direct-route session",
             "evidence": "Fresh-session authored viewpoint inspected with a live 3D canvas, closed detail panel, readable factual plaque, distinct installation, and image mounted at its natural scene ratio. Evidence: docs/visual-validation/gallery-06-supplementals/staged-3d/china-gongsun-long-white-horse.png"
           }
@@ -111633,8 +111633,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a conceptual aid. It is not a diagram by Moore and does not present the open-question argument as an uncontested proof.",
-        "mainWordCount": 428,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a conceptual aid. It is not a diagram by Moore and does not present the open-question argument as an uncontested proof.",
+        "mainWordCount": 425,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -111652,7 +111652,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -111715,7 +111715,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 110,
+            "wordCount": 107,
             "sourceIds": [
               "object"
             ],
@@ -111759,7 +111759,7 @@
             "row": 2,
             "heading": "Natural Facts and an Open Evaluative Question: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -111812,17 +111812,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/moore-open-question-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a diagram by Moore and does not present the open-question argument as an uncontested proof.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive image separates a catalogue of natural facts from a still-open question of value.",
@@ -111873,17 +111873,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/moore-open-question-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a diagram by Moore and does not present the open-question argument as an uncontested proof.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive image separates a catalogue of natural facts from a still-open question of value.",
@@ -114841,8 +114841,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit. It is not a diagram by Wittgenstein, and “meaning is use” should not be treated as one exhaustive theory of every expression.",
-        "mainWordCount": 421,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit. It is not a diagram by Wittgenstein, and “meaning is use” should not be treated as one exhaustive theory of every expression.",
+        "mainWordCount": 418,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -114860,7 +114860,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -114923,7 +114923,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 102,
+            "wordCount": 99,
             "sourceIds": [
               "object"
             ],
@@ -114967,7 +114967,7 @@
             "row": 2,
             "heading": "Tools, Games, Builders, and Changing Uses: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -115020,17 +115020,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/wittgenstein-language-games-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit. It is not a diagram by Wittgenstein, and “meaning is use” should not be treated as one exhaustive theory of every expression.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of tools, rules, builders, and meaning in use.",
@@ -115081,17 +115081,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/wittgenstein-language-games-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit. It is not a diagram by Wittgenstein, and “meaning is use” should not be treated as one exhaustive theory of every expression.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of tools, rules, builders, and meaning in use.",
@@ -115242,8 +115242,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a metaphorical aid. It is not Quine’s own diagram and should not imply that every belief is equally easy to revise.",
-        "mainWordCount": 411,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a metaphorical aid. It is not Quine’s own diagram and should not imply that every belief is equally easy to revise.",
+        "mainWordCount": 408,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -115261,7 +115261,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -115324,7 +115324,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 103,
+            "wordCount": 100,
             "sourceIds": [
               "object"
             ],
@@ -115368,7 +115368,7 @@
             "row": 2,
             "heading": "A Revisable Web under Observational Pressure: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -115421,17 +115421,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/quine-web-belief-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a metaphorical aid. It is not Quine’s own diagram and should not imply that every belief is equally easy to revise.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of belief revision across an interconnected network.",
@@ -115482,17 +115482,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/quine-web-belief-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a metaphorical aid. It is not Quine’s own diagram and should not imply that every belief is equally easy to revise.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of belief revision across an interconnected network.",
@@ -117247,8 +117247,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit from Anscombe’s pumping example. It is not her own diagram and does not imply that every foreseen consequence belongs to the agent’s intention.",
-        "mainWordCount": 413,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit from Anscombe’s pumping example. It is not her own diagram and does not imply that every foreseen consequence belongs to the agent’s intention.",
+        "mainWordCount": 410,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -117266,7 +117266,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -117329,7 +117329,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 105,
+            "wordCount": 102,
             "sourceIds": [
               "object"
             ],
@@ -117373,7 +117373,7 @@
             "row": 2,
             "heading": "One Action under Widening Descriptions: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -117426,17 +117426,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/anscombe-intention-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit from Anscombe’s pumping example. It is not her own diagram and does not imply that every foreseen consequence belongs to the agent’s intention.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive action-chain moves from bodily operation to water supply to sustaining a garden.",
@@ -117487,17 +117487,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/anscombe-intention-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit from Anscombe’s pumping example. It is not her own diagram and does not imply that every foreseen consequence belongs to the agent’s intention.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive action-chain moves from bodily operation to water supply to sustaining a garden.",
@@ -119282,8 +119282,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a conceptual aid. It is not a historical document, a diagram by Husserl, or evidence from his archive.",
-        "mainWordCount": 469,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a conceptual aid. It is not a historical document, a diagram by Husserl, or evidence from his archive.",
+        "mainWordCount": 466,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -119301,7 +119301,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -119364,7 +119364,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 114,
+            "wordCount": 111,
             "sourceIds": [
               "object"
             ],
@@ -119408,7 +119408,7 @@
             "row": 2,
             "heading": "Intentionality: Object, Profile, and Horizon: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -119461,17 +119461,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/phenomenology-intentionality-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a historical document, a diagram by Husserl, or evidence from his archive.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of an ordinary object appearing through partial profiles.",
@@ -119522,17 +119522,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/phenomenology-intentionality-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a historical document, a diagram by Husserl, or evidence from his archive.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of an ordinary object appearing through partial profiles.",
@@ -120901,8 +120901,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a conceptual aid. It is not artwork by Heidegger, a historical workshop, or evidence that the hammer example exhausts Being and Time.",
-        "mainWordCount": 463,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a conceptual aid. It is not artwork by Heidegger, a historical workshop, or evidence that the hammer example exhausts Being and Time.",
+        "mainWordCount": 460,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -120920,7 +120920,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -120983,7 +120983,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 122,
+            "wordCount": 119,
             "sourceIds": [
               "object"
             ],
@@ -121027,7 +121027,7 @@
             "row": 2,
             "heading": "Equipment, Breakdown, and Being-in-the-World: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -121080,17 +121080,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/heidegger-being-time-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not artwork by Heidegger, a historical workshop, or evidence that the hammer example exhausts Being and Time.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of equipment, breakdown, and practical involvement.",
@@ -121141,17 +121141,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/heidegger-being-time-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not artwork by Heidegger, a historical workshop, or evidence that the hammer example exhausts Being and Time.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of equipment, breakdown, and practical involvement.",
@@ -121706,8 +121706,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a conceptual aid. It is not a diagram by Merleau-Ponty or a clinical image from Phenomenology of Perception.",
-        "mainWordCount": 466,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a conceptual aid. It is not a diagram by Merleau-Ponty or a clinical image from Phenomenology of Perception.",
+        "mainWordCount": 463,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -121725,7 +121725,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -121788,7 +121788,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 111,
+            "wordCount": 108,
             "sourceIds": [
               "object"
             ],
@@ -121832,7 +121832,7 @@
             "row": 2,
             "heading": "The Body Opens a Field of Perception: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -121885,17 +121885,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/merleau-perception-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a diagram by Merleau-Ponty or a clinical image from Phenomenology of Perception.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of bodily movement opening a meaningful spatial field.",
@@ -121946,17 +121946,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/merleau-perception-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a diagram by Merleau-Ponty or a clinical image from Phenomenology of Perception.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of bodily movement opening a meaningful spatial field.",
@@ -122927,8 +122927,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a conceptual aid. It is not a historical scene or a claim that existential freedom is limitless choice.",
-        "mainWordCount": 446,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a conceptual aid. It is not a historical scene or a claim that existential freedom is limitless choice.",
+        "mainWordCount": 443,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -122946,7 +122946,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -123009,7 +123009,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 110,
+            "wordCount": 107,
             "sourceIds": [
               "object"
             ],
@@ -123053,7 +123053,7 @@
             "row": 2,
             "heading": "Situated Freedom: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -123106,17 +123106,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/existentialism-situated-freedom-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a historical scene or a claim that existential freedom is limitless choice.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of choice among possibilities within a given situation.",
@@ -123167,17 +123167,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/existentialism-situated-freedom-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a historical scene or a claim that existential freedom is limitless choice.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of choice among possibilities within a given situation.",
@@ -124118,8 +124118,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Original Philosophy Atlas Museum interpretive illustration. Created for this exhibit as a conceptual aid. It is not a portrait of Sartre, a photograph of his café example, or a judgment about service work.",
-        "mainWordCount": 489,
+        "objectInterpretation": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum. Rights: Repository-pinned display derivative; raw generation-output status is unknown. Created for this exhibit as a conceptual aid. It is not a portrait of Sartre, a photograph of his café example, or a judgment about service work.",
+        "mainWordCount": 486,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -124137,7 +124137,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration. Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown. Resized and converted to WebP by Philosophy Atlas.",
                 "sourceIds": [
                   "object"
                 ]
@@ -124200,7 +124200,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 112,
+            "wordCount": 109,
             "sourceIds": [
               "object"
             ],
@@ -124244,7 +124244,7 @@
             "row": 2,
             "heading": "The Look and Bad Faith: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 21,
+            "descriptionWordCount": 19,
             "sourceIds": [
               "object"
             ],
@@ -124297,17 +124297,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/sartre-bad-faith-look-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a portrait of Sartre, a photograph of his café example, or a judgment about service work.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of social role, self-presentation, and being seen by another.",
@@ -124358,17 +124358,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/sartre-bad-faith-look-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It is not a portrait of Sartre, a photograph of his café example, or a judgment about service work.",
-            "derivativeNotice": "Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary interpretive study of social role, self-presentation, and being seen by another.",
@@ -126111,8 +126111,8 @@
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "Philosophy Atlas Museum, Interrupted Passage. Generation prompt, model, version, date, and raw original output are unknown. Recorded institution or provenance: Philosophy Atlas Museum repository. Rights: Repository-held interpretive image; original generation lineage incomplete. This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art file survives, but available evidence does not recover the generation prompt, model, version, date, raw original output, or raw-output hash.",
-        "mainWordCount": 469,
+        "objectInterpretation": "Philosophy Atlas Museum, Interrupted Passage; raw generation-output status is unknown. Recorded institution or provenance: Philosophy Atlas Museum repository. Rights: Repository-held interpretive source-art input; raw generation-output status is unknown. This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art input survives, but its raw generation-output status, prompt, model, version, date, and raw-output hash are unknown.",
+        "mainWordCount": 461,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -126130,7 +126130,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum repository. Repository-held interpretive image; original generation lineage incomplete. The source image was resized and converted to WebP by Philosophy Atlas; no interpretive elements were added.",
+                "description": "Philosophy Atlas Museum repository. Repository-held interpretive source-art input; raw generation-output status is unknown. The source image was resized and converted to WebP by Philosophy Atlas; no interpretive elements were added.",
                 "sourceIds": [
                   "object"
                 ]
@@ -126193,7 +126193,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 131,
+            "wordCount": 123,
             "sourceIds": [
               "object"
             ],
@@ -126237,7 +126237,7 @@
             "row": 2,
             "heading": "Interrupted Passage: object record",
             "label": "Custody and rights",
-            "descriptionWordCount": 28,
+            "descriptionWordCount": 30,
             "sourceIds": [
               "object"
             ],
@@ -126289,7 +126289,7 @@
           "provenance": {
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/source-art/museum/levinas-face-to-face-contemporary-interpretation.png",
             "objectPageUrl": null,
-            "historicalNote": "This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art file survives, but available evidence does not recover the generation prompt, model, version, date, raw original output, or raw-output hash.",
+            "historicalNote": "This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art input survives, but its raw generation-output status, prompt, model, version, date, and raw-output hash are unknown.",
             "derivativeNotice": "The source image was resized and converted to WebP by Philosophy Atlas; no interpretive elements were added.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
@@ -126297,10 +126297,10 @@
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Repository-held interpretive image; original generation lineage incomplete",
+            "license": "Repository-held interpretive source-art input; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum, Interrupted Passage. Generation prompt, model, version, date, and raw original output are unknown."
+            "attribution": "Philosophy Atlas Museum, Interrupted Passage; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "Interrupted Passage, a contemporary interpretation of ethical interruption; not historical evidence about Levinas.",
@@ -126350,7 +126350,7 @@
           "provenance": {
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/source-art/museum/levinas-face-to-face-contemporary-interpretation.png",
             "objectPageUrl": null,
-            "historicalNote": "This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art file survives, but available evidence does not recover the generation prompt, model, version, date, raw original output, or raw-output hash.",
+            "historicalNote": "This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art input survives, but its raw generation-output status, prompt, model, version, date, and raw-output hash are unknown.",
             "derivativeNotice": "The source image was resized and converted to WebP by Philosophy Atlas; no interpretive elements were added.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
@@ -126358,10 +126358,10 @@
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Repository-held interpretive image; original generation lineage incomplete",
+            "license": "Repository-held interpretive source-art input; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum, Interrupted Passage. Generation prompt, model, version, date, and raw original output are unknown."
+            "attribution": "Philosophy Atlas Museum, Interrupted Passage; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "Interrupted Passage, a contemporary interpretation of ethical interruption; not historical evidence about Levinas.",
@@ -141937,7 +141937,7 @@
       "interpretation": {
         "objectLed": true,
         "objectInterpretation": "An interpretive civic circuit asks how public power can remain answerable and revisable. Created for this exhibit as a conceptual aid. It does not endorse a single theory of legitimacy or depict an actual constitutional system.",
-        "mainWordCount": 287,
+        "mainWordCount": 282,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -141955,7 +141955,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown.",
                 "sourceIds": [
                   "object"
                 ]
@@ -142019,7 +142019,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 79,
+            "wordCount": 74,
             "sourceIds": [
               "object"
             ],
@@ -142062,7 +142062,7 @@
             "row": 2,
             "heading": "Authority, Institutions, and Public Accountability: object evidence",
             "label": "Custody and rights",
-            "descriptionWordCount": 9,
+            "descriptionWordCount": 11,
             "sourceIds": [
               "object"
             ],
@@ -142116,17 +142116,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/political-authority-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It does not endorse a single theory of legitimacy or depict an actual constitutional system.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "An interpretive civic circuit asks how public power can remain answerable and revisable.",
@@ -142177,17 +142177,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/political-authority-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid. It does not endorse a single theory of legitimacy or depict an actual constitutional system.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "An interpretive civic circuit asks how public power can remain answerable and revisable.",
@@ -142749,7 +142749,7 @@
       "interpretation": {
         "objectLed": true,
         "objectInterpretation": "A contemporary triptych interprets Arendt’s distinctions among labor, work, and action. This is not a diagram by Arendt. Its equal panels resist treating labor as visually inferior while the accompanying interpretation addresses criticism of her public-private division.",
-        "mainWordCount": 296,
+        "mainWordCount": 291,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -142767,7 +142767,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown.",
                 "sourceIds": [
                   "object"
                 ]
@@ -142836,7 +142836,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 76,
+            "wordCount": 71,
             "sourceIds": [
               "object"
             ],
@@ -142878,7 +142878,7 @@
             "row": 2,
             "heading": "Labor, Work, and Action: Interpretive Triptych: object evidence",
             "label": "Custody and rights",
-            "descriptionWordCount": 9,
+            "descriptionWordCount": 11,
             "sourceIds": [
               "object"
             ],
@@ -142931,17 +142931,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/arendt-human-condition-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "This is not a diagram by Arendt. Its equal panels resist treating labor as visually inferior while the accompanying interpretation addresses criticism of her public-private division.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary triptych interprets Arendt’s distinctions among labor, work, and action.",
@@ -142992,17 +142992,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/arendt-human-condition-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "This is not a diagram by Arendt. Its equal panels resist treating labor as visually inferior while the accompanying interpretation addresses criticism of her public-private division.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "A contemporary triptych interprets Arendt’s distinctions among labor, work, and action.",
@@ -143968,7 +143968,7 @@
       "interpretation": {
         "objectLed": true,
         "objectInterpretation": "An interpretive image presents Rawls’s original position as a decision device under fair informational limits. Created for this exhibit; it is not an image by Rawls and does not depict a historical contract. The veil symbolizes restricted information, not the erasure of human difference.",
-        "mainWordCount": 286,
+        "mainWordCount": 281,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -143986,7 +143986,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown.",
                 "sourceIds": [
                   "object"
                 ]
@@ -144049,7 +144049,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 78,
+            "wordCount": 73,
             "sourceIds": [
               "object"
             ],
@@ -144091,7 +144091,7 @@
             "row": 2,
             "heading": "The Original Position and Veil of Ignorance: object evidence",
             "label": "Custody and rights",
-            "descriptionWordCount": 9,
+            "descriptionWordCount": 11,
             "sourceIds": [
               "object"
             ],
@@ -144144,17 +144144,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/rawls-original-position-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit; it is not an image by Rawls and does not depict a historical contract. The veil symbolizes restricted information, not the erasure of human difference.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "An interpretive image presents Rawls’s original position as a decision device under fair informational limits.",
@@ -144205,17 +144205,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/rawls-original-position-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit; it is not an image by Rawls and does not depict a historical contract. The veil symbolizes restricted information, not the erasure of human difference.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "An interpretive image presents Rawls’s original position as a decision device under fair informational limits.",
@@ -144788,7 +144788,7 @@
       "interpretation": {
         "objectLed": true,
         "objectInterpretation": "An interpretive flow makes rectification central to Nozick’s historical account of holdings. Created for this exhibit. The image deliberately refuses to treat possession as proof of justice and foregrounds the unresolved difficulty of repairing theft, enslavement, dispossession, and colonial seizure.",
-        "mainWordCount": 289,
+        "mainWordCount": 284,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -144806,7 +144806,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown.",
                 "sourceIds": [
                   "object"
                 ]
@@ -144875,7 +144875,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 79,
+            "wordCount": 74,
             "sourceIds": [
               "object"
             ],
@@ -144917,7 +144917,7 @@
             "row": 2,
             "heading": "Acquisition, Transfer, and Rectification: object evidence",
             "label": "Custody and rights",
-            "descriptionWordCount": 9,
+            "descriptionWordCount": 11,
             "sourceIds": [
               "object"
             ],
@@ -144970,17 +144970,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/nozick-entitlement-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit. The image deliberately refuses to treat possession as proof of justice and foregrounds the unresolved difficulty of repairing theft, enslavement, dispossession, and colonial seizure.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "An interpretive flow makes rectification central to Nozick’s historical account of holdings.",
@@ -145031,17 +145031,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/nozick-entitlement-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit. The image deliberately refuses to treat possession as proof of justice and foregrounds the unresolved difficulty of repairing theft, enslavement, dispossession, and colonial seizure.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "An interpretive flow makes rectification central to Nozick’s historical account of holdings.",
@@ -145193,7 +145193,7 @@
       "interpretation": {
         "objectLed": true,
         "objectInterpretation": "Ten open portals interpret Nussbaum’s capabilities as plural real opportunities rather than a ladder or ranking. Created for this exhibit as a conceptual aid, not an official diagram by Nussbaum. The visual cannot settle debates about thresholds, universal lists, or paternalism.",
-        "mainWordCount": 292,
+        "mainWordCount": 287,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -145211,7 +145211,7 @@
               },
               {
                 "label": "Custody and rights",
-                "description": "Philosophy Atlas Museum. Original Philosophy Atlas Museum interpretive illustration.",
+                "description": "Philosophy Atlas Museum. Repository-pinned display derivative; raw generation-output status is unknown.",
                 "sourceIds": [
                   "object"
                 ]
@@ -145273,7 +145273,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 77,
+            "wordCount": 72,
             "sourceIds": [
               "object"
             ],
@@ -145315,7 +145315,7 @@
             "row": 2,
             "heading": "Central Capabilities as Real Opportunities: object evidence",
             "label": "Custody and rights",
-            "descriptionWordCount": 9,
+            "descriptionWordCount": 11,
             "sourceIds": [
               "object"
             ],
@@ -145367,17 +145367,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/nussbaum-capabilities-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid, not an official diagram by Nussbaum. The visual cannot settle debates about thresholds, universal lists, or paternalism.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "Ten open portals interpret Nussbaum’s capabilities as plural real opportunities rather than a ladder or ranking.",
@@ -145428,17 +145428,17 @@
             "sourcePageUrl": "https://github.com/Da3dalusCode/philosophy-museum/blob/d51e4a00acd0f2848614b9c4917b502f37602bc5/public/assets/museum/justice-democratic-reason/nussbaum-capabilities-interpretive-panel.webp",
             "objectPageUrl": null,
             "historicalNote": "Created for this exhibit as a conceptual aid, not an official diagram by Nussbaum. The visual cannot settle debates about thresholds, universal lists, or paternalism.",
-            "derivativeNotice": "Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.",
+            "derivativeNotice": "Resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumModernAssetManifest.json"
             ],
             "exactSourceRecord": true
           },
           "rights": {
-            "license": "Original Philosophy Atlas Museum interpretive illustration",
+            "license": "Repository-pinned display derivative; raw generation-output status is unknown",
             "licenseUrl": null,
             "rightsKind": "rights-status",
-            "attribution": "Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown."
+            "attribution": "Philosophy Atlas Museum interpretive image; raw generation-output status is unknown."
           },
           "accessibility": {
             "caption": "Ten open portals interpret Nussbaum’s capabilities as plural real opportunities rather than a ladder or ranking.",

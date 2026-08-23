@@ -43,6 +43,8 @@ const licensed = (license: string, licenseUrl: string) => ({
 
 const derivativeNotice = 'Resized and converted to WebP by Philosophy Atlas.';
 const originalNotice = 'Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.';
+const generatedRightsStatus = 'Repository-pinned display derivative; raw generation-output status is unknown';
+const generatedAttribution = 'Philosophy Atlas Museum interpretive image; raw generation-output status is unknown.';
 const generatedSource = (id: string) =>
   `https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/analytic-traditions/${id}-panel.webp`;
 
@@ -86,12 +88,12 @@ export const ANALYTIC_TRADITIONS_GALLERY_ASSETS = [
     sourcePageUrl: generatedSource('anscombe-portrait-interpretive'),
     objectPageUrl: 'https://commons.wikimedia.org/wiki/File:Elisabeth_Anscombe.jpg',
     ...licensed('CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'),
-    attribution: 'Philosophy Atlas Museum interpretive derivative after Albarluque’s 2014 digital portrait of G. E. M. Anscombe, CC BY-SA 3.0; generation details unknown.',
-    derivativeNotice: 'Substantially restyled as a charcoal-and-sepia interpretive portrait, resized, and converted to WebP by Philosophy Atlas.',
+    attribution: 'Philosophy Atlas Museum interpretive derivative after Albarluque’s 2014 digital portrait of G. E. M. Anscombe, CC BY-SA 3.0; raw generation-output status is unknown.',
+    derivativeNotice: 'Repository-pinned display derivative, substantially restyled as a charcoal-and-sepia interpretive portrait, resized, and converted to WebP by Philosophy Atlas; raw generation-output status is unknown.',
     scene: [409, 640], panel: [819, 1280],
     alt: 'Sepia charcoal interpretive portrait of G. E. M. Anscombe in a jacket against a dark textured field.',
     caption: 'A contemporary charcoal-and-sepia interpretation of G. E. M. Anscombe.',
-    historicalNote: 'This is a generation-derived restyling of a posthumous 2014 illustration, not a documentary photograph or independently authenticated likeness. The prompt, model, version, generation date, and raw output are unknown; the durable Commons antecedent and repository-pinned display derivative remain identified.',
+    historicalNote: 'This is a generation-derived restyling of a posthumous 2014 illustration, not a documentary photograph or independently authenticated likeness. The prompt, model, version, generation date, and raw generation-output status are unknown; the durable Commons antecedent and repository-pinned display derivative remain identified.',
     likenessStatus: 'posthumous-portrait', focalPoint: {x: .5, y: .39},
   }),
   galleryAsset({
@@ -141,8 +143,8 @@ export const ANALYTIC_TRADITIONS_GALLERY_ASSETS = [
   galleryAsset({
     id: 'moore-open-question-interpretive', entityKind: 'philosopher', entityId: 'g-e-moore', role: 'context', mediaKind: 'drawing',
     title: 'Natural facts and an open evaluative question', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('moore-open-question-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('moore-open-question-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [409, 640], panel: [819, 1280],
     alt: 'Archival-modernist diagram linking a butterfly and mineral specimen to an unresolved luminous aperture.',
     caption: 'A contemporary interpretive image separates a catalogue of natural facts from a still-open question of value.',
@@ -218,8 +220,8 @@ export const ANALYTIC_TRADITIONS_GALLERY_ASSETS = [
   galleryAsset({
     id: 'wittgenstein-language-games-interpretive', entityKind: 'philosopher', entityId: 'wittgenstein', role: 'context', mediaKind: 'drawing',
     title: 'Tools, games, builders, and changing uses', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('wittgenstein-language-games-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('wittgenstein-language-games-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [409, 640], panel: [819, 1280],
     alt: 'Archival-modernist collage of a toolbox, changing chess arrangements, and builders passing blocks through several activities.',
     caption: 'A contemporary interpretive study of tools, rules, builders, and meaning in use.',
@@ -229,8 +231,8 @@ export const ANALYTIC_TRADITIONS_GALLERY_ASSETS = [
   galleryAsset({
     id: 'quine-web-belief-interpretive', entityKind: 'philosopher', entityId: 'quine', role: 'context', mediaKind: 'drawing',
     title: 'A revisable web under observational pressure', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('quine-web-belief-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('quine-web-belief-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [384, 640], panel: [768, 1280],
     alt: 'Dense archival-modernist network whose connected strands redistribute several contrasting pressures from its edges.',
     caption: 'A contemporary interpretive study of belief revision across an interconnected network.',
@@ -284,8 +286,8 @@ export const ANALYTIC_TRADITIONS_GALLERY_ASSETS = [
   galleryAsset({
     id: 'anscombe-intention-interpretive', entityKind: 'philosopher', entityId: 'anscombe', role: 'context', mediaKind: 'drawing',
     title: 'One action under widening descriptions', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('anscombe-intention-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('anscombe-intention-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [409, 640], panel: [819, 1280],
     alt: 'Archival-modernist cutaway linking a hand on a pump, moving water, and a cultivated garden.',
     caption: 'A contemporary interpretive action-chain moves from bodily operation to water supply to sustaining a garden.',

@@ -26,15 +26,15 @@ const source = (
 ): MuseumSupplementalInterpretationSource => ({label, url, kind});
 
 const locks: Record<string, string> = {
-  'political-authority-legitimacy': 'fnv1a64:eb9397ba1dc7cf41',
+  'political-authority-legitimacy': 'fnv1a64:d7e8937057e0cb08',
   'public-action-civil-disobedience': 'fnv1a64:9218a51ec211057f',
-  'arendt-human-condition': 'fnv1a64:0b9cd89d3a7ea55d',
+  'arendt-human-condition': 'fnv1a64:f3fce7cbaf1160f0',
   'arendt-eichmann-judgment': 'fnv1a64:5fbee8748e07ce5c',
   'rawls-theory-of-justice': 'fnv1a64:2a94e6c323e42424',
-  'rawls-original-position': 'fnv1a64:8172440f3d06c3bb',
+  'rawls-original-position': 'fnv1a64:35be841272f14028',
   'nozick-anarchy-state-utopia': 'fnv1a64:d7b3eb8870429288',
-  'nozick-entitlement-rectification': 'fnv1a64:cb7123f91b66bdb3',
-  'nussbaum-capabilities-approach': 'fnv1a64:156eebc2cc78344d',
+  'nozick-entitlement-rectification': 'fnv1a64:daab0a19692e19f8',
+  'nussbaum-capabilities-approach': 'fnv1a64:acec7bfb01717e6e',
   'nussbaum-frontiers-justice': 'fnv1a64:8250622f5f1455c2',
   'amartya-sen-capability-development': 'fnv1a64:65f8a5d243566f11',
   'habermas-public-sphere': 'fnv1a64:ab182506a03c55fc',

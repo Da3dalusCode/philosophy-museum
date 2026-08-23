@@ -16,7 +16,7 @@ Human review establishes provenance and interpretive suitability. These are inte
 - Where practical, a philosopher exhibit pairs an identity or contextual anchor with a primary text, manuscript, document, or other material witness.
 - Public-domain and CC0 sources are preferred. CC BY and CC BY-SA sources remain acceptable when creator, license, attribution, and derivative notice are explicit.
 - Downloaded originals are not committed. Exact source pages, selected download URLs, derivative dimensions, byte counts, and hashes are retained in the relevant preparation manifests.
-- Owner-approved generated assets use repository provenance pinned to an immutable commit revision; local scene and panel bytes remain independently protected by exact hashes. Mutable branch URLs fail the asset audit.
+- Repository-held generation-derived media is identified as a “repository-pinned display derivative,” with the raw generation-output status disclosed as unknown; the Levinas installation is separately identified as a repository source-art input. No record claims that an original image or illustration was retained. Immutable repository references and exact local hashes protect the installed bytes, and mutable branch URLs fail the asset audit.
 
 ## Current registry and lock pipeline
 

@@ -43,6 +43,8 @@ const licensed = (license: string, licenseUrl: string) => ({
 
 const derivativeNotice = 'Resized and converted to WebP by Philosophy Atlas.';
 const originalNotice = 'Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.';
+const generatedRightsStatus = 'Repository-pinned display derivative; raw generation-output status is unknown';
+const generatedAttribution = 'Philosophy Atlas Museum interpretive image; raw generation-output status is unknown.';
 const generatedSource = (id: string) =>
   `https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/phenomenology-existence-embodiment/${id}-panel.webp`;
 
@@ -59,8 +61,8 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
   galleryAsset({
     id: 'phenomenology-intentionality-interpretive', entityKind: 'branch', entityId: 'phenomenology', role: 'context', mediaKind: 'drawing',
     title: 'Intentionality: object, profile, and horizon', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('phenomenology-intentionality-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('phenomenology-intentionality-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [512, 640], panel: [1024, 1280], alt: 'Archival-modernist collage of a cup and table seen through overlapping geometric profiles and horizons.',
     caption: 'A contemporary interpretive study of an ordinary object appearing through partial profiles.',
     historicalNote: 'Created for this exhibit as a conceptual aid. It is not a historical document, a diagram by Husserl, or evidence from his archive.', likenessStatus: 'not-applicable',
@@ -77,8 +79,8 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
   galleryAsset({
     id: 'heidegger-being-time-interpretive', entityKind: 'philosopher', entityId: 'heidegger', role: 'context', mediaKind: 'drawing',
     title: 'Equipment, breakdown, and being-in-the-world', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('heidegger-being-time-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('heidegger-being-time-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [409, 640], panel: [819, 1280], alt: 'Archival-modernist workshop collage with a hammer, workbench, timber, and an opening onto a forest path.',
     caption: 'A contemporary interpretive study of equipment, breakdown, and practical involvement.',
     historicalNote: 'Created for this exhibit as a conceptual aid. It is not artwork by Heidegger, a historical workshop, or evidence that the hammer example exhausts Being and Time.', likenessStatus: 'not-applicable',
@@ -86,8 +88,8 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
   galleryAsset({
     id: 'merleau-perception-interpretive', entityKind: 'philosopher', entityId: 'merleau-ponty', role: 'context', mediaKind: 'drawing',
     title: 'The body opens a field of perception', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('merleau-perception-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('merleau-perception-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [384, 640], panel: [768, 1280], alt: 'Archival-modernist collage of a walking figure whose movement organizes layered stairs, doors, streets, and sight lines.',
     caption: 'A contemporary interpretive study of bodily movement opening a meaningful spatial field.',
     historicalNote: 'Created for this exhibit as a conceptual aid. It is not a diagram by Merleau-Ponty or a clinical image from Phenomenology of Perception.', likenessStatus: 'not-applicable',
@@ -122,8 +124,8 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
   galleryAsset({
     id: 'existentialism-situated-freedom-interpretive', entityKind: 'branch', entityId: 'existentialism', role: 'context', mediaKind: 'drawing',
     title: 'Situated freedom at a threshold', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('existentialism-situated-freedom-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('existentialism-situated-freedom-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [512, 640], panel: [1024, 1280], alt: 'Archival-modernist collage of a person at a doorway facing several roads through a severe landscape.',
     caption: 'A contemporary interpretive study of choice among possibilities within a given situation.',
     historicalNote: 'Created for this exhibit as a conceptual aid. It is not a historical scene or a claim that existential freedom is limitless choice.', likenessStatus: 'not-applicable',
@@ -131,8 +133,8 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
   galleryAsset({
     id: 'sartre-bad-faith-look-interpretive', entityKind: 'philosopher', entityId: 'sartre', role: 'context', mediaKind: 'drawing',
     title: 'Role, performance, and the look', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('sartre-bad-faith-look-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('sartre-bad-faith-look-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice,
     scene: [512, 640], panel: [1024, 1280], alt: 'Archival-modernist café collage with a waiter, mirrored viewpoints, tables, and intersecting gazes.',
     caption: 'A contemporary interpretive study of social role, self-presentation, and being seen by another.',
     historicalNote: 'Created for this exhibit as a conceptual aid. It is not a portrait of Sartre, a photograph of his café example, or a judgment about service work.', likenessStatus: 'not-applicable',
@@ -240,11 +242,11 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
     id: 'levinas-ethical-interruption-interpretive', entityKind: 'philosopher', entityId: 'levinas', role: 'context', mediaKind: 'digital-image',
     title: 'Interrupted Passage: a contemporary face-to-face interpretation', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum repository',
     sourcePageUrl: 'https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/source-art/museum/levinas-face-to-face-contemporary-interpretation.png',
-    license: 'Repository-held interpretive image; original generation lineage incomplete', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum, Interrupted Passage. Generation prompt, model, version, date, and raw original output are unknown.', derivativeNotice,
+    license: 'Repository-held interpretive source-art input; raw generation-output status is unknown', rightsKind: 'rights-status',
+    attribution: 'Philosophy Atlas Museum, Interrupted Passage; raw generation-output status is unknown.', derivativeNotice,
     scene: [640, 480], panel: [1280, 960], alt: 'Contemporary interpretive scene of a passerby stopping before an exhausted stranger outside a clinic after rain.',
     caption: 'Interrupted Passage, a contemporary interpretation of ethical interruption; not historical evidence about Levinas.',
-    historicalNote: 'This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art file survives, but available evidence does not recover the generation prompt, model, version, date, raw original output, or raw-output hash.', likenessStatus: 'not-applicable', focalPoint: {x: .5, y: .5},
+    historicalNote: 'This is a contemporary interpretive image, not a historical reconstruction, documentary photograph, or portrait of Levinas. A durable repository source-art input survives, but its raw generation-output status, prompt, model, version, date, and raw-output hash are unknown.', likenessStatus: 'not-applicable', focalPoint: {x: .5, y: .5},
   }),
   galleryAsset({
     id: 'levinas-signature-1983', entityKind: 'philosopher', entityId: 'levinas', role: 'material-history', mediaKind: 'document',

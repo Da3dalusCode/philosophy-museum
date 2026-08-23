@@ -36,7 +36,9 @@ const licensed = (license: string, licenseUrl: string) => ({
 });
 
 const derivativeNotice = 'Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.';
-const originalNotice = 'Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.';
+const generatedDerivativeNotice = 'Resized and converted to WebP by Philosophy Atlas.';
+const generatedRightsStatus = 'Repository-pinned display derivative; raw generation-output status is unknown';
+const generatedAttribution = 'Philosophy Atlas Museum interpretive image; raw generation-output status is unknown.';
 const generatedAssetCommit = 'd51e4a00acd0f2848614b9c4917b502f37602bc5';
 const generatedSource = (id: string) =>
   `https://github.com/Da3dalusCode/philosophy-museum/blob/${generatedAssetCommit}/public/assets/museum/justice-democratic-reason/${id}-panel.webp`;
@@ -74,10 +76,10 @@ export const JUSTICE_DEMOCRATIC_REASON_GALLERY_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('political-authority-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [427, 640],
     panel: [853, 1280],
     alt: 'Archival-modernist circular diagram linking a diverse deliberating public, civic institutions, and paths of accountability and revision.',
@@ -118,10 +120,10 @@ export const JUSTICE_DEMOCRATIC_REASON_GALLERY_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('arendt-human-condition-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [427, 640],
     panel: [853, 1280],
     alt: 'Three connected collage panels show recurring bodily labor, a durable made world, and plural people speaking together in public.',
@@ -163,10 +165,10 @@ export const JUSTICE_DEMOCRATIC_REASON_GALLERY_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('rawls-original-position-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [427, 640],
     panel: [853, 1280],
     alt: 'Equal participants deliberate around a circular table beneath a translucent veil while possible social arrangements fan out above them.',
@@ -185,10 +187,10 @@ export const JUSTICE_DEMOCRATIC_REASON_GALLERY_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('nozick-entitlement-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [427, 640],
     panel: [853, 1280],
     alt: 'A collage flow of acquisition and transfer is ruptured by broken chains and historical dispossession, then redirected toward investigation and rectification.',
@@ -207,10 +209,10 @@ export const JUSTICE_DEMOCRATIC_REASON_GALLERY_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('nussbaum-capabilities-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [427, 640],
     panel: [853, 1280],
     alt: 'A person stands before ten illuminated portals opening toward health, thought, affiliation, play, nature, care, craft, and civic agency.',

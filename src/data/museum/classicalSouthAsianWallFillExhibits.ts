@@ -48,16 +48,16 @@ const remainingReviewEvidence: Record<string, {
     lock: 'fnv1a64:6473e7e113e85119',
   },
   'nyaya-spitzer-philosophy-fragments': {
-    plaqueTitle: 'SHT 810 Verified Fact Map',
-    invitation: 'A code-native map follows only verified facts about SHT 810 while declaring that it reproduces no manuscript image, fragment, folio, or join.',
-    objectInterpretation: 'This contemporary Museum diagram links SHT 810’s Kizil discovery context, fragmentary form, and Berlin holding. It is interpretation rather than manuscript evidence and makes no claim to show a leaf, a reconstructed folio, or any authenticated fragment pixels.',
+    plaqueTitle: 'German Expedition at Kizil, Cave 4',
+    invitation: 'A 1906–07 expedition photograph documents one Kizil cave as broad discovery context for SHT 810 while refusing to depict the manuscript, identify its precise findspot, or claim to record its discovery.',
+    objectInterpretation: 'Albert Grünwedel’s 1906–07 photograph shows members of a German expedition inside Cave 4 at Kizil. It supplies documented discovery context only: it does not show SHT 810, locate the manuscript’s precise findspot, or capture its discovery.',
     detail: [
-      'The Austrian Science Fund identifies the Spitzer manuscript as SHT 810, discovered at Kizil during the third Prussian Turfan expedition in 1906 and held by the Oriental Department of the Staatsbibliothek zu Berlin. The installed image is a deterministic Museum diagram of those reported relationships, not a photograph supplied by either institution.',
-      'The same research record describes about one thousand mostly small, difficult fragments and assigns the manuscript to the third century on palaeographic grounds. It identifies the unique surviving work as a noncanonical Abhidharma tract. The panel repeats only that bounded account; it does not infer a radiocarbon range, intact leaf, fragment order, folio number, or reconstruction.',
-      'The record reports that the tract includes a discussion of the Vaiśeṣika theory of qualities, or guṇa. That makes the witness relevant to Kaṇāda’s intellectual context without turning it into the Vaiśeṣika Sūtra, attributing its author to Kaṇāda’s school, or treating the diagram as primary manuscript evidence.',
+      'The Commons record identifies Albert Grünwedel’s public-domain photograph as German Expedition at Kizil, Cave 4, in 1906–1907 and links it to Staatliche Museen zu Berlin object 1856673. The image documents people inside one Kizil cave during expedition work. It does not show SHT 810, its fragments, a catalogued excavation locus, or the act in which the manuscript was found.',
+      'Separately, the Austrian Science Fund describes SHT 810 as about one thousand mostly small, difficult fragments, assigns the manuscript to the third century on palaeographic grounds, and identifies the surviving work as a noncanonical Abhidharma tract held by the Staatsbibliothek zu Berlin. The photograph supplies no manuscript pixels, fragment order, folio number, join, or reconstruction.',
+      'The FWF record reports that the tract includes a discussion of the Vaiśeṣika theory of qualities, or guṇa. That makes the witness relevant to Kaṇāda’s intellectual context without turning it into the Vaiśeṣika Sūtra, attributing its author to Kaṇāda’s school, or treating the expedition photograph as evidence for the text’s philosophical claims.',
     ],
-    resolution: 'Resolved: installed a code-native fact map based on the FWF institutional research record and labeled the image, plaque, caption, alt text, provenance, and interpretation as non-manuscript evidence.',
-    lock: 'fnv1a64:9d4f5f38bdc704c4',
+    resolution: 'Resolved: after a bounded institutional search found no authenticated reusable SHT 810 image, installed Albert Grünwedel’s uncolorized public-domain 1906–07 Kizil expedition photograph as documented discovery context only; remapped image, plaque, caption, alt text, provenance, rights, interpretation, derivative, and natural-ratio dependencies.',
+    lock: 'fnv1a64:1159252c29e1081c',
   },
   'nyaya-smoke-fire-inference': {
     plaqueTitle: 'Winter Haze over Northern India',
@@ -115,11 +115,13 @@ const remainingReviewEvidence: Record<string, {
 const wallFill = (input: WallFillInput): MuseumSupplementalExhibit => {
   const evidence = remainingReviewEvidence[input.id];
   if (!evidence) throw new Error(`Missing Gallery 04 evidence review for ${input.id}.`);
-  const contentReviewedOn = input.id === 'nyaya-spitzer-philosophy-fragments' || input.id === 'yoga-asavari-ascetic-princess'
-    ? '2026-08-22'
+  const contentReviewedOn = input.id === 'nyaya-spitzer-philosophy-fragments'
+    ? '2026-08-23'
+    : input.id === 'yoga-asavari-ascetic-princess'
+      ? '2026-08-22'
     : '2026-08-12';
   const desktopReviewedOn = contentReviewedOn;
-  const mobileReviewedOn = input.id === 'nyaya-spitzer-philosophy-fragments' ? '2026-08-22' : '2026-08-12';
+  const mobileReviewedOn = input.id === 'nyaya-spitzer-philosophy-fragments' ? '2026-08-23' : '2026-08-12';
   const stagedReviewedOn = contentReviewedOn;
   const imageId = `${input.id}-image`;
   const referenceId = `${input.id}-reference`;
@@ -177,7 +179,9 @@ const wallFill = (input: WallFillInput): MuseumSupplementalExhibit => {
   wallPlaque: {type: 'object-manuscript-site-or-archaeological-context', title: evidence.plaqueTitle, invitation: evidence.invitation, canonicalContexts: [{kind: 'philosopher', id: articleTitle === 'Patañjali' ? 'patanjali' : 'kanada'}]},
   review: {
     status: 'standard-compliant', reviewedOn: contentReviewedOn,
-    method: 'Gallery 04 supplemental review: two non-overlapping Terra/High evidence scopes reconciled by the Sol parent across installed-object identity, attribution, dating, institution, source record, rights, claim mapping, accessibility, provenance, routes, and aspect-safe presentation.',
+    method: input.id === 'nyaya-spitzer-philosophy-fragments'
+      ? 'Final SHT 810 image-and-provenance remediation: one bounded Terra/High institutional search checked three authoritative catalog routes; after no authenticated reusable manuscript image was verifiable, the Sol parent reconciled the prescribed public-domain Kizil photograph across identity, context limits, provenance, rights, accessibility, source mapping, derivatives, natural ratio, route parity, and desktop, mobile, and staged-3D presentation.'
+      : 'Gallery 04 supplemental review: two non-overlapping Terra/High evidence scopes reconciled by the Sol parent across installed-object identity, attribution, dating, institution, source record, rights, claim mapping, accessibility, provenance, routes, and aspect-safe presentation.',
     resolution: evidence.resolution, lock: evidence.lock,
     visualReview: {
       desktop: {reviewedOn: desktopReviewedOn, viewport: input.id === 'nyaya-spitzer-philosophy-fragments' || input.id === 'yoga-asavari-ascetic-princess' ? '1440×900' : '1280×720', evidence: `Direct route inspected with the installed object, three-paragraph interpretation, subject-specific sidebar, article CTA, and no horizontal overflow. Evidence: docs/visual-validation/gallery-04-supplementals/desktop/${input.id}.png`},
@@ -551,22 +555,22 @@ export const CLASSICAL_SOUTH_ASIAN_WALL_FILL_EXHIBITS = [
   }),
   wallFill({
     id: 'nyaya-spitzer-philosophy-fragments',
-    assetId: 'nyaya-spitzer-sht810-interpretive',
+    assetId: 'nyaya-spitzer-kizil-expedition-photograph',
     displayName: 'Kaṇāda’s Intellectual World: Reading SHT 810 Carefully',
     shortTitle: 'Kaṇāda’s Context: SHT 810',
-    workLabel: 'SHT 810 · VERIFIED FACTS AND EVIDENCE LIMITS',
-    dateLabel: 'Third-century manuscript · contemporary interpretive panel',
-    question: 'What may an institutional research record support when no verified reusable object image is installed?',
-    frontSubtitle: 'Kizil, fragmentary survival, Berlin custody, cross-tradition argument, and explicit limits',
-    lead: 'This code-native panel is not a manuscript photograph or reconstruction. It presents a small set of facts reported by the Austrian Science Fund about SHT 810: discovery at Kizil, about one thousand mostly small fragments, a third-century palaeographic date, Berlin custody, and a noncanonical Abhidharma tract that includes discussion of Vaiśeṣika qualities. Its purpose is to make both the intellectual connection and the evidentiary limit visible.',
-    keyIdeas: ['An interpretive diagram must identify itself as interpretation.', 'Fragmentary witnesses can preserve cross-tradition philosophical discussion.', 'Institutional facts do not authenticate unrelated manuscript pixels.'],
-    cautions: ['No manuscript fragment, folio, join, or photograph appears in this panel.', 'The reported Vaiśeṣika discussion does not make SHT 810 a Vaiśeṣika Sūtra witness.'],
+    workLabel: 'SHT 810 · DOCUMENTED DISCOVERY CONTEXT',
+    dateLabel: 'Third-century manuscript · 1906–07 expedition photograph used contextually',
+    question: 'What can a documented expedition photograph establish about a fragmentary manuscript it does not show?',
+    frontSubtitle: 'Kizil, fragmentary survival, Berlin custody, cross-tradition argument, and explicit limits on discovery-context evidence',
+    lead: 'Albert Grünwedel’s uncolorized 1906–07 photograph documents members of a German expedition inside Cave 4 at Kizil. It does not show SHT 810, establish the manuscript’s precise findspot, or capture its discovery. Independent institutional research—not the photograph—supports the manuscript’s fragmentary condition, palaeographic date, Berlin custody, and discussion of Vaiśeṣika qualities.',
+    keyIdeas: ['A discovery-context photograph must remain distinct from manuscript evidence.', 'Fragmentary witnesses can preserve cross-tradition philosophical discussion.', 'Institutional facts do not authenticate unrelated manuscript pixels.'],
+    cautions: ['The photograph neither shows SHT 810 nor establishes its precise findspot or moment of discovery.', 'The reported Vaiśeṣika discussion does not make SHT 810 a Vaiśeṣika Sūtra witness.'],
     sections: [
-      {heading: 'Fragmentary survival limits reconstruction', paragraph: 'The FWF record describes about one thousand mostly small fragments that are difficult to reassemble. That documented condition limits certainty and keeps the Museum from presenting an intact leaf, fixed sequence, or complete text.'},
-      {heading: 'A record can support bounded history', paragraph: 'The FWF record connects Kizil, the 1906 expedition, the fragmentary witness, and its current Berlin holding. The Museum diagram visualizes those documented relations without inventing manuscript geography or a complete transmission route.'},
-      {heading: 'Context without false ownership', paragraph: 'The reported discussion of Vaiśeṣika guṇa makes SHT 810 relevant to a room about realist classification. It does not authorize calling the unnamed author a follower of Kaṇāda, treating the work as the Vaiśeṣika Sūtra, or assigning any pictured fragment to a doctrine.'},
+      {heading: 'Documented context has a limit', paragraph: 'The photograph records one expedition setting at Kizil. It does not connect Cave 4 to SHT 810’s exact recovery, identify any pictured material as manuscript fragments, or turn the people shown into witnesses to a documented discovery moment.'},
+      {heading: 'A research record supports bounded manuscript history', paragraph: 'The FWF record describes about one thousand mostly small fragments that are difficult to reassemble, gives a third-century palaeographic date, and records the current Berlin holding. Those claims remain separate from what the installed photograph can show.'},
+      {heading: 'Context without false ownership', paragraph: 'The reported discussion of Vaiśeṣika guṇa makes SHT 810 relevant to a room about realist classification. It does not authorize calling the unnamed author a follower of Kaṇāda, treating the work as the Vaiśeṣika Sūtra, or assigning the photographed cave to a particular manuscript fragment.'},
     ],
-    imageSource: {label: 'Philosophy Atlas Museum — deterministic SHT 810 panel renderer', url: 'https://github.com/Da3dalusCode/philosophy-museum/blob/a3497772b8688680f7fea5f37f83a0280775997c/scripts/renderMuseumInterpretivePanels.py'},
+    imageSource: {label: 'Wikimedia Commons — German Expedition at Kizil, Cave 4, 1906–07', url: 'https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg'},
     reference: {label: 'Austrian Science Fund — Spitzer Manuscript (SHT 810) project and Berlin holding', url: 'https://www.fwf.ac.at/forschungsradar/10.55776/D3658', kind: 'collection-record'},
     articleRoute: {kind: 'philosopher', philosopherId: 'kanada'},
     entityKind: 'philosopher',

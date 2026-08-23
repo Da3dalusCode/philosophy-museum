@@ -57,8 +57,8 @@ for (const id of GENERATED_ASSET_IDS) {
     sourceReferenceKind: manifest.sourceKind,
     repositoryArtifactSha256,
     repositoryArtifactRole: sourceArtInput
-      ? 'Committed source-art input; whether it is a raw generation output is unknown.'
-      : 'Committed display derivative; it is not presented as the original generation output.',
+      ? 'Repository source-art input; raw generation-output status is unknown.'
+      : 'Repository-pinned display derivative; raw generation-output status is unknown.',
     knownAntecedents: id === 'anscombe-portrait-interpretive'
       ? [{
           url: 'https://commons.wikimedia.org/wiki/File:Elisabeth_Anscombe.jpg',
@@ -73,7 +73,7 @@ for (const id of GENERATED_ASSET_IDS) {
 const serialized = `${JSON.stringify({
   version: 1,
   scope: 'The exact 23 repository-held generated or generation-derived Museum assets known at this review.',
-  rule: 'Immutable repository references and verifiable derivative hashes are recorded. Missing generation prompts, models, versions, dates, raw outputs, and raw-output hashes remain unknown; a display derivative is never labeled as the original generation output.',
+  rule: 'Immutable repository references and verifiable derivative hashes are recorded. Missing generation prompts, models, versions, dates, raw generation-output status, and raw-output hashes remain unknown; repository-pinned display derivatives are never labeled as original generation outputs.',
   assets,
 }, null, 2)}\n`;
 

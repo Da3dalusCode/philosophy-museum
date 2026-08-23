@@ -7,7 +7,9 @@ type GalleryAssetInput = Omit<MuseumAssetRecord, 'variants'> & {
 
 const folder = 'classical-south-asian-worlds';
 const derivativeNotice = 'Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.';
-const originalNotice = 'Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.';
+const generatedDerivativeNotice = 'Resized and converted to WebP by Philosophy Atlas.';
+const generatedRightsStatus = 'Repository-pinned display derivative; raw generation-output status is unknown';
+const generatedAttribution = 'Philosophy Atlas Museum interpretive image; raw generation-output status is unknown.';
 const generatedSource = (id: string) =>
   `https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/${folder}/${id}-panel.webp`;
 
@@ -42,8 +44,8 @@ export const CLASSICAL_SOUTH_ASIAN_GALLERY_ASSETS = [
   asset({
     id: 'south-many-schools-interpretive', entityKind: 'branch', entityId: 'indian-philosophy', role: 'context', mediaKind: 'drawing',
     title: 'Many schools, shared questions, unfinished routes', creator: 'Philosophy Atlas Museum; generation details unavailable', objectDate: 'Generation date unknown', institution: 'Philosophy Atlas Museum',
-    sourcePageUrl: generatedSource('south-many-schools-interpretive'), license: 'Original Philosophy Atlas Museum interpretive illustration', rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.', derivativeNotice: originalNotice,
+    sourcePageUrl: generatedSource('south-many-schools-interpretive'), license: generatedRightsStatus, rightsKind: 'rights-status',
+    attribution: generatedAttribution, derivativeNotice: generatedDerivativeNotice,
     scene: [427, 640], panel: [853, 1280],
     alt: 'A dark museum collage of divergent pathways, manuscript leaves, debate circles, and one visibly unfinished route.',
     caption: 'An interpretive orientation image makes plurality—and the gallery’s omissions—visible.',
@@ -295,15 +297,15 @@ export const CLASSICAL_SOUTH_ASIAN_GALLERY_ASSETS = [
     likenessStatus: 'not-applicable',
   }),
   asset({
-    id: 'nyaya-spitzer-sht810-interpretive', entityKind: 'philosopher', entityId: 'kanada', role: 'context', mediaKind: 'digital-image',
-    title: 'SHT 810 verified fact map', creator: 'Philosophy Atlas Museum; deterministic code-native diagram', objectDate: 'Contemporary interpretation', institution: 'Philosophy Atlas Museum; facts from the Austrian Science Fund project record',
-    sourcePageUrl: 'https://www.fwf.ac.at/forschungsradar/10.55776/D3658', license: 'Original Philosophy Atlas code-native interpretive panel', rightsKind: 'rights-status',
-    derivativeNotice: 'Deterministically rendered from repository code, resized, and converted to WebP for the Museum scene and detail panel.',
-    attribution: 'Philosophy Atlas Museum, SHT 810 verified fact map. Original code-native interpretation.',
-    scene: [640, 360], panel: [1280, 720],
-    alt: 'Code-native fact map linking Kizil, the fragmentary SHT 810 witness, and its Berlin holding; a visible label states that no manuscript image is reproduced.',
-    caption: 'An interpretive fact map about SHT 810, explicitly not manuscript evidence and reproducing no fragment or folio.',
-    historicalNote: 'The Austrian Science Fund record identifies SHT 810 as about one thousand mostly small fragments of a third-century, noncanonical Abhidharma tract found at Kizil and held by the Staatsbibliothek zu Berlin; it also reports a discussion of Vaiśeṣika guṇa theory. This Museum diagram makes no claim about any folio, join, fragment image, or exact provenance chain for manuscript pixels.',
+    id: 'nyaya-spitzer-kizil-expedition-photograph', entityKind: 'philosopher', entityId: 'kanada', role: 'context', mediaKind: 'photograph',
+    title: 'German Expedition at Kizil, Cave 4', creator: 'Albert Grünwedel', objectDate: '1906–07', institution: 'Staatliche Museen zu Berlin, Museum für Asiatische Kunst, object 1856673',
+    sourcePageUrl: 'https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg', ...publicDomain,
+    derivativeNotice: 'The public-domain grayscale photograph remains uncolorized and uncropped; resized and converted to WebP by Philosophy Atlas.',
+    attribution: 'Albert Grünwedel, German Expedition at Kizil, Cave 4, 1906–07, Staatliche Museen zu Berlin, object 1856673. Public domain.',
+    scene: [640, 454], panel: [1280, 908],
+    alt: 'Black-and-white photograph of members of a German expedition seated and standing inside Cave 4 at Kizil.',
+    caption: 'A 1906–07 German-expedition photograph at Kizil provides documented discovery context for the Spitzer manuscript; it does not show SHT 810.',
+    historicalNote: 'This photograph documents an expedition at Kizil in 1906–07. It provides broad discovery context only; it neither depicts SHT 810 nor establishes the manuscript’s precise findspot or the moment of discovery.',
     likenessStatus: 'not-applicable',
   }),
   asset({

@@ -30,7 +30,9 @@ const publicDomain = {
 };
 
 const derivativeNotice = 'Original image retained uncropped; resized and converted to WebP by Philosophy Atlas.';
-const originalNotice = 'Original Philosophy Atlas Museum illustration retained uncropped, resized, and converted to WebP.';
+const generatedDerivativeNotice = 'Resized and converted to WebP by Philosophy Atlas.';
+const generatedRightsStatus = 'Repository-pinned display derivative; raw generation-output status is unknown';
+const generatedAttribution = 'Philosophy Atlas Museum interpretive image; raw generation-output status is unknown.';
 const generatedSource = (id: string) =>
   `https://github.com/Da3dalusCode/philosophy-museum/blob/4e8587112422ca01c2a3b70b02bcd4e356f529b0/public/assets/museum/core-questions-forum/${id}-panel.webp`;
 
@@ -46,10 +48,10 @@ export const CORE_QUESTIONS_FORUM_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('metaphysics-reality-layers-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [320, 480],
     panel: [853, 1280],
     alt: 'Archival-modernist collage layering an ordinary bowl and stone beneath networks, material strata, clouds, planets, and a luminous cosmos.',
@@ -68,10 +70,10 @@ export const CORE_QUESTIONS_FORUM_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('ontology-being-process-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [320, 480],
     panel: [853, 1280],
     alt: 'A single vessel changes from intact ceramic through cracked, metal, mineral, and dissolving states amid category and relation diagrams.',
@@ -90,10 +92,10 @@ export const CORE_QUESTIONS_FORUM_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('epistemology-evidence-lens-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [320, 480],
     panel: [853, 1280],
     alt: 'A faceted optical apparatus receives streams from sight, hearing, observation, and drawing, then refracts them toward a provisional illuminated form.',
@@ -112,10 +114,10 @@ export const CORE_QUESTIONS_FORUM_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('philosophy-mind-subjective-objective-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [320, 480],
     panel: [853, 1280],
     alt: 'A cutaway embodied viewpoint holds a luminous landscape of experience while anatomical networks connect it to an externally observed world.',
@@ -220,10 +222,10 @@ export const CORE_QUESTIONS_FORUM_ASSETS = [
     objectDate: 'Generation date unknown',
     institution: 'Philosophy Atlas Museum',
     sourcePageUrl: generatedSource('philosophy-religion-plural-inquiry-interpretive'),
-    license: 'Original Philosophy Atlas Museum interpretive illustration',
+    license: generatedRightsStatus,
     rightsKind: 'rights-status',
-    attribution: 'Philosophy Atlas Museum interpretive image; prompt, model, version, generation date, and raw original output unknown.',
-    derivativeNotice: originalNotice,
+    attribution: generatedAttribution,
+    derivativeNotice: generatedDerivativeNotice,
     scene: [320, 480],
     panel: [853, 1280],
     alt: 'A plural circular forum links contemplation, conversation, natural awe, reading, gathering, doubt, and several converging or diverging paths around an open luminous center.',

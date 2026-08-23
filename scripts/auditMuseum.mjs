@@ -2462,33 +2462,37 @@ check('isolated remediation preserves object parity, honest dates, and bounded e
   const spitzer = CLASSICAL_SOUTH_ASIAN_SUPPLEMENTAL_EXHIBITS.find(({id}) => id === 'nyaya-spitzer-philosophy-fragments');
   const spitzerLayout = CLASSICAL_SOUTH_ASIAN_SUPPLEMENTAL_EXHIBIT_LAYOUTS.find(({id}) => id === spitzer?.id);
   assert(spitzer && spitzerLayout, 'The SHT 810 replacement or its staged placement is absent.');
-  assert.equal(spitzer.assetId, 'nyaya-spitzer-sht810-interpretive');
+  assert.equal(spitzer.assetId, 'nyaya-spitzer-kizil-expedition-photograph');
   assert.equal(spitzer.panelAssetId, spitzer.assetId);
   assert.equal(spitzerLayout.assetId, spitzer.assetId);
   assert.equal(spitzerLayout.mediaMount.assetId, spitzer.assetId);
   assert.deepEqual(new Set(spitzer.sources.map(({url}) => url)), new Set([
-    'https://github.com/Da3dalusCode/philosophy-museum/blob/a3497772b8688680f7fea5f37f83a0280775997c/scripts/renderMuseumInterpretivePanels.py',
+    'https://commons.wikimedia.org/wiki/File:German_Expedition_at_Kizil,_Cave_4,_in_1906-1907.jpg',
     'https://www.fwf.ac.at/forschungsradar/10.55776/D3658',
   ]));
-  assert.match(JSON.stringify(spitzer), /interpretation rather than manuscript evidence|not a manuscript photograph|no manuscript fragment/i);
+  assert.match(JSON.stringify(spitzer), /documented discovery context|discovery-context photograph/i);
+  assert.match(JSON.stringify(spitzer), /does not show SHT 810|neither shows SHT 810/i);
+  assert.match(JSON.stringify(spitzer), /precise findspot|moment of discovery/i);
   assert.doesNotMatch(
     JSON.stringify(spitzer),
-    /nyaya-spitzer-philosophical-fragments|commons\.wikimedia\.org\/wiki\/File:2nd-century_CE_Sanskrit,_Kizil_China,_Spitzer_Manuscript_folio_383_fragment_recto_and_verso\.jpg/i,
+    /nyaya-spitzer-philosophical-fragments|nyaya-spitzer-sht810-interpretive|renderMuseumInterpretivePanels|2nd-century_CE_Sanskrit,_Kizil_China,_Spitzer_Manuscript_folio_383_fragment_recto_and_verso/i,
   );
   assert.equal(new Set(spitzer.sources.map(({url}) => url)).size, spitzer.sources.length, 'The SHT 810 interpretation must not register duplicate source URLs.');
-  assert.equal(spitzer.sources.find(({url}) => url.includes('renderMuseumInterpretivePanels.py'))?.kind, 'collection-record');
+  assert.equal(spitzer.sources.find(({url}) => url.includes('German_Expedition_at_Kizil'))?.kind, 'collection-record');
   assert.equal(spitzer.sources.find(({url}) => url === 'https://www.fwf.ac.at/forschungsradar/10.55776/D3658')?.kind, 'collection-record');
 
   const whiteHorse = CLASSICAL_CHINESE_SUPPLEMENTAL_EXHIBITS.find(({id}) => id === 'china-gongsun-long-white-horse');
   const whiteHorseLayout = CLASSICAL_CHINESE_SUPPLEMENTAL_EXHIBIT_LAYOUTS.find(({id}) => id === whiteHorse?.id);
   assert(whiteHorse && whiteHorseLayout, 'The Gongsun Long replacement or its staged placement is absent.');
-  assert.equal(whiteHorse.assetId, 'china-gongsun-long-horse-and-groom');
+  assert.equal(whiteHorse.assetId, 'china-gongsun-long-night-shining-white');
   assert.equal(whiteHorse.panelAssetId, whiteHorse.assetId);
   assert.equal(whiteHorseLayout.assetId, whiteHorse.assetId);
   assert.equal(whiteHorseLayout.mediaMount.assetId, whiteHorse.assetId);
-  assert.equal(whiteHorse.sources.find(({id}) => id === 'met-horse-groom')?.url, 'https://www.metmuseum.org/art/collection/search/72630');
-  assert.match(JSON.stringify(whiteHorse), /public-domain Yuan horse-and-groom|Public Domain under Open Access/i);
-  assert.doesNotMatch(JSON.stringify(whiteHorse), /National Palace Museum|licensing-ambiguous|yuan portrait chain/i);
+  assert.equal(whiteHorse.sources.find(({id}) => id === 'met-night-shining-white')?.url, 'https://www.metmuseum.org/art/collection/search/39901');
+  assert.match(JSON.stringify(whiteHorse), /later conceptual comparison/i);
+  assert.match(JSON.stringify(whiteHorse), /neither Gongsun Long’s likeness nor evidence|not Gongsun Long’s likeness.+dialogue witness/i);
+  assert.match(JSON.stringify(whiteHorse), /Public Domain under Open Access/i);
+  assert.doesNotMatch(JSON.stringify(whiteHorse), /Horse and groom|2005\.25|Yuan tomb|National Palace Museum|licensing-ambiguous|yuan portrait chain/i);
 
   const yoga = CLASSICAL_SOUTH_ASIAN_SUPPLEMENTAL_EXHIBITS.find(({id}) => id === 'yoga-asavari-ascetic-princess');
   const yogaLayout = CLASSICAL_SOUTH_ASIAN_SUPPLEMENTAL_EXHIBIT_LAYOUTS.find(({id}) => id === yoga?.id);
