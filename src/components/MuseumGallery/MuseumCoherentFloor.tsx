@@ -197,6 +197,11 @@ function makeLightMap(cell: MuseumSpatialCell, walls: readonly MuseumWallDefinit
       (source.size?.width ?? 0) / 2 + source.position.y * .7,
       (source.size?.depth ?? 0) / 2 + source.position.y * .7, .35);
   }
+  if (museumCollectionStudy() && cell.id.startsWith('forum-')) {
+    // Carry the corridor's field across both north and south thresholds.
+    // Each quadrant samples the same coordinates before wall shadows.
+    for (const side of [-1,1]) pool(0,side*14,6.2,5.5,.52);
+  }
   if (cell.id === 'med-being-change-plurality') {
     // The approved reference deliberately fades to this color at z=14.
     // Continue that exact edge, then feather into Room 2 over three metres.

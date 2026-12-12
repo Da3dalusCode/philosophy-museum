@@ -88,7 +88,7 @@ function lantern(width: number, length: number, ceiling: number) {
   const count = Math.max(1,Math.round(length/6));
   const step = length/count;
   const w = width*.48;
-  s.grid(8,1,0,(u,v) => [[(u-.5)*width,ceiling,(v-.5)*length],
+  s.grid(8,Math.max(1,count*2),0,(u,v) => [[(u-.5)*width,ceiling,(v-.5)*length],
     tint(0xe4d7be,.47+.55*Math.sin(Math.PI*u))]);
   for(let i=0;i<count;i++) {
     const z = (i+.5-count/2)*step;
@@ -118,6 +118,7 @@ export function passageFinish(node: MuseumRuntimeNodeDefinition, cell: MuseumSpa
   const turn = node.kind==='court';
   const seed = Math.round((z+node.worldTransform.z+70)/28);
   const halfWall=.18;
+  let forumEnd = 0;
   for (const side of [-1,1]) {
     const end = new AtriumSurface();
     if (arm || turn) {
@@ -137,6 +138,7 @@ export function passageFinish(node: MuseumRuntimeNodeDefinition, cell: MuseumSpa
         const roofHeight = cell.ceilingHeight;
         const rise = (next?.layout.spatialCells[0]?.ceilingHeight ?? roofHeight) - roofHeight;
         if (rise > 0) {
+          forumEnd = side;
           end.box(0,roofHeight+rise/2,0,width,rise,halfWall*2,walnut,TIMBER);
           end.box(0,roofHeight-.034,0,width,.068,halfWall*2+.028,brass,BRASS);
           elevation(end,x,z+side*depth/2,0);
@@ -174,5 +176,16 @@ export function passageFinish(node: MuseumRuntimeNodeDefinition, cell: MuseumSpa
     for (const dir of [-1,1]) lining(wall,dir*3,2);
     elevation(wall,p.x+n.x*halfWall,p.z,n.x*Math.PI/2);
   }
-  return mergeGeometries(parts);
+  const finish = mergeGeometries(parts);
+  // Soften the last two bays towards the lower exposure in the Forum.
+  if (forumEnd) {
+    const {position, color} = finish.attributes;
+    for (let i=0; i<position.count; i++) {
+      const distance = depth/2 - forumEnd*(position.getZ(i)-z);
+      const t = Math.min(1, Math.max(0, distance/10));
+      const gain = .68 + .32*t*t*(3-2*t);
+      color.setXYZ(i,color.getX(i)*gain,color.getY(i)*gain,color.getZ(i)*gain);
+    }
+  }
+  return finish;
 }

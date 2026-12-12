@@ -66,7 +66,8 @@ import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeome
 import {MuseumTemplateInterfaces} from './MuseumTemplateInterfaces';
 import {usePlaqueTexture} from './plaqueTextures';
 import {museumFloorContacts, type FloorContact} from './museumFloorFinish';
-import {MuseumCoherentFloor} from './MuseumCoherentFloor';
+import {MuseumForumSpill} from './MuseumForumSpill';
+import {MuseumCoherentCirculationFloor, MuseumCoherentFloor} from './MuseumCoherentFloor';
 import {MuseumPilotFloorMaterial} from './MuseumPilotSurfaceMaterial';
 import {isMuseumSurfacePilotEnabled, museumHallHasSurfacePilot} from '../../data/museum/museumSurfacePilot';
 import {MuseumWallResourcePilot} from './MuseumWallResourcePilot';
@@ -248,7 +249,9 @@ function CellShell({cell, reflectionBounds, floorContacts, hallId, renaissance, 
     spatialCellId: cell.id,
     museumStructuralId: `cell:${cell.id}`,
   }}>
-    {pilotWalls && museumHallHasCoherentPilot(hallId) ? <MuseumCoherentFloor cell={cell} reflectionBounds={reflectionBounds} contacts={floorContacts} walls={pilotWalls} lighting={pilotLighting} color={FLOOR} worldTransform={worldTransform}/> : <mesh position={[x, -.11, z]} receiveShadow>
+    {pilotWalls && museumHallHasCoherentPilot(hallId) ? <MuseumCoherentFloor cell={cell} reflectionBounds={reflectionBounds} contacts={floorContacts} walls={pilotWalls} lighting={pilotLighting} color={FLOOR} worldTransform={worldTransform}/>
+      : forum && museumCollectionStudy() ? <MuseumCoherentCirculationFloor cell={cell} color={FLOOR} worldTransform={worldTransform}/>
+      : <mesh position={[x, -.11, z]} receiveShadow>
       <boxGeometry args={[width, .22, depth]}/>
       {pilotWalls ? <MuseumPilotFloorMaterial cell={cell} walls={pilotWalls} color={FLOOR} lighting={pilotLighting}/> : <meshStandardMaterial
         color={cell.kind === 'passage'
@@ -1057,6 +1060,7 @@ export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchit
       diffusers={layout.lighting.ambientDiffusers}
       passages={layout.lighting.passageIlluminators ?? []}
     />}
+    {forum && collection && <MuseumForumSpill definition={definition}/>}
     {forum && <group userData={{forumCirculationCross: true}}>
       <mesh position={[0, .012, 0]}><boxGeometry args={[27.2, .014, .055]}/><meshStandardMaterial color={BRONZE} roughness={.5} metalness={.38}/></mesh>
       <mesh position={[0, .013, 0]}><boxGeometry args={[.055, .015, 27.2]}/><meshStandardMaterial color={BRONZE} roughness={.5} metalness={.38}/></mesh>
