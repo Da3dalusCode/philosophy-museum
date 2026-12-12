@@ -7,6 +7,7 @@ This index separates durable standards, current production authority, and histor
 - [`standards/README.md`](./standards/README.md) — mandatory product, editorial, conflict, and validation standards.
 - [`decisions/README.md`](./decisions/README.md) — accepted owner decisions and reopening conditions.
 - [`../README.md`](../README.md) — public product overview, local setup, routes, and release status.
+- [Walkable Museum release and handoff](./museum-rendering-checkpoint.md) — December 12, 2026 deployment, browser evidence, open performance and placement work, and the auditorium concept.
 - [`museum-masterplan/README.md`](./museum-masterplan/README.md) — entry point for the approved intellectual program and Continuous Enfilade building plan.
 - [`museum-masterplan/recommended-program.md`](./museum-masterplan/recommended-program.md) — current 10-wing, 26-gallery, 105-room curatorial program.
 - [`museum-masterplan/single-level-building-plan.md`](./museum-masterplan/single-level-building-plan.md) — implemented single-level physical plan, circulation, reserves, and release contract.
