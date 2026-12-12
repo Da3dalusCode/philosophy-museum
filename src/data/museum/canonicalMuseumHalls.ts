@@ -659,6 +659,13 @@ const guidedSegmentIsClear = (
   obstacleBounds: readonly MuseumBounds[],
 ): boolean => {
   const distance = Math.hypot(to.x - from.x, to.z - from.z);
+  // Reject distant obstacles once per segment, before the 5 cm samples.
+  // Keep the exact circle test for every obstacle touching this envelope.
+  const radius = VIEWPOINT_CLEARANCE_RADIUS;
+  const minX = Math.min(from.x, to.x) - radius, maxX = Math.max(from.x, to.x) + radius;
+  const minZ = Math.min(from.z, to.z) - radius, maxZ = Math.max(from.z, to.z) + radius;
+  const nearby = obstacleBounds.filter(o =>
+    o.minX <= maxX && o.maxX >= minX && o.minZ <= maxZ && o.maxZ >= minZ);
   const sampleCount = Math.max(1, Math.ceil(distance / .05));
   for (let index = 0; index <= sampleCount; index += 1) {
     const ratio = index / sampleCount;
@@ -667,11 +674,9 @@ const guidedSegmentIsClear = (
       z: from.z + (to.z - from.z) * ratio,
     };
     if (!viewpointFitsRoom(point, bounds)) return false;
-    if (obstacleBounds.some((obstacle) => circleIntersectsBounds(
-      point,
-      VIEWPOINT_CLEARANCE_RADIUS,
-      obstacle,
-    ))) return false;
+    for (const obstacle of nearby) {
+      if (circleIntersectsBounds(point, radius, obstacle)) return false;
+    }
   }
   return true;
 };
