@@ -1,3 +1,6 @@
+import {memo} from 'react';
+import {MuseumRetainedInstallation} from './MuseumContentRetention';
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import type {ThreeEvent} from '@react-three/fiber';
 import type {MuseumSupplementalExhibit} from '../../data/museum/platoSupplementalExhibits';
 import {
@@ -11,6 +14,7 @@ import type {
 } from '../../data/museum/museumWorldTypes';
 import {MuseumSceneMedia} from './MuseumSceneMedia';
 import {useSupplementalPlaqueTexture} from './supplementalPlaqueContract';
+import {hasMuseumCoherentSupplementalAssembly, MuseumCoherentSupplementalAssembly} from './MuseumCoherentSupplementalAssembly';
 
 type SupplementalCollectionProps = {
   collectionId: string;
@@ -29,10 +33,10 @@ function ExhibitLabel({
   const record = getExhibit(layout.id);
   const texture = useSupplementalPlaqueTexture(record, layout);
   return <group position={layout.label.position}>
-    <mesh position={[0, 0, -.045]}>
+    {!hasMuseumCoherentSupplementalAssembly(layout.id) && <mesh position={[0, 0, -.045]}>
       <boxGeometry args={[layout.label.width + .14, layout.label.height + .12, .1]}/>
       <meshStandardMaterial color={ink} roughness={.78} metalness={.04}/>
-    </mesh>
+    </mesh>}
     <mesh position={[0, 0, .012]}>
       <planeGeometry args={[layout.label.width, layout.label.height]}/>
       <meshBasicMaterial map={texture} toneMapped={false}/>
@@ -77,7 +81,7 @@ function ExhibitBacking({layout, ink}: {layout: MuseumSupplementalExhibitLayout;
   </group>;
 }
 
-function SupplementalInstallation({
+const SupplementalInstallation = memo(function SupplementalInstallation({
   layout,
   nearby,
   ink,
@@ -92,15 +96,17 @@ function SupplementalInstallation({
     museumStatus: 'supplemental-work-context-discovery',
     installationKind: layout.installationKind,
   }}>
-    <ExhibitBacking layout={layout} ink={ink}/>
+    {hasMuseumCoherentSupplementalAssembly(layout.id)
+      ? <MuseumCoherentSupplementalAssembly layout={layout} ink={ink}/>
+      : <ExhibitBacking layout={layout} ink={ink}/>}
     <MuseumSceneMedia mount={layout.mediaMount} nearby={nearby} accent={layout.accent}/>
     <ExhibitLabel layout={layout} ink={ink} getExhibit={getExhibit}/>
     <mesh position={[0, layout.footprint.height / 2, 0]} userData={{interactionForSupplemental: layout.id}}>
       <boxGeometry args={[layout.footprint.width, layout.footprint.height, layout.footprint.depth]}/>
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+      <MuseumInteractionMaterial/>
     </mesh>
   </group>;
-}
+});
 
 export function MuseumSupplementalExhibitCollection({
   collectionId,
@@ -116,7 +122,7 @@ export function MuseumSupplementalExhibitCollection({
         event.stopPropagation();
         if (event.delta <= 7) onSelect(layout.id);
       };
-      return <group
+      return <MuseumRetainedInstallation kind="supplemental" contentId={layout.assetId}
         key={layout.id}
         position={[layout.position.x, 0, layout.position.z]}
         rotation={[0, layout.rotationY, 0]}
@@ -128,7 +134,7 @@ export function MuseumSupplementalExhibitCollection({
           ink={ink}
           getExhibit={getExhibit}
         />
-      </group>;
+      </MuseumRetainedInstallation>;
     })}
   </group>;
 }

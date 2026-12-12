@@ -1,11 +1,12 @@
 import type {ThreeEvent} from '@react-three/fiber';
-import {useLayoutEffect, useMemo, useRef} from 'react';
+import {memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {
   BackSide,
   BoxGeometry,
   CircleGeometry,
   CylinderGeometry,
   Matrix4,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Path,
   PlaneGeometry,
@@ -33,8 +34,15 @@ import type {
   MuseumSpatialConnection,
   MuseumTrackDefinition,
   MuseumWallDefinition,
+  MuseumWorldTransform,
 } from '../../data/museum/museumWorldTypes';
 import {GALLERY_02_RECESS_PROFILE} from '../../data/museum/galleryLightingPrototypes';
+import {MUSEUM_AIMED_RECESS, museumAimedRecess} from '../../data/museum/museumFixtureHousing';
+import {museumG02TrackPlan} from '../../data/museum/museumG02TrackPlan';
+import {MuseumGallerySigns} from './MuseumGallerySigns';
+import {MuseumGalleryTrackStudy} from './MuseumGalleryTrackStudy';
+import {museumCollectionLongTracks, museumCollectionTrackPlan} from '../../data/museum/museumCollectionTrackPlan';
+import {gallery02LampStudy, museumCollectionStudy} from './gallery02LampStudy';
 import {
   MUSEUM_CANONICAL_CEILING_MATERIAL,
   MUSEUM_CANONICAL_WALL_EDGE_MATERIAL,
@@ -56,12 +64,30 @@ import {
 import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeometry';
 import {MuseumTemplateInterfaces} from './MuseumTemplateInterfaces';
 import {usePlaqueTexture} from './plaqueTextures';
+import {museumFloorContacts, type FloorContact} from './museumFloorFinish';
+import {MuseumCoherentFloor} from './MuseumCoherentFloor';
+import {MuseumPilotFloorMaterial} from './MuseumPilotSurfaceMaterial';
+import {isMuseumSurfacePilotEnabled, museumHallHasSurfacePilot} from '../../data/museum/museumSurfacePilot';
+import {MuseumWallResourcePilot} from './MuseumWallResourcePilot';
+import {museumCulledStructureExperimentEnabled, museumSharedStructureExperimentEnabled, museumWallExperimentApplies} from './museumRenderExperiment';
+import {isMuseumCoherentPilotEnabled, museumHallHasCoherentPilot} from '../../data/museum/museumCoherentPilot';
+import {applyMuseumCoherentCeilingUv, createMuseumCoherentCeilingResources} from './museumCoherentLighting';
+import {useMuseumLighting} from './museumLightingResource';
+
+import MuseumBakedWallPilot from './MuseumBakedWallPilot';
+const legacyWallPilot = (hallId: string) => (typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('museumProof') === '1'
+  && ['mediterranean-beginnings-classical', 'hellenistic-roman-ways', 'phenomenology-existence-embodiment'].includes(hallId));
 
 const FLOOR = '#4e4b45';
 const FLOOR_PASSAGE = '#5b554d';
 const BLACK_METAL = '#151617';
 const BRONZE = '#8b6b43';
 const LUMINOUS = '#fff3dc';
+// Emitting apertures stay bright independently of the room's exposure. Their
+// received illumination is computed separately from the same fixture poses.
+const COHERENT_FIXTURE_LENS_MATERIAL = new MeshBasicMaterial({color: '#fff4dc', toneMapped: false});
+const COHERENT_DIFFUSER_MATERIAL = new MeshBasicMaterial({color: '#fff7e8', toneMapped: false});
 const SIGN_REAR = '#d8d2c7';
 const TRACK_GEOMETRY = new BoxGeometry(1, 1, 1);
 const TRACK_HEAD_BODY_GEOMETRY = new BoxGeometry(.14, .3, .13);
@@ -101,6 +127,14 @@ const ROLLOUT_RECESSED_BAFFLE_GEOMETRY = new CylinderGeometry(
 );
 const ROLLOUT_RECESSED_GIMBAL_GEOMETRY = new TorusGeometry(.13, .021, 6, 16);
 const ROLLOUT_RECESSED_LENS_GEOMETRY = new CircleGeometry(.104, 16);
+// Scale a single sleeve per instance to enclose the off-axis gimbal and
+// ceiling aperture. Straight downlights share both existing draw batches.
+const aimedRecessGeometry = (segments: number, baffleSegments = segments) => ({
+  recessedTrim: new RingGeometry(MUSEUM_AIMED_RECESS.trimInnerRadius, MUSEUM_AIMED_RECESS.trimOuterRadius, segments),
+  recessedBaffle: new CylinderGeometry(1, 1, MUSEUM_AIMED_RECESS.baffleDepth, baffleSegments, 1, true),
+});
+const PROTOTYPE_AIMED_RECESS = aimedRecessGeometry(96, 64);
+const ROLLOUT_AIMED_RECESS = aimedRecessGeometry(24);
 const FIXTURE_DARK_MATERIAL = new MeshStandardMaterial({
   color: '#252729',
   metalness: .3,
@@ -123,6 +157,27 @@ const PROTOTYPE_RECESS_BAFFLE_MATERIAL = new MeshStandardMaterial({
   roughness: .58,
   side: BackSide,
 });
+// The downward-facing metal sees very little of the overhead key. Approximate
+// the reflected room fill and a warm glancing highlight without a reflection
+// texture, another light, or a second draw. The lens itself is independent.
+function fixtureFinish(color: string, interior = false) {
+  const material = new MeshStandardMaterial({
+    color, metalness: .42, roughness: .39, emissive: color, emissiveIntensity: .115,
+    ...(interior ? {side: BackSide} : {}),
+  });
+  material.customProgramCacheKey = () => 'museum-fixture-metal-v1';
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float grazing = 1.0 - saturate(abs(dot(normal, geometryViewDir)));
+      outgoingLight += vec3(.085, .068, .047) * grazing * grazing * grazing;
+      #include <opaque_fragment>
+    `);
+  };
+  return material;
+}
+const GRAPHITE_HARDWARE = fixtureFinish('#666a70');
+const BRONZE_HARDWARE = fixtureFinish('#a88863');
+const BRONZE_LINER = fixtureFinish('#967e65', true);
 const CEILING_TRIM_MATERIAL = new MeshStandardMaterial({
   ...MUSEUM_CANONICAL_CEILING_MATERIAL,
 });
@@ -156,12 +211,31 @@ const prototypeLightingEnabled = (): boolean => !(
   && new URLSearchParams(window.location.search).get('museumLightingPrototype') === '0'
 );
 
-function CellShell({cell, renaissance, forum, customAmbient, recessedCeiling}: {
+function CoherentCeilingBox({hallId, width, depth, x, z, ceilingHeight, material}: {
+  hallId: string; width: number; depth: number; x: number; z: number; ceilingHeight: number; material: MeshStandardMaterial;
+}) {
+  const geometry = useMemo(() => {
+    const result = new BoxGeometry(width, .18, depth);
+    applyMuseumCoherentCeilingUv(result, hallId, [x, ceilingHeight + .09, z]);
+    return result;
+  }, [hallId, width, depth, x, z, ceilingHeight]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh position={[x, ceilingHeight + .09, z]} geometry={geometry} material={material}/>;
+}
+
+function CellShell({cell, reflectionBounds, floorContacts, hallId, renaissance, forum, customAmbient, recessedCeiling, pilotWalls, pilotLighting, coherentCeilingMaterial, worldTransform}: {
   cell: MuseumSpatialCell;
+  hallId: string;
   renaissance: boolean;
   forum: boolean;
   customAmbient: boolean;
   recessedCeiling: boolean;
+  pilotWalls?: readonly MuseumWallDefinition[];
+  floorContacts?: readonly FloorContact[];
+  reflectionBounds?: MuseumSpatialCell['bounds'];
+  pilotLighting?: MuseumLightingDefinition;
+  coherentCeilingMaterial?: MeshStandardMaterial;
+  worldTransform: MuseumWorldTransform;
 }) {
   const bounds = cell.renderBounds ?? cell.bounds;
   const width = bounds.maxX - bounds.minX;
@@ -173,9 +247,9 @@ function CellShell({cell, renaissance, forum, customAmbient, recessedCeiling}: {
     spatialCellId: cell.id,
     museumStructuralId: `cell:${cell.id}`,
   }}>
-    <mesh position={[x, -.11, z]} receiveShadow>
+    {pilotWalls && museumHallHasCoherentPilot(hallId) ? <MuseumCoherentFloor cell={cell} reflectionBounds={reflectionBounds} contacts={floorContacts} walls={pilotWalls} lighting={pilotLighting} color={FLOOR} worldTransform={worldTransform}/> : <mesh position={[x, -.11, z]} receiveShadow>
       <boxGeometry args={[width, .22, depth]}/>
-      <meshStandardMaterial
+      {pilotWalls ? <MuseumPilotFloorMaterial cell={cell} walls={pilotWalls} color={FLOOR} lighting={pilotLighting}/> : <meshStandardMaterial
         color={cell.kind === 'passage'
           ? FLOOR_PASSAGE
           : forum
@@ -185,11 +259,13 @@ function CellShell({cell, renaissance, forum, customAmbient, recessedCeiling}: {
               : FLOOR}
         roughness={.82}
         metalness={.012}
-      />
-    </mesh>
-    {!recessedCeiling && <mesh position={[x, cell.ceilingHeight + .09, z]} material={CEILING_TRIM_MATERIAL}>
-      <boxGeometry args={[width, .18, depth]}/>
+      />}
     </mesh>}
+    {!recessedCeiling && (coherentCeilingMaterial
+      ? <CoherentCeilingBox hallId={hallId} width={width} depth={depth} x={x} z={z} ceilingHeight={cell.ceilingHeight} material={coherentCeilingMaterial}/>
+      : <mesh position={[x, cell.ceilingHeight + .09, z]} material={CEILING_TRIM_MATERIAL}>
+        <boxGeometry args={[width, .18, depth]}/>
+      </mesh>)}
     {!customAmbient && <CeilingLightStrips cell={renderCell}/>}
   </group>;
 }
@@ -213,7 +289,7 @@ function CeilingLightStrips({cell}: {cell: MuseumSpatialCell}) {
   </mesh>)}</group>;
 }
 
-function GalleryWall({wall, wallMaterial}: {wall: MuseumWallDefinition; wallMaterial: MuseumWallMaterialSpec}) {
+function GalleryWall({wall, wallMaterial, stabilizeTrim = false}: {wall: MuseumWallDefinition; wallMaterial: MuseumWallMaterialSpec; stabilizeTrim?: boolean}) {
   const bottom = wall.bottom ?? 0;
   const {center, size, longAxis} = resolveMuseumWallRenderGeometry(wall);
   const edgeSize = longAxis === 'width'
@@ -221,7 +297,9 @@ function GalleryWall({wall, wallMaterial}: {wall: MuseumWallDefinition; wallMate
     : {width: size.width + .025, depth: size.depth};
   return <group position={[center.x, bottom + wall.height / 2, center.z]} rotation={[0, wall.rotation, 0]} userData={{wallColliderId: wall.id, openingId: wall.openingId}}>
     <mesh receiveShadow><boxGeometry args={[size.width, wall.height, size.depth]}/><meshStandardMaterial {...wallMaterial}/></mesh>
-    {bottom === 0 && <mesh position={[0, -wall.height / 2 + .075, 0]}><boxGeometry args={[edgeSize.width, .15, edgeSize.depth]}/><meshStandardMaterial {...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL}/></mesh>}
+    {/* Trim end caps share the wall's end plane. Bias their depth, not the
+        geometry, so the doorway dimensions and collisions remain exact. */}
+    {bottom === 0 && <mesh position={[0, -wall.height / 2 + .075, 0]}><boxGeometry args={[edgeSize.width, .15, edgeSize.depth]}/><meshStandardMaterial {...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL} polygonOffset={stabilizeTrim} polygonOffsetFactor={-1} polygonOffsetUnits={-1}/></mesh>}
   </group>;
 }
 
@@ -265,8 +343,15 @@ function InstanceBatch({
     if (!mesh) return;
     matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
     mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
   }, [matrices]);
+  useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    // Keep shared fixture geometry/materials; release this batch's own GPU
+    // instance attributes, which dispose={null} otherwise leaves behind.
+    return () => mesh?.dispose();
+  }, [geometry, material, matrices.length]);
   if (!matrices.length) return null;
   return <instancedMesh
     ref={meshRef}
@@ -276,57 +361,78 @@ function InstanceBatch({
   />;
 }
 
-function Gallery02RecessedCeiling({cells, lighting}: {
+function Gallery02RecessedCeiling({cells, lighting, hallId, coherentMaterial}: {
   cells: readonly MuseumSpatialCell[];
   lighting: MuseumLightingDefinition;
+  hallId: string;
+  coherentMaterial?: MeshStandardMaterial;
 }) {
-  const cutouts = useMemo(() => [
+  const coherent = museumHallHasCoherentPilot(hallId);
+  const ceilingHeight = cells[0]?.ceilingHeight ?? 6.2;
+  const study = gallery02LampStudy(hallId);
+  const wells = study === 'daylight' ? lighting.ambientDiffusers : undefined;
+  const bounds = useMemo(() => cells.reduce((extent, cell) => ({
+    minX: Math.min(extent.minX, (cell.renderBounds ?? cell.bounds).minX),
+    maxX: Math.max(extent.maxX, (cell.renderBounds ?? cell.bounds).maxX),
+    minZ: Math.min(extent.minZ, (cell.renderBounds ?? cell.bounds).minZ),
+    maxZ: Math.max(extent.maxZ, (cell.renderBounds ?? cell.bounds).maxZ),
+  }), {minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity}), [cells]);
+  const cutouts = useMemo(() => study ? [] : [
     ...(lighting.fixtures ?? []).filter(({prototypeRole, lightingRole}) => (
       prototypeRole === 'gallery-02-recessed-gimbal' || lightingRole === 'recessed-gimbal'
     ))
-      .map(({mountPosition}) => mountPosition),
-    ...(lighting.circulationDownlights ?? []).map(({position}) => position),
+      .map(fixture => coherent
+        ? {...museumAimedRecess(fixture), radius: MUSEUM_AIMED_RECESS.cutoutRadius}
+        : {...fixture.mountPosition, radius: GALLERY_02_RECESS_PROFILE.cutoutRadius}),
+    ...(lighting.circulationDownlights ?? []).map(({position}) => ({...position, radius: GALLERY_02_RECESS_PROFILE.cutoutRadius})),
     ...(lighting.passageIlluminators ?? [])
       .filter(({kind}) => kind === 'recess')
-      .map(({position}) => position),
-  ], [lighting]);
+      .map(({position}) => ({...position, radius: GALLERY_02_RECESS_PROFILE.cutoutRadius})),
+  ], [lighting, coherent, study]);
   const geometry = useMemo(() => {
-    const minX = Math.min(...cells.map((cell) => (cell.renderBounds ?? cell.bounds).minX));
-    const maxX = Math.max(...cells.map((cell) => (cell.renderBounds ?? cell.bounds).maxX));
-    const minZ = Math.min(...cells.map((cell) => (cell.renderBounds ?? cell.bounds).minZ));
-    const maxZ = Math.max(...cells.map((cell) => (cell.renderBounds ?? cell.bounds).maxZ));
+    const {minX, maxX, minZ, maxZ} = bounds;
     const shape = new Shape();
     shape.moveTo(minX, minZ);
     shape.lineTo(maxX, minZ);
     shape.lineTo(maxX, maxZ);
     shape.lineTo(minX, maxZ);
     shape.closePath();
+    for (const {center: {x, z}} of wells ?? []) {
+      const hole = new Path();
+      hole.moveTo(x - 1.54, z - 1.54);
+      hole.lineTo(x - 1.54, z + 1.54);
+      hole.lineTo(x + 1.54, z + 1.54);
+      hole.lineTo(x + 1.54, z - 1.54);
+      hole.closePath();
+      shape.holes.push(hole);
+    }
     for (const cutout of cutouts) {
       const hole = new Path();
-      hole.absarc(cutout.x, cutout.z, GALLERY_02_RECESS_PROFILE.cutoutRadius, 0, Math.PI * 2, true);
+      hole.absarc(cutout.x, cutout.z, cutout.radius, 0, Math.PI * 2, true);
       shape.holes.push(hole);
     }
     const ceilingGeometry = new ShapeGeometry(shape, 16);
     ceilingGeometry.rotateX(Math.PI / 2);
     return ceilingGeometry;
-  }, [cells, cutouts]);
-  const ceilingHeight = cells[0]?.ceilingHeight ?? 6.2;
-  const bounds = cells.reduce((extent, cell) => ({
-    minX: Math.min(extent.minX, (cell.renderBounds ?? cell.bounds).minX),
-    maxX: Math.max(extent.maxX, (cell.renderBounds ?? cell.bounds).maxX),
-    minZ: Math.min(extent.minZ, (cell.renderBounds ?? cell.bounds).minZ),
-    maxZ: Math.max(extent.maxZ, (cell.renderBounds ?? cell.bounds).maxZ),
-  }), {minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity});
+  }, [bounds, cutouts, wells]);
+  // The plate is permanent. Add its fixed lightmap coordinates when the
+  // pack first arrives, without re-triangulating holes on each residency change.
+  useLayoutEffect(() => {
+    if (coherentMaterial && !geometry.hasAttribute('uv1')) {
+      applyMuseumCoherentCeilingUv(geometry, hallId, [0, ceilingHeight, 0]);
+    }
+  }, [geometry, hallId, ceilingHeight, coherentMaterial]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   const width = bounds.maxX - bounds.minX;
   const depth = bounds.maxZ - bounds.minZ;
   const x = (bounds.minX + bounds.maxX) / 2;
   const z = (bounds.minZ + bounds.maxZ) / 2;
-  const backingGap = GALLERY_02_RECESS_PROFILE.baffleDepth + .02;
-  return <group userData={{museumStructuralId: 'gallery-02-perforated-recess-ceiling', ceilingCutoutCount: cutouts.length}}>
-    <mesh geometry={geometry} material={CEILING_TRIM_MATERIAL} position={[0, ceilingHeight, 0]}/>
-    <mesh position={[x, ceilingHeight + backingGap + .09, z]} material={CEILING_TRIM_MATERIAL}>
+  const backingGap = wells ? .32 : GALLERY_02_RECESS_PROFILE.baffleDepth + .02;
+  return <group userData={{museumStructuralId: 'gallery-02-perforated-recess-ceiling', ceilingCutoutCount: wells?.length ?? cutouts.length}}>
+    <mesh geometry={geometry} material={coherentMaterial ?? CEILING_TRIM_MATERIAL} position={[0, ceilingHeight, 0]}/>
+    {(cutouts.length > 0 || wells) && <mesh position={[x, ceilingHeight + backingGap + .09, z]} material={coherent ? PROTOTYPE_BLACK_MATERIAL : CEILING_TRIM_MATERIAL}>
       <boxGeometry args={[width, .18, depth]}/>
-    </mesh>
+    </mesh>}
   </group>;
 }
 
@@ -375,10 +481,12 @@ function MuseumDetailedAmbientDiffusers({hallId, diffusers, passages}: {
     )),
   }), [ceilingElements]);
   const userData = {museumLightingHallId: hallId, museumDetailedAmbient: true};
+  const coherent = museumHallHasCoherentPilot(hallId);
+  if (gallery02LampStudy(hallId)) return null;
   return <group userData={{museumDetailedAmbientFor: hallId}}>
     <InstanceBatch geometry={TRACK_GEOMETRY} material={CEILING_TRIM_MATERIAL} matrices={batches.trims} userData={{...userData, museumStructuralId: `lighting-detailed-diffuser-trims:${hallId}`}}/>
-    <InstanceBatch geometry={TRACK_GEOMETRY} material={PROTOTYPE_BLACK_MATERIAL} matrices={batches.apertures} userData={{...userData, museumStructuralId: `lighting-detailed-diffuser-apertures:${hallId}`}}/>
-    <InstanceBatch geometry={TRACK_GEOMETRY} material={PROTOTYPE_DIFFUSER_MATERIAL} matrices={batches.lenses} userData={{...userData, museumStructuralId: `lighting-detailed-diffuser-lenses:${hallId}`}}/>
+    <InstanceBatch geometry={TRACK_GEOMETRY} material={coherent ? GRAPHITE_HARDWARE : PROTOTYPE_BLACK_MATERIAL} matrices={batches.apertures} userData={{...userData, museumStructuralId: `lighting-detailed-diffuser-apertures:${hallId}`}}/>
+    <InstanceBatch geometry={TRACK_GEOMETRY} material={coherent ? COHERENT_DIFFUSER_MATERIAL : PROTOTYPE_DIFFUSER_MATERIAL} matrices={batches.lenses} userData={{...userData, museumStructuralId: `lighting-detailed-diffuser-lenses:${hallId}`}}/>
   </group>;
 }
 
@@ -400,7 +508,7 @@ const horizontalRoundMatrix = ({x, y, z}: {x: number; y: number; z: number}) => 
   .makeTranslation(x, y, z)
   .multiply(new Matrix4().makeRotationX(Math.PI / 2));
 
-const recessedOpticRootMatrix = (definition: MuseumLightingFixtureDefinition): Matrix4 => {
+const recessedOpticRootMatrix = (definition: MuseumLightingFixtureDefinition, coherent: boolean): Matrix4 => {
   const direction = new Vector3(
     definition.target.x - definition.mountPosition.x,
     definition.target.y - definition.mountPosition.y,
@@ -410,7 +518,7 @@ const recessedOpticRootMatrix = (definition: MuseumLightingFixtureDefinition): M
   return new Matrix4().compose(
     new Vector3(
       definition.mountPosition.x,
-      ceilingPlaneY + GALLERY_02_RECESS_PROFILE.opticCenterInset,
+      ceilingPlaneY + (coherent ? MUSEUM_AIMED_RECESS : GALLERY_02_RECESS_PROFILE).opticCenterInset,
       definition.mountPosition.z,
     ),
     new Quaternion().setFromUnitVectors(new Vector3(0, -1, 0), direction),
@@ -429,17 +537,25 @@ const detailedFixtureRole = (
 
 const pushCirculationRecess = (
   downlight: MuseumCirculationDownlightDefinition,
+  coherent: boolean,
   trims: Matrix4[],
   baffles: Matrix4[],
   lenses: Matrix4[],
 ) => {
   const {position} = downlight;
-  trims.push(horizontalRoundMatrix({...position, y: position.y - GALLERY_02_RECESS_PROFILE.trimInset}));
-  baffles.push(new Matrix4().makeTranslation(
+  const trim = horizontalRoundMatrix({...position, y: position.y - GALLERY_02_RECESS_PROFILE.trimInset});
+  const baffle = new Matrix4().makeTranslation(
     position.x,
     position.y + GALLERY_02_RECESS_PROFILE.baffleDepth / 2,
     position.z,
-  ));
+  );
+  if (coherent) {
+    const scale = .145 / MUSEUM_AIMED_RECESS.trimInnerRadius;
+    trim.scale(new Vector3(scale, scale, 1));
+    baffle.scale(new Vector3(.155, 1, .155));
+  }
+  trims.push(trim);
+  baffles.push(baffle);
   lenses.push(horizontalRoundMatrix({
     ...position,
     y: position.y + GALLERY_02_RECESS_PROFILE.opticCenterInset,
@@ -507,19 +623,19 @@ function MuseumLightingInstallationDefault({hallId, lighting}: {
     />
     <InstanceBatch
       geometry={TRACK_HEAD_LENS_GEOMETRY}
-      material={FIXTURE_LENS_MATERIAL}
+      material={museumHallHasCoherentPilot(hallId) ? COHERENT_FIXTURE_LENS_MATERIAL : FIXTURE_LENS_MATERIAL}
       matrices={batches.trackHeadLenses}
       userData={{...sharedUserData, museumStructuralId: `lighting-track-lenses:${hallId}`}}
     />
     <InstanceBatch
       geometry={RECESSED_LENS_GEOMETRY}
-      material={FIXTURE_LENS_MATERIAL}
+      material={museumHallHasCoherentPilot(hallId) ? COHERENT_FIXTURE_LENS_MATERIAL : FIXTURE_LENS_MATERIAL}
       matrices={batches.recessedLenses}
       userData={{...sharedUserData, museumStructuralId: `lighting-recessed-lenses:${hallId}`}}
     />
     <InstanceBatch
       geometry={WALL_WASHER_APERTURE_GEOMETRY}
-      material={FIXTURE_LENS_MATERIAL}
+      material={museumHallHasCoherentPilot(hallId) ? COHERENT_FIXTURE_LENS_MATERIAL : FIXTURE_LENS_MATERIAL}
       matrices={batches.wallWashers}
       userData={{...sharedUserData, museumStructuralId: `lighting-wall-washers:${hallId}`}}
     />
@@ -531,25 +647,33 @@ function MuseumDetailedLightingInstallation({hallId, lighting}: {
   lighting: MuseumLightingDefinition;
 }) {
   const productionRollout = Boolean(lighting.lightingStandard);
+  const coherent = museumHallHasCoherentPilot(hallId);
+  const study = gallery02LampStudy(hallId);
   const batches = useMemo(() => {
-    const fixtures = lighting.fixtures ?? [];
+    // The study combines the visible hardware with its ceiling cutouts.
+    // Only the focused comparison removes the old central area source.
+    const fixtures = study ? [] : lighting.fixtures ?? [];
     const tracks = trackMatrices(lighting.tracks);
     const trackBodies: Matrix4[] = [];
     const trackSnoots: Matrix4[] = [];
     const trackYokes: Matrix4[] = [];
-    const trackStandardLenses: Matrix4[] = [];
+    const trackLenses: Matrix4[] = [];
     const trackAnchorLenses: Matrix4[] = [];
     const recessedTrims: Matrix4[] = [];
     const recessedBaffles: Matrix4[] = [];
     const recessedGimbals: Matrix4[] = [];
-    const recessedStandardLenses: Matrix4[] = [];
+    const recessedLenses: Matrix4[] = [];
     const recessedAnchorLenses: Matrix4[] = [];
     const circulationLenses: Matrix4[] = [];
     const surfaceCirculationLenses: Matrix4[] = [];
+    // Only the stock finish uses different lens materials by role. With
+    // equal emissions, keep the aimed lenses in fixture order, then append
+    // the straight downlights that share the same recessed disc geometry.
+    const downlightLenses = coherent ? recessedLenses : circulationLenses;
 
     for (const fixture of fixtures) {
       const root = fixtureRootMatrix(fixture);
-      const anchor = (fixture.contrastScale ?? 1) > 1;
+      const separateAnchor = !coherent && (fixture.contrastScale ?? 1) > 1;
       const role = detailedFixtureRole(fixture);
       if (role === 'track-head') {
         trackBodies.push(root.clone().multiply(new Matrix4().makeTranslation(0, -.15, 0)));
@@ -557,45 +681,51 @@ function MuseumDetailedLightingInstallation({hallId, lighting}: {
         trackYokes.push(root.clone()
           .multiply(new Matrix4().makeTranslation(0, -.14, 0))
           .multiply(new Matrix4().makeRotationX(Math.PI / 2)));
-        (anchor ? trackAnchorLenses : trackStandardLenses).push(root.clone()
-          .multiply(new Matrix4().makeTranslation(0, -.255, 0))
+        (separateAnchor ? trackAnchorLenses : trackLenses).push(root.clone()
+          // The closed body ends at -.29; the snoot lip ends at -.38.
+          // Keep the emitting face between them, not behind the opaque body cap.
+          .multiply(new Matrix4().makeTranslation(0, coherent ? -.345 : -.255, 0))
           .multiply(new Matrix4().makeRotationX(Math.PI / 2)));
       } else if (role === 'recessed-gimbal') {
         const ceilingPlaneY = fixture.mountPosition.y + GALLERY_02_RECESS_PROFILE.mountInset;
-        const opticRoot = recessedOpticRootMatrix(fixture);
+        const opticRoot = recessedOpticRootMatrix(fixture, coherent);
+        const opening = coherent ? museumAimedRecess(fixture) : undefined;
         recessedTrims.push(horizontalRoundMatrix({
-          x: fixture.mountPosition.x,
+          x: opening?.x ?? fixture.mountPosition.x,
           y: ceilingPlaneY - GALLERY_02_RECESS_PROFILE.trimInset,
-          z: fixture.mountPosition.z,
+          z: opening?.z ?? fixture.mountPosition.z,
         }));
-        recessedBaffles.push(new Matrix4().makeTranslation(
-          fixture.mountPosition.x,
+        const sleeve = new Matrix4().makeTranslation(
+          opening?.sleeveX ?? fixture.mountPosition.x,
           ceilingPlaneY + GALLERY_02_RECESS_PROFILE.baffleDepth / 2,
-          fixture.mountPosition.z,
-        ));
+          opening?.sleeveZ ?? fixture.mountPosition.z,
+        );
+        if (opening) sleeve.scale(new Vector3(opening.sleeveRadius, 1, opening.sleeveRadius));
+        recessedBaffles.push(sleeve);
         recessedGimbals.push(opticRoot.clone().multiply(new Matrix4().makeRotationX(Math.PI / 2)));
-        (anchor ? recessedAnchorLenses : recessedStandardLenses).push(opticRoot.clone()
+        (separateAnchor ? recessedAnchorLenses : recessedLenses).push(opticRoot.clone()
           .multiply(new Matrix4().makeTranslation(0, .012, 0))
           .multiply(new Matrix4().makeRotationX(Math.PI / 2)));
       }
     }
-    for (const downlight of lighting.circulationDownlights ?? []) {
+    for (const downlight of study ? [] : lighting.circulationDownlights ?? []) {
       if (lighting.lightingStandard?.system === 'track') {
         surfaceCirculationLenses.push(horizontalRoundMatrix({
           ...downlight.position,
           y: downlight.position.y - .022,
         }));
       } else {
-        pushCirculationRecess(downlight, recessedTrims, recessedBaffles, circulationLenses);
+        pushCirculationRecess(downlight, coherent, recessedTrims, recessedBaffles, downlightLenses);
       }
     }
     for (const passage of lighting.passageIlluminators ?? []) {
       if (passage.kind !== 'recess') continue;
       pushCirculationRecess(
         {id: passage.id, position: passage.position, colorTemperatureK: passage.colorTemperatureK},
+        coherent,
         recessedTrims,
         recessedBaffles,
-        circulationLenses,
+        downlightLenses,
       );
     }
     return {
@@ -604,17 +734,17 @@ function MuseumDetailedLightingInstallation({hallId, lighting}: {
       trackBodies,
       trackSnoots,
       trackYokes,
-      trackStandardLenses,
+      trackLenses,
       trackAnchorLenses,
       recessedTrims,
       recessedBaffles,
       recessedGimbals,
-      recessedStandardLenses,
+      recessedLenses,
       recessedAnchorLenses,
       circulationLenses,
       surfaceCirculationLenses,
     };
-  }, [lighting]);
+  }, [lighting, coherent, study]);
   const fixtureMetadata = batches.fixtures.map((fixture) => ({
     id: fixture.id,
     prototypeRole: fixture.prototypeRole,
@@ -635,6 +765,7 @@ function MuseumDetailedLightingInstallation({hallId, lighting}: {
     recessedBaffle: ROLLOUT_RECESSED_BAFFLE_GEOMETRY,
     recessedGimbal: ROLLOUT_RECESSED_GIMBAL_GEOMETRY,
     recessedLens: ROLLOUT_RECESSED_LENS_GEOMETRY,
+    ...(coherent ? ROLLOUT_AIMED_RECESS : {}),
   } : {
     trackBody: PROTOTYPE_TRACK_HEAD_BODY_GEOMETRY,
     trackSnoot: PROTOTYPE_TRACK_HEAD_SNOOT_GEOMETRY,
@@ -644,22 +775,26 @@ function MuseumDetailedLightingInstallation({hallId, lighting}: {
     recessedBaffle: PROTOTYPE_RECESSED_BAFFLE_GEOMETRY,
     recessedGimbal: PROTOTYPE_RECESSED_GIMBAL_GEOMETRY,
     recessedLens: PROTOTYPE_RECESSED_LENS_GEOMETRY,
+    ...(coherent ? PROTOTYPE_AIMED_RECESS : {}),
   };
+  const housing = coherent ? GRAPHITE_HARDWARE : FIXTURE_DARK_MATERIAL;
+  const lens = coherent ? COHERENT_FIXTURE_LENS_MATERIAL : PROTOTYPE_3000K_STANDARD_MATERIAL;
+  const lensRole = coherent ? 'all' : 'standard';
   return <group userData={{museumDetailedLightingFor: hallId}}>
-    <InstanceBatch geometry={TRACK_GEOMETRY} material={FIXTURE_DARK_MATERIAL} matrices={batches.tracks} userData={{...userData, museumStructuralId: `lighting-detailed-tracks:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.trackBody} material={FIXTURE_DARK_MATERIAL} matrices={batches.trackBodies} userData={{...userData, museumStructuralId: `lighting-detailed-track-bodies:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.trackSnoot} material={PROTOTYPE_BLACK_MATERIAL} matrices={batches.trackSnoots} userData={{...userData, museumStructuralId: `lighting-detailed-track-snoots:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.trackYoke} material={FIXTURE_DARK_MATERIAL} matrices={batches.trackYokes} userData={{...userData, museumStructuralId: `lighting-detailed-track-yokes:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.trackLens} material={PROTOTYPE_3000K_STANDARD_MATERIAL} matrices={batches.trackStandardLenses} userData={{...userData, museumStructuralId: `lighting-detailed-track-standard-lenses:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.trackLens} material={PROTOTYPE_3000K_ANCHOR_MATERIAL} matrices={batches.trackAnchorLenses} userData={{...userData, museumStructuralId: `lighting-detailed-track-anchor-lenses:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedTrim} material={CEILING_TRIM_MATERIAL} matrices={batches.recessedTrims} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-trims:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedBaffle} material={PROTOTYPE_RECESS_BAFFLE_MATERIAL} matrices={batches.recessedBaffles} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-baffles:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedGimbal} material={FIXTURE_DARK_MATERIAL} matrices={batches.recessedGimbals} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-gimbals:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedLens} material={PROTOTYPE_3000K_STANDARD_MATERIAL} matrices={batches.recessedStandardLenses} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-standard-lenses:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedLens} material={PROTOTYPE_3000K_ANCHOR_MATERIAL} matrices={batches.recessedAnchorLenses} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-anchor-lenses:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedLens} material={PROTOTYPE_3000K_CIRCULATION_MATERIAL} matrices={batches.circulationLenses} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-circulation-lenses:${hallId}`}}/>
-    <InstanceBatch geometry={detailedGeometry.recessedLens} material={PROTOTYPE_3000K_CIRCULATION_MATERIAL} matrices={batches.surfaceCirculationLenses} userData={{...userData, museumStructuralId: `lighting-detailed-surface-circulation-lenses:${hallId}`}}/>
-    {lighting.circulationLightPool && <rectAreaLight
+    <InstanceBatch geometry={TRACK_GEOMETRY} material={housing} matrices={batches.tracks} userData={{...userData, museumStructuralId: `lighting-detailed-tracks:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.trackBody} material={housing} matrices={batches.trackBodies} userData={{...userData, museumStructuralId: `lighting-detailed-track-bodies:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.trackSnoot} material={coherent ? GRAPHITE_HARDWARE : PROTOTYPE_BLACK_MATERIAL} matrices={batches.trackSnoots} userData={{...userData, museumStructuralId: `lighting-detailed-track-snoots:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.trackYoke} material={coherent ? BRONZE_HARDWARE : FIXTURE_DARK_MATERIAL} matrices={batches.trackYokes} userData={{...userData, museumStructuralId: `lighting-detailed-track-yokes:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.trackLens} material={lens} matrices={batches.trackLenses} userData={{...userData, museumStructuralId: `lighting-detailed-track-${lensRole}-lenses:${hallId}`}}/>
+    {!coherent && <InstanceBatch geometry={detailedGeometry.trackLens} material={PROTOTYPE_3000K_ANCHOR_MATERIAL} matrices={batches.trackAnchorLenses} userData={{...userData, museumStructuralId: `lighting-detailed-track-anchor-lenses:${hallId}`}}/>}
+    <InstanceBatch geometry={detailedGeometry.recessedTrim} material={coherent ? BRONZE_HARDWARE : CEILING_TRIM_MATERIAL} matrices={batches.recessedTrims} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-trims:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.recessedBaffle} material={coherent ? BRONZE_LINER : PROTOTYPE_RECESS_BAFFLE_MATERIAL} matrices={batches.recessedBaffles} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-baffles:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.recessedGimbal} material={housing} matrices={batches.recessedGimbals} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-gimbals:${hallId}`}}/>
+    <InstanceBatch geometry={detailedGeometry.recessedLens} material={lens} matrices={batches.recessedLenses} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-${lensRole}-lenses:${hallId}`}}/>
+    {!coherent && <InstanceBatch geometry={detailedGeometry.recessedLens} material={PROTOTYPE_3000K_ANCHOR_MATERIAL} matrices={batches.recessedAnchorLenses} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-anchor-lenses:${hallId}`}}/>}
+    {!coherent && <InstanceBatch geometry={detailedGeometry.recessedLens} material={PROTOTYPE_3000K_CIRCULATION_MATERIAL} matrices={batches.circulationLenses} userData={{...userData, museumStructuralId: `lighting-detailed-recessed-circulation-lenses:${hallId}`}}/>}
+    <InstanceBatch geometry={detailedGeometry.recessedLens} material={coherent ? COHERENT_FIXTURE_LENS_MATERIAL : PROTOTYPE_3000K_CIRCULATION_MATERIAL} matrices={batches.surfaceCirculationLenses} userData={{...userData, museumStructuralId: `lighting-detailed-surface-circulation-lenses:${hallId}`}}/>
+    {study !== 'focused' && lighting.circulationLightPool && <rectAreaLight
       position={[
         lighting.circulationLightPool.position.x,
         lighting.circulationLightPool.position.y,
@@ -722,8 +857,20 @@ function PhysicalSignStructure({definition, mediterranean, renaissance}: {
     mediterranean,
     renaissance,
   });
+  const frameTop = (definition.height + .1) / 2;
+  const suspensionHeight = definition.suspendedFromY === undefined
+    ? 0
+    : definition.suspendedFromY - definition.position.y - frameTop;
   return <>
     <mesh position={[0, 0, -.04]}><boxGeometry args={[definition.width + .1, definition.height + .1, .07]}/><meshStandardMaterial color={mediterranean && !museumIdentity ? SIGN_REAR : BLACK_METAL} roughness={mediterranean && !museumIdentity ? .86 : .52} metalness={mediterranean && !museumIdentity ? .02 : .42}/></mesh>
+    {suspensionHeight > 0 && [-1, 1].map((side) => <mesh
+      key={side}
+      position={[side * definition.width * .38, frameTop + suspensionHeight / 2, -.04]}
+      userData={{museumSignSuspension: definition.id}}
+    >
+      <cylinderGeometry args={[.018, .018, suspensionHeight, 8]}/>
+      <meshStandardMaterial color={BRONZE} roughness={.5} metalness={.42}/>
+    </mesh>)}
     {!mediterranean && <>
       <mesh position={[0, 0, -.077]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[definition.width, definition.height]}/>
@@ -777,7 +924,6 @@ function PhysicalSign({definition, mediterranean, renaissance, includeFace}: {
   renaissance: boolean;
   includeFace: boolean;
 }) {
-  const twoSidedEntrance = mediterranean && definition.kind === 'entrance';
   return <group
     position={[definition.position.x, definition.position.y, definition.position.z]}
     rotation={[0, definition.rotationY, 0]}
@@ -798,13 +944,6 @@ function PhysicalSign({definition, mediterranean, renaissance, includeFace}: {
         mediterranean={mediterranean}
         renaissance={renaissance}
       />
-      {twoSidedEntrance && <group position={[0, 0, -.08]} rotation={[0, Math.PI, 0]}>
-        <PhysicalSignFace
-          definition={definition}
-          mediterranean={mediterranean}
-          renaissance={renaissance}
-        />
-      </group>}
     </>}
   </group>;
 }
@@ -815,6 +954,7 @@ export function ContemporaryHallSignFaces({definition}: {
 }) {
   const mediterranean = definition.id === MEDITERRANEAN_GALLERY_ID;
   const renaissance = definition.id === RENAISSANCE_GALLERY_ID;
+  if (museumCollectionStudy()) return <MuseumGallerySigns definition={definition} bodies={false} faces/>;
   return <group userData={{museumResidentSignFacesFor: definition.id}}>
     {definition.layout.signs?.map((sign) => <group
       key={sign.id}
@@ -830,20 +970,45 @@ export function ContemporaryHallSignFaces({definition}: {
   </group>;
 }
 
-export function ContemporaryHallArchitecture({
+export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchitecture({
   definition,
   architectureWalls = definition.architectureWalls,
   ownedPortalIds,
   includeSignFaces = true,
+  adjacent = false,
+  surfaceTexturesResident = false,
+  sharedWallResident = false,
   onSceneGesture,
 }: {
   definition: MuseumHallDefinition;
   architectureWalls?: readonly MuseumWallDefinition[];
   ownedPortalIds?: ReadonlySet<string>;
   includeSignFaces?: boolean;
+  adjacent?: boolean;
+  surfaceTexturesResident?: boolean;
+  sharedWallResident?: boolean;
   onSceneGesture: () => void;
 }) {
   const {layout} = definition;
+  const floorContacts = useMemo(() => surfaceTexturesResident && museumHallHasCoherentPilot(definition.id)
+    ? museumFloorContacts(definition) : undefined, [definition, surfaceTexturesResident]);
+  const lit = useMuseumLighting(definition.id, surfaceTexturesResident || sharedWallResident) === 'ready';
+  const study = gallery02LampStudy(definition.id);
+  const collection = museumCollectionStudy();
+  const plan = useMemo(() => {
+    if (study) return museumG02TrackPlan(definition);
+    if (!collection) return;
+    return layout.lighting.lightingStandard?.system === 'recessed'
+      ? museumCollectionTrackPlan(definition) : museumCollectionLongTracks(definition);
+  }, [study, collection, definition, layout.lighting]);
+  const visualLighting = useMemo(() => plan ? {
+    ...layout.lighting, fixtures: plan.fixtures, circulationDownlights: [], passageIlluminators: [],
+    ambientDiffusers: study === 'daylight' ? plan.laylights : plan.ambientDiffusers,
+  } : layout.lighting, [layout.lighting, plan, study]);
+  const coherentCeiling = useMemo(() => lit && surfaceTexturesResident
+    ? createMuseumCoherentCeilingResources(definition.id, MUSEUM_CANONICAL_CEILING_MATERIAL, visualLighting, architectureWalls)
+    : null, [definition.id, lit, visualLighting, architectureWalls, surfaceTexturesResident]);
+  useEffect(() => () => coherentCeiling?.dispose(), [coherentCeiling]);
   const mediterranean = definition.id === MEDITERRANEAN_GALLERY_ID;
   const renaissance = definition.id === RENAISSANCE_GALLERY_ID;
   const forum = definition.id === 'core-questions-forum';
@@ -853,6 +1018,8 @@ export function ContemporaryHallArchitecture({
   const recessedCeiling = layout.lighting.lightingStandard?.system === 'recessed'
     || (prototypeEnabled && layout.lighting.prototypeId === 'gallery-02-option-a');
   const wallMaterial = resolveMuseumWallMaterial(definition.id);
+  const culledWalls = museumCulledStructureExperimentEnabled();
+  const sharedWalls = museumSharedStructureExperimentEnabled() || culledWalls;
   const activate = (event: ThreeEvent<MouseEvent>) => {
     if (event.delta > 7) return;
     event.stopPropagation();
@@ -862,16 +1029,26 @@ export function ContemporaryHallArchitecture({
     {layout.spatialCells.map((cell) => <CellShell
       key={cell.id}
       cell={cell}
+      hallId={definition.id}
       renaissance={renaissance}
       forum={forum}
       customAmbient={detailedEnabled}
       recessedCeiling={recessedCeiling}
+      pilotWalls={surfaceTexturesResident && ((isMuseumSurfacePilotEnabled() && museumHallHasSurfacePilot(definition.id)) || museumHallHasCoherentPilot(definition.id)) ? architectureWalls : undefined}
+      pilotLighting={visualLighting}
+      reflectionBounds={study === 'focused' || (collection && layout.lighting.roomPlans?.[0]?.profile === 'hub') ? layout.bounds : undefined}
+      floorContacts={floorContacts}
+      coherentCeilingMaterial={coherentCeiling?.material}
+      worldTransform={definition.worldTransform}
     />)}
     {recessedCeiling && <Gallery02RecessedCeiling
       cells={layout.spatialCells}
-      lighting={layout.lighting}
+      lighting={visualLighting}
+      hallId={definition.id}
+      coherentMaterial={coherentCeiling?.material}
     />}
-    {detailedEnabled && layout.lighting.ambientDiffusers && <MuseumDetailedAmbientDiffusers
+    {plan && <MuseumGalleryTrackStudy hallId={definition.id} plan={plan} daylight={study === 'daylight'}/>}
+    {!plan && detailedEnabled && layout.lighting.ambientDiffusers && <MuseumDetailedAmbientDiffusers
       hallId={definition.id}
       diffusers={layout.lighting.ambientDiffusers}
       passages={layout.lighting.passageIlluminators ?? []}
@@ -882,16 +1059,31 @@ export function ContemporaryHallArchitecture({
       <mesh position={[0, .016, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[.55, .64, 48]}/><meshStandardMaterial color={BRONZE} roughness={.45} metalness={.42}/></mesh>
     </group>}
     {layout.spatialConnections.map((connection) => <ThresholdFascia key={connection.id} connection={connection} cells={layout.spatialCells} wallMaterial={wallMaterial}/>)}
-    {architectureWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial}/>)}
+    {lit || legacyWallPilot(definition.id)
+      ? <Suspense fallback={museumWallExperimentApplies(definition.id)
+        ? <MuseumWallResourcePilot walls={architectureWalls} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>
+        : architectureWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>)}>
+        <MuseumBakedWallPilot hallId={definition.id} walls={architectureWalls} cells={layout.spatialCells} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>
+      </Suspense>
+      : sharedWalls || museumWallExperimentApplies(definition.id)
+      ? <MuseumWallResourcePilot walls={architectureWalls} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean} shaded={sharedWalls ? false : undefined} culled={culledWalls}/>
+      : architectureWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>)}
     <MuseumTemplateInterfaces definition={definition} ownedPortalIds={ownedPortalIds}/>
     {layout.furnishings.filter(({kind}) => kind === 'bench').map((item) => <Bench key={item.id} definition={item} mediterranean={mediterranean}/>)}
-    <MuseumLightingInstallation hallId={definition.id} lighting={layout.lighting} detailedEnabled={detailedEnabled}/>
-    {layout.signs?.map((sign) => <PhysicalSign
-      key={sign.id}
-      definition={sign}
-      mediterranean={mediterranean}
-      renaissance={renaissance}
-      includeFace={includeSignFaces}
-    />)}
+    {!collection && <MuseumLightingInstallation hallId={definition.id} lighting={layout.lighting} detailedEnabled={detailedEnabled}/>}
+    {collection
+      ? <MuseumGallerySigns
+          definition={definition}
+          bodies
+          faces={includeSignFaces}
+          distant={adjacent && !includeSignFaces && !surfaceTexturesResident}
+        />
+      : layout.signs?.map((sign) => <PhysicalSign
+          key={sign.id}
+          definition={sign}
+          mediterranean={mediterranean}
+          renaissance={renaissance}
+          includeFace={includeSignFaces}
+        />)}
   </group>;
-}
+});

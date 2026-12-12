@@ -757,10 +757,14 @@ const guidedWaypointsWithinRoom = (
     }
   }
   const obstacleBounds = guidedObstacleBounds(colliders);
+  // Measure each candidate once; stable sorting keeps equal-length routes in authored order.
   const clear = candidates
-    .map((candidate) => compactRoute(candidate))
-    .sort((first, second) => guidedRouteLength(first) - guidedRouteLength(second))
-    .find((candidate) => guidedRouteIsClear(candidate, bounds, obstacleBounds));
+    .map((candidate) => {
+      const points = compactRoute(candidate);
+      return {points, length: guidedRouteLength(points)};
+    })
+    .sort((first, second) => first.length - second.length)
+    .find(({points}) => guidedRouteIsClear(points, bounds, obstacleBounds))?.points;
   if (!clear) throw new Error(`No collision-free guided route exists between ${JSON.stringify(from)} and ${JSON.stringify(to)}.`);
   return clear;
 };
@@ -1702,10 +1706,11 @@ const createCanonicalHall = (hall: MuseumCanonicalHall): MuseumCanonicalHallCont
           title: 'Mediterranean Beginnings & Classical Athens',
           kicker: 'Philosophy Atlas Museum · Gallery 01',
           subtitle: 'Enter Room 01 · Miletus and the search for natural explanation',
-          position: {x: 0, y: 4.52, z: 27.78},
-          rotationY: Math.PI,
+          position: {x: 0, y: 4.52, z: 24.8},
+          rotationY: 0,
           width: 5.25,
           height: .82,
+          suspendedFromY: ceiling,
         },
         ...orderedRooms
           .filter(({id}) => id !== 'med-orientation-nature')
@@ -1719,8 +1724,9 @@ const createCanonicalHall = (hall: MuseumCanonicalHall): MuseumCanonicalHallCont
               title: copy.title,
               kicker: copy.kicker,
               subtitle: copy.subtitle,
-              position: {x: 0, y: 4.52, z: bounds.maxZ - .22},
-              rotationY: Math.PI,
+              // Announce the next room from the approach side of its wall.
+              position: {x: 0, y: 4.52, z: bounds.maxZ + .26},
+              rotationY: 0,
               width: 5.05,
               height: .82,
             };

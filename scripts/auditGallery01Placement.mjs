@@ -626,8 +626,8 @@ for (const [roomId, anchorIds] of Object.entries(GALLERY_01_ROOM_ANCHORS)) {
 
 const entranceSign = gallery.layout.signs.find(({id}) => id === `${MEDITERRANEAN_GALLERY_ID}:entrance-sign`);
 assert(entranceSign, 'Gallery 01 entrance sign is missing');
-assert.deepEqual(entranceSign.position, {x: 0, y: 4.52, z: 27.78}, 'Gallery 01 entrance sign left the S0 lintel');
-approx(entranceSign.rotationY, Math.PI, 'Gallery 01 entrance sign facing');
+assert.deepEqual(entranceSign.position, {x: 0, y: 4.52, z: 24.8}, 'Gallery 01 entrance sign left the S0 approach');
+approx(entranceSign.rotationY, 0, 'Gallery 01 entrance sign facing');
 assert(entranceSign.title.trim() && entranceSign.kicker.trim() && entranceSign.subtitle.trim(), 'Gallery 01 entrance sign has a blank face');
 assert.match(entranceSign.subtitle, /Room 01.*Miletus.*natural explanation/, 'Gallery 01 entrance sign no longer introduces the opening room');
 const roomSigns = gallery.layout.signs.filter(({kind}) => kind === 'zone');
@@ -635,7 +635,7 @@ assert.equal(roomSigns.length, 3, 'Gallery 01 should use only the three internal
 for (const sign of roomSigns) {
   approx(sign.position.x, 0, `${sign.id} threshold centre`);
   approx(sign.position.y, 4.52, `${sign.id} lintel height`);
-  approx(sign.rotationY, Math.PI, `${sign.id} visitor-facing rotation`);
+  approx(sign.rotationY, 0, `${sign.id} visitor-facing rotation`);
   assert(sign.title.trim() && sign.kicker.trim() && sign.subtitle.trim(), `${sign.id} has a blank face`);
 }
 

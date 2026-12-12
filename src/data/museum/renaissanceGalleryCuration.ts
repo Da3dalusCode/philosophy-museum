@@ -64,7 +64,7 @@ export type RenaissanceRoomId =
 export const RENAISSANCE_ROOM_SIGN_COPY = {
   'early-statecraft-republic': {
     title: 'Renaissance, Political Order, and New Science',
-    kicker: 'GALLERY 02 · 16TH–17TH CENTURIES',
+    kicker: 'GALLERY 12 · 16TH–17TH CENTURIES',
     subtitle: 'Humanist recovery → civic power → experiment → sovereignty',
   },
   'early-experiment-method': {

@@ -2965,19 +2965,20 @@ check('all asset URLs resolve beneath a non-root Vite base without runtime hotli
   }
 });
 
-check('scene-media policy keeps local images unlit, front-facing, and clear of frame rails', () => {
+check('local scene images stay front-facing, clear of rails and use only baked shading by default', () => {
   assert.equal(MUSEUM_SCENE_MEDIA_MATERIAL_MODE, 'unlit-srgb');
   assert.equal(MUSEUM_SCENE_IMAGE_FACING, 'positive-z');
   assert.equal(MUSEUM_SCENE_IMAGE_FILTERING, 'linear-no-mipmaps-keyed-material');
   assert.equal(MUSEUM_SCENE_MEDIA_LOADING_COLOR, '#8b857a');
   assert(MUSEUM_SCENE_IMAGE_PLANE_Z > MUSEUM_FRAME_RAIL_FRONT_Z, 'image plane must sit in front of its frame rails');
   assert(MUSEUM_SCENE_IMAGE_PLANE_Z - MUSEUM_FRAME_RAIL_FRONT_Z >= .005, 'image plane lacks a stable anti-z-fighting gap');
-  assert.match(sceneMediaSource, /<meshBasicMaterial key="scene-ready" map=\{textureState\.texture\} toneMapped=\{false\}\/>/);
+  assert.match(sceneMediaSource, /<meshBasicMaterial key="scene-ready" map=\{textureState\.texture\} toneMapped=\{false\} vertexColors=\{coherentLight\}\/>/);
   assert.match(sceneMediaSource, /texture\.minFilter = LinearFilter;/);
   assert.match(sceneMediaSource, /texture\.generateMipmaps = false;/);
   assert.match(sceneMediaSource, /texture\.colorSpace = SRGBColorSpace;/);
   assert.match(sceneMediaSource, /museumAssetUrl\(asset\.variants\.scene\)/);
   assert.doesNotMatch(sceneMediaSource, /<meshStandardMaterial key="scene-ready"/);
+  assert.match(sceneMediaSource, /const coherentLight = isMuseumCoherentPilotEnabled\(\) && hasMuseumCoherentMediaLighting\(mount.id\)/, "Static image illumination must remain bounded to the coherent renderer and baked media IDs");
   assert.doesNotMatch(sceneMediaSource, /sourcePageUrl|objectPageUrl|selectedThumbnailUrl/);
 });
 

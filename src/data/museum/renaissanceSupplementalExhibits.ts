@@ -134,7 +134,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'renaissance-texts-in-transit-ptolemy-1482',
     panelAssetId: 'renaissance-texts-in-transit-ptolemy-1482',
     articleRoute: {kind: 'philosopher', philosopherId: 'ficino'},
-    presentation: presentation('Gallery 02 gateway exhibit', 'Transmission and recovery', [
+    presentation: presentation('Gallery 12 gateway exhibit', 'Transmission and recovery', [
       {label: 'Object', value: 'World map in Ptolemy’s Geography'},
       {label: 'Chain', value: 'Greek manuscript → Latin translation → woodcut print'},
       {label: 'Edition', value: 'Ulm, 1482'},
@@ -173,7 +173,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'machiavelli-prince-1532',
     panelAssetId: 'machiavelli-prince-1532',
     articleRoute: {kind: 'philosopher', philosopherId: 'machiavelli'},
-    presentation: presentation('Gallery 02 work exhibit', 'Political work', [
+    presentation: presentation('Gallery 12 work exhibit', 'Political work', [
       {label: 'Author', value: 'Niccolò Machiavelli'},
       {label: 'Work', value: 'Il Principe'},
       {label: 'Written', value: '1513; printed posthumously in 1532'},
@@ -213,7 +213,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'machiavelli-discourses-1540',
     panelAssetId: 'machiavelli-discourses-1540',
     articleRoute: {kind: 'philosopher', philosopherId: 'machiavelli'},
-    presentation: presentation('Gallery 02 work exhibit', 'Republican work', [
+    presentation: presentation('Gallery 12 work exhibit', 'Republican work', [
       {label: 'Author', value: 'Niccolò Machiavelli'},
       {label: 'Work', value: 'Discorsi sopra la prima deca di Tito Livio'},
       {label: 'Displayed edition', value: '1540 Aldine edition'},
@@ -252,7 +252,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'neoplatonism-ficino-enneads',
     panelAssetId: 'neoplatonism-ficino-enneads',
     articleRoute: {kind: 'philosopher', philosopherId: 'ficino'},
-    presentation: presentation('Gallery 02 manuscript exhibit', 'Humanist manuscript', [
+    presentation: presentation('Gallery 12 manuscript exhibit', 'Humanist manuscript', [
       {label: 'Text', value: 'Plotinus, Enneads'},
       {label: 'Reader', value: 'Marsilio Ficino'},
       {label: 'Object', value: 'BnF Grec 1816'},
@@ -292,7 +292,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'bacon-great-instauration-1620',
     panelAssetId: 'bacon-great-instauration-1620',
     articleRoute: {kind: 'philosopher', philosopherId: 'bacon'},
-    presentation: presentation('Gallery 02 work exhibit', 'Method and reform', [
+    presentation: presentation('Gallery 12 work exhibit', 'Method and reform', [
       {label: 'Author', value: 'Francis Bacon'},
       {label: 'Program', value: 'Instauratio magna'},
       {label: 'Published', value: 'London, 1620'},
@@ -332,7 +332,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'bacon-novum-organum-1645',
     panelAssetId: 'bacon-novum-organum-1645',
     articleRoute: {kind: 'philosopher', philosopherId: 'bacon'},
-    presentation: presentation('Gallery 02 work exhibit', 'Methodological work', [
+    presentation: presentation('Gallery 12 work exhibit', 'Methodological work', [
       {label: 'Author', value: 'Francis Bacon'},
       {label: 'Work', value: 'Novum Organum'},
       {label: 'Displayed edition', value: 'Leiden, 1645'},
@@ -372,7 +372,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'galileo-moon-sketches-1610',
     panelAssetId: 'galileo-moon-sketches-1610',
     articleRoute: {kind: 'philosopher', philosopherId: 'galileo'},
-    presentation: presentation('Gallery 02 discovery exhibit', 'Observation and drawing', [
+    presentation: presentation('Gallery 12 discovery exhibit', 'Observation and drawing', [
       {label: 'Observer', value: 'Galileo Galilei'},
       {label: 'Publication', value: 'Sidereus Nuncius'},
       {label: 'Date', value: 'March 1610'},
@@ -412,7 +412,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'galileo-telescopes-museo',
     panelAssetId: 'galileo-telescopes-museo',
     articleRoute: {kind: 'philosopher', philosopherId: 'galileo'},
-    presentation: presentation('Gallery 02 instrument exhibit', 'Scientific instrument', [
+    presentation: presentation('Gallery 12 instrument exhibit', 'Scientific instrument', [
       {label: 'Maker', value: 'Galileo Galilei'},
       {label: 'Materials', value: 'Wood, paper, copper, leather, and glass'},
       {label: 'Collection', value: 'Museo Galileo, Florence'},
@@ -452,7 +452,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'putney-agreement-people-1648',
     panelAssetId: 'putney-agreement-people-1648',
     articleRoute: {kind: 'philosopher', philosopherId: 'hobbes'},
-    presentation: presentation('Gallery 02 debate exhibit', 'Constitutional debate', [
+    presentation: presentation('Gallery 12 debate exhibit', 'Constitutional debate', [
       {label: 'Meeting', value: 'General Council of the New Model Army'},
       {label: 'Place and date', value: 'Putney, October–November 1647'},
       {label: 'Displayed object', value: 'Agreement of the People, 1648 edition'},
@@ -491,7 +491,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'hobbes-leviathan-1651',
     panelAssetId: 'hobbes-leviathan-1651',
     articleRoute: {kind: 'philosopher', philosopherId: 'hobbes'},
-    presentation: presentation('Gallery 02 work exhibit', 'Political work', [
+    presentation: presentation('Gallery 12 work exhibit', 'Political work', [
       {label: 'Author', value: 'Thomas Hobbes'},
       {label: 'Work', value: 'Leviathan'},
       {label: 'Published', value: 'London, 1651'},
@@ -531,7 +531,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'hobbes-de-cive-1642',
     panelAssetId: 'hobbes-de-cive-1642',
     articleRoute: {kind: 'philosopher', philosopherId: 'hobbes'},
-    presentation: presentation('Gallery 02 work exhibit', 'Political work', [
+    presentation: presentation('Gallery 12 work exhibit', 'Political work', [
       {label: 'Author', value: 'Thomas Hobbes'},
       {label: 'Engraver', value: 'Jean Matheus'},
       {label: 'Published', value: 'Paris, 1642'},
@@ -571,7 +571,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'english-civil-war-pamphlet-1642',
     panelAssetId: 'english-civil-war-pamphlet-1642',
     articleRoute: {kind: 'philosopher', philosopherId: 'hobbes'},
-    presentation: presentation('Gallery 02 context exhibit', 'Political crisis', [
+    presentation: presentation('Gallery 12 context exhibit', 'Political crisis', [
       {label: 'Object', value: 'Parliamentary pamphlet'},
       {label: 'Event', value: 'Charles I raises the royal standard'},
       {label: 'Date', value: '22 August 1642'},
@@ -611,7 +611,7 @@ export const RENAISSANCE_SUPPLEMENTAL_EXHIBITS = ([
     assetId: 'hobbes-notes-motion-chatsworth',
     panelAssetId: 'hobbes-notes-motion-chatsworth',
     articleRoute: {kind: 'philosopher', philosopherId: 'hobbes'},
-    presentation: presentation('Gallery 02 concept exhibit', 'Materialist system', [
+    presentation: presentation('Gallery 12 concept exhibit', 'Materialist system', [
       {label: 'Theme', value: 'Body, motion, sensation, appetite'},
       {label: 'Displayed object', value: 'Seventeenth-century notes associated with Hobbes’s research world'},
       {label: 'Collection', value: 'Chatsworth House'},

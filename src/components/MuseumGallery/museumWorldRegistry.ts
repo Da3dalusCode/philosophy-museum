@@ -8,6 +8,7 @@ import type {
 } from '../../data/museum/museumWorldTypes';
 import {MUSEUM_CANONICAL_HALL_IDS} from '../../data/museum/museumCanonicalProgram';
 import type {MuseumPublicHallId} from '../../data/museumCatalog';
+import {warmMuseumSceneImage} from './museumSceneImages';
 
 export type MuseumHallContentProps = {
   definition: MuseumHallDefinition;
@@ -37,7 +38,6 @@ const contentLoaders = Object.fromEntries(
 ) as Record<MuseumPublicHallId, MuseumHallRegistration['loadContent']>;
 
 const contentPromises = new Map<MuseumPublicHallId, Promise<{default: ComponentType<MuseumHallContentProps>}>>();
-const imagePromises = new Map<string, Promise<void>>();
 
 export const MUSEUM_WORLD_REGISTRY = MUSEUM_WORLD_DEFINITIONS.map((definition) => ({
   definition,
@@ -63,32 +63,8 @@ export const loadMuseumHallContent = (
 };
 
 const preloadSceneAsset = (assetId: Parameters<typeof getMuseumAsset>[0]): Promise<void> => {
-  const url = museumAssetUrl(getMuseumAsset(assetId).variants.scene);
-  const existing = imagePromises.get(url);
-  if (existing) return existing;
-  if (typeof Image === 'undefined') return Promise.resolve();
-  const promise = new Promise<void>((resolve, reject) => {
-    const image = new Image();
-    const timeout = window.setTimeout(() => {
-      image.src = '';
-      reject(new Error(`Timed out while preloading Museum scene media ${assetId}.`));
-    }, 12_000);
-    image.decoding = 'async';
-    image.onload = () => {
-      window.clearTimeout(timeout);
-      void image.decode().catch(() => undefined).finally(resolve);
-    };
-    image.onerror = () => {
-      window.clearTimeout(timeout);
-      reject(new Error(`Unable to preload Museum scene media ${assetId}.`));
-    };
-    image.src = url;
-  }).catch((error) => {
-    imagePromises.delete(url);
-    throw error;
-  });
-  imagePromises.set(url, promise);
-  return promise;
+  const scene = getMuseumAsset(assetId).variants.scene;
+  return warmMuseumSceneImage(museumAssetUrl(scene), scene.width, scene.height);
 };
 
 /** Load adjacent code and only the media visible from the specifically approached entrance. */

@@ -7,9 +7,13 @@ import {
 import {MUSEUM_TEXTURE_SPECS} from '../../data/museum/museumTexturePolicy';
 import type {MuseumAssetId} from '../../data/museum/museumAssetTypes';
 import type {MuseumFurnishingDefinition, MuseumMediaMountDefinition, MuseumSceneVolume} from '../../data/museum/museumWorldTypes';
+import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
+import {AtriumIntroductionCase, introduction} from './MuseumAtriumDisplays';
+import {drawAtriumIntroduction} from './museumAtriumPrint';
 import {MediterraneanOrientationStructure} from './MediterraneanOrientationStructure';
 import {MuseumSceneMedia} from './MuseumSceneMedia';
 
+const atrium = museumCollectionStudy();
 const ORIENTATION_DESIGN_WIDTH = 1024;
 const ORIENTATION_DESIGN_HEIGHT = 512;
 
@@ -61,9 +65,11 @@ const canvasTexture = (name: string, draw: (context: CanvasRenderingContext2D) =
   context.fillRect(0, 0, 18, ORIENTATION_DESIGN_HEIGHT);
   context.fillStyle = MEDITERRANEAN_PALETTE.aegean;
   context.fillRect(18, 0, 7, ORIENTATION_DESIGN_HEIGHT);
-  draw(context);
+  if (atrium) drawAtriumIntroduction(context);
+  else draw(context);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  if (atrium) texture.anisotropy = 4;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
@@ -125,13 +131,14 @@ const orientationMount = (
   supportBounds: volume(`${id}-support`, {x: position[0], y: position[1], z: position[2] - .08}, {width: width * .72, height: height * .72, depth: .18}),
 });
 
+const {painting} = introduction;
 const FRONT_MEDIA = orientationMount(
   'mediterranean-orientation-gallery',
   'plato-school-of-athens',
-  [1.52, 1.55, .14],
+  atrium ? [painting.x, painting.y, .11] : [1.52, 1.55, .14],
   [0, 0, 0],
-  2.46,
-  1.61,
+  atrium ? painting.width : 2.46,
+  atrium ? painting.height : 1.61,
 );
 
 /** A gallery-wide opening orientation with a finished structural reverse. */
@@ -147,15 +154,16 @@ export function MediterraneanGalleryCuration({
   useEffect(() => () => {
     frontTexture.dispose();
   }, [frontTexture]);
-  const panelHeight = 2.8;
+  const panelHeight = atrium ? introduction.height : 2.8;
   return <group userData={{galleryCuration: 'mediterranean-orientation-v2'}}>
-    {includeStructure && <MediterraneanOrientationStructure display={display}/>}
+    {includeStructure && !atrium && <MediterraneanOrientationStructure display={display}/>}
     <group position={[display.center.x, 0, display.center.z]} rotation={[0, display.rotation, 0]}>
-      <mesh position={[0, 1.72, .06]}>
-        <planeGeometry args={[display.size.width, panelHeight]}/>
+      {includeStructure && atrium && <AtriumIntroductionCase/>}
+      <mesh position={atrium ? [0, introduction.y, .133] : [0, 1.72, .06]}>
+        <planeGeometry args={[atrium ? introduction.width : display.size.width, panelHeight]}/>
         <meshBasicMaterial map={frontTexture} toneMapped={false}/>
       </mesh>
-      <MuseumSceneMedia mount={frontMedia} nearby={false} accent={MEDITERRANEAN_PALETTE.terracotta}/>
+      <MuseumSceneMedia framedByCase={atrium} mount={frontMedia} nearby={false} accent={MEDITERRANEAN_PALETTE.terracotta}/>
     </group>
   </group>;
 }

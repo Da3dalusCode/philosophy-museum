@@ -1,5 +1,11 @@
 import {useLayoutEffect, useMemo, useRef} from 'react';
-import {Group, Mesh, Object3D} from 'three';
+import {Group, Matrix4, Mesh, Object3D} from 'three';
+import {museumCofferGlass, museumMetalFinish} from './museumMaterialFinish';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {museumCollectionStudy} from './gallery02LampStudy';
+import {MuseumAtriumReception} from './MuseumAtriumReception';
+import {MuseumEntranceAtrium} from './MuseumEntranceAtrium';
+import {MuseumStaticInstances} from './MuseumStaticInstances';
 import type {MuseumRuntimeNodeDefinition} from '../../data/museum/museumWorldTypes';
 import {
   MUSEUM_GRAND_ENTRANCE_FRONT_DESK,
@@ -12,12 +18,16 @@ import {
 } from '../../data/museum/museumTexturePolicy';
 import {useGrandEntranceWelcomeTexture} from './grandEntranceWelcomeTexture';
 
+const atrium = museumCollectionStudy();
+const coherent = isMuseumCoherentPilotEnabled();
 const BRONZE = {
+  ...(coherent ? museumMetalFinish() : {}),
   color: '#9d7546',
   roughness: .34,
   metalness: .62,
 } as const;
 const DARK_BRONZE = {
+  ...(coherent ? museumMetalFinish() : {}),
   color: '#32281d',
   roughness: .5,
   metalness: .52,
@@ -29,93 +39,72 @@ const LIMESTONE = {
 } as const;
 const DAYLIGHT = '#fff1d2';
 
-function WallPilaster({
-  x,
-  z,
-  inward,
-  rotation = 0,
-}: {
-  x: number;
-  z: number;
-  inward: 1 | -1;
-  rotation?: number;
-}) {
-  return <group position={[x, 0, z]} rotation={[0, rotation, 0]}>
-    <mesh position={[0, .09, inward * .1]}>
-      <boxGeometry args={[1.48, .18, .78]}/>
-      <meshStandardMaterial {...DARK_BRONZE}/>
-    </mesh>
-    <mesh position={[0, .31, inward * .075]}>
-      <boxGeometry args={[1.28, .28, .68]}/>
-      <meshStandardMaterial {...LIMESTONE}/>
-    </mesh>
-    <mesh position={[0, .5, inward * .09]}>
-      <boxGeometry args={[1.36, .1, .72]}/>
-      <meshStandardMaterial {...BRONZE}/>
-    </mesh>
+// Local x, y, inward offset, width, height and depth of the original pieces.
+// Keep the three finishes separate, including in the entrance shadow pass.
+const pilasterParts = [
+  [DARK_BRONZE, 0, .09, .1, 1.48, .18, .78],
+  [LIMESTONE, 0, .31, .075, 1.28, .28, .68],
+  [BRONZE, 0, .5, .09, 1.36, .1, .72],
+  [LIMESTONE, 0, 2.72, 0, 1.04, 4.34, .48],
+  [DARK_BRONZE, -.45, 2.72, .252, .055, 3.98, .025],
+  [DARK_BRONZE, .45, 2.72, .252, .055, 3.98, .025],
+  [BRONZE, 0, 2.72, .265, .095, 3.72, .026],
+  [DARK_BRONZE, 0, 4.96, .025, 1.14, .14, .56],
+  [LIMESTONE, 0, 5.1, .055, 1.28, .14, .66],
+  [BRONZE, 0, 5.23, .08, 1.46, .12, .76],
+  [LIMESTONE, 0, 5.39, .1, 1.58, .2, .82],
+  [DARK_BRONZE, 0, 5.53, .11, 1.64, .08, .86],
+  [LIMESTONE, 0, 5.64, .095, 1.5, .12, .8],
+] as const;
 
-    <mesh position={[0, 2.72, 0]}>
-      <boxGeometry args={[1.04, 4.34, .48]}/>
-      <meshStandardMaterial {...LIMESTONE}/>
-    </mesh>
-    {[-.45, .45].map((railX) => <mesh key={railX} position={[railX, 2.72, inward * .252]}>
-      <boxGeometry args={[.055, 3.98, .025]}/>
-      <meshStandardMaterial {...DARK_BRONZE}/>
-    </mesh>)}
-    <mesh position={[0, 2.72, inward * .265]}>
-      <boxGeometry args={[.095, 3.72, .026]}/>
-      <meshStandardMaterial {...BRONZE}/>
-    </mesh>
+export function createMuseumPilasterBatches() {
+  return [DARK_BRONZE, LIMESTONE, BRONZE].map(material => ({
+    material,
+    instances: MUSEUM_GRAND_ENTRANCE_PILASTER_SYSTEM.placements.flatMap(placement => {
+      const root = new Matrix4().makeRotationY(placement.rotation).setPosition(placement.x, 0, placement.z);
+      return pilasterParts.flatMap(([finish, x, y, inset, width, height, depth], i) => {
+        if (finish !== material) return [];
+        const part = new Matrix4().makeScale(width, height, depth).setPosition(x, y, placement.inward * inset);
+        return [{id: `${placement.id}:${i}`, matrix: root.clone().multiply(part)}];
+      });
+    }),
+  }));
+}
 
-    <mesh position={[0, 4.96, inward * .025]}>
-      <boxGeometry args={[1.14, .14, .56]}/>
-      <meshStandardMaterial {...DARK_BRONZE}/>
-    </mesh>
-    <mesh position={[0, 5.1, inward * .055]}>
-      <boxGeometry args={[1.28, .14, .66]}/>
-      <meshStandardMaterial {...LIMESTONE}/>
-    </mesh>
-    <mesh position={[0, 5.23, inward * .08]}>
-      <boxGeometry args={[1.46, .12, .76]}/>
-      <meshStandardMaterial {...BRONZE}/>
-    </mesh>
-    <mesh position={[0, 5.39, inward * .1]}>
-      <boxGeometry args={[1.58, .2, .82]}/>
-      <meshStandardMaterial {...LIMESTONE}/>
-    </mesh>
-    <mesh position={[0, 5.53, inward * .11]}>
-      <boxGeometry args={[1.64, .08, .86]}/>
-      <meshStandardMaterial {...DARK_BRONZE}/>
-    </mesh>
-    <mesh position={[0, 5.64, inward * .095]}>
-      <boxGeometry args={[1.5, .12, .8]}/>
-      <meshStandardMaterial {...LIMESTONE}/>
-    </mesh>
-  </group>;
+function WallPilasters() {
+  const batches = useMemo(createMuseumPilasterBatches, []);
+  return <>{batches.map(({material, instances}) => <MuseumStaticInstances
+    key={material.color}
+    instances={instances}
+    userData={{museumEntranceFeature: 'pilasters'}}
+  >
+    <boxGeometry/>
+    <meshStandardMaterial {...material}/>
+  </MuseumStaticInstances>)}</>;
 }
 
 function CofferedCeiling() {
   const panels = [-12, 0, 12].flatMap((x) => [-13, 12].map((z) => ({x, z})));
   return <group userData={{museumEntranceFeature: 'coffered-ceiling'}}>
-    {panels.map(({x, z}) => <group key={`${x}:${z}`} position={[x, 5.7, z]}>
+    {!atrium && panels.map(({x, z}) => <group key={`${x}:${z}`} position={[x, 5.7, z]}>
       <mesh position={[0, .035, 0]}>
         <boxGeometry args={[9.25, .07, 20.25]}/>
         <meshStandardMaterial {...DARK_BRONZE}/>
       </mesh>
       <mesh>
         <boxGeometry args={[8.72, .05, 19.72]}/>
-        <meshStandardMaterial
+        {coherent ? <meshBasicMaterial {...museumCofferGlass} toneMapped={false}/> : <meshStandardMaterial
           color="#f7e5c0"
           emissive="#edc783"
           emissiveIntensity={.46}
           roughness={.58}
           metalness={.02}
-        />
+        />}
       </mesh>
     </group>)}
     {[10, 0, -10].map((x) => <pointLight
       key={x}
-      position={[x, 5.2, x === 10 ? -8 : x === -10 ? 12 : 2]}
+      position={[x, atrium ? 8.3 : 5.2, x === 10 ? -8 : x === -10 ? 12 : 2]}
       userData={{
         museumLightId: `entrance:coffer:${x}`,
         museumLightRole: 'persistent-entrance',
@@ -181,7 +170,7 @@ function ExteriorArrival({x, z}: {x: number; z: number}) {
       />
     </group>
 
-    <group position={[x - .38, 0, z]}>
+    {!atrium && <group position={[x - .38, 0, z]}>
       {[-2.05, 2.05].map((offset) => <mesh key={offset} position={[-.42, 1.62, offset]}>
         <boxGeometry args={[.08, 3.24, .14]}/>
         <meshStandardMaterial {...BRONZE}/>
@@ -200,7 +189,7 @@ function ExteriorArrival({x, z}: {x: number; z: number}) {
           metalness={.55}
         />
       </mesh>
-    </group>
+    </group>}
 
     {[-1, 1].map((side) => <group
       key={side}
@@ -326,24 +315,26 @@ function GalleryOnePortal({x, z}: {x: number; z: number}) {
     position={[x + .34, 0, z]}
     userData={{museumEntranceFeature: 'gallery-one-portal'}}
   >
-    {[-2.05, 2.05].map((offset) => <mesh key={offset} position={[.39, 1.62, offset]}>
-      <boxGeometry args={[.075, 3.24, .14]}/>
-      <meshStandardMaterial {...BRONZE}/>
-    </mesh>)}
-    <mesh position={[0, 3.82, 0]}>
-      <boxGeometry args={[.72, .52, 6.46]}/>
-      <meshStandardMaterial {...DARK_BRONZE}/>
-    </mesh>
-    <mesh position={[.39, 3.81, 0]}>
-      <boxGeometry args={[.075, .17, 5.55]}/>
-      <meshStandardMaterial
-        color="#edbe78"
-        emissive="#a86932"
-        emissiveIntensity={.75}
-        roughness={.32}
-        metalness={.58}
-      />
-    </mesh>
+    {!atrium && <>
+      {[-2.05, 2.05].map((offset) => <mesh key={offset} position={[.39, 1.62, offset]}>
+        <boxGeometry args={[.075, 3.24, .14]}/>
+        <meshStandardMaterial {...BRONZE}/>
+      </mesh>)}
+      <mesh position={[0, 3.82, 0]}>
+        <boxGeometry args={[.72, .52, 6.46]}/>
+        <meshStandardMaterial {...DARK_BRONZE}/>
+      </mesh>
+      <mesh position={[.39, 3.81, 0]}>
+        <boxGeometry args={[.075, .17, 5.55]}/>
+        <meshStandardMaterial
+          color="#edbe78"
+          emissive="#a86932"
+          emissiveIntensity={.75}
+          roughness={.32}
+          metalness={.58}
+        />
+      </mesh>
+    </>}
     <pointLight
       position={[1.5, 2.55, 0]}
       userData={{
@@ -384,6 +375,7 @@ export function MuseumGrandEntranceArchitecture({node, shadowsEnabled}: {
       }
       object.castShadow = shadowsEnabled
         && feature !== 'coffered-ceiling'
+        && (!atrium || feature === 'front-desk')
         && feature !== 'public-threshold';
       object.receiveShadow = true;
     });
@@ -420,16 +412,12 @@ export function MuseumGrandEntranceArchitecture({node, shadowsEnabled}: {
     </>}
     <CofferedCeiling/>
     <ExteriorArrival x={publicEntry.position.x} z={publicEntry.position.z}/>
-    <OrientationOculus/>
-    <GrandEntranceWelcomeSign/>
-    <FrontDesk/>
+    {atrium ? <MuseumAtriumReception/> : <>
+      <OrientationOculus/>
+      <GrandEntranceWelcomeSign/>
+      <FrontDesk/>
+    </>}
     <GalleryOnePortal x={throughRoute.position.x} z={throughRoute.position.z}/>
-    {MUSEUM_GRAND_ENTRANCE_PILASTER_SYSTEM.placements.map((pilaster) => <WallPilaster
-      key={pilaster.id}
-      x={pilaster.x}
-      z={pilaster.z}
-      inward={pilaster.inward}
-      rotation={pilaster.rotation}
-    />)}
+    {atrium ? <MuseumEntranceAtrium/> : <WallPilasters/>}
   </group>;
 }

@@ -1,0 +1,111 @@
+// CPU only. Run with node scripts/auditMuseumVisibility.mjs from the project root.
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {Box3, Frustum, Matrix4, PerspectiveCamera, Vector3} from 'three';
+
+const server = await createServer({
+  configFile: false, appType: 'custom', logLevel: 'error',
+  server: {middlewareMode: true, watch: null, hmr: false, ws: false},
+  optimizeDeps: {noDiscovery: true, include: []},
+});
+try {
+  const {MUSEUM_CIRCULATION_NODES, MUSEUM_PERMANENT_STRUCTURAL_HALLS, MUSEUM_RUNTIME_NODES, MUSEUM_DIRECTED_CONNECTIONS} =
+    await server.ssrLoadModule('/src/data/museum/museumBuildingRuntime.ts');
+  const {museumWorldWallPlane} = await server.ssrLoadModule('/src/data/museum/museumWallGeometry.ts');
+  const {MuseumWallOcclusion} = await server.ssrLoadModule('/src/components/MuseumGallery/museumVisibility.ts');
+  const walls = [...MUSEUM_CIRCULATION_NODES, ...MUSEUM_PERMANENT_STRUCTURAL_HALLS.map(({definition}) => definition)]
+    .flatMap(({worldTransform, architectureWalls}) =>
+      (architectureWalls ?? []).map(wall => museumWorldWallPlane(worldTransform, wall)));
+  const camera = new PerspectiveCamera(66, 1920/1002, .08, 260);
+  const occlusion = new MuseumWallOcclusion();
+  const frustum = new Frustum(), viewProjection = new Matrix4();
+  const box = new Box3(), vertex = new Vector3();
+  // Reuse the hint even after the camera and box move. A stale blocker
+  // must never change a decision, including when clipped out of view.
+  const hint = {world: box};
+  const shots = [];
+  function world({x, z}, {x: ox, z: oz, yaw}) {
+    return {x: ox + Math.cos(yaw) * x + Math.sin(yaw) * z, z: oz - Math.sin(yaw) * x + Math.cos(yaw) * z};
+  }
+  for (const crossing of MUSEUM_DIRECTED_CONNECTIONS) {
+    const node = MUSEUM_RUNTIME_NODES.find(n => n.id === crossing.sourceNodeId);
+    const entrance = node.entrances.find(e => e.id === crossing.localEntranceId);
+    const w = node.worldTransform, {position, inwardNormal} = entrance;
+    for (const step of [.01, .4, 1.75, 4.5]) {
+      const p = world({x: position.x + inwardNormal.x * step, z: position.z + inwardNormal.z * step}, w);
+      shots.push({id: crossing.id, ...p, yaw: Math.atan2(inwardNormal.x, inwardNormal.z) + w.yaw});
+    }
+  }
+  for (const node of MUSEUM_RUNTIME_NODES) {
+    for (const cell of node.layout.spatialCells) {
+      const {minX, maxX, minZ, maxZ} = cell.bounds;
+      const p = world({x: (minX+maxX)/2, z: (minZ+maxZ)/2}, node.worldTransform);
+      shots.push({id: cell.id, ...p, yaw: node.worldTransform.yaw});
+    }
+  }
+  // Independently project the eight corners of each rejected box back onto
+  // the actual wall centerline. One wall must cover all eight with room to spare.
+  function covers({coordinate, normal, tangent, start, end, top, bottom}, eye, bounds) {
+    const signed = coordinate - normal.x * eye.x - normal.z * eye.z;
+    const along = tangent.x * eye.x + tangent.z * eye.z;
+    for (let corner = 0; corner < 8; corner++) {
+      const dx = ((corner & 1) ? bounds.max.x : bounds.min.x) - eye.x;
+      const dy = ((corner & 2) ? bounds.max.y : bounds.min.y) - eye.y;
+      const dz = ((corner & 4) ? bounds.max.z : bounds.min.z) - eye.z;
+      const t = signed / (normal.x * dx + normal.z * dz);
+      if (!(t > 0 && t < 1)) return false;
+      const u = along + t * (tangent.x * dx + tangent.z * dz);
+      const v = eye.y + t * dy;
+      if (!(u > start + .0099 && u < end - .0099 && v > bottom + .0099 && v < top - .0099)) return false;
+    }
+    return true;
+  }
+  let total = 0, hidden = 0, testedViews = 0;
+  let seed = 1;
+  const next = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (const p of shots) for (const y of [1.1, 1.7, 2.35]) {
+    const eye = camera.position.set(p.x, y, p.z);
+    camera.rotation.set(next() - .5, p.yaw, 0, 'YXZ');
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    occlusion.update(camera, testedViews % 2 ? frustum : undefined);
+    testedViews++;
+    for (let i = 0; i < 130; i++) {
+      const radius = i < 30 ? next() * 20 : next() * 220, angle = next() * Math.PI * 2;
+      const x = eye.x + radius * Math.cos(angle), z = eye.z + radius * Math.sin(angle);
+      const dx = next() ** 2 * 20, dz = next() ** 2 * 20;
+      const y = next() * 5.9, dy = next() ** 2 * 4;
+      box.min.set(x - dx, y - dy, z - dz); box.max.set(x + dx, y + dy, z + dz);
+      total++;
+      const rejected = occlusion.hides(box, hint);
+      assert.equal(rejected, occlusion.hides(box), 'A prior frame changed the decision');
+      if (rejected) {
+        hidden++;
+        if (!walls.some(wall => covers(wall, eye, box))) assert.fail(JSON.stringify({p, eye, box}));
+      }
+    }
+  }
+  // Focused doorway, wall edge and near-clip tests.
+  const door = [-1, 1].map(side => ({normal:{x:0,z:1},tangent:{x:1,z:0},coordinate:-5,
+    start: side < 0 ? -5 : 1, end: side < 0 ? -1 : 5, bottom:0,top:5.8,thickness:.2}));
+  const culler = new MuseumWallOcclusion(door);
+  camera.position.set(0, 1.7, 0); camera.rotation.set(0,0,0); camera.updateMatrixWorld(); culler.update(camera);
+  const doorHint = {world: box};
+  const blocked = (x, y = 1.7, z = -10) => {
+    box.setFromCenterAndSize(vertex.set(x, y, z), new Vector3(.2, .2, .2));
+    return culler.hides(box, doorHint);
+  };
+  assert.equal(blocked(0), false);
+  assert.equal(blocked(2), false);
+  assert.equal(blocked(3), true);
+  assert.equal(blocked(-3), true);
+  assert.equal(blocked(3, 11), false);
+  assert.equal(blocked(3, 1.7, -5), false);
+  assert.equal(blocked(3), true);
+  camera.position.z = -4.9; camera.updateMatrixWorld(); culler.update(camera);
+  assert.equal(blocked(3), false);
+  assert(hidden > 0 && hidden < total);
+  console.log({walls: walls.length, directedCrossings: MUSEUM_DIRECTED_CONNECTIONS.length, testedViews, total, hidden});
+} finally {
+  await server.close();
+}

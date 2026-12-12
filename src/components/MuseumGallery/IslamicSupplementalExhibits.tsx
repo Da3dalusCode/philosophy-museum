@@ -1,3 +1,5 @@
+import {MuseumRetainedInstallation} from './MuseumContentRetention';
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import type {ThreeEvent} from '@react-three/fiber';
 import {
   ISLAMIC_PALETTE,
@@ -14,15 +16,16 @@ import type {
 } from '../../data/museum/museumWorldTypes';
 import {MuseumSceneMedia} from './MuseumSceneMedia';
 import {useSupplementalPlaqueTexture} from './supplementalPlaqueContract';
+import {hasMuseumCoherentSupplementalAssembly, MuseumCoherentSupplementalAssembly} from './MuseumCoherentSupplementalAssembly';
 
 function ExhibitLabel({layout}: {layout: MuseumSupplementalExhibitLayout}) {
   const record = getIslamicSupplementalExhibit(layout.id);
   const texture = useSupplementalPlaqueTexture(record, layout);
   return <group position={layout.label.position}>
-    <mesh position={[0, 0, -.045]}>
+    {!hasMuseumCoherentSupplementalAssembly(layout.id) && <mesh position={[0, 0, -.045]}>
       <boxGeometry args={[layout.label.width + .14, layout.label.height + .12, .1]}/>
       <meshStandardMaterial color={ISLAMIC_PALETTE.ink} roughness={.78} metalness={.04}/>
-    </mesh>
+    </mesh>}
     <mesh position={[0, 0, .012]}>
       <planeGeometry args={[layout.label.width, layout.label.height]}/>
       <meshBasicMaterial map={texture} toneMapped={false}/>
@@ -79,12 +82,14 @@ function SupplementalInstallation({
     museumStatus: 'supplemental-work-context-discovery',
     installationKind: layout.installationKind,
   }}>
-    <ExhibitBacking layout={layout}/>
+    {hasMuseumCoherentSupplementalAssembly(layout.id)
+      ? <MuseumCoherentSupplementalAssembly layout={layout} ink={ISLAMIC_PALETTE.ink}/>
+      : <ExhibitBacking layout={layout}/>}
     <MuseumSceneMedia mount={layout.mediaMount} nearby={nearby} accent={layout.accent}/>
     <ExhibitLabel layout={layout}/>
     <mesh position={[0, layout.footprint.height / 2, 0]} userData={{interactionForSupplemental: layout.id}}>
       <boxGeometry args={[layout.footprint.width, layout.footprint.height, layout.footprint.depth]}/>
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+      <MuseumInteractionMaterial/>
     </mesh>
   </group>;
 }
@@ -104,14 +109,16 @@ export function IslamicSupplementalExhibits({
         event.stopPropagation();
         if (event.delta <= 7) onSelect(layout.id);
       };
-      return <group
+      return <MuseumRetainedInstallation
+        kind="supplemental"
+        contentId={layout.assetId}
         key={layout.id}
         position={[layout.position.x, 0, layout.position.z]}
         rotation={[0, layout.rotationY, 0]}
         onClick={activate}
       >
         <SupplementalInstallation layout={layout} nearby={nearbyId === layout.id}/>
-      </group>;
+      </MuseumRetainedInstallation>;
     })}
   </group>;
 }

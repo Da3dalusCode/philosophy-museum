@@ -45,7 +45,7 @@ const server = await createServer({
   root: repoRoot,
   configFile: false,
   logLevel: 'error',
-  server: {host: '127.0.0.1', port: 0, strictPort: false},
+  server: {host: '127.0.0.1', port: 0, strictPort: false, watch: null, hmr: false, ws: false},
 });
 
 try {

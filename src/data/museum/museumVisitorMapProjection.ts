@@ -131,7 +131,7 @@ const projectLocalPoint = (
   return {x: -worldX, y: -worldZ};
 };
 
-const projectWorldPoint = ({x, z}: MuseumPoint): MuseumVisitorMapPoint => ({x: -x, y: -z});
+export const projectWorldPoint = ({x, z}: MuseumPoint): MuseumVisitorMapPoint => ({x: -x, y: -z});
 
 export const projectMuseumVisitorMapPoint = (
   nodeId: MuseumPhysicalNodeId,

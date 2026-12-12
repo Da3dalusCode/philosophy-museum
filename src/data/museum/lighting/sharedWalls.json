@@ -1,0 +1,90 @@
+{
+  "mediterranean-beginnings-classical": [
+    "hellenistic-roman-ways"
+  ],
+  "hellenistic-roman-ways": [
+    "mediterranean-beginnings-classical"
+  ],
+  "late-antiquity-inheritance": [
+    "classical-south-asian-worlds"
+  ],
+  "classical-south-asian-worlds": [
+    "late-antiquity-inheritance"
+  ],
+  "buddhist-philosophies": [
+    "classical-chinese-traditions"
+  ],
+  "classical-chinese-traditions": [
+    "buddhist-philosophies",
+    "core-questions-forum"
+  ],
+  "east-asian-continuities": [
+    "islamic-philosophical-worlds"
+  ],
+  "islamic-philosophical-worlds": [
+    "east-asian-continuities"
+  ],
+  "jewish-philosophy": [
+    "latin-christian-scholastic"
+  ],
+  "latin-christian-scholastic": [
+    "jewish-philosophy",
+    "core-questions-forum"
+  ],
+  "core-questions-forum": [
+    "classical-chinese-traditions",
+    "latin-christian-scholastic",
+    "renaissance-humanism-new-method"
+  ],
+  "renaissance-humanism-new-method": [
+    "core-questions-forum",
+    "rationalism-mind-nature-system"
+  ],
+  "rationalism-mind-nature-system": [
+    "renaissance-humanism-new-method"
+  ],
+  "empiricism-science-political-order": [
+    "enlightenment-revolution-kant"
+  ],
+  "enlightenment-revolution-kant": [
+    "empiricism-science-political-order",
+    "german-idealism-afterlives",
+    "critique-power-deconstruction"
+  ],
+  "german-idealism-afterlives": [
+    "enlightenment-revolution-kant"
+  ],
+  "utility-liberty-history-capital": [
+    "faith-pessimism-life-value"
+  ],
+  "faith-pessimism-life-value": [
+    "utility-liberty-history-capital"
+  ],
+  "pragmatism-democratic-inquiry": [
+    "analytic-traditions"
+  ],
+  "analytic-traditions": [
+    "pragmatism-democratic-inquiry"
+  ],
+  "phenomenology-existence-embodiment": [
+    "critique-power-deconstruction"
+  ],
+  "critique-power-deconstruction": [
+    "enlightenment-revolution-kant",
+    "phenomenology-existence-embodiment",
+    "moral-life-practical-reason"
+  ],
+  "moral-life-practical-reason": [
+    "critique-power-deconstruction",
+    "justice-democratic-reason"
+  ],
+  "justice-democratic-reason": [
+    "moral-life-practical-reason"
+  ],
+  "feminist-philosophies": [
+    "colonialism-race-liberation"
+  ],
+  "colonialism-race-liberation": [
+    "feminist-philosophies"
+  ]
+}

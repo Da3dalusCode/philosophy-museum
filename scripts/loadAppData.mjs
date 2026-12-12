@@ -5,7 +5,7 @@ export const loadAppData = async () => {
     configFile: false,
     appType: 'custom',
     logLevel: 'silent',
-    server: {middlewareMode: true},
+    server: {middlewareMode: true, watch: null, hmr: false, ws: false},
   });
 
   try {

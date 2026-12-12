@@ -3,9 +3,10 @@ import {
   estimateMuseumHallTextureResidency,
   MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES,
   MUSEUM_DECODED_TEXTURE_BUDGET_BYTES,
-  MUSEUM_PERSISTENT_TEXTURE_ESTIMATE,
+  museumPersistentTextureBytes,
   type MuseumHallTextureMode,
 } from '../../data/museum/museumTextureBudget';
+import {getMuseumConnectionTargetHallId, getMuseumNodeConnections} from '../../data/museum/museumBuildingRuntime';
 import type {MuseumHallId} from '../../data/museumCatalog';
 
 export type MuseumHallResidencyRequest = {
@@ -14,6 +15,9 @@ export type MuseumHallResidencyRequest = {
    * Those persistent shells must not force an unrelated curated subtree resident.
    */
   activeHallId?: MuseumHallId;
+  activeNodeId?: string;
+  /** Prices a mounted connector owner at full cost without admitting it by itself. */
+  logicalActiveHallId?: MuseumHallId;
   approachedHallId?: MuseumHallId;
   approachedEntranceId?: string;
   recentHallId?: MuseumHallId;
@@ -33,21 +37,29 @@ export type MuseumHallResidencyPlan = {
  */
 export const resolveMuseumHallResidencyPlan = ({
   activeHallId,
+  activeNodeId,
+  logicalActiveHallId,
   approachedHallId,
   approachedEntranceId,
   recentHallId,
 }: MuseumHallResidencyRequest): MuseumHallResidencyPlan => {
   const hallIds: MuseumHallId[] = [];
   const skippedForTextureBudget: MuseumHallId[] = [];
-  let decodedTextureBytes = MUSEUM_PERSISTENT_TEXTURE_ESTIMATE.totalBytes;
+  const persistentDecodedTextureBytes = museumPersistentTextureBytes(activeNodeId);
+  // Mirror museumHallContentIsActive. In a connector the last public hall
+  // still renders in full if admitted as the recent or approached hall.
+  // At the Entrance its Gallery 01 route is only a URL compatibility alias.
+  const fullContentHallId = activeHallId ?? (activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
+    ? undefined : logicalActiveHallId);
+  let decodedTextureBytes = persistentDecodedTextureBytes;
   const add = (
     hallId: MuseumHallId | undefined,
-    mode: MuseumHallTextureMode,
     required: boolean,
     entranceId?: string | null,
   ) => {
     if (!hallId || hallIds.includes(hallId)) return;
     if (hallIds.length >= MUSEUM_BUILDING_MANIFEST.residencyPolicy.maxResidentHallContents) return;
+    const mode: MuseumHallTextureMode = hallId === fullContentHallId ? 'active' : 'entry-resident';
     const estimate = estimateMuseumHallTextureResidency(hallId, mode, entranceId);
     if (!required && decodedTextureBytes + estimate.totalBytes > MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES) {
       skippedForTextureBudget.push(hallId);
@@ -59,17 +71,20 @@ export const resolveMuseumHallResidencyPlan = ({
 
   // The current curated hall is never evicted. Building-only nodes have no
   // activeHallId; an approached curated threshold is still prepared normally.
-  add(activeHallId, 'active', true);
-  add(approachedHallId, 'entry-resident', true, approachedEntranceId);
+  add(activeHallId, true);
+  add(approachedHallId, true, approachedEntranceId);
   if (MUSEUM_BUILDING_MANIFEST.residencyPolicy.recentHallCount > 0) {
-    // A recent but unconnected subtree renders architecture only; no doorway
-    // exhibit subset is mounted until that hall is specifically approached.
-    add(recentHallId, 'entry-resident', false, null);
+    // A connected recent hall already renders its doorway subset even when
+    // the visitor turns away. Charge the same entrance that LoadedHall uses.
+    const entrance = activeNodeId && recentHallId
+      ? getMuseumNodeConnections(activeNodeId).find(c => getMuseumConnectionTargetHallId(c) === recentHallId)
+      : undefined;
+    add(recentHallId, false, entrance?.targetEntranceId ?? null);
   }
   return {
     hallIds,
     decodedTextureBytes,
-    persistentDecodedTextureBytes: MUSEUM_PERSISTENT_TEXTURE_ESTIMATE.totalBytes,
+    persistentDecodedTextureBytes,
     decodedTextureBudgetBytes: MUSEUM_DECODED_TEXTURE_BUDGET_BYTES,
     skippedForTextureBudget,
   };

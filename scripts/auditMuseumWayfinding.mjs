@@ -86,9 +86,11 @@ for (const stateFragment of [
 ]) {
   assert.ok(visitState.includes(stateFragment), `resume state policy is missing ${stateFragment}`);
 }
-assert.match(museumPage, /modalOpen \|\| atGrandEntrance \|\| atFinalThreshold/,
+assert.match(museumPage, /const modalOpen = intentionalInterfaceOpen \|\| entranceStartOffered/,
+  'the first visit dialog must suppress other visit overlays');
+assert.match(museumPage, /interfaceOpen: modalOpen \|\| \(atGrandEntrance && !activeIntent\) \|\| atFinalThreshold/,
   'resume overlay must yield to active visitor interfaces');
-assert.match(museumPage, /!resumeVisitOffered && <div className="museum-entry-row">/,
+assert.match(museumPage, /!resumeVisitOffered && !entranceStartOffered && <div className="museum-entry-row">/,
   'resume overlay must replace the left entry CTA');
 assert.match(museumPage, /resumeButtonRef\.current\?\.focus/,
   'resume overlay must receive keyboard focus');

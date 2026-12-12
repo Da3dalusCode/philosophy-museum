@@ -1,3 +1,6 @@
+import {MuseumRetainedInstallation} from './MuseumContentRetention';
+import {MUSEUM_FORUM_SUPPLEMENTAL_VISUAL_SCALE as FORUM_SUPPLEMENTAL_VISUAL_SCALE} from '../../data/museum/museumCoherentPilot';
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import type {ThreeEvent} from '@react-three/fiber';
 import {
   CORE_QUESTIONS_FORUM_SUPPLEMENTAL_EXHIBITS,
@@ -14,6 +17,7 @@ import type {
 } from '../../data/museum/museumWorldTypes';
 import {MuseumSceneMedia} from './MuseumSceneMedia';
 import {useSupplementalPlaqueTexture} from './supplementalPlaqueContract';
+import {hasMuseumCoherentSupplementalAssembly, MuseumCoherentSupplementalAssembly} from './MuseumCoherentSupplementalAssembly';
 
 const FORUM_PALETTE = Object.freeze({
   ink: '#171d1f',
@@ -27,7 +31,6 @@ const FORUM_PALETTE = Object.freeze({
  * Their authored footprint remains available for collision and interaction,
  * while the visible millwork stays deliberately quieter and smaller.
  */
-const FORUM_SUPPLEMENTAL_VISUAL_SCALE = .88;
 
 const getForumSupplementalExhibit = (id: MuseumSupplementalExhibitId) => {
   const record = CORE_QUESTIONS_FORUM_SUPPLEMENTAL_EXHIBITS.find((item) => item.id === id);
@@ -39,10 +42,10 @@ function ExhibitLabel({layout}: {layout: MuseumSupplementalExhibitLayout}) {
   const record = getForumSupplementalExhibit(layout.id);
   const texture = useSupplementalPlaqueTexture(record, layout);
   return <group position={layout.label.position}>
-    <mesh position={[0, 0, -.04]}>
+    {!hasMuseumCoherentSupplementalAssembly(layout.id) && <mesh position={[0, 0, -.04]}>
       <boxGeometry args={[layout.label.width + .12, layout.label.height + .1, .08]}/>
       <meshStandardMaterial color={FORUM_PALETTE.ink} roughness={.8} metalness={.04}/>
-    </mesh>
+    </mesh>}
     <mesh position={[0, 0, .012]}>
       <planeGeometry args={[layout.label.width, layout.label.height]}/>
       <meshBasicMaterial map={texture} toneMapped={false}/>
@@ -104,13 +107,15 @@ function SupplementalInstallation({layout, nearby}: {
       FORUM_SUPPLEMENTAL_VISUAL_SCALE,
       FORUM_SUPPLEMENTAL_VISUAL_SCALE,
     ]}>
-      <ForumLensBacking layout={layout}/>
+      {hasMuseumCoherentSupplementalAssembly(layout.id)
+        ? <MuseumCoherentSupplementalAssembly layout={layout} ink={FORUM_PALETTE.ink}/>
+        : <ForumLensBacking layout={layout}/>}
       <MuseumSceneMedia mount={layout.mediaMount} nearby={nearby} accent={layout.accent}/>
       <ExhibitLabel layout={layout}/>
     </group>
     <mesh position={[0, layout.footprint.height / 2, 0]} userData={{interactionForSupplemental: layout.id}}>
       <boxGeometry args={[layout.footprint.width, layout.footprint.height, layout.footprint.depth]}/>
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+      <MuseumInteractionMaterial/>
     </mesh>
   </group>;
 }
@@ -133,14 +138,14 @@ export function CoreQuestionsForumSupplementalExhibits({
         event.stopPropagation();
         if (event.delta <= 7) onSelect(layout.id);
       };
-      return <group
+      return <MuseumRetainedInstallation kind="supplemental" contentId={layout.assetId}
         key={layout.id}
         position={[layout.position.x, 0, layout.position.z]}
         rotation={[0, layout.rotationY, 0]}
         onClick={activate}
       >
         <SupplementalInstallation layout={layout} nearby={nearbyId === layout.id}/>
-      </group>;
+      </MuseumRetainedInstallation>;
     })}
   </group>;
 }

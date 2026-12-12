@@ -1,3 +1,5 @@
+import {BoxGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3} from 'three';
+import {memo, useLayoutEffect, useMemo, useRef} from 'react';
 import {
   MUSEUM_CANONICAL_EXHIBIT_BACKING_MATERIAL,
   MUSEUM_CANONICAL_EXHIBIT_PLINTH_MATERIAL,
@@ -10,6 +12,8 @@ import type {
   MuseumSceneVolume,
 } from '../../data/museum/museumWorldTypes';
 import {museumHallUsesPrimaryEmphasis} from './primaryPlaqueContract';
+import {useMuseumLighting} from './museumLightingResource';
+import {MuseumCoherentPrimaryStructures} from './MuseumCoherentPrimaryStructures';
 
 const MEDITERRANEAN_GALLERY_ID = 'mediterranean-beginnings-classical';
 const RENAISSANCE_GALLERY_ID = 'renaissance-humanism-new-method';
@@ -97,6 +101,12 @@ function PrimaryStructureBatch({
     mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
   }, [instances]);
+  useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    // The parent preserves shared box/material resources. This batch still
+    // owns its instance buffers and must release those when it leaves.
+    return () => mesh?.dispose();
+  }, [material, instances.length]);
   if (!instances.length) return null;
   return <instancedMesh
     ref={meshRef}
@@ -137,7 +147,8 @@ export function MuseumPrimaryExhibitStructure({layout, definition, canonical}: {
 }
 
 /** Texture-free, noninteractive authored installation bodies for a structural hall. */
-export function MuseumPrimaryExhibitStructures({definition, shadowed = false}: {
+export const MuseumPrimaryExhibitStructures = memo(function MuseumPrimaryExhibitStructures({definition, shadowed = false, surfaceTexturesResident = false}: {
+  surfaceTexturesResident?: boolean;
   definition: MuseumHallDefinition;
   shadowed?: boolean;
 }) {
@@ -170,6 +181,12 @@ export function MuseumPrimaryExhibitStructures({definition, shadowed = false}: {
     return result;
   }, [definition]);
   const renaissance = definition.id === RENAISSANCE_GALLERY_ID;
+  if (useMuseumLighting(definition.id, surfaceTexturesResident) === 'ready') return <MuseumCoherentPrimaryStructures
+    definition={definition}
+    backingMaterial={sharedPrimaryMaterial('backing', canonical, renaissance)}
+    plinthMaterial={sharedPrimaryMaterial('plinth', canonical, renaissance)}
+    shadowed={shadowed}
+  />;
   return <group dispose={null} userData={{museumPrimaryStructuresFor: definition.id}}>
     <PrimaryStructureBatch
       kind="plinth"
@@ -186,6 +203,4 @@ export function MuseumPrimaryExhibitStructures({definition, shadowed = false}: {
       shadowed={shadowed}
     />
   </group>;
-}
-import {useLayoutEffect, useMemo, useRef} from 'react';
-import {BoxGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3} from 'three';
+});

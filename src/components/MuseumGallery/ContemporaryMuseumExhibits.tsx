@@ -1,3 +1,4 @@
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import type {ThreeEvent} from '@react-three/fiber';
 import type {ReactNode} from 'react';
 import type {MuseumExhibitLayout, MuseumHallDefinition, MuseumSceneVolume} from '../../data/museum/museumWorldTypes';
@@ -158,7 +159,7 @@ function Installation({layout, title, nearby}: {layout: MuseumExhibitLayout; tit
     <ConceptObject id={layout.id} volume={concept} accent={accent}/>
     <Plaque layout={layout} title={title} accent={accent}/>
     <mesh position={[interaction.center.x, interaction.center.y, interaction.center.z]} userData={{interactionFor: layout.id}}>
-      <boxGeometry args={[interaction.size.width, interaction.size.height, interaction.size.depth]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+      <boxGeometry args={[interaction.size.width, interaction.size.height, interaction.size.depth]}/><MuseumInteractionMaterial/>
     </mesh>
   </group>;
 }

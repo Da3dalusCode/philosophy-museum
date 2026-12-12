@@ -1,3 +1,4 @@
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import type {ThreeEvent} from '@react-three/fiber';
 import {Vector2} from 'three';
 import type {
@@ -285,7 +286,7 @@ export function MuseumExhibits({definition, nearbyId, visibleExhibitIds, onSelec
         <ExhibitPlaque scene={layout.scene} title={catalog.displayName} kind={philosopher?'Philosopher bay':'School & tradition'} accent={accent}/>
         <mesh onClick={activate} position={[interaction.center.x,interaction.center.y,interaction.center.z]}>
           <boxGeometry args={[interaction.size.width,interaction.size.height,interaction.size.depth]}/>
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+          <MuseumInteractionMaterial/>
         </mesh>
       </group>;
     })}

@@ -1,87 +1,77 @@
-import {
-  MUSEUM_ROUTE_INLAY_MATERIALS,
-} from '../../data/museum/museumArchitectureMaterials';
-import {
-  MUSEUM_ROUTE_INLAY,
-  type MuseumRouteInlayKind,
-  type MuseumRouteInlayMarker,
-  type MuseumRouteInlaySegment,
-} from '../../data/museum/museumRouteInlay';
+import {useMemo} from 'react';
+import {Matrix4} from 'three';
+import {MUSEUM_ROUTE_INLAY_MATERIALS} from '../../data/museum/museumArchitectureMaterials';
+import {MUSEUM_ROUTE_INLAY, type MuseumRouteInlayKind} from '../../data/museum/museumRouteInlay';
+import {isMuseumCoherentPilotEnabled, museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
+import {museumMetalFinish} from './museumMaterialFinish';
+import {MuseumStaticInstances} from './MuseumStaticInstances';
 
 const ROUTE_WIDTHS = Object.freeze({
   main: {border: .3, core: .17},
   crosscut: {border: .17, core: .085},
 });
 
-function InlaySegment({segment}: {segment: MuseumRouteInlaySegment}) {
-  const dx = segment.to.x - segment.from.x;
-  const dz = segment.to.z - segment.from.z;
-  const length = Math.hypot(dx, dz);
-  const rotationY = -Math.atan2(dz, dx);
-  const widths = ROUTE_WIDTHS[segment.kind];
-  const borderMaterial = segment.kind === 'main'
-    ? MUSEUM_ROUTE_INLAY_MATERIALS.mainBorder
-    : MUSEUM_ROUTE_INLAY_MATERIALS.crosscutBorder;
-  const coreMaterial = segment.kind === 'main'
-    ? MUSEUM_ROUTE_INLAY_MATERIALS.mainCore
-    : MUSEUM_ROUTE_INLAY_MATERIALS.crosscutCore;
-  const position = [
-    (segment.from.x + segment.to.x) / 2,
-    MUSEUM_ROUTE_INLAY.floorElevation + MUSEUM_ROUTE_INLAY.renderOffset,
-    (segment.from.z + segment.to.z) / 2,
-  ] as const;
-  return <group
-    position={position}
-    rotation={[0, rotationY, 0]}
-    userData={{
-      museumRouteInlaySegmentId: segment.id,
-      museumRouteInlayKind: segment.kind,
-      museumRouteInlayCollisionOwner: false,
-    }}
-  >
-    <mesh rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[length, widths.border]}/>
-      <meshStandardMaterial {...borderMaterial}/>
-    </mesh>
-    <mesh position={[0, .0005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[length, widths.core]}/>
-      <meshStandardMaterial {...coreMaterial}/>
-    </mesh>
-  </group>;
+/** The continuous floor route is fixed. Each kind needs one unit plane and
+ * one unit disc per finish, independent of the number of halls visited. */
+export function createMuseumInlayBatches(kind: MuseumRouteInlayKind) {
+  const route = MUSEUM_ROUTE_INLAY;
+  const base = route.floorElevation + route.renderOffset;
+  const main = kind === 'main';
+  const markers = route.markers.filter(marker => marker.kind === kind);
+  const horizontal = new Matrix4().makeRotationX(-Math.PI / 2);
+  return (['border', 'core'] as const).map(layer => {
+    const core = layer === 'core';
+    const y = base + (core ? .0005 : 0);
+    const material = main
+      ? core ? MUSEUM_ROUTE_INLAY_MATERIALS.mainCore : MUSEUM_ROUTE_INLAY_MATERIALS.mainBorder
+      : core ? MUSEUM_ROUTE_INLAY_MATERIALS.crosscutCore : MUSEUM_ROUTE_INLAY_MATERIALS.crosscutBorder;
+    // At an elbow the incoming band covers the outside corner and
+    // the next starts at its inside edge. Join the core and border
+    // independently so the brass stays centred through both turns.
+    const path = route[kind].segments;
+    const half = ROUTE_WIDTHS[kind][layer] / 2;
+    const joined = museumCollectionStudy();
+    const elbow = (i: number) => {
+      const a = path[i], b = path[i+1];
+      if (!joined || !a || !b || Math.hypot(a.to.x-b.from.x,a.to.z-b.from.z) > .0001) return false;
+      return Math.abs((a.to.x-a.from.x)*(b.to.x-b.from.x) + (a.to.z-a.from.z)*(b.to.z-b.from.z)) < .0001;
+    };
+    const segments = path.map(({id, from, to}, i) => {
+      const dx = to.x - from.x, dz = to.z - from.z;
+      const length = Math.hypot(dx,dz);
+      const start = elbow(i-1) ? half : 0;
+      const end = elbow(i) ? half : 0;
+      const center = .5 + (start+end)/(2*length);
+      const matrix = new Matrix4().makeRotationY(-Math.atan2(dz, dx)).multiply(horizontal)
+        .multiply(new Matrix4().makeScale(length + end - start, ROUTE_WIDTHS[kind][layer], 1))
+        .setPosition(from.x + center*dx, y, from.z + center*dz);
+      return {id, matrix};
+    });
+    const discs = markers.map(({id, role, point}) => {
+      const radius = role === 'entrance' || role === 'exit' ? .25 : main ? .16 : .105;
+      const scale = radius * (core ? .55 : 1);
+      const matrix = horizontal.clone().multiply(new Matrix4().makeScale(scale, scale, 1))
+        .setPosition(point.x, y + .0008, point.z);
+      return {id, matrix};
+    });
+    return {layer, material, segments, discs};
+  });
 }
 
-function InlayMarker({marker}: {marker: MuseumRouteInlayMarker}) {
-  const main = marker.kind === 'main';
-  const radius = marker.role === 'entrance' || marker.role === 'exit'
-    ? .25
-    : main ? .16 : .105;
-  const borderMaterial = main
-    ? MUSEUM_ROUTE_INLAY_MATERIALS.mainBorder
-    : MUSEUM_ROUTE_INLAY_MATERIALS.crosscutBorder;
-  const coreMaterial = main
-    ? MUSEUM_ROUTE_INLAY_MATERIALS.mainCore
-    : MUSEUM_ROUTE_INLAY_MATERIALS.crosscutCore;
-  return <group
-    position={[
-      marker.point.x,
-      MUSEUM_ROUTE_INLAY.floorElevation + MUSEUM_ROUTE_INLAY.renderOffset + .0008,
-      marker.point.z,
-    ]}
-    userData={{museumRouteInlayMarkerId: marker.id, museumRouteInlayCollisionOwner: false}}
-  >
-    <mesh rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[radius, 24]}/>
-      <meshStandardMaterial {...borderMaterial}/>
-    </mesh>
-    <mesh position={[0, .0005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[radius * .55, 24]}/>
-      <meshStandardMaterial {...coreMaterial}/>
-    </mesh>
-  </group>;
+function RouteInlayBatches({kind}: {kind: MuseumRouteInlayKind}) {
+  const batches = useMemo(() => createMuseumInlayBatches(kind), [kind]);
+  const data = {museumRouteInlayKind: kind, museumRouteInlayCollisionOwner: false};
+  return <>{batches.map(({layer, material, segments, discs}) => <group key={layer}>
+    <MuseumStaticInstances instances={segments} userData={{...data, museumRouteInlayBatch: 'segments'}}>
+      <planeGeometry/>
+      <meshStandardMaterial {...material} {...(isMuseumCoherentPilotEnabled() ? museumMetalFinish(true) : {})}/>
+    </MuseumStaticInstances>
+    <MuseumStaticInstances instances={discs} userData={{...data, museumRouteInlayBatch: 'markers'}}>
+      <circleGeometry args={[1, 24]}/>
+      <meshStandardMaterial {...material} {...(isMuseumCoherentPilotEnabled() ? museumMetalFinish(true) : {})}/>
+    </MuseumStaticInstances>
+  </group>)}</>;
 }
-
-const routeSegments = (kind: MuseumRouteInlayKind): readonly MuseumRouteInlaySegment[] =>
-  kind === 'main' ? MUSEUM_ROUTE_INLAY.main.segments : MUSEUM_ROUTE_INLAY.crosscut.segments;
 
 /** Zero-thickness, render-only wayfinding derived from the live building route. */
 export function MuseumRouteInlay() {
@@ -90,8 +80,7 @@ export function MuseumRouteInlay() {
     museumRouteInlayPhysicalHeight: MUSEUM_ROUTE_INLAY.physicalHeight,
     museumRouteInlayCollisionOwnerCount: MUSEUM_ROUTE_INLAY.collisionOwnerIds.length,
   }}>
-    {(['main', 'crosscut'] as const).flatMap((kind) =>
-      routeSegments(kind).map((segment) => <InlaySegment key={segment.id} segment={segment}/>))}
-    {MUSEUM_ROUTE_INLAY.markers.map((marker) => <InlayMarker key={marker.id} marker={marker}/>)}
+    <RouteInlayBatches kind="main"/>
+    <RouteInlayBatches kind="crosscut"/>
   </group>;
 }

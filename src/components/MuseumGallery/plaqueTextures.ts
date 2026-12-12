@@ -216,10 +216,9 @@ const prepareBlock = (
   context: CanvasRenderingContext2D,
   text: string,
   style: TextStyle,
-  scale: number,
+  fontSize: number,
   maxWidth: number,
 ): PreparedBlock => {
-  const fontSize = Math.max(style.minimumSize, Math.round(style.startingSize * scale));
   const font = setFont(context, style.weight, fontSize, style.family);
   const wrapped = wrapMeasuredText(context, text, maxWidth, style.maxLines, fontSize);
   const lines = wrapped.lines.map((line) => measureLine(context, line, fontSize));
@@ -365,6 +364,9 @@ const layoutPrimaryPlaqueText = (
     maxLines: PRIMARY_PLAQUE_INVITATION_MAX_LINES,
   };
   const blockGap = Math.max(3, Math.round(height * .025));
+  // A different title size changes the available height, but neither
+  // the wrapping width nor the type metrics of the invitation.
+  const invitations: PreparedBlock[] = [];
   let selected: readonly PreparedBlock[] | undefined;
 
   // The title owns its own scale search and stays dominant. At every size the
@@ -377,7 +379,7 @@ const layoutPrimaryPlaqueText = (
       invitationSize >= invitationStyle.minimumSize;
       invitationSize -= 1
     ) {
-      const invitationBlock = prepareCompleteBlock(
+      const invitationBlock = invitations[invitationSize] ??= prepareCompleteBlock(
         context,
         subtitle,
         invitationStyle,
@@ -435,6 +437,9 @@ const layoutSupplementalPlaqueText = (
     maxLines: supplementalPlaqueSupportedInvitationLines(width, height),
   };
   const blockGap = Math.max(3, Math.round(height * .022));
+  // A different title size changes the available height, but neither
+  // the wrapping width nor the type metrics of the invitation.
+  const invitations: PreparedBlock[] = [];
   let selected: readonly PreparedBlock[] | undefined;
 
   for (let titleSize = titleStyle.startingSize; titleSize >= titleStyle.minimumSize && !selected; titleSize -= 1) {
@@ -446,7 +451,7 @@ const layoutSupplementalPlaqueText = (
       invitationSize -= 1
     ) {
       if (titleSize <= invitationSize) continue;
-      const invitationBlock = prepareCompleteBlock(
+      const invitationBlock = invitations[invitationSize] ??= prepareCompleteBlock(
         context,
         subtitle,
         invitationStyle,
@@ -559,12 +564,21 @@ export const layoutPlaqueText = (
   };
   const blockGap = Math.max(3, Math.round(height * .025));
 
+  // Consecutive scale steps often produce the same rounded font size.
+  const prepared = styles.filter(({role}) => Boolean(textByRole[role])).map(style => ({
+    style, sizes: new Map<number, PreparedBlock>(),
+  }));
   let blocks: readonly PreparedBlock[] = [];
   for (let step = 0; step <= 24; step += 1) {
     const scale = 1 - step * .025;
-    const candidate = styles
-      .filter(({role}) => Boolean(textByRole[role]))
-      .map((style) => prepareBlock(context, textByRole[style.role], style, scale, safeRect.width));
+    const candidate = prepared.map(({style, sizes}) => {
+      const size = Math.max(style.minimumSize, Math.round(style.startingSize * scale));
+      const existing = sizes.get(size);
+      if (existing) return existing;
+      const block = prepareBlock(context, textByRole[style.role], style, size, safeRect.width);
+      sizes.set(size, block);
+      return block;
+    });
     const totalHeight = candidate.reduce((sum, block) => sum + block.height, 0)
       + Math.max(0, candidate.length - 1) * blockGap;
     blocks = candidate;
@@ -575,6 +589,20 @@ export const layoutPlaqueText = (
 
   return placePreparedBlocks(width, height, safeRect, blocks, blockGap, 'standard');
 };
+
+// Keep only measured glyph positions on repeat visits, never a canvas or
+// texture. Include ink for standard plaques, which use it for the kicker.
+const exhibitLayouts = new Map<string, PlaqueTextLayout>();
+function exhibitLayout(context: CanvasRenderingContext2D, options: PlaqueTextureOptions) {
+  const {contentKind, title, subtitle, width, height, theme, accent, kicker, subtitleMaxLines} = options;
+  const key = JSON.stringify([contentKind, title, subtitle, width, height, theme, accent, kicker, subtitleMaxLines]);
+  const existing = exhibitLayouts.get(key);
+  if (existing) return existing;
+  const layout = layoutPlaqueText(context, options);
+  if (exhibitLayouts.size >= 96) exhibitLayouts.delete(exhibitLayouts.keys().next().value!);
+  exhibitLayouts.set(key, layout);
+  return layout;
+}
 
 export const createPlaqueTexture = ({
   title,
@@ -609,7 +637,7 @@ export const createPlaqueTexture = ({
   context.lineWidth = Math.max(1, Math.round(shortEdge * .011));
   context.strokeRect(innerInset, innerInset, width - innerInset * 2, height - innerInset * 2);
 
-  const layout = layoutPlaqueText(context, {title, kicker, subtitle, accent, width, height, theme, subtitleMaxLines, contentKind});
+  const layout = exhibitLayout(context, {title, kicker, subtitle, accent, width, height, theme, subtitleMaxLines, contentKind});
   for (const line of layout.lines) {
     context.fillStyle = line.color;
     context.font = line.font;

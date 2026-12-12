@@ -1,4 +1,9 @@
 import type {MuseumHallContentProps} from './museumWorldRegistry';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {
+  MuseumInstallationVisibilityProvider,
+  useMuseumHallRetainsFullContent,
+} from './MuseumContentRetention';
 import {resolveMuseumHallStructureMountPolicy} from '../../data/museum/museumStructuralResidency';
 import {AnalyticSupplementalExhibits} from './AnalyticSupplementalExhibits';
 import {BuddhistSupplementalExhibits} from './BuddhistSupplementalExhibits';
@@ -47,36 +52,49 @@ export function CanonicalMuseumHallContent({
   onSelectSupplementalExhibit,
   onSceneGesture,
 }: MuseumHallContentProps) {
+  const retainFull = useMuseumHallRetainsFullContent();
+  const contentActive = active || retainFull;
+  const coherentProof = isMuseumCoherentPilotEnabled();
   const entryIds = definition.prefetch.entryExhibitIdsByEntrance[entryEntranceId ?? ''] ?? [];
-  const entryAssetIds = new Set(definition.prefetch.entrySceneAssetIdsByEntrance?.[entryEntranceId ?? ''] ?? []);
+  const entryAssets = definition.prefetch.entrySceneAssetIdsByEntrance?.[entryEntranceId ?? ''] ?? [];
+  const entryAssetIds = new Set(entryAssets);
   const structurePolicy = resolveMuseumHallStructureMountPolicy(definition.id);
-  return <MuseumHallSpatialRoot definition={definition}>
+  return <MuseumInstallationVisibilityProvider
+    enabled={coherentProof}
+    active={active}
+    entryExhibitIds={entryIds}
+    entryAssetIds={entryAssets}
+  ><MuseumHallSpatialRoot definition={definition}>
     {active && (structurePolicy.permanentStructure
       ? <ContemporaryHallExhibitLighting lighting={definition.layout.lighting}/>
       : <ContemporaryHallLighting lighting={definition.layout.lighting}/>)}
-    <MuseumResidentHallStructure
-      definition={definition}
-      onSceneGesture={onSceneGesture}
-    />
+    <group visible={!retainFull || active || Boolean(entryEntranceId)}>
+      <MuseumResidentHallStructure
+        definition={definition}
+        onSceneGesture={onSceneGesture}
+      />
+    </group>
     <CanonicalMuseumExhibits
       definition={definition}
       includeStructure={structurePolicy.residentContentOwnsStructure}
-      visibleExhibitIds={active ? undefined : entryIds}
+      visibleExhibitIds={contentActive ? undefined : entryIds}
       nearbyId={nearby?.hallId === definition.id ? nearby.exhibitId : undefined}
       onSelectExhibit={(exhibitId) => onSelectExhibit({hallId: definition.id, exhibitId})}
     />
     {definition.id === 'mediterranean-beginnings-classical'
-      && (active || entryEntranceId === 'S0')
+      && (contentActive || (coherentProof ? entryAssetIds.size > 0 : entryEntranceId === 'S0'))
       && definition.layout.supplementalExhibits
       && <Gallery01SupplementalExhibits
-        layouts={definition.layout.supplementalExhibits}
+        layouts={coherentProof && !contentActive
+          ? definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))
+          : definition.layout.supplementalExhibits}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
         onSelect={(supplementalExhibitId) => onSelectSupplementalExhibit({hallId: definition.id, supplementalExhibitId})}
       />}
     {definition.id === 'core-questions-forum'
       && definition.layout.supplementalExhibits
       && <CoreQuestionsForumSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -85,7 +103,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'renaissance-humanism-new-method'
       && definition.layout.supplementalExhibits
       && <RenaissanceSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -94,7 +112,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'phenomenology-existence-embodiment'
       && definition.layout.supplementalExhibits
       && <PhenomenologySupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -103,7 +121,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'analytic-traditions'
       && definition.layout.supplementalExhibits
       && <AnalyticSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -112,7 +130,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'justice-democratic-reason'
       && definition.layout.supplementalExhibits
       && <JusticeSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -121,7 +139,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'classical-south-asian-worlds'
       && definition.layout.supplementalExhibits
       && <ClassicalSouthAsianSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -130,7 +148,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'buddhist-philosophies'
       && definition.layout.supplementalExhibits
       && <BuddhistSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -139,7 +157,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'classical-chinese-traditions'
       && definition.layout.supplementalExhibits
       && <ClassicalChineseSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -148,7 +166,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'islamic-philosophical-worlds'
       && definition.layout.supplementalExhibits
       && <IslamicSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -157,7 +175,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'east-asian-continuities'
       && definition.layout.supplementalExhibits
       && <EastAsianSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -166,7 +184,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'jewish-philosophy'
       && definition.layout.supplementalExhibits
       && <JewishSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -175,7 +193,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'hellenistic-roman-ways'
       && definition.layout.supplementalExhibits
       && <HellenisticRomanSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -184,7 +202,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'late-antiquity-inheritance'
       && definition.layout.supplementalExhibits
       && <LateAntiquitySupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -193,7 +211,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'latin-christian-scholastic'
       && definition.layout.supplementalExhibits
       && <LatinScholasticSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -202,7 +220,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'rationalism-mind-nature-system'
       && definition.layout.supplementalExhibits
       && <RationalismSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -211,7 +229,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'empiricism-science-political-order'
       && definition.layout.supplementalExhibits
       && <EmpiricismSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -220,7 +238,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'enlightenment-revolution-kant'
       && definition.layout.supplementalExhibits
       && <EnlightenmentSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -229,7 +247,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'utility-liberty-history-capital'
       && definition.layout.supplementalExhibits
       && <UtilityLibertyCapitalSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -238,7 +256,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'faith-pessimism-life-value'
       && definition.layout.supplementalExhibits
       && <FaithPessimismValueSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -247,7 +265,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'german-idealism-afterlives'
       && definition.layout.supplementalExhibits
       && <GermanIdealismSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -256,7 +274,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'pragmatism-democratic-inquiry'
       && definition.layout.supplementalExhibits
       && <PragmatismSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -265,7 +283,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'critique-power-deconstruction'
       && definition.layout.supplementalExhibits
       && <CritiquePowerDeconstructionSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -274,7 +292,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'moral-life-practical-reason'
       && definition.layout.supplementalExhibits
       && <MoralLifePracticalReasonSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -283,7 +301,7 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'feminist-philosophies'
       && definition.layout.supplementalExhibits
       && <FeministPhilosophiesSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
@@ -292,11 +310,11 @@ export function CanonicalMuseumHallContent({
     {definition.id === 'colonialism-race-liberation'
       && definition.layout.supplementalExhibits
       && <ColonialismRaceLiberationSupplementalExhibits
-        layouts={active
+        layouts={contentActive
           ? definition.layout.supplementalExhibits
           : definition.layout.supplementalExhibits.filter(({assetId}) => entryAssetIds.has(assetId))}
         nearbyId={nearbySupplemental?.hallId === definition.id ? nearbySupplemental.supplementalExhibitId : undefined}
         onSelect={(supplementalExhibitId) => onSelectSupplementalExhibit({hallId: definition.id, supplementalExhibitId})}
       />}
-  </MuseumHallSpatialRoot>;
+  </MuseumHallSpatialRoot></MuseumInstallationVisibilityProvider>;
 }

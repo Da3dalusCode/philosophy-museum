@@ -113,6 +113,7 @@ const result = await build({
       export * from '/src/data/museum/museumAssets.ts';
       export * from '/src/data/museum/museumTextureBudget.ts';
       export * from '/src/data/museum/museumTexturePolicy.ts';
+      export * from '/src/data/museum/museumSurfacePilot.ts';
       export * from '/src/data/museum/museumInterpretations.ts';
       export * from '/src/data/museum/platoSupplementalExhibits.ts';
       export * from '/src/data/museum/gallery01SupplementalExhibits.ts';
@@ -416,6 +417,9 @@ const {
   MUSEUM_CANONICAL_PROGRAM,
   MUSEUM_DECODED_TEXTURE_BUDGET_BYTES,
   MUSEUM_DECODED_TEXTURE_BUDGET_MIB,
+  MUSEUM_SURFACE_PILOT_HALL_IDS,
+  isMuseumSurfacePilotEnabled,
+  isMuseumOriginalFirstRoomFloorEnabled,
   MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES,
   MUSEUM_DIRECTED_CONNECTIONS,
   MUSEUM_BUILDING_GUIDED_FINAL_HALL_ID,
@@ -1718,7 +1722,7 @@ check('the permanent museum-wide structural plan owns every hall seam without me
   };
   const reactDescendants = (element) => reactChildren(element)
     .flatMap((child) => [child, ...reactDescendants(child)]);
-  const permanentComposition = MuseumPermanentHallStructure({onSceneGesture: () => undefined});
+  const permanentComposition = MuseumPermanentHallStructure({surfaceResidentHallIds: [gallery01Id], onSceneGesture: () => undefined});
   const permanentHallRoots = reactChildren(permanentComposition);
   assert.equal(permanentHallRoots.length, HALL_IDS.length, 'Permanent React composition omits a canonical hall');
   const permanentShellCounts = new Map();
@@ -1729,6 +1733,7 @@ check('the permanent museum-wide structural plan owns every hall seam without me
     const architecture = reactDescendants(hallRoot)
       .filter(({type}) => type === ContemporaryHallArchitecture);
     assert.equal(architecture.length, 1, `${hallId} permanent React composition does not own exactly one shell`);
+    assert.equal(architecture[0].props.surfaceTexturesResident, hallId === gallery01Id, `${hallId} floor detail ignores the resident list`);
     permanentShellCounts.set(hallId, architecture.length);
     permanentSignFaceCounts.set(
       hallId,
@@ -2120,15 +2125,18 @@ check('Gallery 01 has bounded authored curation, minimum-scale exhibits, and a c
   );
   assert.equal(definition.layout.signs.length, 4, 'Gallery 01 must retain its entrance sign and the three approved physical room signs');
   const entranceSign = definition.layout.signs.find(({kind}) => kind === 'entrance');
-  assert(entranceSign && entranceSign.width === 5.25 && entranceSign.height === .82, 'Gallery 01 entrance sign left its readable S0 lintel treatment');
-  assert.deepEqual(entranceSign.position, {x: 0, y: 4.52, z: 27.78}, 'Gallery 01 entrance sign is not centred above the live S0 entrance');
+  assert(entranceSign && entranceSign.width === 5.25 && entranceSign.height === .82, 'Gallery 01 entrance sign lost its readable dimensions');
+  assert.deepEqual(entranceSign.position, {x: 0, y: 4.52, z: 24.8}, 'Gallery 01 introduction is not centred just inside the entrance');
+  assert.equal(entranceSign.suspendedFromY, definition.layout.spatialCells[0].ceilingHeight, 'Gallery 01 sign suspension does not reach its ceiling');
+  assert(entranceSign.position.y - (entranceSign.height + .1) / 2 >= 4, 'The suspended introduction crowds the walking route');
   assert(entranceSign.title.trim() && entranceSign.kicker.trim() && entranceSign.subtitle.trim(), 'Gallery 01 entrance sign has a blank face');
-  assert.match(buildingArchitectureSource, /twoSided=\{sign\.id === 'mediterranean-beginnings-classical:entrance-sign'\}/u, 'Gallery 01 entrance sign is blank from the room-side approach');
-  assert.match(architectureSource, /twoSidedEntrance && <group position=\{\[0, 0, -\.08\]\} rotation=\{\[0, Math\.PI, 0\]\}/u, 'Gallery 01 permanent entrance sign lacks its room-side face');
   assert(!definition.layout.signs.some(({id}) => id === 'med-orientation-nature:room-sign'), 'Room 01 duplicates the Gallery 01 entrance sign');
-  assert.equal(definition.layout.signs.find(({id}) => id === 'med-being-change-plurality:room-sign')?.position.z, 13.78, 'Room 02 sign is not centred above its threshold');
-  assert.equal(definition.layout.signs.find(({id}) => id === 'med-sophists-socratic:room-sign')?.position.z, -.22, 'Room 03 sign is not centred above its threshold');
-  assert.equal(definition.layout.signs.find(({id}) => id === 'med-plato-aristotle:room-sign')?.position.z, -14.22, 'Room 04 sign is not centred above its threshold');
+  for (const [id, thresholdZ] of [['med-being-change-plurality', 14], ['med-sophists-socratic', 0], ['med-plato-aristotle', -14]]) {
+    const sign = definition.layout.signs.find(sign => sign.id === `${id}:room-sign`);
+    assert(sign, `${id} has no room sign`);
+    // Entire sign backing must sit beyond the .36 m wall on the arrival side.
+    assert(sign.position.z - .075 > thresholdZ + .18 && sign.position.z < thresholdZ + .4, `${id} sign is embedded in its wall or mounted on its departure side`);
+  }
   const gallery01NaturalApproachZ = [27.2, 13.2, -.8, -14.8];
   for (const [index, view] of definition.layout.entryViews.entries()) {
     const cell = definition.layout.spatialCells.find(({id}) => id === view.spatialCellId);
@@ -2140,7 +2148,7 @@ check('Gallery 01 has bounded authored curation, minimum-scale exhibits, and a c
   for (const sign of definition.layout.signs) {
     assert.doesNotMatch(`${sign.kicker} ${sign.title} ${sign.subtitle}`, forbiddenPublicLabels, `${sign.id} exposes internal presentation language`);
     const front = {x: Math.sin(sign.rotationY), z: Math.cos(sign.rotationY)};
-    const approach = {x: sign.position.x, z: sign.position.z - 2};
+    const approach = {x: sign.position.x, z: sign.position.z + 2};
     assert(front.x * (approach.x - sign.position.x) + front.z * (approach.z - sign.position.z) > 0, `${sign.id} does not face the forward visitor approach`);
   }
 
@@ -6256,6 +6264,25 @@ check('the physical visitor map is a truthful projection of live geometry and sa
 });
 
 check('decoded texture residency admits every active and approached hall under 96 MiB', () => {
+  assert.deepEqual(MUSEUM_SURFACE_PILOT_HALL_IDS, ['mediterranean-beginnings-classical', 'phenomenology-existence-embodiment']);
+  assert.equal(isMuseumSurfacePilotEnabled(''), true, 'The ordinary visit must include the new surfaces');
+  assert.equal(isMuseumSurfacePilotEnabled('?museumSurfaces=pilot'), true, 'The live pilot link does not enable its surfaces');
+  assert.equal(isMuseumSurfacePilotEnabled('?museumSurfaces=original'), false);
+  assert.equal(isMuseumOriginalFirstRoomFloorEnabled(''), true);
+  assert.equal(isMuseumSurfacePilotEnabled('?museumProof=legacy'), false);
+  assert.equal(isMuseumOriginalFirstRoomFloorEnabled('?museumProof=legacy'), false);
+  assert.equal(isMuseumOriginalFirstRoomFloorEnabled('?museumSurfaces=pilot'), false);
+  assert.equal(isMuseumOriginalFirstRoomFloorEnabled('?museumRender=pilot'), false);
+  assert.equal(isMuseumOriginalFirstRoomFloorEnabled('?museumSurfaces=pilot&museumRender=resources'), false);
+  assert.equal(isMuseumOriginalFirstRoomFloorEnabled('?museumSurfaces=pilot&museumRender=pilot'), true);
+  const surfaceEntrance = MUSEUM_RUNTIME_NODES.find(({id}) => id === buildingManifest.mainEntrance.nodeId);
+  const surfaceHallIds = new Set(['mediterranean-beginnings-classical', 'phenomenology-existence-embodiment']);
+  const expectedSurfacePilotBytes = surfaceEntrance.layout.spatialCells.length
+      * independentDecodedTextureBytes({width: 768, height: 1024, mipmaps: true})
+    + independentDecodedTextureBytes({width: 64, height: 256, mipmaps: true});
+  assert(expectedSurfacePilotBytes > 0 && expectedSurfacePilotBytes < 4.1 * 1024 * 1024, 'Persistent entrance maps exceed their 4.1 MiB allowance');
+  assert.match(source('src/components/MuseumGallery/MuseumPilotSurfaceMaterial.tsx'), /MUSEUM_TEXTURE_SPECS\.surfacePilotGalleryFloor/u, 'Floor renderer diverged from the budgeted dimensions');
+  assert.match(permanentHallStructureSource, /surfaceTexturesResident=\{surfaceResidentHallIds\.includes\(hall\.hallId\)\}/u, 'Detailed floors do not follow bounded hall residency');
   assert.equal(MUSEUM_DECODED_TEXTURE_BUDGET_MIB, 96);
   assert.equal(MUSEUM_DECODED_TEXTURE_BUDGET_BYTES, 96 * 1024 * 1024);
   assert.equal(MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES, 92 * 1024 * 1024);
@@ -6322,7 +6349,7 @@ check('decoded texture residency admits every active and approached hall under 9
   }
   const expectedMaximumReadinessGates = Math.max(1, ...gateCounts.values());
   assert(expectedMaximumReadinessGates >= 1 && expectedMaximumReadinessGates <= 4, 'the independent physical-node gate count is unbounded');
-  const expectedPersistentBytes = expectedBuildingSignBytes
+  const expectedPersistentBytes = expectedSurfacePilotBytes + expectedBuildingSignBytes
     + expectedGrandEntranceOrientationSceneBytes
     + expectedGrandEntranceOrientationCanvasBytes
     + expectedPermanentStructuralSignBytes
@@ -6331,6 +6358,12 @@ check('decoded texture residency admits every active and approached hall under 9
     + expectedVisitorMapKioskBytes
     + expectedReadinessGateBytes * expectedMaximumReadinessGates;
   assert.deepEqual(MUSEUM_PERSISTENT_TEXTURE_ESTIMATE, {
+    coherentWallAtlasBytes: 0,
+    coherentBoundaryWallAtlasBytes: 0,
+    coherentStructureAtlasBytes: 0,
+    coherentSharedFloorBytes: 0,
+    coherentCeilingBytes: 0,
+    surfacePilotBytes: expectedSurfacePilotBytes,
     buildingSignBytes: expectedBuildingSignBytes,
     grandEntranceOrientationSceneBytes: expectedGrandEntranceOrientationSceneBytes,
     grandEntranceOrientationCanvasBytes: expectedGrandEntranceOrientationCanvasBytes,
@@ -6347,6 +6380,24 @@ check('decoded texture residency admits every active and approached hall under 9
   for (const hallId of HALL_IDS) {
     const active = estimateMuseumHallTextureResidency(hallId, 'active');
     const entry = estimateMuseumHallTextureResidency(hallId, 'entry-resident');
+    const expectedHallSurfaceBytes = surfaceHallIds.has(hallId)
+      ? definitions.find(({id}) => id === hallId).layout.spatialCells.length
+        * independentDecodedTextureBytes({width: 256, height: 128, mipmaps: true})
+      : 0;
+    assert.equal(active.surfacePilotBytes, expectedHallSurfaceBytes);
+    assert.equal(entry.surfacePilotBytes, expectedHallSurfaceBytes);
+    assert.equal(estimateMuseumHallTextureResidency(hallId, 'entry-resident', null).surfacePilotBytes, expectedHallSurfaceBytes, 'Recent hall floor maps escaped accounting');
+    const restoredFloorDelta = hallId === 'mediterranean-beginnings-classical'
+      ? independentDecodedTextureBytes({width: 512, height: 512, mipmaps: true})
+        - independentDecodedTextureBytes({width: 256, height: 128, mipmaps: true})
+      : 0;
+    for (const mode of ['active', 'entry-resident']) {
+      const original = estimateMuseumHallTextureResidency(hallId, mode, undefined, false);
+      const restored = estimateMuseumHallTextureResidency(hallId, mode, undefined, true);
+      assert.equal(restored.totalBytes - original.totalBytes, restoredFloorDelta, 'First-room recovery changed another hall or escaped texture accounting');
+    }
+    assert.equal(estimateMuseumHallTextureResidency(hallId, 'entry-resident', null, true).surfacePilotBytes,
+      expectedHallSurfaceBytes + restoredFloorDelta, 'Recent first-room recovery map escaped accounting');
     console.log(`  ${hallId}: active ${active.totalMiB.toFixed(2)} MiB · entry ${entry.totalMiB.toFixed(2)} MiB`);
     assert(active.totalBytes > 0, `${hallId} has no active texture residency`);
     if (active.totalBytes > MUSEUM_DECODED_TEXTURE_BUDGET_BYTES) residencyAdmissionFailures.push(`${hallId} active textures use ${active.totalMiB.toFixed(2)} MiB and exceed 96 MiB`);

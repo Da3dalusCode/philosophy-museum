@@ -6,6 +6,10 @@ export type MuseumDecodedTextureSpec = {
 
 /** Dimensions shared by renderers and the deterministic residency model. */
 export const MUSEUM_TEXTURE_SPECS = {
+  surfacePilotGalleryFloor: {width: 256, height: 128, mipmaps: true},
+  surfacePilotOriginalFirstRoomFloor: {width: 512, height: 512, mipmaps: true},
+  surfacePilotEntranceFloor: {width: 768, height: 1024, mipmaps: true},
+  surfacePilotEntranceWall: {width: 64, height: 256, mipmaps: true},
   plaque: {width: 768, height: 192, mipmaps: true},
   contemporaryNameStrip: {width: 960, height: 180, mipmaps: true},
   mediterraneanNameStrip: {width: 560, height: 168, mipmaps: true},

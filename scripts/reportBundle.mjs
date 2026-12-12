@@ -1,6 +1,7 @@
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {basename, join} from 'node:path';
-import {brotliCompressSync, gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {brotliCompressSync, gunzipSync, gzipSync} from 'node:zlib';
 
 const distDir = join(process.cwd(), 'dist');
 const assetsDir = join(distDir, 'assets');
@@ -41,6 +42,35 @@ if (!entryPath) {
   fail(`expected one module entry in dist/index.html, found ${entryUrls.length}.`);
   process.exit();
 }
+
+// Vite's glob can silently omit an untracked file. The renderer then
+// recovers with base finishes, so a successful build alone cannot prove
+// that Pages received the lighting for every room and shared wall.
+const lighting = join(process.cwd(), 'src/data/museum/lighting');
+const readIndex = folder => JSON.parse(readFileSync(join(lighting, folder, 'index.json'), 'utf8'));
+const stock = readIndex('').halls;
+const route = JSON.parse(readFileSync(join(lighting, '../museumContinuousEnfiladeManifest.json'), 'utf8')).throughRoute.hallOrder;
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const emitted = new Set(readdirSync(assetsDir).filter(file => file.endsWith('.bin'))
+  .map(file => hash(readFileSync(join(assetsDir, file)))));
+for (const hall of route) if (!stock[hall]) fail('Missing base lighting for ' + hall);
+let checked = 0;
+for (const folder of ['', 'studies', 'collection']) {
+  const index = folder ? readIndex(folder) : stock;
+  for (const [name, {bytes}] of Object.entries(index)) {
+    const hall = folder === 'studies' ? route[name.endsWith('-g01') ? 0 : 1] : name;
+    const path = join(folder, name + '.bin');
+    const packed = readFileSync(join(lighting, path));
+    if (!emitted.has(hash(packed))) fail('Lighting pack missing from dist or stale: ' + path);
+    const raw = gunzipSync(packed);
+    const header = JSON.parse(raw.toString('utf8', 4, 4 + raw.readUInt32LE()));
+    if (raw.length !== bytes || header.version !== 1 || header.id !== hall || !route.includes(hall)) {
+      fail('Invalid lighting pack for ' + hall + ' in ' + path);
+    }
+    checked++;
+  }
+}
+console.log('Verified Museum lighting packs in dist:', checked);
 
 const metric = (path) => {
   const bytes = readFileSync(path);

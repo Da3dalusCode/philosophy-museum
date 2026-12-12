@@ -160,7 +160,12 @@ const expectedBeamCategory = (selected) => selected <= 30
         ? 'extra-wide-flood'
         : 'very-wide-framing-or-wallwash';
 
-const vite = await createServer({server: {middlewareMode: true}, appType: 'custom', logLevel: 'silent'});
+// This one-shot validator does not serve pages. Watching the generated
+// Museum files can stall the initial module load on large working trees.
+const vite = await createServer({
+  server: {middlewareMode: true, watch: null, hmr: false, ws: false},
+  appType: 'custom', logLevel: 'silent',
+});
 try {
   const [world, route, building, rolloutModule] = await Promise.all([
     vite.ssrLoadModule('/src/data/museum/museumWorldDefinitions.ts'),

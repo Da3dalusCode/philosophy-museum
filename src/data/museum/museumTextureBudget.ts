@@ -1,3 +1,5 @@
+import {museumEntranceMayBeVisible, museumKioskScreenMayBeVisible} from './museumEntranceVisibility';
+import lightingIndex from './lighting/index.json';
 import type {MuseumHallId} from '../museumCatalog';
 import {MUSEUM_BUILDING_MANIFEST} from './museumBuildingManifest';
 import {getMuseumAsset} from './museumAssets';
@@ -13,7 +15,22 @@ import {
   type MuseumDecodedTextureSpec,
 } from './museumTexturePolicy';
 import {MUSEUM_WORLD_DEFINITIONS} from './museumWorldDefinitions';
+import {MUSEUM_RUNTIME_NODES} from './museumBuildingRuntime';
+import {
+  isMuseumOriginalFirstRoomFloorEnabled,
+  MUSEUM_COHERENT_FLOOR_ALBEDO_SPEC,
+  MUSEUM_FLOOR_REFLECTION_SPEC,
+  MUSEUM_ORIGINAL_FIRST_ROOM_ID,
+  MUSEUM_PLASTER_TEXTURE_SIZE,
+  museumCoherentFloorTextureSpec,
+  museumHallHasSurfacePilot,
+} from './museumSurfacePilot';
+import {isMuseumCoherentPilotEnabled, MUSEUM_COHERENT_PILOT_HALL_IDS, museumSharedWallOwners} from './museumCoherentPilot';
 import type {MuseumExhibitLayout} from './museumWorldTypes';
+
+// The plaster grain is a single R8 channel, including its mip chain.
+const plasterBytes = decodedTextureBytes({width: MUSEUM_PLASTER_TEXTURE_SIZE, height: MUSEUM_PLASTER_TEXTURE_SIZE, mipmaps: true}) / 4;
+const supplementalAtlasBytes = new Map(Object.values(lightingIndex.halls).flatMap(hall => Object.entries(hall.supplemental)));
 
 export type MuseumHallTextureMode = 'active' | 'entry-resident';
 
@@ -24,11 +41,19 @@ export type MuseumHallTextureEstimate = {
   sceneAssetCount: number;
   sceneBytes: number;
   generatedBytes: number;
+  architectureBytes: number;
+  surfacePilotBytes: number;
   totalBytes: number;
   totalMiB: number;
 };
 
 export type MuseumPersistentTextureEstimate = {
+  coherentSharedFloorBytes: number;
+  coherentCeilingBytes: number;
+  coherentWallAtlasBytes: number;
+  coherentBoundaryWallAtlasBytes: number;
+  coherentStructureAtlasBytes: number;
+  surfacePilotBytes: number;
   buildingSignBytes: number;
   grandEntranceOrientationSceneBytes: number;
   grandEntranceOrientationCanvasBytes: number;
@@ -44,6 +69,7 @@ export type MuseumPersistentTextureEstimate = {
 
 const textureBudgetBytes =
   MUSEUM_BUILDING_MANIFEST.residencyPolicy.decodedTextureBudgetMiB * 1024 * 1024;
+const reflectionBytes = decodedTextureBytes(MUSEUM_FLOOR_REFLECTION_SPEC);
 
 const sumSpecs = (specs: readonly MuseumDecodedTextureSpec[]): number =>
   specs.reduce((sum, spec) => sum + decodedTextureBytes(spec), 0);
@@ -58,7 +84,20 @@ const publicHallNodeIds = new Set(
  * Conservatively reserve every always-mounted building label and the largest
  * number of hall gates that one runtime node can show at once.
  */
-const persistentTextureEstimate = (): MuseumPersistentTextureEstimate => {
+export const persistentTextureEstimate = (coherent = isMuseumCoherentPilotEnabled()): MuseumPersistentTextureEstimate => {
+  // Gallery wall, plinth and ceiling maps now follow the same bounded
+  // residency as the detailed floors. Only the common stone survives eviction.
+  const coherentWallAtlasBytes = 0, coherentBoundaryWallAtlasBytes = 0, coherentStructureAtlasBytes = 0;
+  const coherentSharedFloorBytes = coherent ? decodedTextureBytes(MUSEUM_COHERENT_FLOOR_ALBEDO_SPEC) : 0;
+  const coherentCeilingBytes = 0;
+  const entrance = MUSEUM_RUNTIME_NODES.find(({id}) => id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId);
+  if (!entrance) throw new Error('Surface budget cannot resolve the Grand Entrance.');
+  // Reserve the full Entrance here. The physical-node plan subtracts only
+  // textures that the renderer releases behind closed sightlines.
+  // Reserve the opt-in experiment on ordinary visits too, conservatively.
+  const surfacePilotBytes = entrance.layout.spatialCells.length * decodedTextureBytes(MUSEUM_TEXTURE_SPECS.surfacePilotEntranceFloor)
+    + decodedTextureBytes(MUSEUM_TEXTURE_SPECS.surfacePilotEntranceWall)
+    + (coherent ? reflectionBytes : 0);
   const buildingSignBytes = decodedTextureBytes(museumTextureDimensionsForPlane(
     5.6,
     5.6 * .27,
@@ -113,7 +152,7 @@ const persistentTextureEstimate = (): MuseumPersistentTextureEstimate => {
   }
   const maximumSimultaneousReadinessGates = Math.max(1, ...hallConnectionsByNode.values());
   const readinessGateBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.readinessSign);
-  const totalBytes = buildingSignBytes
+  const totalBytes = coherentWallAtlasBytes + coherentBoundaryWallAtlasBytes + coherentStructureAtlasBytes + coherentSharedFloorBytes + coherentCeilingBytes + surfacePilotBytes + buildingSignBytes
     + grandEntranceOrientationSceneBytes
     + grandEntranceOrientationCanvasBytes
     + permanentStructuralSignBytes
@@ -122,6 +161,12 @@ const persistentTextureEstimate = (): MuseumPersistentTextureEstimate => {
     + visitorMapKioskBytes
     + readinessGateBytes * maximumSimultaneousReadinessGates;
   return {
+    coherentWallAtlasBytes,
+    coherentBoundaryWallAtlasBytes,
+    coherentStructureAtlasBytes,
+    coherentSharedFloorBytes,
+    coherentCeilingBytes,
+    surfacePilotBytes,
     buildingSignBytes,
     grandEntranceOrientationSceneBytes,
     grandEntranceOrientationCanvasBytes,
@@ -239,6 +284,8 @@ export const estimateMuseumHallTextureResidency = (
   hallId: MuseumHallId,
   mode: MuseumHallTextureMode,
   entryEntranceId?: string | null,
+  originalFirstRoomFloor = isMuseumOriginalFirstRoomFloorEnabled(),
+  coherentFloors = isMuseumCoherentPilotEnabled(),
 ): MuseumHallTextureEstimate => {
   const definition = MUSEUM_WORLD_DEFINITIONS.find(({id}) => id === hallId);
   if (!definition) throw new Error(`Museum texture estimate cannot resolve hall ${hallId}.`);
@@ -265,12 +312,31 @@ export const estimateMuseumHallTextureResidency = (
     ...supplementalAssetIds,
   ])];
   const sceneBytes = sceneAssetIds.reduce((sum, assetId) => sum + sceneAssetBytes(assetId), 0);
+  const surfacePilotBytes = coherentFloors && MUSEUM_COHERENT_PILOT_HALL_IDS.some(id => id === hallId)
+    ? definition.layout.spatialCells.reduce((sum, cell) =>
+      sum + decodedTextureBytes(museumCoherentFloorTextureSpec(cell)) + reflectionBytes, 0)
+    : museumHallHasSurfacePilot(hallId)
+    ? definition.layout.spatialCells.reduce((sum, cell) => sum + decodedTextureBytes(
+      originalFirstRoomFloor && cell.id === MUSEUM_ORIGINAL_FIRST_ROOM_ID
+        ? MUSEUM_TEXTURE_SPECS.surfacePilotOriginalFirstRoomFloor
+        : MUSEUM_TEXTURE_SPECS.surfacePilotGalleryFloor,
+    ), 0)
+    : 0;
+  const lighting = coherentFloors && lightingIndex.halls[hallId as keyof typeof lightingIndex.halls];
+  // Conservatively reserve the active room's foreign wall maps even when
+  // their owner is separately admitted. The runtime shares that allocation.
+  const boundaryBytes = lighting && mode === 'active' ? museumSharedWallOwners(hallId).reduce((sum, id) =>
+    sum + lightingIndex.halls[id as keyof typeof lightingIndex.halls].walls + plasterBytes, 0) : 0;
+  const architectureBytes = lighting ? lighting.walls + lighting.structures + 128 * 128 * 4
+    + plasterBytes + boundaryBytes : 0;
   const generatedBytes = sumSpecs([
     ...generatedHallSpecs(hallId),
     ...exhibits.flatMap((exhibit) => generatedSpecsForExhibit(hallId, exhibit)),
     ...generatedSupplementalSpecs(definition, new Set(supplementalAssetIds)),
-  ]);
-  const totalBytes = sceneBytes + generatedBytes;
+  ]) + (coherentFloors ? (definition.layout.supplementalExhibits ?? [])
+    .filter(({assetId}) => supplementalAssetIds.includes(assetId))
+    .reduce((sum, exhibit) => sum + (supplementalAtlasBytes.get(exhibit.id) ?? 0), 0) : 0);
+  const totalBytes = sceneBytes + generatedBytes + surfacePilotBytes + architectureBytes;
   return {
     hallId,
     mode,
@@ -278,12 +344,31 @@ export const estimateMuseumHallTextureResidency = (
     sceneAssetCount: sceneAssetIds.length,
     sceneBytes,
     generatedBytes,
+    architectureBytes,
+    surfacePilotBytes,
     totalBytes,
     totalMiB: bytesToMiB(totalBytes),
   };
 };
 
 export const MUSEUM_PERSISTENT_TEXTURE_ESTIMATE = persistentTextureEstimate();
+
+// The entrance shell remains mounted. Its detailed floor, walls and kiosk
+// faces release their textures only where the portals rule out a sightline.
+export function museumEntranceTexturesResident(activeNodeId?: string) {
+  return !isMuseumCoherentPilotEnabled() || museumEntranceMayBeVisible(activeNodeId);
+}
+
+export function museumKioskScreenTexturesResident(activeNodeId?: string) {
+  return !isMuseumCoherentPilotEnabled() || museumKioskScreenMayBeVisible(activeNodeId);
+}
+
+export function museumPersistentTextureBytes(activeNodeId?: string) {
+  const estimate = MUSEUM_PERSISTENT_TEXTURE_ESTIMATE;
+  return estimate.totalBytes
+    - (museumEntranceTexturesResident(activeNodeId) ? 0 : estimate.surfacePilotBytes)
+    - (museumKioskScreenTexturesResident(activeNodeId) ? 0 : estimate.visitorMapKioskBytes);
+}
 
 export const MUSEUM_DECODED_TEXTURE_BUDGET_BYTES = textureBudgetBytes;
 export const MUSEUM_DECODED_TEXTURE_BUDGET_MIB =

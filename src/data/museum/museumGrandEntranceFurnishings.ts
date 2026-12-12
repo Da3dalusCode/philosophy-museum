@@ -1,6 +1,12 @@
 import type {MuseumFurnishingDefinition} from './museumWorldTypes';
+import {museumCollectionStudy} from './museumCoherentPilot';
+import {MUSEUM_ATRIUM} from './museumEntranceAtrium';
 
-const WELCOME_CENTERLINE_Z = -9.5;
+// The counter, its collision box, the wall treatment and both pilasters
+// share the midpoint between the two destinations in the collection study.
+const WELCOME_CENTERLINE_Z = museumCollectionStudy()
+  ? (MUSEUM_ATRIUM.galleryZ + MUSEUM_ATRIUM.auditoriumZ) / 2
+  : -9.5;
 
 export const MUSEUM_GRAND_ENTRANCE_WELCOME_COPY = Object.freeze({
   kicker: 'PHILOSOPHY ATLAS MUSEUM · GRAND ENTRANCE',
@@ -51,8 +57,8 @@ export const MUSEUM_GRAND_ENTRANCE_PILASTER_SYSTEM = Object.freeze({
     {id: 'west:public-entry-south', wall: 'west', role: 'public-entry-frame', x: 19.62, z: -2.75, rotation: Math.PI / 2, inward: -1 as const},
     {id: 'west:public-entry-north', wall: 'west', role: 'public-entry-frame', x: 19.62, z: 2.75, rotation: Math.PI / 2, inward: -1 as const},
     {id: 'west:outer-north', wall: 'west', role: 'wall-rhythm', x: 19.62, z: 20, rotation: Math.PI / 2, inward: -1 as const},
-    {id: 'east:welcome-south', wall: 'east', role: 'welcome-frame', x: -19.62, z: -14.7, rotation: Math.PI / 2, inward: 1 as const},
-    {id: 'east:welcome-north', wall: 'east', role: 'welcome-frame', x: -19.62, z: -4.3, rotation: Math.PI / 2, inward: 1 as const},
+    {id: 'east:welcome-south', wall: 'east', role: 'welcome-frame', x: -19.62, z: WELCOME_CENTERLINE_Z - 5.2, rotation: Math.PI / 2, inward: 1 as const},
+    {id: 'east:welcome-north', wall: 'east', role: 'welcome-frame', x: -19.62, z: WELCOME_CENTERLINE_Z + 5.2, rotation: Math.PI / 2, inward: 1 as const},
     {id: 'east:gallery-01-south', wall: 'east', role: 'gallery-01-frame', x: -19.62, z: 11.2, rotation: Math.PI / 2, inward: 1 as const},
     {id: 'east:gallery-01-north', wall: 'east', role: 'gallery-01-frame', x: -19.62, z: 16.8, rotation: Math.PI / 2, inward: 1 as const},
   ],

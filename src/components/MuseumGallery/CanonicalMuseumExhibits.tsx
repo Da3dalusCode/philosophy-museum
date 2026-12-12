@@ -1,3 +1,6 @@
+import {memo, useMemo} from 'react';
+import {MuseumRetainedInstallation} from './MuseumContentRetention';
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import type {ThreeEvent} from '@react-three/fiber';
 import type {MuseumExhibitLayout, MuseumHallDefinition, MuseumSceneVolume} from '../../data/museum/museumWorldTypes';
 import {
@@ -22,6 +25,14 @@ import {
   type RenaissancePrimaryExhibitId,
 } from '../../data/museum/renaissanceGalleryCuration';
 import {MuseumPrimaryExhibitStructure} from './MuseumPrimaryExhibitStructure';
+import {MuseumBakedFramePart} from './MuseumBakedFramePart';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {
+  museumMediterraneanBackAccentLightingId,
+  museumMediterraneanFinishedBackGeometry,
+  museumRenaissanceBackAccentLightingId,
+  museumRenaissanceFinishedBackGeometry,
+} from '../../data/museum/museumInstallationDetailGeometry';
 import {MUSEUM_TEXTURE_SPECS, museumTextureDimensionsForPlane} from '../../data/museum/museumTexturePolicy';
 import {MuseumSceneMedia} from './MuseumSceneMedia';
 import {usePlaqueTexture} from './plaqueTextures';
@@ -41,13 +52,22 @@ function Gallery02SurfaceMaterial({kind}: {
     : MUSEUM_GALLERY_02_EXHIBIT_PLINTH_MATERIAL)}/>;
 }
 
-function Box({volume, color, roughness = .9, metalness, gallery02Surface}: {
+function Box({volume, color, roughness = .9, metalness, gallery02Surface, lightingId}: {
   volume: MuseumSceneVolume;
   color: string;
   roughness?: number;
   metalness?: number;
   gallery02Surface?: boolean;
+  lightingId?: string;
 }) {
+  if (lightingId && !gallery02Surface) return <MuseumBakedFramePart
+    mountId={lightingId}
+    position={[volume.center.x, volume.center.y, volume.center.z]}
+    size={[volume.size.width, volume.size.height, volume.size.depth]}
+    color={color}
+    roughness={roughness}
+    metalness={metalness ?? (volume.role === 'concept-object' ? .34 : .03)}
+  />;
   return <mesh position={[volume.center.x, volume.center.y, volume.center.z]}>
     <boxGeometry args={[volume.size.width, volume.size.height, volume.size.depth]}/>
     {gallery02Surface
@@ -60,7 +80,8 @@ function Box({volume, color, roughness = .9, metalness, gallery02Surface}: {
   </mesh>;
 }
 
-function InterpretationFace({layout, plaque, accent}: {
+function InterpretationFace({hallId, layout, plaque, accent}: {
+  hallId: string;
   layout: MuseumExhibitLayout;
   plaque: PrimaryPlaqueConfiguration;
   accent: string;
@@ -74,18 +95,26 @@ function InterpretationFace({layout, plaque, accent}: {
     : backing.center.y;
   const texture = usePlaqueTexture({...plaque, accent});
   return <group position={[0, centerY, backing.center.z + backing.size.depth / 2 + .012]}>
-    <mesh position={[0, 0, -.035]}><boxGeometry args={[width + .12, height + .1, .07]}/><meshStandardMaterial color={plaque.theme === 'mediterranean' ? accent : plaque.renaissance ? RENAISSANCE_PALETTE.walnutEdge : '#202324'} roughness={.62}/></mesh>
+    <MuseumBakedFramePart
+      mountId={`primary-object:${hallId}:${layout.id}:plaque`}
+      position={[0, 0, -.035]}
+      lightingPosition={[0, centerY, backing.center.z + backing.size.depth / 2 + .012 - .035]}
+      size={[width + .12, height + .1, .07]}
+      color={plaque.theme === 'mediterranean' ? accent : plaque.renaissance ? RENAISSANCE_PALETTE.walnutEdge : '#202324'}
+      roughness={.62}
+      metalness={0}
+    />
     <mesh position={[0, 0, .005]}><planeGeometry args={[width, height]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>
   </group>;
 }
 
-function MediterraneanFinishedBack({backing, groupLabel, accent}: {
+function MediterraneanFinishedBack({backing, groupLabel, accent, lightingId}: {
   backing: MuseumSceneVolume;
   groupLabel: string;
   accent: string;
+  lightingId: string;
 }) {
-  const width = Math.min(backing.size.width - .34, 2.25);
-  const height = .64;
+  const {width, height, position, rotationY, accent: accentBox} = museumMediterraneanFinishedBackGeometry(backing);
   const textureSize = museumTextureDimensionsForPlane(
     width,
     height,
@@ -100,45 +129,31 @@ function MediterraneanFinishedBack({backing, groupLabel, accent}: {
     height: textureSize.height,
     theme: 'mediterranean',
   });
-  return <group position={[
-    backing.center.x,
-    backing.center.y,
-    backing.center.z - backing.size.depth / 2 - .012,
-  ]} rotation={[0, Math.PI, 0]}>
+  return <group position={position} rotation={[0, rotationY, 0]}>
     <mesh position={[0, 0, .012]}>
       <planeGeometry args={[width, height]}/>
       <meshBasicMaterial map={texture} toneMapped={false}/>
     </mesh>
-    <mesh position={[0, -height / 2 - .1, .01]}>
-      <boxGeometry args={[width * .78, .035, .018]}/>
-      <meshStandardMaterial color={accent} roughness={.48} metalness={.18}/>
-    </mesh>
+    <MuseumBakedFramePart mountId={lightingId} {...accentBox} color={accent} roughness={.48} metalness={.18}/>
   </group>;
 }
 
-function RenaissanceFinishedBack({backing, accent}: {
+function RenaissanceFinishedBack({backing, accent, lightingId}: {
   backing: MuseumSceneVolume;
   accent: string;
+  lightingId: string;
 }) {
-  const width = backing.size.width - .28;
-  const height = backing.size.height - .28;
-  return <group position={[
-    backing.center.x,
-    backing.center.y,
-    backing.center.z - backing.size.depth / 2 - .014,
-  ]} rotation={[0, Math.PI, 0]}>
+  const {width, height, position, rotationY, accent: accentBox} = museumRenaissanceFinishedBackGeometry(backing);
+  return <group position={position} rotation={[0, rotationY, 0]}>
     <mesh>
       <planeGeometry args={[width, height]}/>
       <Gallery02SurfaceMaterial kind="backing"/>
     </mesh>
-    <mesh position={[0, -height * .34, .008]}>
-      <boxGeometry args={[width * .7, .04, .025]}/>
-      <meshStandardMaterial color={accent} roughness={.48} metalness={.32}/>
-    </mesh>
+    <MuseumBakedFramePart mountId={lightingId} {...accentBox} color={accent} roughness={.48} metalness={.32}/>
   </group>;
 }
 
-function Installation({definition, layout, plaque, accent, nearby, curation, renaissanceCuration, primaryEmphasis, includeStructure}: {
+const Installation = memo(function Installation({definition, layout, plaque, accent, nearby, curation, renaissanceCuration, primaryEmphasis, includeStructure}: {
   definition: MuseumHallDefinition;
   layout: MuseumExhibitLayout;
   plaque: PrimaryPlaqueConfiguration;
@@ -153,6 +168,9 @@ function Installation({definition, layout, plaque, accent, nearby, curation, ren
   const motif = layout.scene.objectBounds.find(({id}) => id.endsWith('-concept'))!;
   const interaction = layout.scene.interactionBounds;
   const canonicalConstruction = Boolean(curation || renaissanceCuration || primaryEmphasis);
+  // The generic concept volume is not an artwork. Keep the hitbox and
+  // authored installation bounds while leaving the image unobstructed.
+  const showConcept = !isMuseumCoherentPilotEnabled() || layout.scene.mediaMounts.length === 0;
   return <group>
     {includeStructure && <MuseumPrimaryExhibitStructure
       layout={layout}
@@ -160,11 +178,12 @@ function Installation({definition, layout, plaque, accent, nearby, curation, ren
       canonical={canonicalConstruction}
     />}
     {curation
-      ? <MediterraneanFinishedBack backing={backing} groupLabel={curation.groupLabel} accent={accent}/>
+      ? <MediterraneanFinishedBack backing={backing} groupLabel={curation.groupLabel} accent={accent} lightingId={museumMediterraneanBackAccentLightingId(definition.id, layout.id)}/>
       : renaissanceCuration
-        ? <RenaissanceFinishedBack backing={backing} accent={accent}/>
-        : <Box volume={motif} color={nearby ? accent : '#4a4d4e'}/>}
+        ? <RenaissanceFinishedBack backing={backing} accent={accent} lightingId={museumRenaissanceBackAccentLightingId(definition.id, layout.id)}/>
+        : showConcept && <Box volume={motif} color={nearby ? accent : '#4a4d4e'} lightingId={`primary-object:${definition.id}:${layout.id}:concept`}/>}
     <InterpretationFace
+      hallId={definition.id}
       layout={layout}
       plaque={plaque}
       accent={accent}
@@ -172,10 +191,10 @@ function Installation({definition, layout, plaque, accent, nearby, curation, ren
     {layout.scene.mediaMounts.map((mount) => <MuseumSceneMedia key={mount.id} mount={mount} nearby={nearby} accent={accent}/>)}
     <mesh position={[interaction.center.x, interaction.center.y, interaction.center.z]} userData={{interactionFor: layout.id}}>
       <boxGeometry args={[interaction.size.width, interaction.size.height, interaction.size.depth]}/>
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+      <MuseumInteractionMaterial/>
     </mesh>
   </group>;
-}
+});
 
 /** Every Gallery 01 installation presents provenance-backed imagery in a physically supported frame. */
 export function CanonicalMuseumExhibits({definition, nearbyId, visibleExhibitIds, includeStructure = true, onSelectExhibit}: {
@@ -186,10 +205,12 @@ export function CanonicalMuseumExhibits({definition, nearbyId, visibleExhibitIds
   onSelectExhibit: (id: MuseumExhibitId) => void;
 }) {
   const primaryEmphasis = museumHallUsesPrimaryEmphasis(definition);
-  return <group>{definition.layout.exhibits
-    .filter(({id}) => !visibleExhibitIds || visibleExhibitIds.includes(id))
-    .map((layout) => {
-      const plaque = resolvePrimaryPlaqueConfiguration(definition, layout);
+  const installations = useMemo(() => definition.layout.exhibits.map(layout => ({
+    layout, plaque: resolvePrimaryPlaqueConfiguration(definition, layout),
+  })), [definition]);
+  return <group>{installations
+    .filter(({layout}) => !visibleExhibitIds || visibleExhibitIds.includes(layout.id))
+    .map(({layout, plaque}) => {
       const roomIndex = plaque.roomIndex;
       const curation: MediterraneanExhibitCuration | undefined = definition.id === MEDITERRANEAN_GALLERY_ID
         ? MEDITERRANEAN_EXHIBIT_CURATION[layout.id as MediterraneanExhibitId]
@@ -206,7 +227,7 @@ export function CanonicalMuseumExhibits({definition, nearbyId, visibleExhibitIds
         event.stopPropagation();
         if (event.delta <= 7) onSelectExhibit(layout.id);
       };
-      return <group key={layout.id} position={[layout.position.x, 0, layout.position.z]} rotation={[0, layout.rotationY, 0]} onClick={activate}>
+      return <MuseumRetainedInstallation kind="primary" contentId={layout.id} key={layout.id} position={[layout.position.x, 0, layout.position.z]} rotation={[0, layout.rotationY, 0]} onClick={activate}>
         <Installation
           definition={definition}
           layout={layout}
@@ -218,7 +239,7 @@ export function CanonicalMuseumExhibits({definition, nearbyId, visibleExhibitIds
           primaryEmphasis={primaryEmphasis}
           includeStructure={includeStructure}
         />
-      </group>;
+      </MuseumRetainedInstallation>;
     })}
   </group>;
 }

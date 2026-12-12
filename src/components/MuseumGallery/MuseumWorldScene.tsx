@@ -2,6 +2,7 @@ import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {
   Component,
   lazy,
+  memo,
   Suspense,
   useCallback,
   useEffect,
@@ -34,6 +35,8 @@ import {
   getMuseumRuntimeNode,
 } from '../../data/museum/museumBuildingRuntime';
 import {MUSEUM_TEXTURE_SPECS} from '../../data/museum/museumTexturePolicy';
+import {useMuseumLighting} from './museumLightingResource';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 import {getMuseumHallCatalog, type MuseumPublicHallId} from '../../data/museumCatalog';
 import {
   advanceMuseumArcadeMotion,
@@ -55,10 +58,18 @@ import {
   type MuseumSceneRuntimeProps,
 } from './museumRuntime';
 import {loadMuseumHallContent, type MuseumHallRegistration} from './museumWorldRegistry';
+import {MuseumMediaReadiness, type MuseumPendingMedia} from './museumMediaReadiness';
+import type {MuseumAssetId} from '../../data/museum/museumAssetTypes';
 import {museumPoseToWorld} from './museumWorldTransform';
 import {resolveMuseumInteractionTargetAtPose} from './museumInteractionTarget';
 import {advanceMuseumPhysicalFrame, museumConnectionAtPose} from './museumHallTransitions';
 import {MuseumBuildingArchitecture} from './MuseumBuildingArchitecture';
+import {installMuseumVisibility} from './museumVisibility';
+import {MuseumRenderPreparation, museumPreparationEnabled} from './MuseumRenderPreparation';
+import {
+  planMuseumContentRetention,
+  MuseumHallRetentionProvider,
+} from './MuseumContentRetention';
 import {usePlaqueTexture} from './plaqueTextures';
 import {
   museumPilotDebugEnabled,
@@ -362,9 +373,11 @@ function MuseumPlayerRig({
   return null;
 }
 
-function LoadedHall({
+const LoadedHall = memo(function LoadedHall({
   registration,
   active,
+  retainFull,
+  admitted,
   entryEntranceId,
   nearby,
   nearbySupplemental,
@@ -379,6 +392,8 @@ function LoadedHall({
 }: {
   registration: MuseumHallRegistration;
   active: boolean;
+  retainFull: boolean;
+  admitted: boolean;
   entryEntranceId?: string;
   nearby?: MuseumExhibitRef;
   nearbySupplemental?: MuseumSupplementalExhibitRef;
@@ -395,46 +410,80 @@ function LoadedHall({
     () => lazy(() => loadMuseumHallContent(registration.definition.id)!),
     [registration],
   );
-  const readinessKeys = resolveMuseumHallRenderedReadinessKeys(
+  const pending = useMemo<MuseumPendingMedia>(() => new Map(), [registration]);
+  const {prefetch} = registration.definition;
+  const readinessKeys = admitted ? resolveMuseumHallRenderedReadinessKeys(
     registration.definition.id,
     active,
     entryEntranceId,
-  );
+  ) : [];
+  const lighting = useMuseumLighting(registration.definition.id);
+  // Keep the physical shell visible while the pack loads. Never signal a
+  // loaded doorway for a placeholder or build all exhibits twice.
+  if (lighting === 'loading') return null;
   return <HallContentErrorBoundary hallId={registration.definition.id} onError={onHallContentError}>
     <Suspense fallback={null}>
-      <HallContent
-        definition={registration.definition}
-        active={active}
-        entryEntranceId={entryEntranceId}
-        nearby={nearby}
-        nearbySupplemental={nearbySupplemental}
-        visitorMapNearby={visitorMapNearby}
-        onSelectExhibit={onSelectExhibit}
-        onSelectSupplementalExhibit={onSelectSupplementalExhibit}
-        onSelectVisitorMap={onSelectVisitorMap}
-        onSceneGesture={onSceneGesture}
-      />
+      <MuseumMediaReadiness.Provider value={pending}>
+        <MuseumHallRetentionProvider retainFull={retainFull}>
+          <HallContent
+            definition={registration.definition}
+            active={active}
+            entryEntranceId={entryEntranceId}
+            nearby={nearby}
+            nearbySupplemental={nearbySupplemental}
+            visitorMapNearby={visitorMapNearby}
+            onSelectExhibit={onSelectExhibit}
+            onSelectSupplementalExhibit={onSelectSupplementalExhibit}
+            onSelectVisitorMap={onSelectVisitorMap}
+            onSceneGesture={onSceneGesture}
+          />
+        </MuseumHallRetentionProvider>
+      </MuseumMediaReadiness.Provider>
       {readinessKeys.map((readinessKey) => <HallRenderedSignal
         key={readinessKey}
         hallId={registration.definition.id}
         readinessKey={readinessKey}
+        pending={pending}
+        entryAssets={readinessKey === museumHallEntryReadinessKey(registration.definition.id)
+          ? prefetch.entrySceneAssetIds
+          : prefetch.entrySceneAssetIdsByEntrance?.[entryEntranceId ?? '']}
         onReady={onHallContentReady}
         onUnavailable={onHallContentUnavailable}
       />)}
     </Suspense>
   </HallContentErrorBoundary>;
-}
+});
 
-function HallRenderedSignal({hallId, readinessKey, onReady, onUnavailable}: {
+function HallRenderedSignal({hallId, readinessKey, pending, entryAssets, onReady, onUnavailable}: {
   hallId: MuseumPublicHallId;
   readinessKey: string;
+  pending: MuseumPendingMedia;
+  entryAssets?: readonly MuseumAssetId[];
   onReady: MuseumSceneRuntimeProps['onHallContentReady'];
   onUnavailable: MuseumSceneRuntimeProps['onHallContentUnavailable'];
 }) {
+  const invalidate = useThree(state => state.invalidate);
+  const notify = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => {
-    onReady(hallId, readinessKey);
-    return () => onUnavailable(hallId, readinessKey);
-  }, [hallId, onReady, onUnavailable, readinessKey]);
+    notify.current = () => onReady(hallId, readinessKey);
+    invalidate();
+    return () => {
+      notify.current = undefined;
+      onUnavailable(hallId, readinessKey);
+    };
+  }, [hallId, invalidate, onReady, onUnavailable, readinessKey]);
+  useFrame(() => {
+    const ready = notify.current;
+    if (!ready) return;
+    for (const asset of pending.values()) if (entryAssets?.includes(asset)) return;
+    // useFrame runs just before Three draws. Wait until this frame has been
+    // submitted, and ignore a stale signal if the subtree has since changed.
+    queueMicrotask(() => {
+      if (notify.current !== ready) return;
+      notify.current = undefined;
+      ready();
+    });
+  });
   return null;
 }
 
@@ -648,14 +697,53 @@ function MuseumPilotSceneBridge() {
   return null;
 }
 
+const MemoizedBuilding = memo(MuseumBuildingArchitecture);
+
 function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: boolean}) {
+  const {scene, camera} = useThree();
   const [nearbyTarget, setNearbyTarget] = useState<MuseumInteractionTarget | undefined>();
-  const nearby = nearbyTarget?.kind === 'exhibit'
-    ? {hallId: nearbyTarget.hallId, exhibitId: nearbyTarget.exhibitId}
-    : undefined;
-  const nearbySupplemental = nearbyTarget?.kind === 'supplemental-exhibit'
-    ? {hallId: nearbyTarget.hallId, supplementalExhibitId: nearbyTarget.supplementalExhibitId}
-    : undefined;
+  const coherentProof = isMuseumCoherentPilotEnabled();
+  useLayoutEffect(() => {
+    if (coherentProof && camera instanceof PerspectiveCamera) return installMuseumVisibility(scene, camera);
+  }, [camera, scene, coherentProof]);
+  // MuseumPage creates fresh arrays and action closures when an overlay or
+  // proximity card changes. Keep the permanent building independent of those
+  // updates while always invoking the latest committed interaction handlers.
+  const surfaceKey = props.registrations.map(({definition}) => definition.id).join(',');
+  const surfaceResidentHallIds = useMemo(() => surfaceKey ? surfaceKey.split(',') : [], [surfaceKey]);
+  const actions = useRef(props);
+  useLayoutEffect(() => {actions.current = props;});
+  const selectMap = useCallback(() => actions.current.onSelectVisitorMap(), []);
+  const selectExhibit = useCallback((ref: MuseumExhibitRef) => actions.current.onSelectExhibit(ref), []);
+  const selectSupplemental = useCallback((ref: MuseumSupplementalExhibitRef) => actions.current.onSelectSupplementalExhibit(ref), []);
+  const retainedRegistrationRef = useRef<readonly MuseumHallRegistration[]>([]);
+  // Resolve through admitted canonical registrations rather than promoting a
+  // legacy compatibility route ID into a public content-cache identity.
+  const activeContentHallId = props.registrations.find(({definition}) => museumHallContentIsActive({
+    physicalNodeId: props.definition.id,
+    logicalActiveHallId: props.activeHallId,
+    hallId: definition.id,
+  }))?.definition.id;
+  const connectedEntranceByHallId = useMemo(() => new Map(
+    getMuseumNodeConnections(props.definition.id).flatMap((connection) => {
+      const hallId = getMuseumConnectionTargetHallId(connection);
+      return hallId ? [[hallId, connection.targetEntranceId] as const] : [];
+    }),
+  ), [props.definition.id]);
+  const retention = useMemo(() => coherentProof
+    ? planMuseumContentRetention(retainedRegistrationRef.current, props.registrations,
+        activeContentHallId, connectedEntranceByHallId, props.definition.id)
+    : undefined, [coherentProof, props.registrations, activeContentHallId, connectedEntranceByHallId, props.definition.id]);
+  const retainedRegistrations = retention?.registrations ?? [];
+  const retentionCost = retention?.cost;
+  useLayoutEffect(() => {retainedRegistrationRef.current = retainedRegistrations;}, [retainedRegistrations]);
+  const retainedHallIds = useMemo(() => new Set(retainedRegistrations.map(({definition}) => definition.id)), [retainedRegistrations]);
+  const admittedHallIds = useMemo(() => new Set(props.registrations.map(({definition}) => definition.id)), [props.registrations]);
+  const renderedRegistrations = useMemo(() => coherentProof
+    ? [...new Map([...props.registrations, ...retainedRegistrations].map(registration => [registration.definition.id, registration])).values()]
+    : props.registrations, [coherentProof, props.registrations, retainedRegistrations]);
+  const nearby = nearbyTarget?.kind === 'exhibit' ? nearbyTarget : undefined;
+  const nearbySupplemental = nearbyTarget?.kind === 'supplemental-exhibit' ? nearbyTarget : undefined;
   const visitorMapNearby = nearbyTarget?.kind === 'visitor-map';
   // The public hall remains the lighting/content owner while the visitor is in
   // its connector. This prevents a hall from unloading or changing shade at
@@ -666,14 +754,16 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
   // fill here darkened every wall and display face without adding depth.
   const hemisphereIntensity = activeHallLighting?.hemisphereIntensity ?? .64;
   const ambientIntensity = activeHallLighting?.ambientIntensity ?? .48;
-  const connectedEntranceByHallId = useMemo(() => new Map(
-    getMuseumNodeConnections(props.definition.id).flatMap((connection) => {
-      const hallId = getMuseumConnectionTargetHallId(connection);
-      return hallId ? [[hallId, connection.targetEntranceId] as const] : [];
-    }),
-  ), [props.definition.id]);
+  useLayoutEffect(() => {
+    if (!retentionCost) return;
+    scene.userData.museumContentRetention = retentionCost;
+    return () => {
+      if (scene.userData.museumContentRetention === retentionCost) delete scene.userData.museumContentRetention;
+    };
+  }, [scene, retentionCost]);
   return <>
     <MuseumPilotSceneBridge/>
+    {museumPreparationEnabled() && <MuseumRenderPreparation revision={`${props.definition.id}:${props.readyHallEntryKeys.join(',')}:${[...retainedHallIds].join(',')}`}/>}
     <color attach="background" args={['#d8d3ca']}/>
     <hemisphereLight
       args={['#fff8e8', '#48433d', hemisphereIntensity]}
@@ -684,12 +774,13 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
       intensity={ambientIntensity}
       userData={{museumLightId: 'world:ambient', museumLightRole: 'world-base'}}
     />
-    <MuseumBuildingArchitecture
+    <MemoizedBuilding
       activeNodeId={props.definition.id}
       activeHallId={props.activeHallId}
+      surfaceResidentHallIds={surfaceResidentHallIds}
       shadowsEnabled={props.shadowsEnabled}
       visitorMapNearby={visitorMapNearby}
-      onSelectVisitorMap={props.onSelectVisitorMap}
+      onSelectVisitorMap={selectMap}
       onSceneGesture={props.onSceneGesture}
     />
     <MuseumReadinessGates
@@ -697,21 +788,25 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
       readyHallEntryKeys={props.readyHallEntryKeys}
       hallEntryLoadStatus={props.hallEntryLoadStatus}
     />
-    {props.registrations.map((registration) => <LoadedHall
+    {renderedRegistrations.map((registration) => <LoadedHall
       key={`${registration.definition.id}-${props.hallContentEpochs[registration.definition.id] ?? 0}`}
       registration={registration}
+      retainFull={retainedHallIds.has(registration.definition.id)}
+      admitted={admittedHallIds.has(registration.definition.id)}
       active={museumHallContentIsActive({
         physicalNodeId: props.definition.id,
         logicalActiveHallId: props.activeHallId,
         hallId: registration.definition.id,
       })}
-      entryEntranceId={connectedEntranceByHallId.get(registration.definition.id)}
-      nearby={nearby}
-      nearbySupplemental={nearbySupplemental}
+      entryEntranceId={admittedHallIds.has(registration.definition.id)
+        ? connectedEntranceByHallId.get(registration.definition.id)
+        : undefined}
+      nearby={nearby?.hallId === registration.definition.id ? nearby : undefined}
+      nearbySupplemental={nearbySupplemental?.hallId === registration.definition.id ? nearbySupplemental : undefined}
       visitorMapNearby={visitorMapNearby}
-      onSelectExhibit={props.onSelectExhibit}
-      onSelectSupplementalExhibit={props.onSelectSupplementalExhibit}
-      onSelectVisitorMap={props.onSelectVisitorMap}
+      onSelectExhibit={selectExhibit}
+      onSelectSupplementalExhibit={selectSupplemental}
+      onSelectVisitorMap={selectMap}
       onSceneGesture={props.onSceneGesture}
       onHallContentReady={props.onHallContentReady}
       onHallContentUnavailable={props.onHallContentUnavailable}
@@ -767,6 +862,9 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
 
   const onCreated = useCallback(({gl}: {gl: WebGLRenderer}) => {
     contextCleanupRef.current?.();
+    // Three's first-use debug log queries can stall even prepared programs.
+    // Retain diagnostics in development and in explicit shader verification runs.
+    if (import.meta.env.PROD && isMuseumCoherentPilotEnabled() && !new URLSearchParams(location.search).has('museumShaderCheck')) gl.debug.checkShaderErrors = false;
     const canvas = gl.domElement;
     const onContextLost = (event: Event) => {
       event.preventDefault();
@@ -789,7 +887,7 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
         dpr={museumPilotDebugEnabled() ? 1 : lowPower ? [1, 1.25] : [1, 1.5]}
         frameloop={renderable ? 'demand' : 'never'}
         gl={{antialias: !lowPower, alpha: false, powerPreference: lowPower ? 'low-power' : 'high-performance'}}
-        shadows={!lowPower}
+        shadows={lowPower ? false : 'percentage'}
         onCreated={onCreated}
         onPointerMissed={props.onSceneGesture}
       >

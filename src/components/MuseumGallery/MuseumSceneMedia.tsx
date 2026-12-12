@@ -1,13 +1,13 @@
 import {useThree} from '@react-three/fiber';
-import {useEffect, useState} from 'react';
+import {memo, useEffect, useMemo, useState} from 'react';
 import {
   LinearFilter,
+  MeshBasicMaterial,
+  PlaneGeometry,
   SRGBColorSpace,
   Texture,
-  TextureLoader,
 } from 'three';
 import {
-  MUSEUM_FRAME_RAIL_FRONT_Z,
   MUSEUM_SCENE_IMAGE_PLANE_Z,
   MUSEUM_SCENE_MEDIA_LOADING_COLOR,
 } from '../../data/museum/museumMediaPolicy';
@@ -17,59 +17,62 @@ import {
   museumTextureDimensionsForPlane,
 } from '../../data/museum/museumTexturePolicy';
 import type {MuseumMediaMountDefinition} from '../../data/museum/museumWorldTypes';
+import {MUSEUM_FRAME_BACK_COLOR, museumMediaFrameParts, museumMediaSupportLightingId, museumMediaSupportParts} from '../../data/museum/museumInstallationDetailGeometry';
 import {usePlaqueTexture} from './plaqueTextures';
+import {museumRenderExperiment} from './museumRenderExperiment';
+import {acquireMuseumSceneImage} from './museumSceneImages';
+import {useMuseumPendingMedia} from './museumMediaReadiness';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {applyMuseumCoherentMediaLighting, hasMuseumCoherentInstallationLighting, hasMuseumCoherentMediaLighting} from './museumCoherentLighting';
+import {MuseumBakedFramePart} from './MuseumBakedFramePart';
+import {MuseumBakedFrame} from './MuseumBakedFrameRails';
+import {MuseumPhysicalArtworkMaterial, museumPhysicalArtworkRequested} from './MuseumPhysicalArtworkMaterial';
+
+// Like the existing shared architecture materials, this survives individual
+// mounts. R3F does not dispose a primitive supplied by the application.
+const preparedImageLoadingMaterial = new MeshBasicMaterial({
+  color: MUSEUM_SCENE_MEDIA_LOADING_COLOR, toneMapped: false,
+});
 
 type TextureState =
   | {status: 'loading'}
-  | {status: 'ready'; texture: Texture}
-  | {status: 'failed'};
+  | {status: 'ready'; url: string; texture: Texture}
+  | {status: 'failed'; url: string};
 
 const useIsolatedMuseumTexture = (url: string): TextureState => {
-  const {gl, invalidate} = useThree();
+  const gl = useThree(state => state.gl);
+  const invalidate = useThree(state => state.invalidate);
   const [state, setState] = useState<TextureState>({status: 'loading'});
   useEffect(() => {
     let disposed = false;
     let loaded: Texture | undefined;
-    setState({status: 'loading'});
-    try {
-      new TextureLoader().load(
-        url,
-        (sourceTexture) => {
-          if (disposed) {
-            sourceTexture.dispose();
-            return;
-          }
-          const texture = sourceTexture;
-          loaded = texture;
-          texture.colorSpace = SRGBColorSpace;
-          texture.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
-          // Scene variants are deliberately non-power-of-two. Linear filtering without
-          // mipmaps stays complete on WebGL 1 and WebGL 2 instead of sampling as black.
-          texture.minFilter = LinearFilter;
-          texture.magFilter = LinearFilter;
-          texture.generateMipmaps = false;
-          texture.needsUpdate = true;
-          setState({status: 'ready', texture});
-        },
-        undefined,
-        () => {
-          if (!disposed) {
-            setState({status: 'failed'});
-          }
-        },
-      );
-    } catch {
-      setState({status: 'failed'});
-    }
+    const source = acquireMuseumSceneImage(url);
+    void source.image.then(image => {
+      if (disposed) return;
+      const texture = new Texture(image);
+      loaded = texture;
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
+      // Preserve the existing scene-media sampling and decoded allocation.
+      texture.minFilter = LinearFilter;
+      texture.magFilter = LinearFilter;
+      texture.generateMipmaps = false;
+      texture.needsUpdate = true;
+      texture.name = url;
+      setState({status: 'ready', url, texture});
+    }, () => {
+      if (!disposed) setState({status: 'failed', url});
+    });
     return () => {
       disposed = true;
       loaded?.dispose();
+      source.release();
     };
   }, [gl, url]);
   useEffect(() => {
     invalidate();
   }, [invalidate, state]);
-  return state;
+  return state.status === 'loading' || state.url === url ? state : {status: 'loading'};
 };
 
 function MuseumFallbackMaterial({title, subtitle, accent, planeWidth, planeHeight}: {
@@ -100,59 +103,57 @@ function MuseumFallbackMaterial({title, subtitle, accent, planeWidth, planeHeigh
 }
 
 function MountSupport({mount, bronze}: {mount: MuseumMediaMountDefinition; bronze: string}) {
-  if (mount.kind === 'wall-frame') return <group>
-    {[-mount.width * .32, mount.width * .32].map((x) => <mesh key={x} position={[x, 0, -.17]}>
-      <boxGeometry args={[.055, mount.height * .72, .28]}/>
-      <meshStandardMaterial color={bronze} metalness={.66} roughness={.4}/>
-    </mesh>)}
-  </group>;
-
-  const postY = -mount.height / 2 - mount.supportHeight / 2;
-  const footY = -mount.height / 2 - mount.supportHeight;
-  if (mount.kind === 'lectern') return <group>
-    <mesh position={[0, postY, -.05]}><boxGeometry args={[.09, mount.supportHeight, .09]}/><meshStandardMaterial color={bronze} metalness={.65} roughness={.42}/></mesh>
-    <mesh position={[0, footY, .02]}><boxGeometry args={[.56, .08, .42]}/><meshStandardMaterial color={bronze} metalness={.58} roughness={.48}/></mesh>
-    <mesh position={[0, -mount.height / 2 - .02, .02]} rotation={[-.35, 0, 0]}><boxGeometry args={[mount.width * .72, .07, .32]}/><meshStandardMaterial color={bronze} metalness={.62} roughness={.42}/></mesh>
-  </group>;
-
+  const lightingId = museumMediaSupportLightingId(mount.id);
   return <group>
-    {[-mount.width * .31, mount.width * .31].map((x) => <mesh key={x} position={[x, postY, -.04]}>
-      <boxGeometry args={[.075, mount.supportHeight, .075]}/>
-      <meshStandardMaterial color={bronze} metalness={.62} roughness={.44}/>
-    </mesh>)}
-    {[-mount.width * .31, mount.width * .31].map((x) => <mesh key={`foot-${x}`} position={[x, footY, .02]}>
-      <boxGeometry args={[.32, .07, .42]}/>
-      <meshStandardMaterial color={bronze} metalness={.56} roughness={.48}/>
-    </mesh>)}
+    {museumMediaSupportParts(mount).map(part => <MuseumBakedFramePart
+      key={part.position.join(',')}
+      mountId={lightingId}
+      color={bronze}
+      {...part}
+    />)}
   </group>;
 }
 
-export function MuseumSceneMedia({mount, nearby, accent}: {
+// The mount comes from the immutable gallery layout. Image completion updates
+// its material, while only a changed mount or highlight needs new frame work.
+const StableBakedFrame = memo(MuseumBakedFrame);
+
+export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, nearby, accent, framedByCase = false}: {
+  framedByCase?: boolean;
   mount: MuseumMediaMountDefinition;
   nearby: boolean;
   accent: string;
 }) {
   const asset = getMuseumAsset(mount.assetId);
   const textureState = useIsolatedMuseumTexture(museumAssetUrl(asset.variants.scene));
+  useMuseumPendingMedia(mount.assetId, textureState.status === 'loading');
+  const coherentLight = isMuseumCoherentPilotEnabled() && hasMuseumCoherentMediaLighting(mount.id);
+  const physicalArtwork = coherentLight && museumPhysicalArtworkRequested();
+  const batchFrame = coherentLight && hasMuseumCoherentInstallationLighting(mount.id)
+    && hasMuseumCoherentInstallationLighting(museumMediaSupportLightingId(mount.id));
+  const imageGeometry = useMemo(() => {
+    const geometry = new PlaneGeometry(mount.width, mount.height, coherentLight ? 8 : 1, coherentLight ? 8 : 1);
+    if (coherentLight) applyMuseumCoherentMediaLighting(geometry, mount.id, physicalArtwork);
+    return geometry;
+  }, [mount.width, mount.height, mount.id, coherentLight, physicalArtwork]);
+  useEffect(() => () => imageGeometry.dispose(), [imageGeometry]);
   const bronze = nearby ? accent : '#675039';
-  const rail = .065;
-  const railDepth = .09;
-  const railCenterZ = MUSEUM_FRAME_RAIL_FRONT_Z - railDepth / 2;
   return <group position={mount.position} userData={{mountId: mount.id, mountKind: mount.kind, anchorId: mount.anchorId}}>
-    <MountSupport mount={mount} bronze={bronze}/>
+    {!framedByCase && (batchFrame
+      ? <StableBakedFrame mount={mount} color={bronze}/>
+      : <MountSupport mount={mount} bronze={bronze}/>)}
     <group rotation={mount.rotation}>
-      <mesh position={[0, 0, -mount.frameDepth / 2]}>
-        <boxGeometry args={[mount.width + .18, mount.height + .18, mount.frameDepth]}/>
-        <meshStandardMaterial color="#171b1d" roughness={.8} metalness={.12}/>
-      </mesh>
-      <mesh position={[0, mount.height / 2 + rail / 2, railCenterZ]}><boxGeometry args={[mount.width + .2, rail, railDepth]}/><meshStandardMaterial color={bronze} metalness={.62} roughness={.4}/></mesh>
-      <mesh position={[0, -mount.height / 2 - rail / 2, railCenterZ]}><boxGeometry args={[mount.width + .2, rail, railDepth]}/><meshStandardMaterial color={bronze} metalness={.62} roughness={.4}/></mesh>
-      <mesh position={[-mount.width / 2 - rail / 2, 0, railCenterZ]}><boxGeometry args={[rail, mount.height, railDepth]}/><meshStandardMaterial color={bronze} metalness={.62} roughness={.4}/></mesh>
-      <mesh position={[mount.width / 2 + rail / 2, 0, railCenterZ]}><boxGeometry args={[rail, mount.height, railDepth]}/><meshStandardMaterial color={bronze} metalness={.62} roughness={.4}/></mesh>
-      <mesh position={[0, 0, MUSEUM_SCENE_IMAGE_PLANE_Z]}>
-        <planeGeometry args={[mount.width, mount.height]}/>
+      {!framedByCase && !batchFrame && museumMediaFrameParts(mount).map(({back, ...part}) => <MuseumBakedFramePart
+        key={part.position.join(',')}
+        mountId={mount.id}
+        color={back ? MUSEUM_FRAME_BACK_COLOR : bronze}
+        {...part}
+      />)}
+      <mesh position={[0, 0, MUSEUM_SCENE_IMAGE_PLANE_Z]} geometry={imageGeometry}>
         {textureState.status === 'ready'
-          ? <meshBasicMaterial key="scene-ready" map={textureState.texture} toneMapped={false}/>
+          ? physicalArtwork
+            ? <MuseumPhysicalArtworkMaterial key="scene-physical" texture={textureState.texture}/>
+            : <meshBasicMaterial key="scene-ready" map={textureState.texture} toneMapped={false} vertexColors={coherentLight}/>
           : textureState.status === 'failed'
             ? <MuseumFallbackMaterial
               key="scene-failed"
@@ -162,9 +163,11 @@ export function MuseumSceneMedia({mount, nearby, accent}: {
               planeWidth={mount.width}
               planeHeight={mount.height}
             />
-            : <meshBasicMaterial key="scene-loading" color={MUSEUM_SCENE_MEDIA_LOADING_COLOR} toneMapped={false}/>
+            : museumRenderExperiment() !== 'off'
+              ? <primitive key="scene-loading" attach="material" object={preparedImageLoadingMaterial}/>
+              : <meshBasicMaterial key="scene-loading" color={MUSEUM_SCENE_MEDIA_LOADING_COLOR} toneMapped={false}/>
         }
       </mesh>
     </group>
   </group>;
-}
+});

@@ -630,6 +630,8 @@ export type MuseumSignDefinition = {
   rotationY: number;
   width: number;
   height: number;
+  /** Local ceiling elevation for a sign hung on two simple metal rods. */
+  suspendedFromY?: number;
 };
 
 export type MuseumSpatialConnection = {

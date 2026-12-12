@@ -1,4 +1,6 @@
+import {memo} from 'react';
 import type {ThreeEvent} from '@react-three/fiber';
+import type {Texture} from 'three';
 import {
   MUSEUM_BUILDING_MANIFEST,
   type MuseumManifestReserve,
@@ -14,6 +16,7 @@ import type {
   MuseumSignDefinition,
   MuseumSpatialCell,
   MuseumWallDefinition,
+  MuseumWorldTransform,
 } from '../../data/museum/museumWorldTypes';
 import {
   MUSEUM_CANONICAL_CEILING_MATERIAL,
@@ -24,14 +27,20 @@ import {
   MUSEUM_TEXTURE_SPECS,
   museumTextureDimensionsForPlane,
 } from '../../data/museum/museumTexturePolicy';
+import {museumEntranceTexturesResident, museumKioskScreenTexturesResident} from '../../data/museum/museumTextureBudget';
 import {MUSEUM_VISITOR_MAP_KIOSK} from '../../data/museum/museumVisitorMapKioskDefinition';
 import {MEDITERRANEAN_ORIENTATION_DISPLAY} from '../../data/museum/mediterraneanGalleryCuration';
 import {MediterraneanGalleryCuration} from './MediterraneanGalleryCuration';
+import {museumCollectionStudy} from './gallery02LampStudy';
 import {MuseumGrandEntranceArchitecture} from './MuseumGrandEntranceArchitecture';
 import {MuseumPermanentHallStructure} from './MuseumPermanentHallStructure';
 import {MuseumRouteInlay} from './MuseumRouteInlay';
 import {MuseumVisitorMapKiosk} from './MuseumVisitorMapKiosk';
 import {usePlaqueTexture} from './plaqueTextures';
+import {MuseumPilotFloorMaterial, useMuseumPilotWallMap} from './MuseumPilotSurfaceMaterial';
+import {isMuseumSurfacePilotEnabled} from '../../data/museum/museumSurfacePilot';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {MuseumCoherentCirculationFloor} from './MuseumCoherentFloor';
 
 const FLOOR = '#514e48';
 const FLOOR_FORUM = '#605744';
@@ -39,7 +48,7 @@ const METAL = '#18191a';
 const BRONZE = '#8b6b43';
 const SIGN_REAR = '#d8d2c7';
 
-function StructuralCell({cell, forum}: {cell: MuseumSpatialCell; forum: boolean}) {
+function StructuralCell({cell, forum, pilotWalls, worldTransform, coherentCirculation, atrium}: {atrium?: boolean; cell: MuseumSpatialCell; forum: boolean; pilotWalls?: readonly MuseumWallDefinition[]; worldTransform: MuseumWorldTransform; coherentCirculation: boolean}) {
   const renderBounds = cell.renderBounds ?? cell.bounds;
   const width = renderBounds.maxX - renderBounds.minX;
   const depth = renderBounds.maxZ - renderBounds.minZ;
@@ -52,26 +61,32 @@ function StructuralCell({cell, forum}: {cell: MuseumSpatialCell; forum: boolean}
   const axisMinimum = alongZ ? renderBounds.minZ : renderBounds.minX;
   const guideCenters = Array.from({length: guideSegmentCount}, (_, index) =>
     axisMinimum + (index + .5) * run / guideSegmentCount);
-  const markerCount = !forum && run >= 24 ? Math.floor(run / 16) : 0;
+  const markerCount = !atrium && !forum && run >= 24 ? Math.floor(run / 16) : 0;
   const markerCenters = Array.from({length: markerCount}, (_, index) =>
     axisMinimum + (index + 1) * run / (markerCount + 1));
   return <group userData={{buildingCellId: cell.id}}>
-    <mesh position={[x, -.1, z]} receiveShadow>
+    {coherentCirculation
+      ? <MuseumCoherentCirculationFloor cell={cell} color={forum ? FLOOR_FORUM : FLOOR} worldTransform={worldTransform}/>
+      : <mesh position={[x, -.1, z]} receiveShadow>
       <boxGeometry args={[width, .2, depth]}/>
-      <meshStandardMaterial color={forum ? FLOOR_FORUM : FLOOR} roughness={.82}/>
-    </mesh>
-    <mesh position={[x, cell.ceilingHeight + .08, z]}>
-      <boxGeometry args={[width, .16, depth]}/>
-      <meshStandardMaterial {...MUSEUM_CANONICAL_CEILING_MATERIAL}/>
-    </mesh>
-    {guideCenters.map((center) => <mesh
-      key={`ceiling-guide-${center}`}
-      position={alongZ ? [x, cell.ceilingHeight - .02, center] : [center, cell.ceilingHeight - .02, z]}
-      userData={{circulationGuide: 'ceiling'}}
-    >
-      <boxGeometry args={alongZ ? [.72, .035, guideSegmentLength] : [guideSegmentLength, .035, .72]}/>
-      <meshStandardMaterial color="#e3d5bc" emissive="#fff0d3" emissiveIntensity={1.05} roughness={.72}/>
-    </mesh>)}
+      {pilotWalls
+        ? <MuseumPilotFloorMaterial cell={cell} walls={pilotWalls} entrance color={FLOOR}/>
+        : <meshStandardMaterial color={forum ? FLOOR_FORUM : FLOOR} roughness={.82}/>}
+    </mesh>}
+    {!atrium && <>
+      <mesh position={[x, cell.ceilingHeight + .08, z]}>
+        <boxGeometry args={[width, .16, depth]}/>
+        <meshStandardMaterial {...MUSEUM_CANONICAL_CEILING_MATERIAL}/>
+      </mesh>
+      {guideCenters.map((center) => <mesh
+        key={`ceiling-guide-${center}`}
+        position={alongZ ? [x, cell.ceilingHeight - .02, center] : [center, cell.ceilingHeight - .02, z]}
+        userData={{circulationGuide: 'ceiling'}}
+      >
+        <boxGeometry args={alongZ ? [.72, .035, guideSegmentLength] : [guideSegmentLength, .035, .72]}/>
+        <meshStandardMaterial color="#e3d5bc" emissive="#fff0d3" emissiveIntensity={1.05} roughness={.72}/>
+      </mesh>)}
+    </>}
     {markerCenters.map((center) => <mesh
       key={`floor-marker-${center}`}
       position={alongZ ? [x, -.004, center] : [center, -.004, z]}
@@ -83,7 +98,7 @@ function StructuralCell({cell, forum}: {cell: MuseumSpatialCell; forum: boolean}
   </group>;
 }
 
-function StructuralWall({wall}: {wall: MuseumWallDefinition}) {
+function StructuralWall({wall, pilot = false, map}: {wall: MuseumWallDefinition; pilot?: boolean; map: Texture | null}) {
   const bottom = wall.bottom ?? 0;
   const {center, size, longAxis} = resolveMuseumWallRenderGeometry(wall);
   const edgeSize = longAxis === 'width'
@@ -97,11 +112,12 @@ function StructuralWall({wall}: {wall: MuseumWallDefinition}) {
   >
     <mesh receiveShadow>
       <boxGeometry args={[size.width, wall.height, size.depth]}/>
-      <meshStandardMaterial {...wallMaterial}/>
+      <meshStandardMaterial {...wallMaterial} map={map}/>
     </mesh>
     {bottom === 0 && <mesh position={[0, -wall.height / 2 + .07, 0]}>
       <boxGeometry args={[edgeSize.width, .14, edgeSize.depth]}/>
-      <meshStandardMaterial {...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL}/>
+      {/* Keep coplanar trim end caps stable without narrowing an opening. */}
+      <meshStandardMaterial {...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL} polygonOffset={pilot} polygonOffsetFactor={-1} polygonOffsetUnits={-1}/>
     </mesh>}
   </group>;
 }
@@ -210,20 +226,26 @@ function ReservationBarrier({reservation}: {reservation: MuseumManifestReserve})
   </group>;
 }
 
-function CirculationNode({node, shadowed}: {node: MuseumRuntimeNodeDefinition; shadowed: boolean}) {
+const CirculationNode = memo(function CirculationNode({node, shadowed, entranceResident}: {entranceResident: boolean; node: MuseumRuntimeNodeDefinition; shadowed: boolean}) {
   const forum = node.programHallId === 'core-questions-forum';
   const architectureWalls = node.architectureWalls ?? node.layout.wallColliders;
   const entranceCell = node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
     ? node.layout.spatialCells.find(({id}) => id.endsWith(':orientation-court'))
       ?? node.layout.spatialCells[0]
     : undefined;
+  const atrium = Boolean(entranceCell) && museumCollectionStudy();
+  const wallMap = useMuseumPilotWallMap(Boolean(entranceCell) && entranceResident && isMuseumSurfacePilotEnabled() && !atrium);
   return <group
     position={[node.worldTransform.x, 0, node.worldTransform.z]}
     rotation={[0, node.worldTransform.yaw, 0]}
     userData={{museumPhysicalNodeId: node.id}}
   >
-    {node.layout.spatialCells.map((cell) => <StructuralCell key={cell.id} cell={cell} forum={forum}/>)}
-    {architectureWalls.map((wall) => <StructuralWall key={wall.id} wall={wall}/>)}
+    {node.layout.spatialCells.map((cell) => <StructuralCell
+      key={cell.id} cell={cell} forum={forum} worldTransform={node.worldTransform}
+      atrium={atrium} coherentCirculation={!entranceCell && isMuseumCoherentPilotEnabled()}
+      pilotWalls={entranceCell && entranceResident && isMuseumSurfacePilotEnabled() ? architectureWalls : undefined}
+    />)}
+    {architectureWalls.map((wall) => <StructuralWall key={wall.id} wall={wall} pilot={Boolean(entranceCell) || isMuseumCoherentPilotEnabled()} map={wallMap}/>)}
     {node.layout.furnishings
       .filter(({kind}) => kind === 'bench')
       .map((item) => <StructuralBench key={item.id} item={item}/>)}
@@ -233,11 +255,14 @@ function CirculationNode({node, shadowed}: {node: MuseumRuntimeNodeDefinition; s
       <MediterraneanGalleryCuration display={MEDITERRANEAN_ORIENTATION_DISPLAY}/>
     </>}
   </group>;
-}
+});
+
+const MuseumRouteInlayLayer = memo(MuseumRouteInlay);
 
 export function MuseumBuildingArchitecture({
   activeNodeId,
   activeHallId,
+  surfaceResidentHallIds,
   shadowsEnabled,
   visitorMapNearby,
   onSelectVisitorMap,
@@ -245,6 +270,7 @@ export function MuseumBuildingArchitecture({
 }: {
   activeNodeId: string;
   activeHallId: string;
+  surfaceResidentHallIds: readonly string[];
   shadowsEnabled: boolean;
   visitorMapNearby: boolean;
   onSelectVisitorMap: () => void;
@@ -255,26 +281,30 @@ export function MuseumBuildingArchitecture({
     event.stopPropagation();
     onSceneGesture();
   };
+  const entranceResident = museumEntranceTexturesResident(activeNodeId);
   const kioskHost = getMuseumRuntimeNode(MUSEUM_VISITOR_MAP_KIOSK.nodeId);
   return <group onClick={activate} userData={{museumBuilding: MUSEUM_BUILDING_MANIFEST.manifestVersion}}>
     {MUSEUM_CIRCULATION_NODES.map((node) => <CirculationNode
       key={node.id}
       node={node}
+      entranceResident={entranceResident && node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId}
       shadowed={shadowsEnabled && activeNodeId === node.id}
     />)}
     <MuseumPermanentHallStructure
       activeHallId={activeHallId}
+      surfaceResidentHallIds={surfaceResidentHallIds}
       shadowKeyReserved={activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId}
       shadowsEnabled={shadowsEnabled}
       onSceneGesture={onSceneGesture}
     />
-    <MuseumRouteInlay/>
+    <MuseumRouteInlayLayer/>
     {kioskHost && <group
       position={[kioskHost.worldTransform.x, 0, kioskHost.worldTransform.z]}
       rotation={[0, kioskHost.worldTransform.yaw, 0]}
     >
       <MuseumVisitorMapKiosk
         active={activeNodeId === kioskHost.id}
+        screenResident={museumKioskScreenTexturesResident(activeNodeId)}
         nearby={visitorMapNearby}
         onActivate={onSelectVisitorMap}
       />

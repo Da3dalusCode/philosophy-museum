@@ -38,6 +38,7 @@ import {
   getMuseumRuntimeNode,
 } from '../../data/museum/museumBuildingRuntime';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 import {getMuseumPublicGalleryNumber} from '../../data/museum/museumPublicRoute';
 import {MUSEUM_PERMANENT_STRUCTURAL_HALL_IDS} from '../../data/museum/museumStructuralResidency';
 import {
@@ -594,11 +595,13 @@ export function MuseumPage({route, href, push, replace}: {
   const approachedHallId = approachedHall?.hallId;
   const [recentHallId, setRecentHallId] = useState<MuseumHallId | undefined>();
   const residentHallIds = useMemo(() => new Set(resolveMuseumHallResidency({
+    activeNodeId: activeNode.id,
     activeHallId: activeNode.publicHallId ? activeHallId : undefined,
+    logicalActiveHallId: activeHallId,
     approachedHallId,
     approachedEntranceId: approachedHall?.entranceId,
     recentHallId,
-  })), [activeHallId, activeNode.publicHallId, approachedHall?.entranceId, approachedHallId, recentHallId]);
+  })), [activeHallId, activeNode.id, activeNode.publicHallId, approachedHall?.entranceId, approachedHallId, recentHallId]);
   const residentHallIdsRef = useRef(residentHallIds);
   residentHallIdsRef.current = residentHallIds;
   const museumPilotPageTelemetryRef = useRef<MuseumPilotPageTelemetry>({
@@ -793,6 +796,15 @@ export function MuseumPage({route, href, push, replace}: {
       waiter.reject(new MuseumHallResidencyError(hallId));
     }
   }, []);
+
+  // A turn away can evict a gallery while its lighting or lazy component
+  // is still loading, before any mounted readiness signal has a cleanup.
+  useEffect(() => {
+    for (const key of hallRenderWaiterRef.current.keys()) {
+      const hallId = MUSEUM_WORLD_REGISTRY.find(({definition}) => museumHallReadinessKeyBelongsTo(key, definition.id))?.definition.id;
+      if (hallId && !residentHallIds.has(hallId)) handleHallContentUnavailable(hallId, key);
+    }
+  }, [residentHallIds, handleHallContentUnavailable]);
 
   const retryHallContent = useCallback((hallId: MuseumHallId) => {
     if (isRouteLoadError(hallLoadErrors[hallId])) {
@@ -1029,6 +1041,7 @@ export function MuseumPage({route, href, push, replace}: {
     setApproachedHall(undefined);
     if (hallId !== sourceHallId) setRecentHallId(sourceHallId);
     residentHallIdsRef.current = new Set(resolveMuseumHallResidency({
+      activeNodeId: activeNodeRef.current.id,
       activeHallId: hallId,
       recentHallId: hallId === sourceHallId ? recentHallId : sourceHallId,
     }));
@@ -1258,6 +1271,9 @@ export function MuseumPage({route, href, push, replace}: {
         pendingHallTransitionRef.current = undefined;
       }
     } else {
+      if (source.publicHallId && isMuseumCoherentPilotEnabled()) {
+        setRecentHallId(source.publicHallId);
+      }
       setAnnouncement(`Entered ${targetNode.mapLabel}.`);
     }
     setPoseRevision((value) => value + 1);
@@ -1297,7 +1313,9 @@ export function MuseumPage({route, href, push, replace}: {
     if (!approach) return;
     const {hallId, entranceId} = approach;
     residentHallIdsRef.current = new Set(resolveMuseumHallResidency({
+      activeNodeId: activeNodeRef.current.id,
       activeHallId: activeNodeRef.current.publicHallId ? activeHallIdRef.current : undefined,
+      logicalActiveHallId: activeHallIdRef.current,
       approachedHallId: hallId,
       approachedEntranceId: entranceId,
       recentHallId,
@@ -1380,7 +1398,7 @@ export function MuseumPage({route, href, push, replace}: {
     // Physical location is not an open interface. In particular, a focus loss
     // in the Grand Entrance must expose the same centered Resume Visit control
     // as every gallery while the browser and application lock states recover.
-    interfaceOpen: modalOpen || atFinalThreshold,
+    interfaceOpen: modalOpen || (atGrandEntrance && !activeIntent) || atFinalThreshold,
     unavailable: Boolean(sceneError) || activeHallLoading || activeHallLoadFailed,
   });
   const resumeVisit = () => {
@@ -1742,6 +1760,7 @@ export function MuseumPage({route, href, push, replace}: {
     setApproachedHall(undefined);
     setRecentHallId(undefined);
     residentHallIdsRef.current = new Set(resolveMuseumHallResidency({
+      activeNodeId: activeNodeRef.current.id,
       activeHallId: targetNode.publicHallId ? route.hallId : undefined,
     }));
     const targetLayout = targetNode.publicHallId
@@ -1810,6 +1829,7 @@ export function MuseumPage({route, href, push, replace}: {
     setActiveNodeId(targetNode.id);
     if (syncsDifferentHall) setRecentHallId(previousRouteHallId);
     residentHallIdsRef.current = new Set(resolveMuseumHallResidency({
+      activeNodeId: activeNodeRef.current.id,
       activeHallId: route.hallId,
       recentHallId: syncsDifferentHall ? previousRouteHallId : recentHallId,
     }));
@@ -1934,7 +1954,7 @@ export function MuseumPage({route, href, push, replace}: {
     return () => window.clearTimeout(timer);
   }, [exploring, reducedMotion, visitorMapNearby]);
 
-  const sceneRegistrations = MUSEUM_WORLD_REGISTRY.filter(({definition: item}) => residentHallIds.has(item.id));
+  const sceneRegistrations = useMemo(() => MUSEUM_WORLD_REGISTRY.filter(({definition: item}) => residentHallIds.has(item.id)), [residentHallIds]);
   if (museumPilotDebugEnabled()) {
     const structuralHallStates = Object.fromEntries(MUSEUM_PERMANENT_STRUCTURAL_HALL_IDS.map((hallId) => {
       const entryKey = approachedHall?.hallId === hallId
@@ -2347,13 +2367,13 @@ export function MuseumPage({route, href, push, replace}: {
         aria-labelledby="museum-first-visit-title"
       >
         <div className="museum-first-visit-card">
-          <p className="eyebrow">Your visit begins here</p>
+          <p className="eyebrow">Philosophy Atlas · {MUSEUM_WORLD_REGISTRY.length} galleries</p>
           <h2 id="museum-first-visit-title">Enter the Museum</h2>
-          <p className="museum-first-visit-support">Begin in the Grand Entrance facing Gallery 01, then follow the path through philosophy’s unfolding conversation.</p>
+          <p className="museum-first-visit-support">Follow the brass line to Gallery 01, or open the map to choose where to begin.</p>
           <p className="museum-first-visit-controls">
             {controlScheme === 'touch'
               ? 'Drag the left control to move and strafe, drag the right control to look, and tap Interact near exhibits or signs. Use both controls together.'
-              : 'Use W A S D or the arrow keys to move, the mouse to look, and E or Enter to interact.'}
+              : 'Move with WASD or the arrow keys. Look with the mouse, press E or Enter to interact, and press M for the map.'}
           </p>
           <button ref={beginVisitButtonRef} type="button" onClick={beginExploring} autoFocus>
             <DoorOpen size={21}/> Begin Museum Visit
