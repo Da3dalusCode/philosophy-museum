@@ -1,6 +1,10 @@
-import {memo} from 'react';
+import {memo, useEffect, useMemo} from 'react';
 import type {ThreeEvent} from '@react-three/fiber';
-import type {Texture} from 'three';
+import {DoubleSide, type Texture} from 'three';
+import {atriumFinish} from './museumAtriumSurface';
+import {MuseumBoards} from './MuseumGallerySigns';
+import {MUSEUM_PLANNED_HALL_TITLES} from '../../data/museum/museumCanonicalProgram';
+import {passageFinish} from './museumPassageFinish';
 import {
   MUSEUM_BUILDING_MANIFEST,
   type MuseumManifestReserve,
@@ -8,6 +12,7 @@ import {
 import {
   MUSEUM_CIRCULATION_NODES,
   getMuseumRuntimeNode,
+  getMuseumNodeConnections,
 } from '../../data/museum/museumBuildingRuntime';
 import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeometry';
 import type {
@@ -25,6 +30,7 @@ import {
 } from '../../data/museum/museumArchitectureMaterials';
 import {
   MUSEUM_TEXTURE_SPECS,
+  decodedTextureBytes,
   museumTextureDimensionsForPlane,
 } from '../../data/museum/museumTexturePolicy';
 import {museumEntranceTexturesResident, museumKioskScreenTexturesResident} from '../../data/museum/museumTextureBudget';
@@ -47,6 +53,38 @@ const FLOOR_FORUM = '#605744';
 const METAL = '#18191a';
 const BRONZE = '#8b6b43';
 const SIGN_REAR = '#d8d2c7';
+
+function Passage({node, cell}: {node: MuseumRuntimeNodeDefinition; cell: MuseumSpatialCell}) {
+  const geometry = useMemo(() => passageFinish(node, cell), [node, cell]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <group userData={{buildingCellId: cell.id}}>
+    <MuseumCoherentCirculationFloor cell={cell} color={FLOOR} worldTransform={node.worldTransform} lit/>
+    <mesh geometry={geometry} userData={{circulationGuide: 'ceiling'}}>
+      <meshBasicMaterial {...atriumFinish} vertexColors side={DoubleSide} toneMapped={false}/>
+    </mesh>
+  </group>;
+}
+
+// Print both destinations within the existing single wayfinding allocation.
+// Use the doorway normal, including on the mirrored return legs.
+function PassageSigns({node, sign}: {node: MuseumRuntimeNodeDefinition; sign: MuseumSignDefinition}) {
+  const boards = useMemo(() => getMuseumNodeConnections(node.id).flatMap(connection => {
+    const hall = getMuseumRuntimeNode(connection.targetNodeId);
+    const door = node.entrances.find(entry => entry.id === connection.localEntranceId);
+    if (!door || !hall?.publicHallId) return [];
+    const {position, inwardNormal: normal} = door;
+    return [{
+      id: connection.id,
+      center: {x: position.x + normal.x*.244, y: 4.21, z: position.z + normal.z*.244},
+      yaw: Math.atan2(normal.x,normal.z), width: 3.82, height: .82,
+      front: {title: MUSEUM_PLANNED_HALL_TITLES[hall.publicHallId], gallery: hall.publicGalleryNumber, travel: true},
+    }];
+  }), [node]);
+  const allowance = decodedTextureBytes(museumTextureDimensionsForPlane(
+    sign.width, sign.height, MUSEUM_TEXTURE_SPECS.buildingSign,
+  ));
+  return <MuseumBoards boards={boards} id={node.id} allowance={allowance} bodies faces/>;
+}
 
 function StructuralCell({cell, forum, pilotWalls, worldTransform, coherentCirculation, atrium}: {atrium?: boolean; cell: MuseumSpatialCell; forum: boolean; pilotWalls?: readonly MuseumWallDefinition[]; worldTransform: MuseumWorldTransform; coherentCirculation: boolean}) {
   const renderBounds = cell.renderBounds ?? cell.bounds;
@@ -233,6 +271,10 @@ const CirculationNode = memo(function CirculationNode({node, shadowed, entranceR
     ? node.layout.spatialCells.find(({id}) => id.endsWith(':orientation-court'))
       ?? node.layout.spatialCells[0]
     : undefined;
+  const passage = museumCollectionStudy() && (
+    node.kind === 'court' || node.pilotRole === 'crosscut-intersection'
+    || node.id === MUSEUM_BUILDING_MANIFEST.crosscut.id + ':north-extension'
+  );
   const atrium = Boolean(entranceCell) && museumCollectionStudy();
   const wallMap = useMuseumPilotWallMap(Boolean(entranceCell) && entranceResident && isMuseumSurfacePilotEnabled() && !atrium);
   return <group
@@ -240,7 +282,9 @@ const CirculationNode = memo(function CirculationNode({node, shadowed, entranceR
     rotation={[0, node.worldTransform.yaw, 0]}
     userData={{museumPhysicalNodeId: node.id}}
   >
-    {node.layout.spatialCells.map((cell) => <StructuralCell
+    {node.layout.spatialCells.map((cell) => passage
+      ? <Passage key={cell.id} cell={cell} node={node}/>
+      : <StructuralCell
       key={cell.id} cell={cell} forum={forum} worldTransform={node.worldTransform}
       atrium={atrium} coherentCirculation={!entranceCell && isMuseumCoherentPilotEnabled()}
       pilotWalls={entranceCell && entranceResident && isMuseumSurfacePilotEnabled() ? architectureWalls : undefined}
@@ -249,7 +293,9 @@ const CirculationNode = memo(function CirculationNode({node, shadowed, entranceR
     {node.layout.furnishings
       .filter(({kind}) => kind === 'bench')
       .map((item) => <StructuralBench key={item.id} item={item}/>)}
-    {(node.layout.signs ?? []).map((sign) => <AuthoredBuildingSign key={sign.id} sign={sign}/>)}
+    {(node.layout.signs ?? []).map((sign) => passage && sign.kind === 'wayfinding'
+      ? <PassageSigns key={sign.id} node={node} sign={sign}/>
+      : <AuthoredBuildingSign key={sign.id} sign={sign}/>)}
     {entranceCell && <>
       <MuseumGrandEntranceArchitecture node={node} shadowsEnabled={shadowed}/>
       <MediterraneanGalleryCuration display={MEDITERRANEAN_ORIENTATION_DISPLAY}/>

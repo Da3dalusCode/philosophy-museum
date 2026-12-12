@@ -85,11 +85,13 @@ function useSharedStoneTile() {
 }
 
 /** Same twelve triangles as the ordinary floor; only texture coordinates differ. */
-export function createMuseumCoherentFloorGeometry(cell: MuseumSpatialCell, worldTransform: MuseumWorldTransform, thickness = .22) {
+export function createMuseumCoherentFloorGeometry(cell: MuseumSpatialCell, worldTransform: MuseumWorldTransform, thickness = .22, lit = false) {
   const bounds = cell.renderBounds ?? cell.bounds;
   const width = bounds.maxX - bounds.minX, depth = bounds.maxZ - bounds.minZ;
   const centerX = (bounds.minX + bounds.maxX) / 2, centerZ = (bounds.minZ + bounds.maxZ) / 2;
-  const geometry = new BoxGeometry(width, thickness, depth);
+  const geometry = lit
+    ? new BoxGeometry(width, thickness, depth, Math.ceil(width), 1, Math.ceil(depth))
+    : new BoxGeometry(width, thickness, depth);
   const uv = geometry.attributes.uv;
   const uv1 = uv.clone();
   const positions = geometry.attributes.position;
@@ -101,21 +103,36 @@ export function createMuseumCoherentFloorGeometry(cell: MuseumSpatialCell, world
     uv.setXY(i, worldX / MUSEUM_COHERENT_FLOOR_TILE_METERS, -worldZ / MUSEUM_COHERENT_FLOOR_TILE_METERS);
     uv1.setXY(i, (x - bounds.minX) / width, 1 - (z - bounds.minZ) / depth);
   }
+  if (lit) {
+    // Soft daylight under each lantern, interpolated on a one-metre grid.
+    // Return to the common floor exposure at every cell boundary.
+    const colors = positions.clone();
+    const alongX = cell.guidanceAxis === 'x';
+    const bays = Math.max(1, Math.round((alongX ? width : depth) / 6));
+    for (let i = 0; i < positions.count; i++) {
+      const u = positions.getX(i) / width, v = positions.getZ(i) / depth;
+      const cross = Math.cos(Math.PI * (alongX ? v : u));
+      const run = Math.sin(Math.PI * bays * (.5 + (alongX ? u : v)));
+      const pool = cross ** 2 * run ** 2;
+      colors.setXYZ(i, 1 + 1.12*pool, 1 + .97*pool, 1 + .78*pool);
+    }
+    geometry.setAttribute('color', colors);
+  }
   geometry.setAttribute('uv1', uv1);
   return geometry;
 }
 
 /** Continuous stone detail without a separate light/contact map per corridor. */
-export function MuseumCoherentCirculationFloor({cell, color, worldTransform}: Pick<FloorProps, 'cell' | 'color' | 'worldTransform'>) {
+export function MuseumCoherentCirculationFloor({cell, color, worldTransform, lit = false}: Pick<FloorProps, 'cell' | 'color' | 'worldTransform'> & {lit?: boolean}) {
   const bounds = cell.renderBounds ?? cell.bounds;
   const map = useSharedStoneTile();
-  const geometry = useMemo(() => createMuseumCoherentFloorGeometry(cell, worldTransform, .2), [cell, worldTransform]);
+  const geometry = useMemo(() => createMuseumCoherentFloorGeometry(cell, worldTransform, .2, lit), [cell, worldTransform, lit]);
   // Match the base field of the detailed floor. Per-gallery contact/light maps
   // remain residency-bound; connecting cells share only this existing tile.
   const baseColor = useMemo(() => new Color(color).multiply(new Color('#b8b4af')), [color]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return <mesh position={[(bounds.minX + bounds.maxX) / 2, -.1, (bounds.minZ + bounds.maxZ) / 2]} geometry={geometry} receiveShadow>
-    <meshBasicMaterial color={baseColor} map={map} toneMapped={false}/>
+    <meshBasicMaterial vertexColors={lit} color={baseColor} map={map} toneMapped={false}/>
   </mesh>;
 }
 

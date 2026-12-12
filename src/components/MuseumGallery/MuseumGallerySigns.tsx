@@ -152,15 +152,14 @@ function printFaces(boards: GalleryBoard[], allowance: number) {
   return {geometry, map};
 }
 
-function PrintedSigns({boards, definition, distant}: {
-  boards: GalleryBoard[]; definition: MuseumHallDefinition; distant: boolean;
+function PrintedSigns({boards, id, allowance, distant}: {
+  boards: GalleryBoard[]; id: string; allowance: number; distant: boolean;
 }) {
   const {geometry, map} = useMemo(
-    () => printFaces(boards, distant ? DISTANT_SIGN_BYTES : gallerySignAllowance(definition)),
-    [boards, definition, distant],
+    () => printFaces(boards, allowance), [boards, allowance],
   );
   useEffect(() => () => {geometry.dispose(); map.dispose();}, [geometry, map]);
-  return <mesh geometry={geometry} userData={{museumGalleryLegends: definition.id, distant}}>
+  return <mesh geometry={geometry} userData={{museumGalleryLegends: id, distant}}>
     <meshBasicMaterial map={map} toneMapped={false}/>
   </mesh>;
 }
@@ -169,12 +168,19 @@ export function MuseumGallerySigns({definition, bodies, faces, distant = false}:
   definition: MuseumHallDefinition; bodies: boolean; faces: boolean; distant?: boolean;
 }) {
   const boards = useMemo(() => gallerySignPlan(definition), [definition]);
+  return <MuseumBoards boards={boards} id={definition.id} bodies={bodies} faces={faces}
+    distant={distant} allowance={distant ? DISTANT_SIGN_BYTES : gallerySignAllowance(definition)}/>;
+}
+
+export function MuseumBoards({boards, id, allowance, bodies, faces, distant = false}: {
+  boards: GalleryBoard[]; id: string; allowance: number; bodies: boolean; faces: boolean; distant?: boolean;
+}) {
   const parts = useMemo(() => bodies ? hardware(boards) : [], [boards, bodies]);
   return <>
-    {bodies && <MuseumStaticInstances instances={parts} userData={{museumSignBodies: definition.id}}>
+    {bodies && <MuseumStaticInstances instances={parts} userData={{museumSignBodies: id}}>
       <boxGeometry/>
       <meshStandardMaterial color="#907859" metalness={.36} roughness={.55} emissive="#3e3326" emissiveIntensity={.28}/>
     </MuseumStaticInstances>}
-    {(faces || distant) && <PrintedSigns boards={boards} definition={definition} distant={distant}/>}
+    {(faces || distant) && <PrintedSigns boards={boards} id={id} allowance={allowance} distant={distant}/>}
   </>;
 }
