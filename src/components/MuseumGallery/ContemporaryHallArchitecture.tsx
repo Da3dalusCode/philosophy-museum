@@ -1,3 +1,4 @@
+import {isCrosscutLintel} from '../../data/museum/museumCrosscut';
 import type {ThreeEvent} from '@react-three/fiber';
 import {memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {
@@ -1012,6 +1013,9 @@ export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchit
   const mediterranean = definition.id === MEDITERRANEAN_GALLERY_ID;
   const renaissance = definition.id === RENAISSANCE_GALLERY_ID;
   const forum = definition.id === 'core-questions-forum';
+  const visibleWalls = useMemo(() => collection && forum
+    ? architectureWalls.filter(wall => !isCrosscutLintel(definition.physicalNodeId, wall))
+    : architectureWalls, [architectureWalls, collection, forum, definition.physicalNodeId]);
   const prototypeEnabled = Boolean(layout.lighting.prototypeId) && prototypeLightingEnabled();
   const productionDetailed = Boolean(layout.lighting.lightingStandard);
   const detailedEnabled = productionDetailed || prototypeEnabled;
@@ -1061,13 +1065,13 @@ export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchit
     {layout.spatialConnections.map((connection) => <ThresholdFascia key={connection.id} connection={connection} cells={layout.spatialCells} wallMaterial={wallMaterial}/>)}
     {lit || legacyWallPilot(definition.id)
       ? <Suspense fallback={museumWallExperimentApplies(definition.id)
-        ? <MuseumWallResourcePilot walls={architectureWalls} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>
-        : architectureWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>)}>
+        ? <MuseumWallResourcePilot walls={visibleWalls} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>
+        : visibleWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>)}>
         <MuseumBakedWallPilot hallId={definition.id} walls={architectureWalls} cells={layout.spatialCells} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>
       </Suspense>
       : sharedWalls || museumWallExperimentApplies(definition.id)
-      ? <MuseumWallResourcePilot walls={architectureWalls} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean} shaded={sharedWalls ? false : undefined} culled={culledWalls}/>
-      : architectureWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>)}
+      ? <MuseumWallResourcePilot walls={visibleWalls} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean} shaded={sharedWalls ? false : undefined} culled={culledWalls}/>
+      : visibleWalls.map((wall) => <GalleryWall key={wall.id} wall={wall} wallMaterial={wallMaterial} stabilizeTrim={isMuseumCoherentPilotEnabled() || mediterranean}/>)}
     <MuseumTemplateInterfaces definition={definition} ownedPortalIds={ownedPortalIds}/>
     {layout.furnishings.filter(({kind}) => kind === 'bench').map((item) => <Bench key={item.id} definition={item} mediterranean={mediterranean}/>)}
     {!collection && <MuseumLightingInstallation hallId={definition.id} lighting={layout.lighting} detailedEnabled={detailedEnabled}/>}

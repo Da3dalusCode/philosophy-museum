@@ -2,6 +2,8 @@ import {memo, useEffect, useMemo} from 'react';
 import type {ThreeEvent} from '@react-three/fiber';
 import {DoubleSide, type Texture} from 'three';
 import {atriumFinish} from './museumAtriumSurface';
+import {isCrosscutLintel} from '../../data/museum/museumCrosscut';
+import {BOARD_FACE_OFFSET, gallerySignPlan, type GalleryBoard} from '../../data/museum/museumGallerySigns';
 import {MuseumBoards} from './MuseumGallerySigns';
 import {MUSEUM_PLANNED_HALL_TITLES} from '../../data/museum/museumCanonicalProgram';
 import {passageFinish} from './museumPassageFinish';
@@ -13,6 +15,7 @@ import {
   MUSEUM_CIRCULATION_NODES,
   getMuseumRuntimeNode,
   getMuseumNodeConnections,
+  getMuseumHallDefinition,
 } from '../../data/museum/museumBuildingRuntime';
 import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeometry';
 import type {
@@ -65,14 +68,24 @@ function Passage({node, cell}: {node: MuseumRuntimeNodeDefinition; cell: MuseumS
   </group>;
 }
 
-// Print both destinations within the existing single wayfinding allocation.
+// Print the destinations within the existing single wayfinding allocation.
 // Use the doorway normal, including on the mirrored return legs.
 function PassageSigns({node, sign}: {node: MuseumRuntimeNodeDefinition; sign: MuseumSignDefinition}) {
-  const boards = useMemo(() => getMuseumNodeConnections(node.id).flatMap(connection => {
+  const boards = useMemo(() => getMuseumNodeConnections(node.id).flatMap((connection): GalleryBoard[] => {
     const hall = getMuseumRuntimeNode(connection.targetNodeId);
     const door = node.entrances.find(entry => entry.id === connection.localEntranceId);
     if (!door || !hall?.publicHallId) return [];
     const {position, inwardNormal: normal} = door;
+    if (connection.routeRole === 'crosscut') {
+      // Keep both faces resident on one panel even when the Forum unloads.
+      // Its front faces into the Forum, opposite the passage's inward normal.
+      const definition = getMuseumHallDefinition(hall.publicHallId)!;
+      const board = gallerySignPlan(definition).find(b => b.crosscutSlot === connection.targetEntranceId)!;
+      return [{
+        ...board, yaw: Math.atan2(-normal.x, -normal.z),
+        center: {x: position.x - normal.x * BOARD_FACE_OFFSET, y: board.center.y, z: position.z - normal.z * BOARD_FACE_OFFSET},
+      }];
+    }
     return [{
       id: connection.id,
       center: {x: position.x + normal.x*.244, y: 4.21, z: position.z + normal.z*.244},
@@ -289,7 +302,7 @@ const CirculationNode = memo(function CirculationNode({node, shadowed, entranceR
       atrium={atrium} coherentCirculation={!entranceCell && isMuseumCoherentPilotEnabled()}
       pilotWalls={entranceCell && entranceResident && isMuseumSurfacePilotEnabled() ? architectureWalls : undefined}
     />)}
-    {architectureWalls.map((wall) => <StructuralWall key={wall.id} wall={wall} pilot={Boolean(entranceCell) || isMuseumCoherentPilotEnabled()} map={wallMap}/>)}
+    {architectureWalls.map((wall) => passage && isCrosscutLintel(node.id, wall) ? null : <StructuralWall key={wall.id} wall={wall} pilot={Boolean(entranceCell) || isMuseumCoherentPilotEnabled()} map={wallMap}/>)}
     {node.layout.furnishings
       .filter(({kind}) => kind === 'bench')
       .map((item) => <StructuralBench key={item.id} item={item}/>)}

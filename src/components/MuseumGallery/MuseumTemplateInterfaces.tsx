@@ -1,3 +1,5 @@
+import {isCrosscutSlot} from '../../data/museum/museumCrosscut';
+import {museumCollectionStudy} from './gallery02LampStudy';
 import type {MuseumHallDefinition} from '../../data/museum/museumWorldTypes';
 
 const THRESHOLD_LIGHT = '#fff1d5';
@@ -12,7 +14,8 @@ export function MuseumTemplateInterfaces({definition, ownedPortalIds}: {
 }) {
   const activePortals = definition.resolvedTemplate.portalInterfaces.filter(
     ({active, manifestSlotId}) =>
-      active && (!ownedPortalIds || ownedPortalIds.has(manifestSlotId)),
+      active && (!ownedPortalIds || ownedPortalIds.has(manifestSlotId))
+      && !(museumCollectionStudy() && isCrosscutSlot(definition.physicalNodeId, manifestSlotId)),
   );
   return <group userData={{museumTemplateId: definition.resolvedTemplate.templateId}}>
     {activePortals.map((portal) => {

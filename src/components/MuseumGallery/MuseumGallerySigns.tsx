@@ -167,7 +167,8 @@ function PrintedSigns({boards, id, allowance, distant}: {
 export function MuseumGallerySigns({definition, bodies, faces, distant = false}: {
   definition: MuseumHallDefinition; bodies: boolean; faces: boolean; distant?: boolean;
 }) {
-  const boards = useMemo(() => gallerySignPlan(definition), [definition]);
+  // The permanent passage sheet carries both sides of each Forum entry.
+  const boards = useMemo(() => gallerySignPlan(definition).filter(b => !b.crosscutSlot), [definition]);
   return <MuseumBoards boards={boards} id={definition.id} bodies={bodies} faces={faces}
     distant={distant} allowance={distant ? DISTANT_SIGN_BYTES : gallerySignAllowance(definition)}/>;
 }

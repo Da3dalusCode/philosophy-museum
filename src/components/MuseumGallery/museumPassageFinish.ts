@@ -1,3 +1,4 @@
+import {getMuseumRuntimeNode, getMuseumNodeConnections} from '../../data/museum/museumBuildingRuntime';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {MuseumRuntimeNodeDefinition, MuseumSpatialCell} from '../../data/museum/museumWorldTypes';
 import {AtriumSurface, BRASS, STONE, TIMBER, tint} from './museumAtriumSurface';
@@ -126,13 +127,21 @@ export function passageFinish(node: MuseumRuntimeNodeDefinition, cell: MuseumSpa
       const closed = node.architectureWalls?.some(w => w.center.z===side*depth/2 && !w.bottom && w.rotation===0);
       if (closed) {
         lining(end,0,width,side<0 ? 2 : 4);
+        elevation(end,x,z+side*(depth/2-halfWall),side===1 ? Math.PI : 0);
       } else {
-        // The full-width lintel between neighbouring intersections.
-        end.box(0,4.5,0,width-.38,2.58,.038,0x988b75,STONE);
-        end.box(0,3.31,.045,width-.38,.17,.085,walnut,TIMBER);
-        end.box(0,3.4,.09,width-.38,.032,.03,brass,BRASS);
+        // Equal ceilings meet flush. At the Forum close only the step
+        // between the two roofs, with a bronze lip on the underside.
+        const slot = node.entrances.find(door => door.inwardNormal.z === -side);
+        const link = getMuseumNodeConnections(node.id).find(c => c.localEntranceId === slot?.id);
+        const next = link && getMuseumRuntimeNode(link.targetNodeId);
+        const roofHeight = cell.ceilingHeight;
+        const rise = (next?.layout.spatialCells[0]?.ceilingHeight ?? roofHeight) - roofHeight;
+        if (rise > 0) {
+          end.box(0,roofHeight+rise/2,0,width,rise,halfWall*2,walnut,TIMBER);
+          end.box(0,roofHeight-.034,0,width,.068,halfWall*2+.028,brass,BRASS);
+          elevation(end,x,z+side*depth/2,0);
+        }
       }
-      elevation(end,x,z+side*(depth/2-halfWall),side===1 ? Math.PI : 0);
     }
     if (arm) continue;
     const wall = new AtriumSurface();

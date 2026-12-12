@@ -6,6 +6,8 @@ import {
   MUSEUM_CIRCULATION_NODES,
   MUSEUM_PERMANENT_STRUCTURAL_HALLS,
 } from '../../data/museum/museumBuildingRuntime';
+import {isCrosscutLintel} from '../../data/museum/museumCrosscut';
+import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import {museumWorldWallPlane, type MuseumWorldWallPlane} from '../../data/museum/museumWallGeometry';
 
 // Use only the interiors of actual opaque boxes. Never extend a wall across
@@ -16,8 +18,10 @@ const reach = 60;
 const permanentWalls = () => [
   ...MUSEUM_CIRCULATION_NODES,
   ...MUSEUM_PERMANENT_STRUCTURAL_HALLS.map(({definition}) => definition),
-].flatMap(({worldTransform, architectureWalls}) =>
-  (architectureWalls ?? []).map(wall => museumWorldWallPlane(worldTransform, wall)),
+].flatMap(node =>
+  (node.architectureWalls ?? [])
+    .filter(wall => !museumCollectionStudy() || !isCrosscutLintel('physicalNodeId' in node ? node.physicalNodeId : node.id, wall))
+    .map(wall => museumWorldWallPlane(node.worldTransform, wall)),
 );
 
 function createBlocker(wall: MuseumWorldWallPlane) {

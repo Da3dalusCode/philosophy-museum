@@ -1,3 +1,4 @@
+import {isCrosscutLintel} from '../../data/museum/museumCrosscut';
 import {gallery02Focused, museumCollectionStudy} from './gallery02LampStudy';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
 import {MUSEUM_LIGHTING_ROLLOUT_RULES} from '../../data/museum/museumLightingRollout';
@@ -58,7 +59,12 @@ export function createMuseumCoherentWallAtlas(
   });
   const plan = planMuseumCoherentWallAtlas(records);
   const pixels = decodeMuseumPackedReceiverAtlas(atlas, plan, hallId);
-  const geometries = ordered.map(({wall, index, center, size}) => {
+  // Validate the complete packed inventory above. Retain its original face
+  // indices and omit the same two Forum headers as the unlit fallback.
+  const visible = collection && hallId === 'core-questions-forum'
+    ? ordered.filter(({wall}) => !isCrosscutLintel(MUSEUM_BUILDING_MANIFEST.forumNodeId, wall))
+    : ordered;
+  const geometries = visible.map(({wall, index, center, size}) => {
     const geometry = new BoxGeometry(size.width, wall.height, size.depth), sourceUv = geometry.getAttribute('uv');
     const uv = new Float32Array(sourceUv.count * 2);
     for (const face of plan.faces.filter(face => face.wall === index)) for (let vertex = 0; vertex < 4; vertex++) {

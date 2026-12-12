@@ -9,7 +9,8 @@ const server = await createServer({
 try {
   const data = name => server.ssrLoadModule('/src/data/museum/' + name + '.ts');
   const {gallerySignPlan, gallerySignAllowance, adjacentGallerySigns, BOARD_DEPTH, DISTANT_SIGN_BYTES} = await data('museumGallerySigns');
-  const {MUSEUM_PERMANENT_STRUCTURAL_HALLS: halls} = await data('museumBuildingRuntime');
+  const {isCrosscutLintel} = await data('museumCrosscut');
+  const {MUSEUM_PERMANENT_STRUCTURAL_HALLS: halls, MUSEUM_CIRCULATION_NODES: passages} = await data('museumBuildingRuntime');
   const {getMuseumManifestHallNode} = await data('museumBuildingManifest');
   const {MUSEUM_PUBLIC_ROUTE_HALL_IDS: route} = await data('museumPublicRoute');
   const {museumHallHasPermanentSignFaces} = await data('museumStructuralResidency');
@@ -18,6 +19,18 @@ try {
   const permanent = definitions.filter(h => museumHallHasPermanentSignFaces(h.id));
   const permanentBytes = permanent.reduce((sum, h) => sum + gallerySignAllowance(h), 0);
   const limit = persistentTextureEstimate(true).permanentStructuralSignBytes;
+
+  // Four plain joins and two Forum entries share one uninterrupted sightline.
+  // Keep side doors, wall segments and closed ends out of the omission set.
+  const headers = [...passages, ...definitions].flatMap(node =>
+    node.architectureWalls.filter(wall => isCrosscutLintel(node.physicalNodeId ?? node.id, wall)));
+  assert.equal(headers.length, 6);
+  for (const wall of headers) {
+    assert.equal(wall.bottom, 3.2);
+    assert.equal(wall.size.width, 10);
+    assert.equal(wall.center.x, 0);
+    assert.equal(wall.rotation, 0);
+  }
 
   let panels = 0, faces = 0, openings = 0, directions = 0;
   for (const [i, hall] of definitions.entries()) {
@@ -53,6 +66,11 @@ try {
       }
       const target = role === 'entry' ? i - 1 : i + 1;
       if (role.startsWith('crosscut')) {
+        assert.equal(panel.crosscutSlot, slot);
+        assert.equal(panel.ceiling, layout.spatialCells[0].ceilingHeight);
+        assert.equal(panel.rear.gallery, i + 1);
+        assert.equal(panel.rear.title, layout.title);
+        assert(panel.rear.travel);
         assert.equal(front.title, role === 'crosscutNorth' ? 'North crosscut' : 'South crosscut');
       } else if (definitions[target]) {
         assert.equal(front.gallery, target + 1, id);

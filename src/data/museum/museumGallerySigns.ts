@@ -1,3 +1,4 @@
+import {isCrosscutSlot} from './museumCrosscut';
 import {museumHallHasPermanentSignFaces} from './museumStructuralResidency';
 import {getMuseumManifestHallNode} from './museumBuildingManifest';
 import {MEDITERRANEAN_ROOM_SIGN_COPY} from './mediterraneanGalleryCuration';
@@ -19,13 +20,14 @@ export type GalleryBoard = {
   width: number;
   height: number;
   ceiling?: number;
+  crosscutSlot?: string;
   front: GalleryLegend;
   rear?: GalleryLegend;
 };
 
 export const BOARD_DEPTH = .052;
 const WALL_HALF = .18;
-const faceOffset = WALL_HALF + BOARD_DEPTH / 2 + .002;
+export const BOARD_FACE_OFFSET = WALL_HALF + BOARD_DEPTH / 2 + .002;
 const heading = {width: 3.84, height: .74};
 const destination = (number: number): GalleryLegend => {
   const id = MUSEUM_PUBLIC_ROUTE_HALL_IDS[number - 1];
@@ -61,8 +63,8 @@ export function gallerySignPlan(hall: MuseumHallDefinition) {
       const center = {...position, y: id === 'core-questions-forum' ? position.y : 5.30};
       // Some outside walls belong to the adjoining gallery. They share the
       // same half-thickness, but the short Forum partition is off the grid.
-      if (Math.abs(nx) > .5) center.x = (wall?.center.x ?? (nx > 0 ? layout.bounds.minX : layout.bounds.maxX)) + nx * faceOffset;
-      else center.z = (wall?.center.z ?? (nz > 0 ? layout.bounds.minZ : layout.bounds.maxZ)) + nz * faceOffset;
+      if (Math.abs(nx) > .5) center.x = (wall?.center.x ?? (nx > 0 ? layout.bounds.minX : layout.bounds.maxX)) + nx * BOARD_FACE_OFFSET;
+      else center.z = (wall?.center.z ?? (nz > 0 ? layout.bounds.minZ : layout.bounds.maxZ)) + nz * BOARD_FACE_OFFSET;
       boards.push({
         id: sign.id, center, yaw, width: Math.min(4, sign.width), height: sign.height,
         front: {gallery, title: sign.title, travel: false},
@@ -87,7 +89,7 @@ export function gallerySignPlan(hall: MuseumHallDefinition) {
       const center = {x, y: 4.23, z};
       if (lintel) {
         for (const side of [1, -1]) boards.push({
-          ...heading, id: cut.id + ':' + side, center: {...center, z: z + side * faceOffset},
+          ...heading, id: cut.id + ':' + side, center: {...center, z: z + side * BOARD_FACE_OFFSET},
           yaw: side === 1 ? 0 : Math.PI, front: label(side === 1 ? low : high),
         });
       } else {
@@ -109,9 +111,14 @@ export function gallerySignPlan(hall: MuseumHallDefinition) {
     const front = slot === route.entry ? destination(gallery - 1)
       : slot === route.exit ? destination(gallery + 1)
       : {title: slot === route.crosscutNorth ? 'North crosscut' : 'South crosscut', travel: true};
+    const suspendedAtForum = isCrosscutSlot(node.id, slot);
     boards.push({
       ...heading, id: id + ':portal:' + slot, yaw: Math.atan2(n.x, n.z), front,
-      center: {x: position.x + n.x * faceOffset, y: 4.03, z: position.z + n.z * faceOffset},
+      center: {x: position.x + n.x * BOARD_FACE_OFFSET, y: 4.03, z: position.z + n.z * BOARD_FACE_OFFSET},
+      ...(suspendedAtForum ? {
+        crosscutSlot: slot, ceiling: layout.spatialCells[0].ceilingHeight,
+        width: 4.24, height: .86, rear: destination(gallery),
+      } : {}),
     });
   }
   return boards;
