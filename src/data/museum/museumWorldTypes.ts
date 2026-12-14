@@ -10,7 +10,12 @@ import type {MuseumPlannedHallId} from './museumCanonicalProgram';
 
 export type MuseumPoint = {x: number; z: number};
 export type MuseumPoint3 = {x: number; y: number; z: number};
-export type MuseumPose = MuseumPoint & {yaw: number; pitch: number};
+export type MuseumPose = MuseumPoint & {
+  yaw: number;
+  pitch: number;
+  /** Transient focus for a framed exhibit arrival, never saved to storage. */
+  arrival?: MuseumPoint & {id: MuseumExhibitId | MuseumSupplementalExhibitId; yaw: number};
+};
 export type MuseumBounds = {minX: number; maxX: number; minZ: number; maxZ: number};
 export type MuseumSize3 = {width: number; height: number; depth: number};
 export type MuseumWorldTransform = MuseumPoint & {yaw: number};
@@ -36,7 +41,8 @@ export type MuseumWallDefinition = MuseumCollider & {
 };
 
 export type MuseumFurnishingDefinition = MuseumCollider & {
-  kind: 'bench' | 'orientation-plinth' | 'reception-desk' | 'planter' | 'translation-table' | 'threshold-marker' | 'visitor-map-kiosk';
+  kind: 'bench' | 'orientation-plinth' | 'reception-desk' | 'planter' | 'translation-table' | 'threshold-marker' | 'visitor-map-kiosk'
+    | 'bookcase' | 'book-display' | 'shop-counter' | 'lounge-chair' | 'lounge-table';
   height: number;
 };
 
@@ -113,6 +119,7 @@ export type MuseumInstallationTreatment =
 
 /** Stable ids for interpreted work exhibits that do not consume a primary assignment. */
 export type MuseumSupplementalExhibitId =
+  | 'china-zhuangzi-butterfly-dream'
   | 'miletus-ionian-coast'
   | 'greek-philosophy-reception'
   | 'socrates-trial-death'
@@ -1023,7 +1030,10 @@ export type MuseumSupplementalExhibitRef = {
   supplementalExhibitId: MuseumSupplementalExhibitId;
 };
 
+export type MuseumEntranceStop = 'bookshop' | 'model' | 'tour' | 'reception';
+
 export type MuseumInteractionTarget =
+  | {kind: 'entrance-stop'; nodeId: MuseumPhysicalNodeId; stop: MuseumEntranceStop; furnishingId: string}
   | ({kind: 'exhibit'} & MuseumExhibitRef)
   | ({kind: 'supplemental-exhibit'} & MuseumSupplementalExhibitRef)
   | {kind: 'visitor-map'; nodeId: MuseumPhysicalNodeId; kioskId: string};

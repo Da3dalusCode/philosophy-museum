@@ -1,4 +1,4 @@
-import type {ThreeEvent} from '@react-three/fiber';
+import {useThree, type ThreeEvent} from '@react-three/fiber';
 import {useEffect, useMemo} from 'react';
 import {CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace} from 'three';
 import {MUSEUM_VISITOR_MAP_KIOSK} from '../../data/museum/museumVisitorMap';
@@ -315,7 +315,7 @@ function drawDirectory(context: CanvasRenderingContext2D, canvas: HTMLCanvasElem
   context.fillText('E / ENTER · TAP TO OPEN THE LIVE MAP', 54, 872);
 }
 
-const useVisitorMapScreenTexture = (): CanvasTexture => {
+const useVisitorMapScreenTexture = (acrossDoor: boolean): CanvasTexture => {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = MUSEUM_TEXTURE_SPECS.visitorMapKiosk.width;
@@ -326,7 +326,16 @@ const useVisitorMapScreenTexture = (): CanvasTexture => {
     if (atrium) drawAtriumKiosk(context);
     else drawDirectory(context, canvas);
 
-    const mapTexture = new CanvasTexture(canvas);
+    // Through the Gallery 01 doorway the kiosk is already well into its
+    // mip chain. Keep the same artwork, release the top level while away.
+    const display = acrossDoor ? document.createElement('canvas') : canvas;
+    if (acrossDoor) {
+      const {width, height} = MUSEUM_TEXTURE_SPECS.visitorMapAcrossDoor;
+      display.width = width;
+      display.height = height;
+      display.getContext('2d')!.drawImage(canvas, 0, 0, width, height);
+    }
+    const mapTexture = new CanvasTexture(display);
     mapTexture.colorSpace = SRGBColorSpace;
     mapTexture.anisotropy = 4;
     mapTexture.minFilter = LinearMipmapLinearFilter;
@@ -334,15 +343,15 @@ const useVisitorMapScreenTexture = (): CanvasTexture => {
     mapTexture.needsUpdate = true;
     mapTexture.name = 'museum-visitor-map-kiosk-screen';
     return mapTexture;
-  }, []);
+  }, [acrossDoor]);
 
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
 };
 
-function MapScreens() {
+function MapScreens({acrossDoor}: {acrossDoor: boolean}) {
   const kiosk = MUSEUM_VISITOR_MAP_KIOSK;
-  const screen = useVisitorMapScreenTexture();
+  const screen = useVisitorMapScreenTexture(acrossDoor);
   return <>{[1, -1].map(direction => <mesh key={direction}
     position={[0, kiosk.screen.centerY, direction * .151]}
     rotation={[0, direction === 1 ? 0 : Math.PI, 0]}
@@ -364,6 +373,7 @@ export function MuseumVisitorMapKiosk({
   onActivate: () => void;
 }) {
   const kiosk = MUSEUM_VISITOR_MAP_KIOSK;
+  const parallelCompile = useThree(({gl}) => gl.extensions.has('KHR_parallel_shader_compile'));
   const activate = (event: ThreeEvent<MouseEvent>) => {
     if (event.delta > 7) return;
     event.stopPropagation();
@@ -418,15 +428,17 @@ export function MuseumVisitorMapKiosk({
         />
       </mesh>)}
     </>}
-    {screenResident && <MapScreens/>}
-    {active && <pointLight
+    {screenResident && <MapScreens acrossDoor={atrium && !active}/>}
+    {/* With synchronous linking, keep the light count stable across the
+        first doorway. The kiosk emits no light outside the entrance. */}
+    {(active || !parallelCompile) && <pointLight
       position={[0, kiosk.height - .27, .65]}
       userData={{
         museumLightId: 'visitor-map-kiosk',
         museumLightRole: 'persistent-orientation',
       }}
       color={kiosk.light.color}
-      intensity={kiosk.light.intensity}
+      intensity={active ? kiosk.light.intensity : 0}
       distance={kiosk.light.distance}
       decay={2}
     />}

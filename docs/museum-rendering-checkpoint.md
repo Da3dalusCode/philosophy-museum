@@ -1,5 +1,7 @@
 # Walkable Museum · December 12, 2026 release
 
+For the later inhabitants, working exhibits, bookshop, exhibit framing and Final Return, see the [Museum rendering field guide](./museum-rendering-field-guide.md). The evidence below describes the December 12 release.
+
 Austin approved the walkthrough for publication. [GitHub Pages deployed](https://github.com/Da3dalusCode/philosophy-museum/actions/runs/48945029257) the [five Museum commits through `9008b0d`](https://github.com/Da3dalusCode/philosophy-museum/compare/0d85c10...9008b0d) from `main`. Start at the [Grand Entrance](https://da3daluscode.github.io/philosophy-museum/#/museum) or [Gallery 11 · Core Questions Forum](https://da3daluscode.github.io/philosophy-museum/#/museum/core-questions-forum). Earlier local studies used opt-in flags and temporary ports. Use the ordinary public route as the visual baseline.
 
 ## What shipped

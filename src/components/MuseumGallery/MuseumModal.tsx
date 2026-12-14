@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from 'react';
 
-const focusableSelector = 'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const focusableSelector = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const isVisibleFocusTarget = (item: HTMLElement | null | undefined): item is HTMLElement => Boolean(
   item
   && item.isConnected

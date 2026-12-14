@@ -1,5 +1,5 @@
-import {useEffect, useRef} from 'react';
-import {useThree} from '@react-three/fiber';
+import {useEffect, useMemo, useRef} from 'react';
+import {useFrame, useThree} from '@react-three/fiber';
 import {
   BatchedMesh, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, InstancedBufferAttribute, InstancedMesh, Light,
   Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Scene, SRGBColorSpace, Texture, type WebGLRenderer, type Camera, type Object3D,
@@ -119,7 +119,7 @@ type PreparationStats = {
   lastReadyAt?: number; parallelCompile: boolean; errors: string[]; skipped: number;
 };
 
-function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera, moving: () => boolean) {
   const seeds = coherentPreparationSeeds();
   const retained = new Map<string, Mesh>();
   // Thousands of instances use the same few descriptors. Intern the complete
@@ -151,11 +151,7 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
   };
   scene.userData.museumPreparation = stats;
 
-  function submit() {
-    timer = undefined;
-    if (stopped) return;
-    const item = queue.shift();
-    if (!item) return;
+  function prepare(item: {mesh: Mesh; lighting: Scene}) {
     stats.firstSubmitAt ??= performance.now();
     const start = performance.now();
     try {
@@ -173,6 +169,20 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
     const elapsed = performance.now() - start;
     stats.submitMs += elapsed;
     stats.maxSubmitMs = Math.max(stats.maxSubmitMs, elapsed);
+  }
+
+  function submit() {
+    timer = undefined;
+    if (stopped) return;
+    // Without parallel linking even a single speculative program can block
+    // the next visible frame. Keep the queue intact until the camera rests.
+    if (!stats.parallelCompile && moving()) {
+      timer = setTimeout(submit, 250);
+      return;
+    }
+    const item = queue.shift();
+    if (!item) return;
+    prepare(item);
     // Without KHR_parallel_shader_compile, Three cannot poll the driver.
     // Firefox can queue many links before the next visible frame, then
     // block on all of them when it reads a program's uniforms. Space out
@@ -181,13 +191,15 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
   }
 
   function lightingVariants(lights: Light[]) {
-    const selected = lights.filter(light => light.userData.museumLightId !== 'visitor-map-kiosk');
-    return [false, true].map(kiosk => {
-      // On the touch path, Entrance has no shadow key, but galleries still
-      // have one unshadowed architectural directional light.
-      const ExtraLight = kiosk ? PointLight : selected.some(light => light instanceof DirectionalLight) ? null : DirectionalLight;
+    // Only parallel drivers switch the kiosk slot at the doorway. Touch
+    // devices still need a directional key when leaving the entrance.
+    const selected = stats.parallelCompile
+      ? lights.filter(light => light.userData.museumLightId !== 'visitor-map-kiosk') : lights;
+    const hallKey = selected.some(light => light instanceof DirectionalLight) ? null : DirectionalLight;
+    const entranceKey = stats.parallelCompile ? PointLight : null;
+    return [...new Set([hallKey, entranceKey])].map(ExtraLight => {
       const signature = selected.map(light => [light.type, light.castShadow]);
-      if (ExtraLight) signature.push([kiosk ? 'PointLight' : 'DirectionalLight', false]);
+      if (ExtraLight) signature.push([ExtraLight === PointLight ? 'PointLight' : 'DirectionalLight', false]);
       const lightKey = signatureId(JSON.stringify(signature.sort()));
       // Most admission events reuse every shader family. In that case avoid
       // cloning the light rig and its shadow cameras just to compute its key.
@@ -293,7 +305,17 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
           proxy.instanceColor = new InstancedBufferAttribute(new Float32Array(3), 3);
         }
         retained.set(key, proxy);
-        queue.push({mesh: proxy, lighting: variant.lighting});
+        const item = {mesh: proxy, lighting: variant.lighting};
+        const program = material.customProgramCacheKey();
+        // Keep the shared structure programs alive across the gap between
+        // two halls. The last real material can be released before the next
+        // one is ready, while speculative preparation is paused for motion.
+        if (!stats.parallelCompile && (
+          program === MUSEUM_COHERENT_ATLAS_PROGRAM || program === MUSEUM_COHERENT_BEVEL_ATLAS_PROGRAM
+          || program.startsWith('museum-indirect-ceiling-') || program.startsWith('museum-honed-floor-')
+          || program === 'museum-distant-tile-v1'
+        )) prepare(item);
+        else queue.push(item);
         stats.queued++;
       }
     }
@@ -328,19 +350,65 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
   return {requestScan, dispose};
 }
 
+type MotionResolution = (dpr: number | undefined) => void;
+
+/** Only count consecutive camera frames. Idle visitor redraws are intentionally
+ * slow, and should never lower resolution. Hold one scale until motion stops. */
+function useCameraMotion(camera: Camera, onResolution?: MotionResolution) {
+  const parallelCompile = useThree(({gl}) => gl.extensions.has('KHR_parallel_shader_compile'));
+  const state = useMemo(() => ({
+    view: camera.matrixWorld.clone(), until: 0, moving: false, samples: 0, late: 0,
+    timer: undefined as number | undefined,
+  }), [camera]);
+  useEffect(() => () => window.clearTimeout(state.timer), [state]);
+  useFrame(({size, viewport}, delta) => {
+    if (parallelCompile) return;
+    if (state.view.equals(camera.matrixWorld)) {
+      state.moving = false;
+      return;
+    }
+    state.view.copy(camera.matrixWorld);
+    const now = performance.now();
+    const continuous = state.moving && now < state.until;
+    state.moving = true;
+    state.until = now + 500;
+    if (!onResolution || state.timer !== undefined) return;
+    if (!continuous || state.samples >= 12) state.samples = state.late = 0;
+    if (!continuous) return;
+    state.samples++;
+    if (delta <= .023 || ++state.late < 3) return;
+    const target = Math.max(viewport.dpr * .6, Math.sqrt(1_440_000 / (size.width * size.height)));
+    if (target >= viewport.dpr * .95) return;
+    onResolution(target);
+    // Demand rendering can sleep indefinitely after key-up.
+    function restore() {
+      const remaining = state.until - performance.now();
+      if (remaining > 0) {
+        state.timer = window.setTimeout(restore, remaining);
+        return;
+      }
+      state.timer = undefined;
+      onResolution?.(undefined);
+    }
+    state.timer = window.setTimeout(restore, 500);
+  });
+  return state;
+}
+
 /** Share compiled programs across transitions without changing displayed light or content. */
-export function MuseumRenderPreparation({revision}: {revision: string}) {
+export function MuseumRenderPreparation({revision, onResolution}: {revision: string; onResolution?: MotionResolution}) {
   const {gl, scene, camera} = useThree();
   const preparation = useRef<ReturnType<typeof createPreparation> | null>(null);
+  const motion = useCameraMotion(camera, onResolution);
   useEffect(() => {
-    const instance = createPreparation(gl, scene, camera);
+    const instance = createPreparation(gl, scene, camera, () => performance.now() < motion.until);
     preparation.current = instance;
     window.addEventListener(resourcesReadyEvent, instance.requestScan);
     return () => {
       window.removeEventListener(resourcesReadyEvent, instance.requestScan);
       instance.dispose(); preparation.current = null;
     };
-  }, [gl, scene, camera]);
+  }, [gl, scene, camera, motion]);
   useEffect(() => {
     // Child layout effects have committed the lazy content before this scan.
     preparation.current?.requestScan();

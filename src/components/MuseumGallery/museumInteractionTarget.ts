@@ -1,5 +1,15 @@
 import {visitorMapInteractionAtPose} from '../../data/museum/museumVisitorMap';
+import {MUSEUM_BOOKSHOP_FURNISHINGS} from '../../data/museum/museumBookshop';
+import {MUSEUM_ORIENTATION_MODEL, MUSEUM_ORIENTATION_SIGN} from '../../data/museum/museumOrientationCourt';
+import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK} from '../../data/museum/museumGrandEntranceFurnishings';
+import {
+  camusRelief, camusViewingDepth, dreamRelief, musicBoxX, MUSEUM_CAMUS_VISIT,
+  rawlsRelief, rawlsViewingDepth, MUSEUM_RAWLS_VISIT,
+} from '../../data/museum/museumInstrumentGeometry';
+import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import type {
+  MuseumEntranceStop,
+  MuseumFurnishingDefinition,
   MuseumInteractionTarget,
   MuseumPose,
   MuseumRuntimeNodeDefinition,
@@ -9,6 +19,34 @@ import {nearestInteractableItem} from './museumMovement';
 
 const AUTHORED_VIEWPOINT_MATCH_EPSILON = 1e-7;
 
+const entranceStops = new Map<string, MuseumEntranceStop>([
+  ...MUSEUM_BOOKSHOP_FURNISHINGS.map(f => [f.id, 'bookshop'] as const),
+  [MUSEUM_ORIENTATION_MODEL.id, 'model'],
+  [MUSEUM_ORIENTATION_SIGN.id, 'tour'],
+  [MUSEUM_GRAND_ENTRANCE_FRONT_DESK.id, 'reception'],
+]);
+
+// Measure from the closest edge, so the map and book table work from
+// either end as well as head on. Don't offer a stop behind the player.
+function entranceScore(pose: MuseumPose, item: MuseumFurnishingDefinition, stop: MuseumEntranceStop) {
+  const dx = pose.x - item.center.x, dz = pose.z - item.center.z;
+  if (Math.abs(dx) > 2.25 + item.size.width / 2 + item.size.depth / 2 ||
+    Math.abs(dz) > 2.25 + item.size.width / 2 + item.size.depth / 2) return Infinity;
+  const s = Math.sin(item.rotation), c = Math.cos(item.rotation);
+  const x = c * dx - s * dz, z = s * dx + c * dz;
+  if (stop === 'reception' && z < item.size.depth / 2) return Infinity;
+  const edgeX = Math.sign(x) * Math.max(0, Math.abs(x) - item.size.width / 2);
+  const edgeZ = Math.sign(z) * Math.max(0, Math.abs(z) - item.size.depth / 2);
+  const distance = Math.hypot(edgeX, edgeZ);
+  if (distance > 2.25 || distance === 0) return Infinity;
+  const yaw = pose.yaw - item.rotation;
+  // A long range can be in front of you while its centre is behind you.
+  const facing = (edgeX * Math.sin(yaw) + edgeZ * Math.cos(yaw)) / distance;
+  const centre = (dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw)) / Math.hypot(dx, dz);
+  const alignment = Math.max(facing, centre);
+  return alignment > .52 ? distance + 2 * (1 - alignment) : Infinity;
+}
+
 const isEligibleAuthoredViewpointTarget = (
   pose: MuseumPose,
   layout: MuseumSupplementalExhibitLayout,
@@ -17,20 +55,65 @@ const isEligibleAuthoredViewpointTarget = (
     <= AUTHORED_VIEWPOINT_MATCH_EPSILON
   && nearestInteractableItem(pose, [layout]) === layout;
 
+// A visitor can be closer to Laozi while still studying the right side
+// of the fins. Resolve the actual object within its bay and only while
+// facing it. The table is centred on its painting and needs no exception.
+function facingInstrument(definition: MuseumRuntimeNodeDefinition, pose: MuseumPose) {
+  const hall = definition.publicHallId;
+  const chinese = hall === 'classical-chinese-traditions';
+  const rawls = hall === MUSEUM_RAWLS_VISIT.hallId;
+  if (!chinese && !rawls && hall !== MUSEUM_CAMUS_VISIT.hallId) return;
+  const camus = hall === MUSEUM_CAMUS_VISIT.hallId && pose.z > 0;
+  const id = rawls ? MUSEUM_RAWLS_VISIT.id : camus ? MUSEUM_CAMUS_VISIT.id :
+    chinese ? 'china-zhuangzi-butterfly-dream' : 'husserl-time-consciousness';
+  const anchor = definition.layout.supplementalExhibits?.find(e => e.id === id);
+  if (!anchor || !museumCollectionStudy()) return;
+  const facing = camus || rawls ? -1 : 1;
+  const offset = rawls ? rawlsRelief : camus ? camusRelief : chinese ? dreamRelief : {x: musicBoxX,z: 0};
+  const x = pose.x - anchor.position.x - facing*offset.x;
+  const z = pose.z - anchor.position.z - facing*offset.z;
+  if (facing*z < .3 || (chinese && x < -1.05)) return;
+  const radius = facing < 0 && Math.abs(x) < 1.45 ?
+    (rawls ? rawlsViewingDepth : camusViewingDepth)+.05 : anchor.interactionRadius;
+  if (Math.hypot(x,z) > radius) return;
+  if (Math.cos(pose.pitch) * Math.cos(pose.yaw - Math.atan2(x,z)) > .94) return anchor;
+}
+
 /** The single production precedence contract for nearby Museum interactions. */
 export const resolveMuseumInteractionTargetAtPose = (
   definition: MuseumRuntimeNodeDefinition,
   pose: MuseumPose,
 ): MuseumInteractionTarget | undefined => {
   const hallId = definition.publicHallId;
+  const arrival = pose.arrival;
+  if (hallId && arrival && Math.hypot(pose.x-arrival.x, pose.z-arrival.z) < .38 &&
+    Math.cos(pose.yaw-arrival.yaw) > .91) {
+    const exhibit = definition.layout.exhibits.find(e => e.id === arrival.id);
+    if (exhibit) return {kind: 'exhibit', hallId, exhibitId: exhibit.id};
+    const work = definition.layout.supplementalExhibits?.find(e => e.id === arrival.id);
+    if (work) return {kind: 'supplemental-exhibit', hallId, supplementalExhibitId: work.id};
+  }
   const visitorMap = visitorMapInteractionAtPose(definition.id, pose);
   if (visitorMap) return visitorMap;
+  if (definition.kind === 'entrance' && museumCollectionStudy()) {
+    let best = Infinity, target: MuseumInteractionTarget | undefined;
+    for (const item of definition.layout.furnishings) {
+      const stop = entranceStops.get(item.id);
+      if (!stop) continue;
+      const score = entranceScore(pose, item, stop);
+      if (score < best) {
+        best = score;
+        target = {kind: 'entrance-stop', nodeId: definition.id, stop, furnishingId: item.id};
+      }
+    }
+    return target;
+  }
 
   const primary = nearestInteractableItem(pose, definition.layout.exhibits);
   const supplementalLayouts = definition.layout.supplementalExhibits ?? [];
   const supplemental = nearestInteractableItem(pose, supplementalLayouts);
   const authoredViewpointTarget = supplementalLayouts.find((layout) =>
-    isEligibleAuthoredViewpointTarget(pose, layout));
+    isEligibleAuthoredViewpointTarget(pose, layout)) ?? facingInstrument(definition, pose);
   if (hallId && authoredViewpointTarget) {
     return {
       kind: 'supplemental-exhibit',

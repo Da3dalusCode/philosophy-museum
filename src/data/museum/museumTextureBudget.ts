@@ -1,4 +1,5 @@
 import {museumEntranceMayBeVisible, museumKioskScreenMayBeVisible} from './museumEntranceVisibility';
+import {museumPeopleTextureBytes} from './museumPeopleBudget';
 import lightingIndex from './lighting/index.json';
 import type {MuseumExhibitId, MuseumHallId} from '../museumCatalog';
 import type {MuseumAssetId} from './museumAssetTypes';
@@ -376,12 +377,24 @@ const atriumDetailBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.receptionPrin
 
 export function museumPersistentTextureBytes(activeNodeId?: string) {
   const estimate = MUSEUM_PERSISTENT_TEXTURE_ESTIMATE;
+  const kiosk = !museumKioskScreenTexturesResident(activeNodeId) ? 0
+    : museumCollectionStudy() && activeNodeId && activeNodeId !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
+    ? decodedTextureBytes(MUSEUM_TEXTURE_SPECS.visitorMapAcrossDoor) : estimate.visitorMapKioskBytes;
   return estimate.totalBytes
+    + (museumCollectionStudy() ? museumPeopleTextureBytes(activeNodeId) : 0)
     + (museumCollectionStudy() ? hangingBytes : 0)
-    + (museumAtriumDetailsResident(activeNodeId) ? atriumDetailBytes : 0)
+    + (museumAtriumDetailsResident(activeNodeId) ? atriumDetailBytes + decodedTextureBytes(
+      activeNodeId && activeNodeId !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
+        ? MUSEUM_TEXTURE_SPECS.bookshopAcrossDoor : MUSEUM_TEXTURE_SPECS.bookshopPrint,
+    ) / 4 : 0)
+    + (museumCollectionStudy() && museumEntranceTexturesResident(activeNodeId)
+      ? decodedTextureBytes(MUSEUM_TEXTURE_SPECS.orientationPrint) / 4 : 0)
     + (isMuseumCoherentPilotEnabled() ? decodedTextureBytes({width: 512, height: 512, mipmaps: false}) : 0)
-    - (museumEntranceTexturesResident(activeNodeId) ? 0 : estimate.surfacePilotBytes)
-    - (museumKioskScreenTexturesResident(activeNodeId) ? 0 : estimate.visitorMapKioskBytes);
+    // The freestanding introduction leaves the scene with the entrance floor
+    // when both first-band apertures are behind solid walls.
+    - (museumEntranceTexturesResident(activeNodeId) ? 0 : estimate.surfacePilotBytes
+      + estimate.grandEntranceOrientationSceneBytes + estimate.grandEntranceOrientationCanvasBytes)
+    - estimate.visitorMapKioskBytes + kiosk;
 }
 
 export const MUSEUM_DECODED_TEXTURE_BUDGET_BYTES = textureBudgetBytes;

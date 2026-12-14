@@ -36,12 +36,18 @@ import {
   decodedTextureBytes,
   museumTextureDimensionsForPlane,
 } from '../../data/museum/museumTexturePolicy';
-import {museumEntranceTexturesResident, museumKioskScreenTexturesResident} from '../../data/museum/museumTextureBudget';
+import {museumAtriumDetailsResident, museumEntranceTexturesResident, museumKioskScreenTexturesResident} from '../../data/museum/museumTextureBudget';
 import {MUSEUM_VISITOR_MAP_KIOSK} from '../../data/museum/museumVisitorMapKioskDefinition';
 import {MEDITERRANEAN_ORIENTATION_DISPLAY} from '../../data/museum/mediterraneanGalleryCuration';
 import {MediterraneanGalleryCuration} from './MediterraneanGalleryCuration';
 import {museumCollectionStudy} from './gallery02LampStudy';
 import {MuseumGrandEntranceArchitecture} from './MuseumGrandEntranceArchitecture';
+import {MuseumBookshop} from './MuseumBookshop';
+import {MuseumFinalReturn} from './MuseumFinalReturn';
+import {MuseumOrientationCourt} from './MuseumOrientationCourt';
+import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK as reception} from '../../data/museum/museumGrandEntranceFurnishings';
+import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
+import type {MuseumEntranceStop} from '../../data/museum/museumWorldTypes';
 import {MuseumPermanentHallStructure} from './MuseumPermanentHallStructure';
 import {MuseumRouteInlay} from './MuseumRouteInlay';
 import {MuseumVisitorMapKiosk} from './MuseumVisitorMapKiosk';
@@ -304,14 +310,15 @@ const CirculationNode = memo(function CirculationNode({node, shadowed, entranceR
     />)}
     {architectureWalls.map((wall) => passage && isCrosscutLintel(node.id, wall) ? null : <StructuralWall key={wall.id} wall={wall} pilot={Boolean(entranceCell) || isMuseumCoherentPilotEnabled()} map={wallMap}/>)}
     {node.layout.furnishings
-      .filter(({kind}) => kind === 'bench')
+      .filter(({kind}) => kind === 'bench' && !atrium)
       .map((item) => <StructuralBench key={item.id} item={item}/>)}
     {(node.layout.signs ?? []).map((sign) => passage && sign.kind === 'wayfinding'
       ? <PassageSigns key={sign.id} node={node} sign={sign}/>
       : <AuthoredBuildingSign key={sign.id} sign={sign}/>)}
+    {museumCollectionStudy() && node.id === MUSEUM_BUILDING_MANIFEST.finalThresholdNodeId && <MuseumFinalReturn/>}
     {entranceCell && <>
       <MuseumGrandEntranceArchitecture node={node} shadowsEnabled={shadowed}/>
-      <MediterraneanGalleryCuration display={MEDITERRANEAN_ORIENTATION_DISPLAY}/>
+      {entranceResident && <MediterraneanGalleryCuration display={MEDITERRANEAN_ORIENTATION_DISPLAY}/>}
     </>}
   </group>;
 });
@@ -325,6 +332,10 @@ export function MuseumBuildingArchitecture({
   shadowsEnabled,
   visitorMapNearby,
   onSelectVisitorMap,
+  entranceStop,
+  furnishingId,
+  onSelectEntranceStop,
+  onFocusGallery,
   onSceneGesture,
 }: {
   activeNodeId: string;
@@ -333,6 +344,10 @@ export function MuseumBuildingArchitecture({
   shadowsEnabled: boolean;
   visitorMapNearby: boolean;
   onSelectVisitorMap: () => void;
+  entranceStop?: MuseumEntranceStop;
+  furnishingId?: string;
+  onSelectEntranceStop: (gallery?: number) => void;
+  onFocusGallery: (gallery?: number) => void;
   onSceneGesture: () => void;
 }) {
   const activate = (event: ThreeEvent<MouseEvent>) => {
@@ -361,6 +376,25 @@ export function MuseumBuildingArchitecture({
       position={[kioskHost.worldTransform.x, 0, kioskHost.worldTransform.z]}
       rotation={[0, kioskHost.worldTransform.yaw, 0]}
     >
+      {entranceResident && museumCollectionStudy() && <MuseumOrientationCourt
+        nearby={entranceStop === 'model'} signNearby={entranceStop === 'tour'}
+        onSelect={onSelectEntranceStop} onTour={onSelectEntranceStop} onFocusGallery={onFocusGallery}
+      />}
+      {entranceStop === 'reception' && <mesh
+        position={[reception.center.x, reception.height / 2, reception.center.z]}
+        rotation={[0, reception.rotation, 0]}
+        onClick={event => {
+          if (event.delta > 7) return;
+          event.stopPropagation();
+          onSelectEntranceStop();
+        }}
+      >
+        <boxGeometry args={[reception.size.width, reception.height, reception.size.depth]}/>
+        <MuseumInteractionMaterial/>
+      </mesh>}
+      {museumAtriumDetailsResident(activeNodeId) && museumCollectionStudy() &&
+        <MuseumBookshop acrossDoor={activeNodeId !== kioskHost.id} nearby={entranceStop === 'bookshop'}
+          activeId={entranceStop === 'bookshop' ? furnishingId : undefined} onSelect={onSelectEntranceStop}/>}
       <MuseumVisitorMapKiosk
         active={activeNodeId === kioskHost.id}
         screenResident={museumKioskScreenTexturesResident(activeNodeId)}

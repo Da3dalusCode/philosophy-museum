@@ -51,6 +51,7 @@ function createMotion(invalidate: () => void, compact: boolean) {
 
   return {
     time, clouds,
+    request,
     start(inEntrance: boolean) {
       running = true;
       entrance = inEntrance;

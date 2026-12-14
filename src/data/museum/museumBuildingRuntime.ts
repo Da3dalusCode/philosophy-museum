@@ -17,6 +17,8 @@ import {
 } from './museumStructuralResidency';
 import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK} from './museumGrandEntranceFurnishings';
 import {MUSEUM_ATRIUM_PLANTS} from './museumAtriumPlants';
+import {MUSEUM_BOOKSHOP_FURNISHINGS} from './museumBookshop';
+import {MUSEUM_ORIENTATION_FURNISHINGS} from './museumOrientationCourt';
 import {galleryPlants} from './museumGalleryPlants';
 import {museumCollectionStudy} from './museumCoherentPilot';
 import {MUSEUM_VISITOR_MAP_KIOSK} from './museumVisitorMapKioskDefinition';
@@ -340,7 +342,8 @@ const createNavigationLayout = (
     ...(node.id === MUSEUM_VISITOR_MAP_KIOSK.nodeId ? [MUSEUM_VISITOR_MAP_KIOSK] : []),
     ...(node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
       ? [MEDITERRANEAN_ORIENTATION_DISPLAY, MUSEUM_GRAND_ENTRANCE_FRONT_DESK,
-        ...(museumCollectionStudy() ? MUSEUM_ATRIUM_PLANTS : [])]
+        ...(museumCollectionStudy() ? [...MUSEUM_ATRIUM_PLANTS, ...MUSEUM_BOOKSHOP_FURNISHINGS,
+          ...MUSEUM_ORIENTATION_FURNISHINGS] : [])]
       : []),
   ];
   return {

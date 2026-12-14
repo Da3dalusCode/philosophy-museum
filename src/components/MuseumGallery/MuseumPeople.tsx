@@ -1,0 +1,225 @@
+import {useFrame, useThree} from '@react-three/fiber';
+import {useLayoutEffect, useMemo} from 'react';
+import {Box3, Frustum, Group, MathUtils, Matrix4, PerspectiveCamera, Vector3} from 'three';
+import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
+import {museumPeopleVisit} from '../../data/museum/museumPeopleBudget';
+import {MuseumWallOcclusion} from './museumVisibility';
+import {useAtriumMotion} from './museumAtriumMotion';
+import type {useMuseumPeopleAudio, MuseumAudibleVisitor} from './museumPeopleAudio';
+import {createVisitorMotion} from './museumVisitorMotion';
+import {loadMuseumMotion, loadMuseumPerson} from './museumPersonModel';
+
+// Bounds also drive prefetch. The curved passage stays inside its control
+// polygon's padded box, including both walkers' arms and the stride.
+const paths = new Map(MUSEUM_VISITOR_ROUTES.map(route => {
+  const path = new Box3();
+  for (const stop of route.stops) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
+  for (const [x,z] of route.crossing?.via ?? []) path.expandByPoint(new Vector3(x, 1, z));
+  path.expandByVector(new Vector3(.66, 1.05, .66));
+  return [route, path];
+}));
+
+async function prepare(route: MuseumVisitorRoute, clips: ReturnType<typeof loadMuseumMotion>) {
+  const [name, scale, lift, coat] = cast[route.id];
+  const [animations, model] = await Promise.all([
+    clips, loadMuseumPerson(name, route.nodeId.startsWith('place:'), route.role, coat),
+  ]);
+  model.root.name = 'Museum visitor · ' + route.id;
+  model.root.userData.museumVisitor = route.id;
+  model.root.scale.setScalar(scale);
+  model.root.position.y = lift;
+  model.root.visible = false;
+  const motion = createVisitorMotion(model, route, animations, MUSEUM_VISITOR_ROUTES.indexOf(route));
+  return {model, motion, route, path: paths.get(route)!, distance: Infinity, resident: false, detailed: false, nextPose: 0};
+}
+type Person = Awaited<ReturnType<typeof prepare>>;
+
+function release(person: Person) {
+  if (person.detailed) person.model.detail(false);
+  if (person.resident) person.model.rest();
+  person.detailed = person.resident = false;
+  person.nextPose = 0;
+}
+
+function collection(group: Group, invalidate: () => void) {
+  const people = new Map<string, Person>();
+  const resting = new Map<string, Person>();
+  const motions = new Map<string, ReturnType<typeof loadMuseumMotion>>();
+  const pending = new Set<string>();
+  let active = '';
+  let routes: MuseumVisitorRoute[] = [];
+  let next: number | undefined;
+  let eye: Vector3 | undefined;
+  const lastCheck = new Vector3();
+  let waiting = false;
+
+  function start(route: MuseumVisitorRoute) {
+    pending.add(route.id);
+    const rig = cast[route.id][0].includes('Female') ? 'female' : 'male';
+    const take = route.role === 'rest' || route.role === 'reader' ? 'seated-' + rig : rig;
+    const clips = motions.get(take) ?? loadMuseumMotion(take);
+    motions.set(take, clips);
+    void prepare(route, clips).then(person => {
+      if (!routes.includes(route)) {
+        person.model.dispose();
+        pending.delete(route.id);
+        return;
+      }
+      people.set(route.id, person);
+      group.add(person.model.root);
+      invalidate();
+    }).catch(error => console.warn('Museum visitor unavailable', route.id, error));
+  }
+  function loadNext() {
+    // A sprint covers 9 m/s. Leave at least 11 m before the first trace of
+    // a figure and give the nearest routes priority on a reverse approach.
+    let route: MuseumVisitorRoute | undefined;
+    let nearest = Infinity;
+    waiting = false;
+    for (const candidate of routes) {
+      if (pending.has(candidate.id)) continue;
+      const distance = eye ? paths.get(candidate)!.distanceToPoint(eye) : 0;
+      if (distance > 50) {
+        waiting = true;
+        continue;
+      }
+      if (distance >= nearest) continue;
+      nearest = distance;
+      route = candidate;
+    }
+    if (!route) {
+      if (waiting && eye) lastCheck.copy(eye);
+      return;
+    }
+    waiting = false;
+    start(route);
+    next = window.setTimeout(loadNext, route.nodeId === active ? 70 : 120);
+  }
+  return {
+    people,
+    approach(position: Vector3) {
+      eye = position;
+      // With a still camera there is no polling and no demand for frames.
+      if (waiting && lastCheck.distanceToSquared(position) > .25) loadNext();
+    },
+    visit(node: string) {
+      const entering = !active;
+      active = node;
+      routes = museumPeopleVisit(node).routes;
+      clearTimeout(next);
+      waiting = false;
+      // Retain a bounded set of bound rigs for a quick about-face. Detached
+      // people release their maps and bone textures before the next upload.
+      for (const [id, person] of people) {
+        if (routes.includes(person.route)) continue;
+        people.delete(id);
+        person.model.root.removeFromParent();
+        release(person);
+        resting.set(id, person);
+      }
+      for (const [id, person] of resting) {
+        if (routes.includes(person.route)) {
+          resting.delete(id);
+          people.set(id, person);
+          group.add(person.model.root);
+        } else if (!active || resting.size > 19) {
+          resting.delete(id);
+          person.model.dispose();
+          pending.delete(id);
+        }
+      }
+      // The pair under the dome and receptionist are in the opening shot.
+      // Keep subsequent figures staggered, especially on a running approach.
+      const welcome = entering && routes[0]?.role === 'reception';
+      if (welcome && !pending.size) routes.slice(0, 3).forEach(start);
+      if (routes.length) next = window.setTimeout(loadNext, welcome ? 85 : entering ? 0 : 350);
+    },
+  };
+}
+
+export function MuseumPeople({node, running, sound, reduced, compact, audio}: {
+  node: string; running: boolean; sound: boolean; reduced: boolean; compact: boolean;
+  audio: Pick<ReturnType<typeof useMuseumPeopleAudio>, 'frame'>;
+}) {
+  const clock = useAtriumMotion();
+  const invalidate = useThree(s => s.invalidate);
+  const group = useMemo(() => new Group(), []);
+  const company = useMemo(() => collection(group, invalidate), [group, invalidate]);
+  useLayoutEffect(() => () => company.visit(''), [company]);
+  useLayoutEffect(() => company.visit(node), [company, node]);
+  const view = useMemo(() => ({
+    frustum: new Frustum(), occlusion: new MuseumWallOcclusion(), box: new Box3(), projection: new Matrix4(),
+    audible: [] as MuseumAudibleVisitor[], nearby: [] as Person[],
+  }), []);
+  useFrame(({camera}) => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const {frustum, occlusion, box, projection, audible, nearby} = view;
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    occlusion.update(camera, frustum);
+    const eye = camera.position;
+    company.approach(eye);
+    audible.length = nearby.length = 0;
+    const time = reduced ? 0 : clock.time.value;
+    const guide = company.people.get('guide');
+    const leader = guide && guide.path.distanceToPoint(eye) < 40 ? guide.motion.sample(time, eye) : undefined;
+    let retired = false;
+    for (const person of company.people.values()) {
+      const {model, motion, route} = person;
+      const range = person.path.distanceToPoint(eye);
+      // Retire distant entrance textures gradually while crossing Gallery
+      // 01. This avoids a 17-person disposal burst at the Gallery 02 door.
+      if (range > 40 || ((!sound || range > 22) && !frustum.intersectsBox(person.path))) {
+        model.root.visible = false;
+        person.nextPose = 0;
+        if (range > 40 && person.resident && !retired) {
+          release(person);
+          retired = true;
+        }
+        continue;
+      }
+      const state = person === guide && leader ? leader : motion.sample(time, eye, leader);
+      const {x, z} = state;
+      const distance = person.distance = Math.hypot(x - eye.x, z - eye.z);
+      if (sound && distance < 22) {
+        audible.push(state);
+        // Footfalls and conversational turns continue out of sight.
+        if (running && !reduced) clock.request(120);
+      }
+      box.min.set(x - .66, 0, z - .66);
+      box.max.set(x + .66, 2.05, z + .66);
+      model.root.visible = distance > .44 && distance < 39
+        && frustum.intersectsBox(box) && !occlusion.hides(box);
+      if (!model.root.visible) {
+        person.nextPose = 0;
+        // A walker can enter an otherwise still view without any camera input.
+        if (running && !reduced && route.speed && distance < 42 &&
+            frustum.intersectsBox(person.path) && !occlusion.hides(person.path)) clock.request(240);
+        continue;
+      }
+      person.resident = true;
+      if (route.role !== 'reception' && distance < 16) nearby.push(person);
+      if (running && !reduced) {
+        const animated = state.moving || route.role !== 'visitor';
+        clock.request(distance > 20 ? 110 : compact ? 60 : animated && distance < 12 ? 29 : 48);
+      }
+      // Sample positions and sound at the input frame rate. A distant reader
+      // can hold a pose for several frames while the camera moves past.
+      if (distance < 9 || !running || reduced || time >= person.nextPose) {
+        motion.animate(MathUtils.smoothstep(distance,.44,.94) * (1 - MathUtils.smoothstep(distance,32,39)));
+        person.nextPose = time + (distance > 20 ? state.moving ? .045 : .095 : state.moving ? .025 : .038);
+      }
+    }
+    if (sound) audio.frame(camera, audible);
+    nearby.sort((a,b) => (a.distance - Number(a.detailed)) - (b.distance - Number(b.detailed)));
+    nearby.length = Math.min(nearby.length, museumPeopleVisit(node).limit);
+    for (const person of company.people.values()) {
+      const {route, model} = person;
+      const detailed = nearby.includes(person) || (route.role === 'reception' && route.nodeId === node);
+      if (person.detailed !== detailed) {
+        person.detailed = detailed;
+        model.detail(detailed);
+      }
+    }
+  });
+  return <primitive object={group}/>;
+}

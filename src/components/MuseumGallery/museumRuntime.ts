@@ -283,7 +283,10 @@ export type MuseumNodeTransition = {
 
 export type MuseumNodeTransitionBlockReason = 'unready' | 'invalid-target';
 
+export type MuseumAtmosphere = 'visitors' | 'sound' | 'empty';
+
 export type MuseumSceneRuntimeProps = {
+  atmosphere: MuseumAtmosphere;
   definition: MuseumRuntimeNodeDefinition;
   activeHallId: MuseumHallId;
   registrations: readonly MuseumHallRegistration[];
@@ -302,6 +305,8 @@ export type MuseumSceneRuntimeProps = {
   onSelectExhibit: (exhibit: MuseumExhibitRef) => void;
   onSelectSupplementalExhibit: (exhibit: MuseumSupplementalExhibitRef) => void;
   onSelectVisitorMap: () => void;
+  onSelectEntranceStop: (gallery?: number) => void;
+  onFocusGallery: (gallery?: number) => void;
   onNodeTransition: (transition: MuseumNodeTransition) => boolean;
   onNodeTransitionBlocked: (
     connection: MuseumDirectedConnection,

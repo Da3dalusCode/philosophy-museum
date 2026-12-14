@@ -4,7 +4,7 @@ import {Color} from 'three';
 import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK as desk, MUSEUM_GRAND_ENTRANCE_WELCOME_COMPOSITION as welcome} from '../../data/museum/museumGrandEntranceFurnishings';
 import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
 import {makeAtriumLettering, inscription} from './museumAtriumLettering';
-import {makeAuditoriumDoors, makeThreshold, makeWelcomeWall} from './museumAtriumJoinery';
+import {makeAuditoriumDoors, makeAuditoriumRunner, makeThreshold, makeWelcomeWall} from './museumAtriumJoinery';
 import {Stonework} from './MuseumEntranceAtrium';
 import {MuseumReceptionDetails} from './MuseumReceptionDetails';
 
@@ -20,6 +20,7 @@ export function MuseumAtriumReception() {
   const wall = useMemo(makeWelcomeWall, []);
   const entrance = useMemo(() => makeThreshold(true), []);
   const auditorium = useMemo(makeAuditoriumDoors, []);
+  const runner = useMemo(makeAuditoriumRunner, []);
   const gallery = useMemo(() => makeThreshold(false), []);
   function letters(key: keyof typeof masks, y:number, z:number, w:number, h:number) {
     return <mesh position={[0,y,z]} userData={{museumEntranceFeature:'inscription'}}>
@@ -40,6 +41,7 @@ export function MuseumAtriumReception() {
     </group>
     <group position={[-19.8,0,MUSEUM_ATRIUM.auditoriumZ]} rotation={[0,Math.PI/2,0]} userData={{blocked:true}}>
       <Stonework feature="auditorium-closed" geometry={auditorium}/>
+      <Stonework feature="auditorium-runner" geometry={runner}/>
       {letters('auditorium',3.51,.129,3.67,.51)}
       {letters('closed',1.88,.155,2.1,.29)}
     </group>

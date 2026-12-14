@@ -38,6 +38,9 @@ import {MUSEUM_TEXTURE_SPECS} from '../../data/museum/museumTexturePolicy';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
 import {museumAtriumDetailsResident, type MuseumDoorwayDetail} from '../../data/museum/museumTextureBudget';
 import {AtriumMotionProvider} from './museumAtriumMotion';
+import {MuseumPeople} from './MuseumPeople';
+import {MuseumInstruments} from './MuseumInstruments';
+import {MuseumSound, useMuseumPeopleAudio} from './museumPeopleAudio';
 import {MuseumGalleryPlants, MuseumPlantProvider} from './MuseumAtriumPlants';
 import {galleryPlants} from '../../data/museum/museumGalleryPlants';
 import {MuseumGalleryTextiles} from './MuseumGalleryTextiles';
@@ -189,6 +192,7 @@ class HallContentErrorBoundary extends Component<{
 
 const interactionTargetKey = (target: MuseumInteractionTarget | undefined): string => {
   if (!target) return '';
+  if (target.kind === 'entrance-stop') return target.furnishingId;
   if (target.kind === 'exhibit') return `${target.kind}:${target.hallId}:${target.exhibitId}`;
   if (target.kind === 'supplemental-exhibit') return `${target.kind}:${target.hallId}:${target.supplementalExhibitId}`;
   return `${target.kind}:${target.nodeId}:${target.kioskId}`;
@@ -355,6 +359,8 @@ function MuseumPlayerRig({
     }
 
     if (!changed) return;
+    if (pose.arrival && (Math.hypot(pose.x-pose.arrival.x,pose.z-pose.arrival.z) >= .38 ||
+      Math.cos(pose.yaw-pose.arrival.yaw) <= .91)) delete pose.arrival;
     prepareDoorway(physicalFrame?.previousPose);
     if (physicalFrame?.kind === 'transition') {
       const {connection} = physicalFrame.transition;
@@ -392,7 +398,7 @@ function MuseumPlayerRig({
     applyPose();
     publishNearby();
     if (arcadeFrame.forward || arcadeFrame.strafe || arcadeFrame.active || input.lookX || input.lookY) invalidate();
-  });
+  }, -.5); // Resolve the eye before visitor gaze, culling and spatial audio.
   return null;
 }
 
@@ -495,7 +501,9 @@ function HallRenderedSignal({hallId, readinessKey, pending, entryAssets, onReady
     invalidate();
     return () => {
       notify.current = undefined;
-      onUnavailable(hallId, readinessKey);
+      // StrictMode remounts the signal synchronously. A simulated unmount
+      // must not reject the pending trip while the same signal is live.
+      queueMicrotask(() => { if (!notify.current) onUnavailable(hallId, readinessKey); });
     };
   }, [hallId, invalidate, onReady, onUnavailable, readinessKey]);
   useFrame(() => {
@@ -742,9 +750,15 @@ const GalleryFurnishings = memo(function GalleryFurnishings({hallIds}: {hallIds:
   })}</>;
 });
 
-function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: boolean}) {
+function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
+  shadowsEnabled: boolean;
+  onMotionResolution?: (dpr: number | undefined) => void;
+}) {
   const {scene, camera} = useThree();
   const [nearbyTarget, setNearbyTarget] = useState<MuseumInteractionTarget | undefined>();
+  const running = props.active && !props.blocked;
+  const sound = props.atmosphere === 'sound' && museumCollectionStudy();
+  const audio = useMuseumPeopleAudio(sound, running, props.definition.id);
   const coherentProof = isMuseumCoherentPilotEnabled();
   useLayoutEffect(() => {
     if (coherentProof && camera instanceof PerspectiveCamera) return installMuseumVisibility(scene, camera);
@@ -761,6 +775,8 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
   const publishInteraction = useCallback((target: MuseumInteractionTarget | undefined) =>
     actions.current.onNearbyInteractionChange(target), []);
   const selectMap = useCallback(() => actions.current.onSelectVisitorMap(), []);
+  const selectEntranceStop = useCallback((gallery?: number) => actions.current.onSelectEntranceStop(gallery), []);
+  const focusGallery = useCallback((gallery?: number) => actions.current.onFocusGallery(gallery), []);
   const selectExhibit = useCallback((ref: MuseumExhibitRef) => actions.current.onSelectExhibit(ref), []);
   const selectSupplemental = useCallback((ref: MuseumSupplementalExhibitRef) => actions.current.onSelectSupplementalExhibit(ref), []);
   const retainedRegistrationRef = useRef<readonly MuseumHallRegistration[]>([]);
@@ -810,7 +826,10 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
   }, [scene, retentionCost]);
   return <>
     <MuseumPilotSceneBridge/>
-    {museumPreparationEnabled() && <MuseumRenderPreparation revision={`${props.definition.id}:${props.readyHallEntryKeys.join(',')}:${[...retainedHallIds].join(',')}`}/>}
+    {museumPreparationEnabled() && <MuseumRenderPreparation
+      revision={`${props.definition.id}:${props.readyHallEntryKeys.join(',')}:${[...retainedHallIds].join(',')}`}
+      onResolution={props.onMotionResolution}
+    />}
     <color attach="background" args={['#d8d3ca']}/>
     <hemisphereLight
       args={['#fff8e8', '#48433d', hemisphereIntensity]}
@@ -835,10 +854,21 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
           shadowsEnabled={props.shadowsEnabled}
           visitorMapNearby={visitorMapNearby}
           onSelectVisitorMap={selectMap}
+          entranceStop={nearbyTarget?.kind === 'entrance-stop' ? nearbyTarget.stop : undefined}
+          furnishingId={nearbyTarget?.kind === 'entrance-stop' ? nearbyTarget.furnishingId : undefined}
+          onSelectEntranceStop={selectEntranceStop}
+          onFocusGallery={focusGallery}
           onSceneGesture={props.onSceneGesture}
         />
         <GalleryFurnishings hallIds={surfaceResidentHallIds}/>
       </MuseumPlantProvider>
+      {props.atmosphere !== 'empty' && museumCollectionStudy() &&
+        <MuseumPeople node={props.definition.id} running={running} audio={audio}
+          reduced={props.reducedMotion} sound={sound} compact={!props.shadowsEnabled}/>}
+      <MuseumSound.Provider value={audio.output}>
+        <MuseumInstruments onSelectSupplementalExhibit={selectSupplemental} node={props.definition.id} hallIds={surfaceResidentHallIds}
+          running={running} reduced={props.reducedMotion} sound={sound} compact={!props.shadowsEnabled}/>
+      </MuseumSound.Provider>
     </AtriumMotionProvider>
     <MuseumReadinessGates
       definition={props.definition}
@@ -894,6 +924,7 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
   const contextCleanupRef = useRef<(() => void) | undefined>(undefined);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
   const [inViewport, setInViewport] = useState(true);
+  const [motionDpr, setMotionDpr] = useState<number>();
   const lowPower = useMemo(
     () => window.matchMedia('(pointer: coarse), (max-width: 760px)').matches,
     [],
@@ -942,14 +973,15 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
       <Canvas
         className="museum-scene-canvas"
         camera={{position: [initialCameraPose.x, layout.eyeHeight, initialCameraPose.z], fov: layout.cameraFov, near: .08, far: layout.cameraFar}}
-        dpr={museumPilotDebugEnabled() ? 1 : lowPower ? [1, 1.25] : [1, 1.5]}
+        dpr={museumPilotDebugEnabled() ? 1 : lowPower ? [1, 1.25] : motionDpr ?? [1, 1.5]}
         frameloop={renderable ? 'demand' : 'never'}
         gl={{antialias: !lowPower, alpha: false, powerPreference: lowPower ? 'low-power' : 'high-performance'}}
         shadows={lowPower ? false : 'percentage'}
         onCreated={onCreated}
         onPointerMissed={props.onSceneGesture}
       >
-        <MuseumWorldContents {...props} shadowsEnabled={!lowPower}/>
+        <MuseumWorldContents {...props} shadowsEnabled={!lowPower}
+          onMotionResolution={lowPower || museumPilotDebugEnabled() ? undefined : setMotionDpr}/>
       </Canvas>
     </WorldSceneErrorBoundary>
   </div>;

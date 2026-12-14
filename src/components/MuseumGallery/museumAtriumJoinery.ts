@@ -78,6 +78,47 @@ export function makeAuditoriumDoors() {
   }
   panel(s,0,3.51,.091,4.31,.717);
   panel(s,0,1.88,.119,2.36,.392);
+  // Brass fanlight and illuminated jambs give the recessed doors a silhouette
+  // above eye level, even across the entire rotunda.
+  const ray = (a:number, radius:number, z:number): Point =>
+    [Math.cos(a)*radius, 3.95+Math.sin(a)*radius, z];
+  s.grid(48,1,STONE,(u,v) => [ray(u*Math.PI,2.27*v,.07), tint(enamel,1.65-v*.9)]);
+  for (const r of [.38,.51,1.95,2.16,2.28]) {
+    s.grid(48,1,BRASS,(u,v) => [ray(u*Math.PI,r-v*(r===2.28 ? .09 : .032),.1),v?0xe3bc79:0x976936]);
+  }
+  for(let i=1;i<24;i++) {
+    const a=i*Math.PI/24;
+    s.quad(ray(a-.022,.5,.115),ray(a-.004,2.15,.115),ray(a+.004,2.15,.115),ray(a+.022,.5,.115),gold,0xf4d8a2,BRASS);
+  }
+  for (const side of [-1,1]) {
+    s.box(side*2.42,1.96,.075,.49,3.92,.14,0x5e422e,TIMBER);
+    s.box(side*2.42,2.06,.151,.23,2.64,.03,gold,BRASS);
+    s.box(side*2.42,2.06,.17,.143,2.55,.02,0xffe6b5);
+    for(const y of [.23,3.79]) s.box(side*2.42,y,.087,.59,.34,.17,0xa87a47,BRASS);
+  }
+  s.box(0,3.935,.087,5.59,.13,.17,gold,BRASS);
+  return s.geometry();
+}
+
+// A broad stone approach to the closed auditorium. Its curved end stops
+// short of the rotunda, leaving the brass path to Gallery 01 unambiguous.
+export function makeAuditoriumRunner() {
+  const s = new AtriumSurface();
+  const bands = [0,1.60,1.63,1.72,1.78,1.82,1.84,1.94,1.96];
+  const colors = [0x77736c,0x9d865f,0x635e55,0xb09c79,0x6e685d,0xb4a483,0x595852,0x47453f];
+  for (const sign of [-1,1]) {
+    colors.forEach((color,i) => {
+      s.grid(1,40,STONE,(u,t) => {
+        // Local +z leaves the door and -x turns towards the dome.
+        const z = .16 + 14*t;
+        const x = -11.6*t*t*(1.96-.96*t);
+        const slope = -11.6/14*t*(3.92-2.88*t);
+        const w = sign*(bands[i]+(bands[i+1]-bands[i])*u)/Math.hypot(1,slope);
+        const light = .61 + .35*Math.sin(Math.PI*t*.79) + .07*Math.cos(i*3.6);
+        return [[x+w,.012,z-slope*w], tint(color,light)];
+      });
+    });
+  }
   return s.geometry();
 }
 

@@ -119,11 +119,12 @@ export function createMuseumCoherentCeilingResources(hallId: string, parameters:
   map.generateMipmaps = false; map.flipY = false; map.needsUpdate = true;
   const material = new MeshStandardMaterial({...parameters, lightMap: map, lightMapIntensity: 1});
   if (gallery02LampStudy(hallId) === 'focused' || museumCollectionStudy()) {
-    const longRoom = Boolean(lighting.ambientDiffusers?.length);
-    material.customProgramCacheKey = () => 'museum-indirect-ceiling-' + longRoom;
+    const fill = lighting.ambientDiffusers?.length ? .76 : .50;
+    material.customProgramCacheKey = () => 'museum-indirect-ceiling-v2';
     material.onBeforeCompile = shader => {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>',
-        'irradiance *= ' + (longRoom ? '.76' : '.50') + ';\n#include <lights_fragment_maps>');
+      shader.uniforms.museumCeilingFill = {value: fill};
+      shader.fragmentShader = 'uniform float museumCeilingFill;\n' + shader.fragmentShader.replace(
+        '#include <lights_fragment_maps>', 'irradiance *= museumCeilingFill;\n#include <lights_fragment_maps>');
     };
   }
   let disposed = false;

@@ -64,6 +64,7 @@ export type UseMuseumControlsOptions = {
   controlScheme: MuseumControlScheme;
   canInteract: boolean;
   onInteract: () => void;
+  onNextStop?: () => void;
   onReset: () => void;
   onOpenVisitorMap: () => void;
   onPause?: () => void;
@@ -465,6 +466,10 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       if ((event.code === 'KeyE' || event.code === 'Enter') && canInteractRef.current) {
         event.preventDefault();
         callbacksRef.current.onInteract();
+      } else if (event.code === 'KeyN' && callbacksRef.current.onNextStop) {
+        event.preventDefault();
+        clearInput();
+        callbacksRef.current.onNextStop();
       } else if (event.code === 'KeyR') {
         event.preventDefault();
         clearInput();

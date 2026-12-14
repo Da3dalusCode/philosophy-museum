@@ -1,7 +1,8 @@
 import {LocateFixed, Navigation, X} from 'lucide-react';
-import {useId, useState} from 'react';
+import {useId, useLayoutEffect, useRef, useState} from 'react';
 import type {KeyboardEvent as ReactKeyboardEvent} from 'react';
-import type {MuseumPublicHallId as MuseumHallId} from '../../data/museumCatalog';
+import {galleryLabels} from '../../data/museum/museumMapLabels';
+import {MUSEUM_HALLS, type MuseumPublicHallId as MuseumHallId} from '../../data/museumCatalog';
 import type {MuseumPlannedHallId} from '../../data/museum/museumCanonicalProgram';
 import {
   MUSEUM_VISITOR_MAP_CROSSCUT_INTERSECTIONS,
@@ -62,19 +63,23 @@ const svgPoints = (points: readonly MuseumVisitorMapPoint[]): string =>
 
 export function MuseumVisitorMap({
   currentHallId,
+  initialGallery,
   currentNodeId,
   currentPose,
   returnFocus,
   onClose,
   onTravel,
+  onEntrance,
 }: {
   /** Undefined while the visitor is in the entrance, crosscut, or a connector. */
   currentHallId?: MuseumHallId;
+  initialGallery?: number;
   currentNodeId: MuseumPhysicalNodeId;
   currentPose: Pick<MuseumPose, 'x' | 'z' | 'yaw'>;
   returnFocus?: HTMLElement | null;
   onClose: () => void;
   onTravel: (hallId: MuseumHallId) => void;
+  onEntrance: () => void;
 }) {
   const titleId = useId();
   const descriptionId = useId();
@@ -85,7 +90,8 @@ export function MuseumVisitorMap({
     ?? (currentHallId
       ? physicalNodeById.get(projectionByPublicHallId.get(currentHallId)?.node.physicalNodeId ?? '')
       : undefined);
-  const initialProgramHallId = currentPhysicalNode?.programHallId
+  const initialProgramHallId = galleriesByRoute.find(g => g.hall.publicGalleryNumber === initialGallery)?.hall.id
+    ?? currentPhysicalNode?.programHallId
     ?? (currentHallId ? projectionByPublicHallId.get(currentHallId)?.hall.id : undefined)
     ?? MUSEUM_VISITOR_MAP_PROJECTION[0]?.hall.id;
   const [selectedProgramHallId, setSelectedProgramHallId] =
@@ -96,8 +102,19 @@ export function MuseumVisitorMap({
   const currentMarkerPoint = projectMuseumVisitorMapPoint(currentNodeId, currentPose)
     ?? currentPhysicalNode?.labelPoint;
   const currentMarkerHeading = projectMuseumVisitorMapHeading(currentNodeId, currentPose.yaw) ?? 0;
+  const [zoom, setZoom] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const plot = viewport.current;
+    const hall = plot?.querySelector('[data-selected-hall="true"]');
+    if (!plot || !hall || !zoom) return;
+    const target = hall.getBoundingClientRect(), frame = plot.getBoundingClientRect();
+    plot.scrollBy(target.left - frame.left + (target.width - frame.width) / 2,
+      target.top - frame.top + (target.height - frame.height) / 2);
+  }, [zoom, selectedProgramHallId]);
 
   if (!selected) return null;
+  const highlights = MUSEUM_HALLS.find(h => h.id === selected.hall.publicHallId)?.exhibits.slice(0,5);
 
   const selectedNodeIsCurrent = selected.node.physicalNodeId === currentNodeId;
   const viewBox = PUBLIC_MAP_VIEWBOX;
@@ -141,12 +158,14 @@ export function MuseumVisitorMap({
         aria-label="Museum Map main-level visitor plan"
         aria-describedby={routeSummaryId}
       >
-        <div className="museum-visitor-map-scroll">
+        <button className="museum-map-enlarge" type="button" aria-pressed={zoom}
+          onClick={() => setZoom(!zoom)}>{zoom ? 'Fit map' : 'Enlarge map'}</button>
+        <div ref={viewport} data-zoom={zoom} className="museum-visitor-map-scroll">
           <svg
             className="museum-visitor-map-plan"
             viewBox={`${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`}
             preserveAspectRatio="xMidYMid meet"
-            role="img"
+            role="group"
             aria-labelledby={`${mapTitleId} ${mapDescriptionId}`}
           >
             <title id={mapTitleId}>Museum Map main-level plan</title>
@@ -166,17 +185,18 @@ export function MuseumVisitorMap({
                 const gallery = node.programHallId
                   ? projectionByProgramId.get(node.programHallId)
                   : undefined;
-                const selectable = gallery !== undefined;
+                const activate = gallery ? () => selectGallery(gallery.hall.id)
+                  : node.kind === 'entrance' ? onEntrance : undefined;
                 const selectedNode = gallery?.hall.id === selected.hall.id;
-                const commonProps = selectable ? {
+                const commonProps = activate ? {
                   role: 'button' as const,
                   tabIndex: 0,
-                  'aria-label': `Select Gallery ${String(gallery.hall.publicGalleryNumber).padStart(2, '0')}, ${gallery.hall.title}`,
-                  onClick: () => selectGallery(gallery.hall.id),
+                  'aria-label': gallery ? `Select Gallery ${String(gallery.hall.publicGalleryNumber).padStart(2, '0')}, ${gallery.hall.title}` : 'Return to Grand Entrance',
+                  onClick: activate,
                   onKeyDown: (event: ReactKeyboardEvent<SVGGElement>) => {
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault();
-                      selectGallery(gallery.hall.id);
+                      activate();
                     }
                   },
                 } : {'aria-hidden': true as const};
@@ -201,7 +221,8 @@ export function MuseumVisitorMap({
                       y2={segment.end.y}
                     />)}
                   </g>
-                  {selectable && <title>
+                  {node.kind === 'entrance' && <title>Return to Grand Entrance</title>}
+                  {gallery && <title>
                     {gallery.hall.galleryNumber} · {gallery.hall.title}
                   </title>}
                 </g>;
@@ -251,6 +272,7 @@ export function MuseumVisitorMap({
                   ? projectionByProgramId.get(node.programHallId)
                   : undefined;
                 if (gallery) {
+                  const lines = galleryLabels[gallery.hall.publicGalleryNumber - 1];
                   return <text
                     key={node.id}
                     className="museum-visitor-map-label"
@@ -260,9 +282,11 @@ export function MuseumVisitorMap({
                     y={node.labelPoint.y}
                     textAnchor="middle"
                   >
-                    <tspan x={node.labelPoint.x} dy=".35em">
+                    <tspan x={node.labelPoint.x} dy={lines.length > 1 ? '-.82em' : '-.25em'} fill="#f0c58b">
                       {String(gallery.hall.publicGalleryNumber).padStart(2, '0')}
                     </tspan>
+                    {lines.map(line => <tspan key={line} x={node.labelPoint.x} dy="1.18em"
+                      fontWeight="550" fontSize="3.05" letterSpacing="0">{line}</tspan>)}
                   </text>;
                 }
                 if (
@@ -298,7 +322,7 @@ export function MuseumVisitorMap({
               })}
             </g>
 
-            <g className="museum-visitor-map-main-entrance" aria-hidden="true">
+            <g className="museum-visitor-map-main-entrance" aria-hidden="true" onClick={onEntrance}>
               <line
                 x1={entrance.position.x}
                 y1={entrance.position.y}
@@ -358,6 +382,7 @@ export function MuseumVisitorMap({
             <LocateFixed size={13}/> Current location
           </strong>}
           <h3>{selected.hall.title}</h3>
+          <div className="museum-map-highlights">{highlights?.map(e => e.displayName.split(':')[0]).join(' · ')}</div>
           <div className="museum-visitor-map-room-heading">
             <strong>{selected.hall.roomCount} named rooms</strong>
           </div>
@@ -372,6 +397,7 @@ export function MuseumVisitorMap({
         </div>
 
         <div className="museum-visitor-map-action">
+          <button className="btn museum-map-home" type="button" onClick={onEntrance}>Grand Entrance</button>
           {selected.hall.fastTravelEligible && selected.hall.publicHallId
             ? <button
               className="btn btn-primary museum-visitor-map-travel"
