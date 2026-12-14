@@ -29,16 +29,65 @@ try {
     getMuseumConnectionTargetHallId: target, getMuseumRuntimeNode} = await data('museumBuildingRuntime');
   const {estimateMuseumHallTextureResidency: estimate, museumPersistentTextureBytes: persistent,
     MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES: admission, MUSEUM_DECODED_TEXTURE_BUDGET_BYTES: budget,
-    museumKioskScreenTexturesResident: screenResident} = await data('museumTextureBudget');
+    museumKioskScreenTexturesResident: screenResident, planMuseumDoorwayDetail} = await data('museumTextureBudget');
   const {MUSEUM_WORLD_REGISTRY: registry, getMuseumHallRegistration: registration} = await component('museumWorldRegistry.ts');
   const {resolveMuseumHallResidencyPlan} = await component('museumResidency.ts');
-  const {museumHallContentIsActive} = await component('museumRuntime.ts');
+  const {museumHallContentIsActive, resolveMuseumHallApproachAtPose} = await component('museumRuntime.ts');
   const {planMuseumContentRetention, MUSEUM_MAX_RETAINED_CONTENT_HALLS} = await component('MuseumContentRetention.tsx');
 
   const halls = registry.map(r => r.definition.id);
   const entrance = getMuseumRuntimeNode(manifest.mainEntrance.nodeId);
   const first = manifest.nodes.find(n => n.publicGalleryNumber === 1);
   const visited = new Set();
+  // Verify every doorway in both modes. The authored entry assets must
+  // always fit. Adding all optional detail must reproduce the exact cost
+  // of the active displays, including label sheets and baked lighting.
+  let doorways = 0;
+  for (const node of nodes) for (const c of connections(node.id).filter(target)) {
+    const id = target(c), entrance = node.entrances.find(e => e.id === c.localEntranceId);
+    const {position: p, inwardNormal: n} = entrance;
+    const pose = d => ({x: p.x + d * n.x, z: p.z + d * n.z, yaw: Math.atan2(n.x, n.z), pitch: 0});
+    const atDoor = resolveMuseumHallApproachAtPose(node, {...pose(1), yaw: pose(1).yaw + Math.PI});
+    assert.equal(atDoor?.hallId, id, 'Backing through ' + c.id);
+    assert.equal(atDoor?.entranceId, c.targetEntranceId);
+    if (coherent && node.id !== manifest.mainEntrance.nodeId) {
+      const parallel = {x: n.z, z: -n.x};
+      const passing = resolveMuseumHallApproachAtPose(node, pose(5), undefined, parallel);
+      assert.notEqual(passing?.hallId, id, 'Pass a side door without a false approach ' + c.id);
+      assert.equal(resolveMuseumHallApproachAtPose(node, pose(1), undefined, parallel)?.hallId, id);
+    }
+    const def = registration(id).definition;
+    const full = estimate(id, 'active'), entry = estimate(id, 'entry-resident', c.targetEntranceId);
+    const cost = full.sceneBytes + full.generatedBytes - entry.sceneBytes - entry.generatedBytes;
+    if (coherent) {
+      const base = planMuseumDoorwayDetail(def, c.targetEntranceId, 0);
+      assert.equal(base.bytes, 0);
+      assert.deepEqual(base.primary, def.prefetch.entryExhibitIdsByEntrance[c.targetEntranceId]);
+      assert.deepEqual(base.media, def.prefetch.entrySceneAssetIdsByEntrance[c.targetEntranceId]);
+      const all = planMuseumDoorwayDetail(def, c.targetEntranceId, cost);
+      assert.equal(all.bytes, cost, c.id + ' detail price');
+      assert.deepEqual(new Set(all.primary), new Set(def.layout.exhibits.map(e => e.id)));
+      assert.deepEqual(new Set(all.media), new Set(def.prefetch.sceneAssetIds));
+    }
+    doorways++;
+  }
+  assert.equal(connections(entrance.id).filter(target).length, 1, 'Lobby preload assumes a single gallery');
+  if (coherent) assert.equal(resolveMuseumHallApproachAtPose(entrance, entrance.layout.spawn)?.hallId, first.publicHallId);
+  const aisle = getMuseumRuntimeNode('crossing:band-02');
+  const forum = connections(aisle.id).find(c => target(c) === 'core-questions-forum');
+  const {position, inwardNormal} = aisle.entrances.find(e => e.id === forum.localEntranceId);
+  const toward = {x: -inwardNormal.x, z: -inwardNormal.z};
+  const sideways = {x: position.x - 18 * toward.x, z: position.z - 18 * toward.z,
+    yaw: Math.atan2(inwardNormal.x, inwardNormal.z) + Math.PI / 2, pitch: 0};
+  const approach = resolveMuseumHallApproachAtPose(aisle, sideways, undefined, toward);
+  if (coherent) {
+    assert.equal(approach?.hallId, target(forum), 'Sideways approach should use travel direction');
+    const paused = {x: position.x - 12 * toward.x, z: position.z - 12 * toward.z,
+      yaw: Math.atan2(inwardNormal.x, inwardNormal.z) + .001, pitch: 0};
+    assert.deepEqual(resolveMuseumHallApproachAtPose(aisle, paused, approach), approach,
+      'Pausing near a side door while looking ahead must keep the Forum ready');
+  }
+  assert(doorways > 0);
   let peak = 0, cases = 0;
   function check(node, owner, recent, history) {
     visited.add(node.id);
@@ -53,7 +102,7 @@ try {
       if (node.publicHallId) assert(admitted.includes(owner));
       if (approachedHallId) assert(admitted.includes(approachedHallId));
       const retention = coherent && planMuseumContentRetention(
-        history.map(registration), admitted.map(registration), admitted.find(active), entries, node.id,
+        history.map(registration), admitted.map(registration), admitted.find(active), entries, node.id, approachedHallId,
       );
       const retained = retention ? retention.registrations.map(r => r.definition.id) : [];
       const mounted = new Set([...admitted, ...retained]);
@@ -72,6 +121,16 @@ try {
         total += content.sceneBytes + content.generatedBytes;
       }
       assert.equal(plan.decodedTextureBytes, ordinary, node.id);
+      if (retention && retention.detail) {
+        const detail = retention.detail;
+        assert.equal(detail.hallId, approachedHallId);
+        assert(!retained.includes(detail.hallId) && !active(detail.hallId));
+        const prefetch = registration(detail.hallId).definition.prefetch;
+        const doorway = entries.get(detail.hallId);
+        assert(prefetch.entryExhibitIdsByEntrance[doorway].every(id => detail.primary.includes(id)));
+        assert(prefetch.entrySceneAssetIdsByEntrance[doorway].every(id => detail.media.includes(id)));
+        total += detail.bytes;
+      }
       if (retention) assert.equal(retention.cost.totalDecodedTextureBytes, total, node.id);
       const optional = admitted.some(id => id !== node.publicHallId && id !== approachedHallId);
       assert(total <= budget && (!(optional || coherent) || total <= admission), node.id);
@@ -101,7 +160,7 @@ try {
   }
   assert.equal(visited.size, nodes.length);
   for (const {id} of nodes) assert.equal(screenResident(id), !coherent || id === entrance.id || id === first.id);
-  console.log(`${coherent ? 'Default' : 'Legacy'} Museum passed ${cases} residency cases across ${visited.size} nodes, peak ${(peak / 2 ** 20).toFixed(3)} MiB.`);
+  console.log(`${coherent ? 'Default' : 'Legacy'} Museum passed ${cases} residency cases across ${visited.size} nodes and ${doorways} doorways, peak ${(peak / 2 ** 20).toFixed(3)} MiB.`);
 } finally {
   delete globalThis.window;
   await server.close();

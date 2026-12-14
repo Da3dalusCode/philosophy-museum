@@ -22,6 +22,7 @@ import {usePlaqueTexture} from './plaqueTextures';
 import {museumRenderExperiment} from './museumRenderExperiment';
 import {acquireMuseumSceneImage} from './museumSceneImages';
 import {useMuseumPendingMedia} from './museumMediaReadiness';
+import {MuseumDistantImageMaterial} from './MuseumDistantArt';
 import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 import {applyMuseumCoherentMediaLighting, hasMuseumCoherentInstallationLighting, hasMuseumCoherentMediaLighting} from './museumCoherentLighting';
 import {MuseumBakedFramePart} from './MuseumBakedFramePart';
@@ -163,6 +164,8 @@ export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, nearby, a
               planeWidth={mount.width}
               planeHeight={mount.height}
             />
+            : isMuseumCoherentPilotEnabled()
+              ? <MuseumDistantImageMaterial key="scene-preview" assetId={mount.assetId}/>
             : museumRenderExperiment() !== 'off'
               ? <primitive key="scene-loading" attach="material" object={preparedImageLoadingMaterial}/>
               : <meshBasicMaterial key="scene-loading" color={MUSEUM_SCENE_MEDIA_LOADING_COLOR} toneMapped={false}/>

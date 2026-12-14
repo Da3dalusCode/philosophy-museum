@@ -8,6 +8,7 @@ import {
 } from '../../data/museum/museumTextureBudget';
 import {getMuseumConnectionTargetHallId, getMuseumNodeConnections} from '../../data/museum/museumBuildingRuntime';
 import type {MuseumHallId} from '../../data/museumCatalog';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 
 export type MuseumHallResidencyRequest = {
   /**
@@ -79,7 +80,11 @@ export const resolveMuseumHallResidencyPlan = ({
     const entrance = activeNodeId && recentHallId
       ? getMuseumNodeConnections(activeNodeId).find(c => getMuseumConnectionTargetHallId(c) === recentHallId)
       : undefined;
-    add(recentHallId, false, entrance?.targetEntranceId ?? null);
+    // Beyond a second connector the last public gallery is no longer
+    // adjacent. Give the approaching doorway its share of surface memory.
+    if (!isMuseumCoherentPilotEnabled() || activeHallId || entrance || !approachedHallId) {
+      add(recentHallId, false, entrance?.targetEntranceId ?? null);
+    }
   }
   return {
     hallIds,

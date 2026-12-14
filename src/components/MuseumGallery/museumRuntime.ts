@@ -17,6 +17,7 @@ import {
   getMuseumNodeConnections,
 } from '../../data/museum/museumBuildingRuntime';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
+import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 
 export type MuseumInputState = {
   forward: number;
@@ -56,31 +57,64 @@ export const museumHallContentIsActive = ({
   physicalNodeId !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
   && logicalActiveHallId === hallId;
 
-/**
- * Resolves the same natural threshold approach used during walking. Development
- * camera instrumentation calls this after moving the visitor pose; it never
- * names or forces a resident hall.
- */
+// Prioritize a six-metre approach, including while backing through a
+// doorway. Farther out, spend the same single admission on the likely exit.
+// Prefer actual travel over look direction. A small lead for the current
+// choice keeps a sideways glance in a crosscut from thrashing the assets.
 export const resolveMuseumHallApproachAtPose = (
   definition: MuseumRuntimeNodeDefinition,
   pose: MuseumPose,
+  previous?: MuseumHallApproach,
+  movement?: {x: number; z: number},
 ): MuseumHallApproach | undefined => {
   let approachedHall: MuseumHallApproach | undefined;
   let approachedDistance = Number.POSITIVE_INFINITY;
+  let predicted: MuseumHallApproach | undefined;
+  let best = -Infinity;
+  const predict = isMuseumCoherentPilotEnabled();
+  const speed = movement ? Math.hypot(movement.x, movement.z) : 0;
+  const moving = movement && speed > .0001;
+  const lookX = -Math.sin(pose.yaw), lookZ = -Math.cos(pose.yaw);
+  const travelX = moving ? movement.x / speed : lookX;
+  const travelZ = moving ? movement.z / speed : lookZ;
   for (const candidate of getMuseumNodeConnections(definition.id)) {
     const entrance = definition.entrances.find(({id}) => id === candidate.localEntranceId);
     const targetHallId = getMuseumConnectionTargetHallId(candidate);
     if (!entrance || !targetHallId) continue;
-    const distance = Math.hypot(pose.x - entrance.position.x, pose.z - entrance.position.z);
-    if (
-      distance <= MUSEUM_BUILDING_MANIFEST.residencyPolicy.approachDistance
-      && distance < approachedDistance
-    ) {
+    // The Grand Entrance has a single exit. Prepare that doorway during
+    // the welcome screen, including the first use of its shader programs.
+    if (predict && definition.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId) {
+      return {hallId: targetHallId, entranceId: candidate.targetEntranceId};
+    }
+    const dx = entrance.position.x - pose.x, dz = entrance.position.z - pose.z;
+    const distance = Math.hypot(dx, dz);
+    const normal = entrance.inwardNormal;
+    const towardDoor = -(travelX * normal.x + travelZ * normal.z);
+    const near = distance <= MUSEUM_BUILDING_MANIFEST.residencyPolicy.approachDistance;
+    const keep = previous?.hallId === targetHallId && previous.entranceId === candidate.targetEntranceId;
+    // The central aisle passes within five metres of both side doors.
+    // Never let walking parallel to them displace the gallery straight
+    // ahead. Always prepare the actual threshold, even during a sharp turn.
+    const passing = moving || (!keep && (!near || previous));
+    if (predict && distance > 2 && passing && towardDoor < .15) continue;
+    if (near && distance < approachedDistance) {
       approachedDistance = distance;
       approachedHall = {hallId: targetHallId, entranceId: candidate.targetEntranceId};
     }
+    if (!predict || approachedHall || distance > 25) continue;
+    const facing = (dx * lookX + dz * lookZ) / distance;
+    const travel = (dx * travelX + dz * travelZ) / distance;
+    const alignment = Math.max(facing * .8, travel);
+    // Looking down the Forum axis should not start a side gallery just
+    // because its door sits diagonally across the room.
+    if (!keep && (distance > 21 || (distance > 10 && alignment < .8) || alignment < -.2)) continue;
+    const score = alignment * 7 - distance + (keep ? 4 : 0);
+    if (score > best) {
+      best = score;
+      predicted = {hallId: targetHallId, entranceId: candidate.targetEntranceId};
+    }
   }
-  return approachedHall;
+  return approachedHall ?? predicted;
 };
 
 const MUSEUM_HALL_READINESS_SEPARATOR = '::museum-entry::';
@@ -253,6 +287,7 @@ export type MuseumSceneRuntimeProps = {
   definition: MuseumRuntimeNodeDefinition;
   activeHallId: MuseumHallId;
   registrations: readonly MuseumHallRegistration[];
+  approachedHall?: MuseumHallApproach;
   readyHallEntryKeys: readonly string[];
   hallEntryLoadStatus: Readonly<Partial<Record<string, MuseumHallLoadStatus>>>;
   hallContentEpochs: Partial<Record<MuseumPublicHallId, number>>;

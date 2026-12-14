@@ -7,6 +7,10 @@ export const MUSEUM_ATRIUM = {
   spring: 9.8,
   peak: 14.8,
   ribs: 32,
+  glazingBars: [2.6, 4.35, 6.05, 7.59, 8.88, 9.9],
+  sunSlope: 7 / 18,
+  armillaryHeight: 6.05,
+  horizonRadius: 2.52,
   galleryZ: 14,
   auditoriumZ: -21.6,
 } as const;

@@ -1,5 +1,5 @@
 import {lazy, useEffect, useMemo} from 'react';
-import {Box3, BoxGeometry, BufferGeometry, Float32BufferAttribute, MeshStandardMaterial, Sphere, Vector3} from 'three';
+import {Box3, BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, MeshStandardMaterial, Sphere, Uint8BufferAttribute, Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type PilotData from '../../data/museum/generatedWallContactPilot.json';
 import {museumLightingDesign, museumLightingHall} from './museumLightingResource';
@@ -9,6 +9,8 @@ import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeome
 import type {MuseumSpatialCell, MuseumWallDefinition} from '../../data/museum/museumWorldTypes';
 import {notifyMuseumPreparationChanged} from './MuseumRenderPreparation';
 import {createMuseumCoherentWallAtlas} from './museumCoherentWallAtlas';
+import distantLight from '../../data/museum/lighting/distant.json';
+import {distantWallGeometry} from './museumDistantWallGeometry';
 
 type Bake = {walls: {id: string; signature: string; segments: number[]; values: string; irradiance: string}[]};
 
@@ -134,6 +136,64 @@ const LegacyWalls = lazy(async () => {
   return {default: (props: WallPilotProps) => <VertexMuseumBakedWallPilot {...props} baked={baked}/>};
 });
 
+function wallTrimGeometry(walls: readonly MuseumWallDefinition[]) {
+  const trim = walls.filter(wall => !(wall.bottom ?? 0)).map(wall => {
+    const {center, size, longAxis} = resolveMuseumWallRenderGeometry(wall);
+    const edge = new BoxGeometry(size.width + (longAxis === 'depth' ? .025 : 0), .15, size.depth + (longAxis === 'width' ? .025 : 0));
+    edge.rotateY(wall.rotation);
+    edge.translate(center.x, .075, center.z);
+    return edge;
+  });
+  const geometry = trim.length ? mergeGeometries(trim) : null;
+  for (const piece of trim) piece.dispose();
+  if (trim.length && !geometry) throw Error('Cannot merge compact wall trim');
+  return geometry;
+}
+
+// Keep the same pools of light visible through multiple doorways even before
+// a gallery requests its full lighting pack. The vertex field stores the
+// contact-weighted ambient and fixture response, with no additional textures.
+const distantWallFinish = {
+  customProgramCacheKey: () => 'museum-distant-wall-v1',
+  onBeforeCompile: (shader: Parameters<MeshStandardMaterial['onBeforeCompile']>[0]) => {
+    shader.uniforms.museumDistantTint = {value: new Color(museumLightingDesign.color).multiplyScalar(1.5 * 1.14)};
+    shader.vertexShader = 'attribute vec2 museumField; varying vec2 vMuseumField;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMuseumField = museumField;');
+    shader.fragmentShader = 'uniform vec3 museumDistantTint; varying vec2 vMuseumField;\n' +
+      shader.fragmentShader.replace('#include <lights_fragment_end>', `
+        reflectedLight.directDiffuse *= vMuseumField.x;
+        irradiance = irradiance * vMuseumField.x + vMuseumField.y * museumDistantTint;
+        #include <lights_fragment_end>
+      `);
+  },
+};
+
+export function MuseumDistantWalls({hallId, walls, wallMaterial}: Pick<WallPilotProps, 'hallId' | 'walls' | 'wallMaterial'>) {
+  const resources = useMemo(() => {
+    const pieces = walls.map(distantWallGeometry);
+    const body = mergeGeometries(pieces);
+    for (const piece of pieces) piece.dispose();
+    const field = distantLight[hallId as keyof typeof distantLight];
+    const samples = Uint8Array.from(atob(field.walls), c => c.charCodeAt(0));
+    if (!body || samples.length !== body.getAttribute('position').count * 2) throw Error('Stale distant wall field: ' + hallId);
+    body.deleteAttribute('uv');
+    body.setAttribute('museumField', new Uint8BufferAttribute(samples, 2, true));
+    return {body, trim: wallTrimGeometry(walls)};
+  }, [hallId, walls]);
+  useEffect(() => () => {
+    resources.body.dispose();
+    resources.trim?.dispose();
+  }, [resources]);
+  return <group userData={{museumWallRepresentation: 'distant-field', wallIds: walls.map(({id}) => id)}}>
+    <mesh geometry={resources.body} receiveShadow>
+      <meshStandardMaterial {...wallMaterial} {...distantWallFinish}/>
+    </mesh>
+    {resources.trim && <mesh geometry={resources.trim}>
+      <meshStandardMaterial {...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1}/>
+    </mesh>}
+  </group>;
+}
+
 function CoherentAtlasWalls({hallId, walls, cells, wallMaterial, stabilizeTrim}: WallPilotProps) {
   const resources = useMemo(() => {
     const coverage = museumLightingHall(hallId);
@@ -141,14 +201,7 @@ function CoherentAtlasWalls({hallId, walls, cells, wallMaterial, stabilizeTrim}:
     const {geometry, material: bodyMaterial, map} = createMuseumCoherentWallAtlas(walls, coverage.walls, coverage.wallAtlas, hallId, wallMaterial, museumLightingDesign.color);
     const bodyBatches = spatialBatches(geometry, cells);
     geometry.dispose();
-    const trim = walls.filter(wall => !(wall.bottom ?? 0)).map(wall => {
-      const {center, size, longAxis} = resolveMuseumWallRenderGeometry(wall);
-      const edge = new BoxGeometry(size.width + (longAxis === 'depth' ? .025 : 0), .15, size.depth + (longAxis === 'width' ? .025 : 0));
-      edge.rotateY(wall.rotation); edge.translate(center.x, .075, center.z); return edge;
-    });
-    const trimGeometry = trim.length ? mergeGeometries(trim) : null;
-    for (const piece of trim) piece.dispose();
-    if (trim.length && !trimGeometry) throw Error('Cannot merge compact wall trim');
+    const trimGeometry = wallTrimGeometry(walls);
     const trimBatches = trimGeometry ? spatialBatches(trimGeometry, cells) : [];
     trimGeometry?.dispose();
     const trimMaterial = new MeshStandardMaterial({...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL, polygonOffset: stabilizeTrim, polygonOffsetFactor: -1, polygonOffsetUnits: -1});

@@ -50,8 +50,8 @@ import {MuseumPilotFloorMaterial, useMuseumPilotWallMap} from './MuseumPilotSurf
 import {isMuseumSurfacePilotEnabled} from '../../data/museum/museumSurfacePilot';
 import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 import {MuseumCoherentCirculationFloor} from './MuseumCoherentFloor';
+import {MUSEUM_PASSAGE_STONE as FLOOR} from './museumFloorFinish';
 
-const FLOOR = '#514e48';
 const FLOOR_FORUM = '#605744';
 const METAL = '#18191a';
 const BRONZE = '#8b6b43';

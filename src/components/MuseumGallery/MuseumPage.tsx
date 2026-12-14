@@ -85,6 +85,7 @@ import {useMuseumControls, type MuseumControls} from './useMuseumControls';
 import {useMuseumExperienceMode} from './useMuseumExperienceMode';
 import {useMuseumControlScheme} from './museumControlScheme';
 import {resolveMuseumHallResidency} from './museumResidency';
+import {warmMuseumOpeningImages} from './museumOpeningImages';
 import {getCommittedMuseumPoseOwner} from './museumRouteSync';
 import {
   getMuseumBuildingGuidedHallStartIndex,
@@ -592,6 +593,7 @@ export function MuseumPage({route, href, push, replace}: {
   const [hallLoadErrors, setHallLoadErrors] = useState<Partial<Record<MuseumHallId, string>>>({});
   const [hallContentEpochs, setHallContentEpochs] = useState<Partial<Record<MuseumHallId, number>>>({});
   const [approachedHall, setApproachedHall] = useState<MuseumHallApproach | undefined>();
+  const [waitingAtDoor, setWaitingAtDoor] = useState<string>();
   const approachedHallId = approachedHall?.hallId;
   const [recentHallId, setRecentHallId] = useState<MuseumHallId | undefined>();
   const residentHallIds = useMemo(() => new Set(resolveMuseumHallResidency({
@@ -1247,7 +1249,12 @@ export function MuseumPage({route, href, push, replace}: {
       const previousHallId = activeHallIdRef.current;
       promotePreparedEntranceToActive(targetHallId, connection.targetEntranceId);
       saveMuseumSession(targetRegistration.definition.layout, arrival);
-      if (previousHallId !== targetHallId) setRecentHallId(previousHallId);
+      if (previousHallId !== targetHallId) {
+        // A long aisle may already have released the previous gallery.
+        // Don't rebuild it behind the visitor on the first frame inside.
+        const keep = !isMuseumCoherentPilotEnabled() || residentHallIdsRef.current.has(previousHallId);
+        setRecentHallId(keep ? previousHallId : undefined);
+      }
       activeHallIdRef.current = targetHallId;
       activeDefinitionRef.current = targetRegistration.definition;
       setActiveHallId(targetHallId);
@@ -1301,6 +1308,7 @@ export function MuseumPage({route, href, push, replace}: {
     }
     const target = getMuseumHallCatalog(targetHallId);
     const readinessKey = museumHallEntryReadinessKey(targetHallId, connection.targetEntranceId);
+    setWaitingAtDoor(readinessKey);
     const status = hallEntryLoadStatus[readinessKey];
     setAnnouncement(status === 'failed'
       ? `${target?.title ?? 'The connected gallery'} could not be prepared. Use the visible Retry control.`
@@ -1310,6 +1318,7 @@ export function MuseumPage({route, href, push, replace}: {
 
   const handleApproachHall = useCallback((approach: MuseumHallApproach | undefined) => {
     setApproachedHall(approach);
+    setWaitingAtDoor(undefined);
     if (!approach) return;
     const {hallId, entranceId} = approach;
     residentHallIdsRef.current = new Set(resolveMuseumHallResidency({
@@ -1322,6 +1331,15 @@ export function MuseumPage({route, href, push, replace}: {
     }));
     void ensureHallEntry(hallId, entranceId).catch(() => undefined);
   }, [ensureHallEntry, recentHallId]);
+
+  // Start the single visible doorway alongside the lazy scene import. Waiting
+  // for the player rig's first effect puts its requests behind shader setup.
+  useEffect(() => {
+    // Keep the handoff alive if Begin is pressed before the canvas mounts.
+    if (!atGrandEntrance || sceneError || sceneCanvasRef.current || !isMuseumCoherentPilotEnabled()) return;
+    handleApproachHall(resolveMuseumHallApproachAtPose(activeNode, poseRef.current));
+    return warmMuseumOpeningImages();
+  }, [activeNode, atGrandEntrance, sceneError, handleApproachHall]);
 
   const stageExhibitViewpoint = useCallback((reference: MuseumExhibitRef) => {
     const targetRegistration = getMuseumHallRegistration(reference.hallId);
@@ -2106,7 +2124,8 @@ export function MuseumPage({route, href, push, replace}: {
   const adjacentFailedHallIds = approachedHallIds.filter(() =>
     approachedReadinessKey && hallEntryLoadStatus[approachedReadinessKey] === 'failed');
   const adjacentLoadingHallIds = approachedHallIds.filter(() =>
-    approachedReadinessKey && hallEntryLoadStatus[approachedReadinessKey] === 'loading');
+    approachedReadinessKey && (!isMuseumCoherentPilotEnabled() || waitingAtDoor === approachedReadinessKey)
+      && hallEntryLoadStatus[approachedReadinessKey] === 'loading');
   const savedMuseumVisit = loadMuseumLastVisit();
   const savedMuseumHallId = savedMuseumVisit
     && MUSEUM_HALLS.some(({id}) => id === savedMuseumVisit.hallId)
@@ -2156,6 +2175,7 @@ export function MuseumPage({route, href, push, replace}: {
               key={sceneEpoch}
               activeHallId={activeHallId}
               registrations={sceneRegistrations}
+              approachedHall={approachedHall}
               readyHallEntryKeys={[...readyHallEntryKeys]}
               hallEntryLoadStatus={hallEntryLoadStatus}
               hallContentEpochs={hallContentEpochs}

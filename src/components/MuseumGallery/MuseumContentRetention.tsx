@@ -1,4 +1,4 @@
-import {createContext, useContext, useMemo, type ReactNode} from 'react';
+import {createContext, useContext, useLayoutEffect, useMemo, useState, type ReactNode} from 'react';
 import type {ThreeElements} from '@react-three/fiber';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
 import {
@@ -6,9 +6,14 @@ import {
   MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES,
   MUSEUM_DECODED_TEXTURE_BUDGET_BYTES,
   museumPersistentTextureBytes,
+  planMuseumDoorwayDetail,
 } from '../../data/museum/museumTextureBudget';
 import type {MuseumPublicHallId} from '../../data/museumCatalog';
 import type {MuseumHallRegistration} from './museumWorldRegistry';
+import type {MuseumHallDefinition, MuseumPoint} from '../../data/museum/museumWorldTypes';
+import type {MuseumAssetId} from '../../data/museum/museumAssetTypes';
+import {MuseumMediaReadiness, type MuseumPendingMedia} from './museumMediaReadiness';
+import {useMuseumDetailVisibility} from './MuseumDistantArt';
 
 export const MUSEUM_MAX_RETAINED_CONTENT_HALLS = 2;
 
@@ -20,6 +25,7 @@ export function planMuseumContentRetention(
   activeHallId: MuseumPublicHallId | undefined,
   entryByHall: ReadonlyMap<MuseumPublicHallId, string>,
   activeNodeId: string,
+  approachedHallId?: MuseumPublicHallId,
 ) {
   const current = new Map(admitted.map(registration => [registration.definition.id, registration]));
   const mounted = new Map(admitted.map(({definition: {id}}) => [id, estimateMuseumHallTextureResidency(
@@ -38,6 +44,7 @@ export function planMuseumContentRetention(
   for (const registration of recent.reverse()) {
     const id = registration.definition.id;
     const ordinary = mounted.get(id);
+    if (approachedHallId && !ordinary && id !== approachedHallId) continue;
     // A fast trip can leave an older retained tree unrelated to the current
     // recent hall. Count the union of live subtrees, including hidden ones.
     if (!ordinary && mountedCount >= MUSEUM_BUILDING_MANIFEST.residencyPolicy.maxResidentHallContents) continue;
@@ -53,7 +60,14 @@ export function planMuseumContentRetention(
     halls.unshift({hallId: id, retainedContentTextureBytes: content, additionalContentTextureBytes: extra});
     if (registrations.length >= MUSEUM_MAX_RETAINED_CONTENT_HALLS) break;
   }
+  const target = approachedHallId && current.get(approachedHallId);
+  const door = approachedHallId && entryByHall.get(approachedHallId);
+  const used = admittedBytes + additionalContentTextureBytes;
+  const detail = target && door && activeHallId !== approachedHallId && !registrations.includes(target)
+    ? planMuseumDoorwayDetail(target.definition, door, MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES - used)
+    : undefined;
   return {
+    detail,
     registrations,
     cost: {
       mode: 'bounded-hall-retention',
@@ -62,7 +76,8 @@ export function planMuseumContentRetention(
       retainedContentTextureBytes: halls.reduce((sum, hall) => sum + hall.retainedContentTextureBytes, 0),
       additionalContentTextureBytes,
       admittedBytes,
-      totalDecodedTextureBytes: admittedBytes + additionalContentTextureBytes,
+      doorwayDetailBytes: detail?.bytes ?? 0,
+      totalDecodedTextureBytes: used + (detail?.bytes ?? 0),
       ordinaryAdmissionBytes: MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES,
       ordinaryPolicyBudgetBytes: MUSEUM_DECODED_TEXTURE_BUDGET_BYTES,
       limitations: 'Modeled scene textures only. Excludes renderer targets, driver allocations and transient decode overlap.',
@@ -82,25 +97,75 @@ export function MuseumHallRetentionProvider({retainFull, children}: {
 export const useMuseumHallRetainsFullContent = () => useContext(HallRetentionContext);
 
 type InstallationVisibility = {
+  hallId: string;
+  queue?: ReturnType<typeof createDoorwayQueue>;
   active: boolean;
   primaryIds: ReadonlySet<string>;
   supplementalAssetIds: ReadonlySet<string>;
 };
 
+// Keep the same queue when an approach becomes the current gallery. Only
+// the small entry subset gates the door. Other mounts build in distance
+// order over subsequent frames, including the ones admitted at the crossing.
+function createDoorwayQueue(definition: MuseumHallDefinition, entranceId: string) {
+  const origin = definition.entrances.find(e => e.id === entranceId)!.position;
+  const {layout, prefetch} = definition;
+  const required = new Set<string>([
+    ...prefetch.entryExhibitIdsByEntrance[entranceId] ?? [],
+    ...prefetch.entrySceneAssetIdsByEntrance?.[entranceId] ?? [],
+  ]);
+  const items = new Map<string, {position: MuseumPoint; assets: readonly MuseumAssetId[]}>();
+  for (const e of layout.exhibits) items.set(e.id, {position: e.position, assets: e.scene.mediaMounts.map(m => m.assetId)});
+  for (const e of layout.supplementalExhibits ?? []) items.set(e.assetId, {position: e.position, assets: [e.assetId]});
+  const jobs = new Map<() => void, number>();
+  let frame: number | undefined;
+  function advance() {
+    frame = undefined;
+    const next = [...jobs].sort((a, b) => a[1] - b[1])[0];
+    if (!next) return;
+    jobs.delete(next[0]);
+    next[0]();
+    if (jobs.size) frame = requestAnimationFrame(advance);
+  }
+  return (id: string, pending: MuseumPendingMedia | undefined, show: () => void) => {
+    const item = items.get(id);
+    const tokens = item?.assets.map(asset => {
+      const token = Symbol();
+      pending?.set(token, asset);
+      return token;
+    });
+    const distance = item ? Math.hypot(item.position.x - origin.x, item.position.z - origin.z) : 0;
+    jobs.set(show, distance + (required.has(id) ? 0 : 100));
+    if (frame === undefined) frame = requestAnimationFrame(advance);
+    return () => {
+      jobs.delete(show);
+      tokens?.forEach(token => pending?.delete(token));
+      if (!jobs.size && frame !== undefined) {
+        cancelAnimationFrame(frame);
+        frame = undefined;
+      }
+    };
+  };
+}
+
 const InstallationVisibilityContext = createContext<InstallationVisibility | undefined>(undefined);
 
-export function MuseumInstallationVisibilityProvider({enabled, active, entryExhibitIds, entryAssetIds, children}: {
+export function MuseumInstallationVisibilityProvider({definition, entryEntranceId, enabled, active, entryExhibitIds, entryAssetIds, children}: {
+  definition: MuseumHallDefinition;
+  entryEntranceId?: string;
   enabled: boolean;
   active: boolean;
   entryExhibitIds: readonly string[];
   entryAssetIds: readonly string[];
   children: ReactNode;
 }) {
+  const [queue] = useState(() => enabled && entryEntranceId ? createDoorwayQueue(definition, entryEntranceId) : undefined);
   const value = useMemo(() => enabled ? {
+    hallId: definition.id, queue,
     active,
     primaryIds: new Set(entryExhibitIds),
     supplementalAssetIds: new Set(entryAssetIds),
-  } : undefined, [enabled, active, entryExhibitIds, entryAssetIds]);
+  } : undefined, [definition.id, queue, enabled, active, entryExhibitIds, entryAssetIds]);
   return <InstallationVisibilityContext.Provider value={value}>{children}</InstallationVisibilityContext.Provider>;
 }
 
@@ -124,7 +189,15 @@ export function MuseumRetainedInstallation({kind, contentId, ...props}: ThreeEle
   contentId: string;
 }) {
   const visibility = useContext(InstallationVisibilityContext);
+  const pending = useContext(MuseumMediaReadiness);
+  const queue = visibility?.queue;
+  const [mounted, setMounted] = useState(!queue);
+  useLayoutEffect(() => {
+    if (!mounted && queue) return queue(contentId, pending, () => setMounted(true));
+  }, [queue, contentId, pending, mounted]);
   const visible = props.visible !== false && museumRetainedInstallationIsVisible(visibility, kind, contentId);
+  useMuseumDetailVisibility(visibility?.hallId, kind, contentId, mounted && visible);
+  if (!mounted) return null;
   return <group
     {...props}
     visible={visible}

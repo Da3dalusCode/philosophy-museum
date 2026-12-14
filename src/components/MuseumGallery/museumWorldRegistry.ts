@@ -8,12 +8,14 @@ import type {
 } from '../../data/museum/museumWorldTypes';
 import {MUSEUM_CANONICAL_HALL_IDS} from '../../data/museum/museumCanonicalProgram';
 import type {MuseumPublicHallId} from '../../data/museumCatalog';
+import type {MuseumDoorwayDetail} from '../../data/museum/museumTextureBudget';
 import {warmMuseumSceneImage} from './museumSceneImages';
 
 export type MuseumHallContentProps = {
   definition: MuseumHallDefinition;
   active: boolean;
   entryEntranceId?: string;
+  detail?: MuseumDoorwayDetail;
   nearby?: MuseumExhibitRef;
   nearbySupplemental?: MuseumSupplementalExhibitRef;
   visitorMapNearby: boolean;

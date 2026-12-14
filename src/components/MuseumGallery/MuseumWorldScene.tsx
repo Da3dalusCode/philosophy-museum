@@ -35,8 +35,15 @@ import {
   getMuseumRuntimeNode,
 } from '../../data/museum/museumBuildingRuntime';
 import {MUSEUM_TEXTURE_SPECS} from '../../data/museum/museumTexturePolicy';
+import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
+import {museumAtriumDetailsResident, type MuseumDoorwayDetail} from '../../data/museum/museumTextureBudget';
+import {AtriumMotionProvider} from './museumAtriumMotion';
+import {MuseumGalleryPlants, MuseumPlantProvider} from './MuseumAtriumPlants';
+import {galleryPlants} from '../../data/museum/museumGalleryPlants';
+import {MuseumGalleryTextiles} from './MuseumGalleryTextiles';
+import {galleryWeave} from './museumWeave';
 import {useMuseumLighting} from './museumLightingResource';
-import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {isMuseumCoherentPilotEnabled, museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import {getMuseumHallCatalog, type MuseumPublicHallId} from '../../data/museumCatalog';
 import {
   advanceMuseumArcadeMotion,
@@ -54,6 +61,7 @@ import {
   resolveMuseumReadinessGateGeometry,
   resolveMuseumReadinessGateStatus,
   resolveMuseumHallApproachAtPose,
+  type MuseumHallApproach,
   type MuseumHallLoadStatus,
   type MuseumSceneRuntimeProps,
 } from './museumRuntime';
@@ -144,7 +152,7 @@ function MuseumReadinessGates({definition, readyHallEntryKeys, hallEntryLoadStat
       hallEntryLoadStatus[readinessKey],
       ready.has(readinessKey),
     );
-    if (!status) return [];
+    if (!status || (isMuseumCoherentPilotEnabled() && status !== 'failed')) return [];
     return [{
       id: connection.id,
       title: getMuseumHallCatalog(hallId)?.title ?? 'Connected gallery',
@@ -212,7 +220,7 @@ function MuseumPlayerRig({
   const blockedTransitionLatchRef = useRef<string | undefined>(undefined);
   const layout = definition.layout;
   const readyHallEntrySet = useMemo(() => new Set(readyHallEntryKeys), [readyHallEntryKeys]);
-  const approachedHallRef = useRef<string | undefined>(undefined);
+  const approachedHallRef = useRef<MuseumHallApproach | undefined>(undefined);
   const arcadeMotionRef = useRef(createMuseumArcadeMotionState());
 
   useEffect(() => {
@@ -256,17 +264,36 @@ function MuseumPlayerRig({
     onNearbyInteractionChange(next);
   }, [definition, onNearbyInteractionChange, onNearbyVisualChange, poseRef]);
 
-  useEffect(() => {
-    void poseRevision;
-    arcadeMotionRef.current = createMuseumArcadeMotionState();
-    inputRef.current.jumpRequested = false;
-    inputRef.current.slideRequested = false;
+  const prepareDoorway = useCallback((previous?: {x: number; z: number}) => {
+    const pose = poseRef.current;
+    const last = approachedHallRef.current;
+    const next = resolveMuseumHallApproachAtPose(definition, pose, last,
+      previous && {x: pose.x - previous.x, z: pose.z - previous.z});
+    if (last?.hallId === next?.hallId && last?.entranceId === next?.entranceId) return;
+    approachedHallRef.current = next;
+    onApproachHall(next);
+  }, [definition, onApproachHall, poseRef]);
+
+  useLayoutEffect(() => {
+    // A physical doorway continues the same jump or slide. A reset, map
+    // jump or direct link still starts with the visitor on the floor.
+    if (transitionTargetRef.current !== definition.id) {
+      arcadeMotionRef.current = createMuseumArcadeMotionState();
+      inputRef.current.jumpRequested = false;
+      inputRef.current.slideRequested = false;
+    }
     transitionLatchRef.current = undefined;
     blockedTransitionLatchRef.current = undefined;
+    approachedHallRef.current = undefined;
     applyPose();
     publishNearby();
     invalidate();
-  }, [applyPose, invalidate, poseRevision, publishNearby]);
+  }, [applyPose, definition.id, inputRef, invalidate, poseRevision, publishNearby]);
+
+  useEffect(() => {
+    if (!isMuseumCoherentPilotEnabled()) return;
+    if ((active && !blocked) || definition.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId) prepareDoorway();
+  }, [active, blocked, definition.id, poseRevision, prepareDoorway]);
 
   useEffect(() => {
     if (active && !blocked) return;
@@ -328,19 +355,15 @@ function MuseumPlayerRig({
     }
 
     if (!changed) return;
-    const approachedHall = resolveMuseumHallApproachAtPose(definition, pose);
-    const approachedKey = approachedHall
-      ? museumHallEntryReadinessKey(approachedHall.hallId, approachedHall.entranceId)
-      : undefined;
-    if (approachedHallRef.current !== approachedKey) {
-      approachedHallRef.current = approachedKey;
-      onApproachHall(approachedHall);
-    }
+    prepareDoorway(physicalFrame?.previousPose);
     if (physicalFrame?.kind === 'transition') {
       const {connection} = physicalFrame.transition;
       if (transitionLatchRef.current !== connection.id) {
         transitionLatchRef.current = connection.id;
         transitionTargetRef.current = connection.targetNodeId;
+        // Submit the final movement step even if React commits the new
+        // hall on a later frame. Both local poses map to this same point.
+        applyPose();
         if (!onNodeTransition(physicalFrame.transition)) {
           transitionTargetRef.current = undefined;
           transitionLatchRef.current = undefined;
@@ -375,6 +398,7 @@ function MuseumPlayerRig({
 
 const LoadedHall = memo(function LoadedHall({
   registration,
+  detail,
   active,
   retainFull,
   admitted,
@@ -391,6 +415,7 @@ const LoadedHall = memo(function LoadedHall({
   onHallContentError,
 }: {
   registration: MuseumHallRegistration;
+  detail?: MuseumDoorwayDetail;
   active: boolean;
   retainFull: boolean;
   admitted: boolean;
@@ -427,6 +452,7 @@ const LoadedHall = memo(function LoadedHall({
         <MuseumHallRetentionProvider retainFull={retainFull}>
           <HallContent
             definition={registration.definition}
+            detail={detail}
             active={active}
             entryEntranceId={entryEntranceId}
             nearby={nearby}
@@ -699,6 +725,23 @@ function MuseumPilotSceneBridge() {
 
 const MemoizedBuilding = memo(MuseumBuildingArchitecture);
 
+// Mount furnishings on approach with the rest of each room. Share the
+// same thread pattern sheet across visits to every hall in this canvas.
+const GalleryFurnishings = memo(function GalleryFurnishings({hallIds}: {hallIds: readonly string[]}) {
+  const map = useMemo(() => museumCollectionStudy() ? galleryWeave() : undefined, []);
+  useEffect(() => () => map?.dispose(), [map]);
+  if (!map) return null;
+  return <>{hallIds.map(id => {
+    const hall = getMuseumHallDefinition(id);
+    if (!hall) return null;
+    const {x, z, yaw} = hall.worldTransform;
+    return <group key={id} position={[x,0,z]} rotation={[0,yaw,0]} userData={{museumPlantedHall:id}}>
+      <MuseumGalleryPlants placements={galleryPlants(id)}/>
+      <MuseumGalleryTextiles hall={hall} map={map}/>
+    </group>;
+  })}</>;
+});
+
 function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: boolean}) {
   const {scene, camera} = useThree();
   const [nearbyTarget, setNearbyTarget] = useState<MuseumInteractionTarget | undefined>();
@@ -713,6 +756,10 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
   const surfaceResidentHallIds = useMemo(() => surfaceKey ? surfaceKey.split(',') : [], [surfaceKey]);
   const actions = useRef(props);
   useLayoutEffect(() => {actions.current = props;});
+  // Page updates (including each completed prefetch) must not reset the
+  // movement rig, jump, or approach latch via a fresh callback identity.
+  const publishInteraction = useCallback((target: MuseumInteractionTarget | undefined) =>
+    actions.current.onNearbyInteractionChange(target), []);
   const selectMap = useCallback(() => actions.current.onSelectVisitorMap(), []);
   const selectExhibit = useCallback((ref: MuseumExhibitRef) => actions.current.onSelectExhibit(ref), []);
   const selectSupplemental = useCallback((ref: MuseumSupplementalExhibitRef) => actions.current.onSelectSupplementalExhibit(ref), []);
@@ -732,8 +779,8 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
   ), [props.definition.id]);
   const retention = useMemo(() => coherentProof
     ? planMuseumContentRetention(retainedRegistrationRef.current, props.registrations,
-        activeContentHallId, connectedEntranceByHallId, props.definition.id)
-    : undefined, [coherentProof, props.registrations, activeContentHallId, connectedEntranceByHallId, props.definition.id]);
+        activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId)
+    : undefined, [coherentProof, props.registrations, activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId]);
   const retainedRegistrations = retention?.registrations ?? [];
   const retentionCost = retention?.cost;
   useLayoutEffect(() => {retainedRegistrationRef.current = retainedRegistrations;}, [retainedRegistrations]);
@@ -774,15 +821,25 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
       intensity={ambientIntensity}
       userData={{museumLightId: 'world:ambient', museumLightRole: 'world-base'}}
     />
-    <MemoizedBuilding
-      activeNodeId={props.definition.id}
-      activeHallId={props.activeHallId}
-      surfaceResidentHallIds={surfaceResidentHallIds}
-      shadowsEnabled={props.shadowsEnabled}
-      visitorMapNearby={visitorMapNearby}
-      onSelectVisitorMap={selectMap}
-      onSceneGesture={props.onSceneGesture}
-    />
+    <AtriumMotionProvider
+      detailed={museumAtriumDetailsResident(props.definition.id)}
+      compact={!props.shadowsEnabled}
+      inEntrance={props.definition.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId}
+      running={props.active && !props.blocked && !props.reducedMotion && museumCollectionStudy()}
+    >
+      <MuseumPlantProvider>
+        <MemoizedBuilding
+          activeNodeId={props.definition.id}
+          activeHallId={props.activeHallId}
+          surfaceResidentHallIds={surfaceResidentHallIds}
+          shadowsEnabled={props.shadowsEnabled}
+          visitorMapNearby={visitorMapNearby}
+          onSelectVisitorMap={selectMap}
+          onSceneGesture={props.onSceneGesture}
+        />
+        <GalleryFurnishings hallIds={surfaceResidentHallIds}/>
+      </MuseumPlantProvider>
+    </AtriumMotionProvider>
     <MuseumReadinessGates
       definition={props.definition}
       readyHallEntryKeys={props.readyHallEntryKeys}
@@ -791,6 +848,7 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
     {renderedRegistrations.map((registration) => <LoadedHall
       key={`${registration.definition.id}-${props.hallContentEpochs[registration.definition.id] ?? 0}`}
       registration={registration}
+      detail={retention?.detail?.hallId === registration.definition.id ? retention.detail : undefined}
       retainFull={retainedHallIds.has(registration.definition.id)}
       admitted={admittedHallIds.has(registration.definition.id)}
       active={museumHallContentIsActive({
@@ -820,7 +878,7 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {shadowsEnabled: b
       reducedMotion={props.reducedMotion}
       inputRef={props.inputRef}
       poseRef={props.poseRef}
-      onNearbyInteractionChange={props.onNearbyInteractionChange}
+      onNearbyInteractionChange={publishInteraction}
       onNearbyVisualChange={setNearbyTarget}
       readyHallEntryKeys={props.readyHallEntryKeys}
       onNodeTransition={props.onNodeTransition}

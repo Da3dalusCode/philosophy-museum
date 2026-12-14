@@ -1,10 +1,12 @@
-import {useEffect, useMemo} from 'react';
+import {useContext, useEffect, useMemo} from 'react';
+import {AtriumDetailsResident} from './museumAtriumMotion';
 import {Color} from 'three';
 import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK as desk, MUSEUM_GRAND_ENTRANCE_WELCOME_COMPOSITION as welcome} from '../../data/museum/museumGrandEntranceFurnishings';
 import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
 import {makeAtriumLettering, inscription} from './museumAtriumLettering';
-import {makeAuditoriumDoors, makeReceptionDesk, makeThreshold, makeWelcomeWall} from './museumAtriumJoinery';
+import {makeAuditoriumDoors, makeThreshold, makeWelcomeWall} from './museumAtriumJoinery';
 import {Stonework} from './MuseumEntranceAtrium';
+import {MuseumReceptionDetails} from './MuseumReceptionDetails';
 
 const masks = {
   welcome: new Color(1,0,0), gallery: new Color(0,1,0), auditorium: new Color(0,.25,0),
@@ -12,11 +14,11 @@ const masks = {
 };
 
 export function MuseumAtriumReception() {
+  const detailed = useContext(AtriumDetailsResident);
   const atlas = useMemo(makeAtriumLettering, []);
   useEffect(() => () => atlas.dispose(), [atlas]);
   const wall = useMemo(makeWelcomeWall, []);
   const entrance = useMemo(() => makeThreshold(true), []);
-  const reception = useMemo(makeReceptionDesk, []);
   const auditorium = useMemo(makeAuditoriumDoors, []);
   const gallery = useMemo(() => makeThreshold(false), []);
   function letters(key: keyof typeof masks, y:number, z:number, w:number, h:number) {
@@ -33,7 +35,7 @@ export function MuseumAtriumReception() {
       </group>
     </group>
     <group position={[desk.center.x,0,desk.center.z]} rotation={[0,desk.rotation,0]} userData={{furnishingId:desk.id}}>
-      <Stonework feature="front-desk" geometry={reception}/>
+      <MuseumReceptionDetails detailed={detailed}/>
       {letters('desk',.556,desk.size.depth/2+.008,2.08,.3)}
     </group>
     <group position={[-19.8,0,MUSEUM_ATRIUM.auditoriumZ]} rotation={[0,Math.PI/2,0]} userData={{blocked:true}}>

@@ -1,6 +1,7 @@
 import {museumEntranceMayBeVisible, museumKioskScreenMayBeVisible} from './museumEntranceVisibility';
 import lightingIndex from './lighting/index.json';
-import type {MuseumHallId} from '../museumCatalog';
+import type {MuseumExhibitId, MuseumHallId} from '../museumCatalog';
+import type {MuseumAssetId} from './museumAssetTypes';
 import {MUSEUM_BUILDING_MANIFEST} from './museumBuildingManifest';
 import {getMuseumAsset} from './museumAssets';
 import {
@@ -25,8 +26,8 @@ import {
   museumCoherentFloorTextureSpec,
   museumHallHasSurfacePilot,
 } from './museumSurfacePilot';
-import {isMuseumCoherentPilotEnabled, MUSEUM_COHERENT_PILOT_HALL_IDS, museumSharedWallOwners} from './museumCoherentPilot';
-import type {MuseumExhibitLayout} from './museumWorldTypes';
+import {isMuseumCoherentPilotEnabled, museumCollectionStudy, MUSEUM_COHERENT_PILOT_HALL_IDS, museumSharedWallOwners} from './museumCoherentPilot';
+import type {MuseumExhibitLayout, MuseumHallDefinition} from './museumWorldTypes';
 
 // The plaster grain is a single R8 channel, including its mip chain.
 const plasterBytes = decodedTextureBytes({width: MUSEUM_PLASTER_TEXTURE_SIZE, height: MUSEUM_PLASTER_TEXTURE_SIZE, mipmaps: true}) / 4;
@@ -363,9 +364,22 @@ export function museumKioskScreenTexturesResident(activeNodeId?: string) {
   return !isMuseumCoherentPilotEnabled() || museumKioskScreenMayBeVisible(activeNodeId);
 }
 
+// From Gallery 02 the first two lintels also mask the roof (the sightline
+// through the 3.2 m door cannot reach the 9.8 m spring) and the desk lies
+// farther off axis than the kiosk. Keep both through Gallery 01 for returns.
+export function museumAtriumDetailsResident(activeNodeId?: string) {
+  return museumCollectionStudy() && museumKioskScreenMayBeVisible(activeNodeId);
+}
+const hangingBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.galleryWeave) / 4; // one shared R8 pattern sheet
+const atriumDetailBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.receptionPrint) / 4 // R8
+  + decodedTextureBytes(MUSEUM_TEXTURE_SPECS.atriumClouds) / 2; // RG8
+
 export function museumPersistentTextureBytes(activeNodeId?: string) {
   const estimate = MUSEUM_PERSISTENT_TEXTURE_ESTIMATE;
   return estimate.totalBytes
+    + (museumCollectionStudy() ? hangingBytes : 0)
+    + (museumAtriumDetailsResident(activeNodeId) ? atriumDetailBytes : 0)
+    + (isMuseumCoherentPilotEnabled() ? decodedTextureBytes({width: 512, height: 512, mipmaps: false}) : 0)
     - (museumEntranceTexturesResident(activeNodeId) ? 0 : estimate.surfacePilotBytes)
     - (museumKioskScreenTexturesResident(activeNodeId) ? 0 : estimate.visitorMapKioskBytes);
 }
@@ -376,3 +390,43 @@ export const MUSEUM_DECODED_TEXTURE_BUDGET_MIB =
 
 /** Leaves deterministic headroom for renderer internals and short-lived decode overlap. */
 export const MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES = 92 * 1024 * 1024;
+
+/** Keep the guaranteed doorway set. Spend remaining capacity on the actual
+ * displays facing the opening and those closest to a visitor walking in.
+ * Charge the same image, fallback, label and lighting costs as a full visit. */
+export function planMuseumDoorwayDetail(definition: MuseumHallDefinition, entranceId: string, available: number) {
+  const {prefetch, layout} = definition;
+  const entrance = definition.entrances.find(e => e.id === entranceId);
+  if (!entrance) return;
+  const primary = new Set<MuseumExhibitId>(prefetch.entryExhibitIdsByEntrance[entranceId]);
+  const media = new Set<MuseumAssetId>(prefetch.entrySceneAssetIdsByEntrance?.[entranceId]);
+  const {position, inwardNormal} = entrance;
+  const rank = (item: {position: {x: number; z: number}; rotationY: number}) => {
+    const dx = item.position.x - position.x, dz = item.position.z - position.z;
+    const lateral = Math.abs(dx * inwardNormal.z - dz * inwardNormal.x);
+    const back = dx * Math.sin(item.rotationY) + dz * Math.cos(item.rotationY) > 0;
+    return Math.hypot(dx, dz) + lateral * .6 + (back ? 4 : 0);
+  };
+  const candidates = [
+    ...layout.exhibits.filter(e => !primary.has(e.id)).map(e => ({
+      rank: rank(e), id: e.id, assets: e.scene.mediaMounts.map(m => m.assetId),
+      bytes: sumSpecs(generatedSpecsForExhibit(definition.id, e)),
+    })),
+    ...(layout.supplementalExhibits ?? []).filter(e => !media.has(e.assetId)).map(e => ({
+      rank: rank(e), id: undefined, assets: [e.assetId],
+      bytes: decodedTextureBytes(museumTextureDimensionsForPlane(e.label.width, e.label.height, MUSEUM_TEXTURE_SPECS.platoSupplementalLabel))
+        + (supplementalAtlasBytes.get(e.id) ?? 0),
+    })),
+  ].sort((a, b) => a.rank - b.rank);
+  let bytes = 0;
+  for (const item of candidates) {
+    const cost = item.assets.reduce((sum, id) => sum + (media.has(id) ? 0 : sceneAssetBytes(id)), item.bytes);
+    if (bytes + cost > available) continue;
+    bytes += cost;
+    if (item.id) primary.add(item.id);
+    for (const id of item.assets) media.add(id);
+  }
+  return {hallId: definition.id, primary: [...primary], media: [...media], bytes};
+}
+
+export type MuseumDoorwayDetail = NonNullable<ReturnType<typeof planMuseumDoorwayDetail>>;

@@ -1,5 +1,7 @@
 import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
 import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
+import {drawAtriumPlantShadows} from './museumAtriumPlantShadows';
+import {directSun} from './museumDaylight';
 import {museumCollectionStudy} from './gallery02LampStudy';
 import {addMuseumStoneGrain} from './museumMineralSurface';
 import {drawMuseumFloorContacts, useMuseumStoneFinish, type FloorContact} from './museumFloorFinish';
@@ -67,19 +69,28 @@ type FloorProps = {
   lighting?: MuseumLightingDefinition;
 };
 
-// Build the illumination in the existing low-resolution bounce canvas. The
-// high-resolution slab joints, grain and occlusion remain in the albedo map.
+// Returning from the Forum remounts the entrance floor at the first band.
+// Keep just its two immutable CPU fields (1.5 MiB) so this crossing never
+// repeats the roof ray tracing. The canvas and GPU map still release normally.
+const daylightFields = new WeakMap<MuseumSpatialCell['bounds'], {field: ImageData; direct: ImageData}>();
+
 function atriumDaylight(ctx: CanvasRenderingContext2D, bounds: MuseumSpatialCell['bounds']) {
-  const {centerX, centerZ, soffit, radius, ribs} = MUSEUM_ATRIUM;
+  const {centerX, centerZ, soffit, radius, sunSlope} = MUSEUM_ATRIUM;
   const {width, height} = ctx.canvas;
+  const cached = daylightFields.get(bounds);
+  if (cached && cached.field.width === width && cached.field.height === height) {
+    ctx.putImageData(cached.field, 0, 0);
+    return cached.direct;
+  }
   const field = ctx.createImageData(width, height);
+  const direct = ctx.createImageData(width, height);
   const h2 = soffit * soffit, r2 = radius * radius;
   const smooth = (a: number, b: number, value: number) => {
     const t = Math.min(1, Math.max(0, (value - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
   // Project the direction of the upper-left daylight through the well.
-  const shiftX = (centerX + 7) * soffit / 18, shiftZ = (centerZ - 11) * soffit / 18;
+  const shiftX = sunSlope * soffit, shiftZ = -shiftX;
   for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) {
     const x = bounds.minX + (i + .5) / width * (bounds.maxX - bounds.minX);
     const z = bounds.minZ + (j + .5) / height * (bounds.maxZ - bounds.minZ);
@@ -91,24 +102,18 @@ function atriumDaylight(ctx: CanvasRenderingContext2D, bounds: MuseumSpatialCell
     const u = dx - shiftX, v = dz - shiftZ;
     const distance = Math.sqrt(u * u + v * v);
     const patch = 1 - smooth(.63 * radius, 1.13 * radius, distance);
-    // The frosted glazing resolves just the major ribs, fading together
-    // toward the crown. Distance to the nearest rib is measured in metres.
-    let shade = 0;
-    if (patch > 0 && distance > 2) {
-      const arms = ribs / 4;
-      const offset = Math.sin(Math.atan2(v, u) * arms / 2) * distance * 2 / arms;
-      shade = Math.exp(-offset * offset / .54) * smooth(2, 6, distance);
-    }
-    const sun = patch * (1 - .31 * shade);
     const edge = Math.min(x - bounds.minX, bounds.maxX - x, z - bounds.minZ, bounds.maxZ - z);
     const wash = Math.exp(-edge * edge / 23) + .28 * Math.exp(-((edge - 1) ** 2) / 1.7);
     const index = (j * width + i) * 4;
-    field.data[index] = 143 + 43 * sky + 61 * sun + 35 * wash;
-    field.data[index + 1] = 137 + 48 * sky + 58 * sun + 26 * wash;
-    field.data[index + 2] = 128 + 54 * sky + 51 * sun + 17 * wash;
+    field.data[index] = 143 + 43 * sky + 39 * patch + 35 * wash;
+    field.data[index + 1] = 137 + 48 * sky + 38 * patch + 26 * wash;
+    field.data[index + 2] = 128 + 54 * sky + 36 * patch + 17 * wash;
     field.data[index + 3] = 255;
+    direct.data[index + 3] = 128 + 127 * directSun(dx, dz);
   }
+  daylightFields.set(bounds, {field, direct});
   ctx.putImageData(field, 0, 0);
+  return direct;
 }
 
 function makeFloorMaps(cell: MuseumSpatialCell, walls: readonly MuseumWallDefinition[], entrance: boolean, originalFirstRoom: boolean, atrium: boolean, contacts?: readonly FloorContact[]) {
@@ -122,7 +127,7 @@ function makeFloorMaps(cell: MuseumSpatialCell, walls: readonly MuseumWallDefini
       : MUSEUM_TEXTURE_SPECS.surfacePilotGalleryFloor;
   const {width: mapWidth, height: mapHeight} = spec;
   const albedo = canvasTexture(mapWidth, mapHeight, `${cell.id}:stone-and-light`);
-  const light = canvasTexture(256, 256, `${cell.id}:bounce`);
+  const light = canvasTexture(atrium ? 384 : 256, atrium ? 512 : 256, `${cell.id}:bounce`);
   const ctx = albedo.context;
   const sx = mapWidth / width, sz = mapHeight / depth;
   ctx.fillStyle = '#eeeae3';
@@ -176,16 +181,17 @@ function makeFloorMaps(cell: MuseumSpatialCell, walls: readonly MuseumWallDefini
         contact(center.x,center.z,size.width,size.depth,rotation);
       }
       contact(-19.8,MUSEUM_ATRIUM.auditoriumZ,.24,4.32);
+      drawAtriumPlantShadows(ctx, bounds);
     }
   }
   // Broad bounce under the existing ceiling emitters; gentle field at the portal.
   const lc = light.context;
   lc.fillStyle = '#99958d';
-  lc.fillRect(0, 0, 256, 256);
+  lc.fillRect(0, 0, lc.canvas.width, lc.canvas.height);
   const pool = (x: number, z: number, rx: number, rz: number, strength: number) => {
     lc.save();
-    lc.translate((x - bounds.minX) * 256 / width, (z - bounds.minZ) * 256 / depth);
-    lc.scale(rx * 256 / width, rz * 256 / depth);
+    lc.translate((x - bounds.minX) * lc.canvas.width / width, (z - bounds.minZ) * lc.canvas.height / depth);
+    lc.scale(rx * lc.canvas.width / width, rz * lc.canvas.height / depth);
     const gradient = lc.createRadialGradient(0, 0, 0, 0, 0, 1);
     gradient.addColorStop(0, `rgba(245,222,182,${strength})`);
     gradient.addColorStop(.5, `rgba(218,200,169,${strength * .55})`);
@@ -194,8 +200,8 @@ function makeFloorMaps(cell: MuseumSpatialCell, walls: readonly MuseumWallDefini
     lc.fillRect(-1, -1, 2, 2);
     lc.restore();
   };
+  const direct = atrium ? atriumDaylight(lc, bounds) : undefined;
   if (atrium) {
-    atriumDaylight(lc, bounds);
     pool(-19, 14, 5, 5, .4);
     const desk = MUSEUM_GRAND_ENTRANCE_FRONT_DESK;
     pool(desk.center.x, desk.center.z, 4.8, 6.4, .22);
@@ -226,6 +232,13 @@ function makeFloorMaps(cell: MuseumSpatialCell, walls: readonly MuseumWallDefini
   }
   ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(light.canvas, 0, 0, mapWidth, mapHeight);
+  if (direct) {
+    // Store the sunlight mask in the opaque floor's unused alpha. Keep
+    // alpha above half for precision during premultiplied canvas storage.
+    lc.putImageData(direct, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(light.canvas, 0, 0, mapWidth, mapHeight);
+  }
   light.texture.dispose();
   return albedo.texture;
 }

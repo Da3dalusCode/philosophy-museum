@@ -1,9 +1,8 @@
-import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
 import {BufferGeometry, Color, Float32BufferAttribute, type MeshBasicMaterial} from 'three';
 
 export type Point = [number, number, number];
 export type Tint = number | Color;
-export const STONE = 1, TIMBER = 2, BRASS = 3, GLASS = 4;
+export const STONE = 1, TIMBER = 2, BRASS = 3;
 export const tint = (color: Tint, light = 1) =>
   (typeof color === 'number' ? new Color(color) : color.clone()).multiplyScalar(light);
 
@@ -96,21 +95,10 @@ export const atriumFinish = {
           float bands = mineral(vec2(grainX * 32., p.y * .7));
           float fine = mineral(vec2(grainX * 180., p.y * 2.));
           outgoingLight *= 1. + .32 * bands + .43 * fine * (1. - smoothstep(.003,.04,pixel)) + .17 * grain;
-        } else if (vFinish < 3.5) {
+        } else {
           vec3 ray = normalize(vEye);
           float gloss = pow(max(0., dot(ray, normalize(vec3(.32,.25,1.)))), 18.);
           outgoingLight *= .67 + .78 * gloss + .16 * grain;
-        } else {
-          // Light diffuses into the glazing beside a rib. The sky itself
-          // stays still when the visitor turns, with a little high haze.
-          vec2 q = vLocal.xz; // The glass is modelled around the local dome axis.
-          float radius = length(q);
-          float a = atan(q.y,q.x);
-          float ribs = ${(MUSEUM_ATRIUM.ribs/2).toFixed(1)};
-          float rib = radius * abs(sin(a * ribs)) / ribs;
-          float occlusion = .22 * (1. - smoothstep(0.,.18,rib));
-          float haze = mineral(q*.46) + .38 * mineral(q*1.27);
-          outgoingLight *= 1. + .105 * haze - occlusion;
         }
       }
       #include <opaque_fragment>

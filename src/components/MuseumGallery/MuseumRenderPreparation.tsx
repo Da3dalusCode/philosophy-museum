@@ -173,9 +173,11 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera) {
     const elapsed = performance.now() - start;
     stats.submitMs += elapsed;
     stats.maxSubmitMs = Math.max(stats.maxSubmitMs, elapsed);
-    // Yield between shader submissions; never compile the entire world in a
-    // single synchronous operation. This is scheduling, not a frame-time cap.
-    if (queue.length) timer = setTimeout(submit, 0);
+    // Without KHR_parallel_shader_compile, Three cannot poll the driver.
+    // Firefox can queue many links before the next visible frame, then
+    // block on all of them when it reads a program's uniforms. Space out
+    // speculative work only. Visible materials still compile on demand.
+    if (queue.length) timer = setTimeout(submit, stats.parallelCompile ? 0 : 250);
   }
 
   function lightingVariants(lights: Light[]) {

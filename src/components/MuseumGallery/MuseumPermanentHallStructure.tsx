@@ -7,6 +7,7 @@ import {ContemporaryHallBaseLighting} from './ContemporaryHallLighting';
 import {MediterraneanOrientationStructure} from './MediterraneanOrientationStructure';
 import {MuseumHallSpatialRoot} from './MuseumHallSpatialRoot';
 import {MuseumPrimaryExhibitStructures} from './MuseumPrimaryExhibitStructure';
+import {MuseumDistantArt} from './MuseumDistantArt';
 
 const MEDITERRANEAN_GALLERY_ID = 'mediterranean-beginnings-classical';
 const structures = MUSEUM_PERMANENT_STRUCTURAL_HALLS.map(hall => ({
@@ -46,6 +47,7 @@ export function MuseumPermanentHallStructure({
       )) + 2;
       return <MuseumHallSpatialRoot key={hall.hallId} definition={hall.definition}>
         <group userData={{museumStructuralResidencyHallId: hall.hallId}}>
+          {museumCollectionStudy() && <MuseumDistantArt definition={hall.definition}/>}
           <ContemporaryHallArchitecture
             definition={hall.definition}
             surfaceTexturesResident={surfaceResidentHallIds.includes(hall.hallId)}

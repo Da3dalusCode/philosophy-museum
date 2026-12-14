@@ -1,5 +1,5 @@
-import {useEffect, useMemo} from 'react';
-import {CanvasTexture, SRGBColorSpace, Vector2, Vector4, type MeshBasicMaterial} from 'three';
+import {useContext, useEffect, useMemo, type ContextType} from 'react';
+import {CanvasTexture, Color, SRGBColorSpace, Vector2, Vector4, type MeshBasicMaterial} from 'three';
 import type {MuseumHallDefinition, MuseumLightingDefinition, MuseumSpatialCell, MuseumWallDefinition} from '../../data/museum/museumWorldTypes';
 import {museumSupplementalLightingParts, museumSupplementalLightingProfile} from '../../data/museum/museumSupplementalLightingGeometry';
 import {MUSEUM_FORUM_SUPPLEMENTAL_VISUAL_SCALE} from '../../data/museum/museumCoherentPilot';
@@ -8,6 +8,23 @@ import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeome
 import {MUSEUM_GRAND_ENTRANCE_PILASTER_SYSTEM, MUSEUM_GRAND_ENTRANCE_WELCOME_COMPOSITION} from '../../data/museum/museumGrandEntranceFurnishings';
 import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
 import {museumCollectionStudy} from './gallery02LampStudy';
+import {AtriumMotion} from './museumAtriumMotion';
+import {cloudField} from './museumDaylight';
+import {atriumMosaic} from './museumAtriumMosaic';
+
+// Both crosscuts meet the Forum at z = ±14, with the same ten-metre opening.
+// Express the passage finish relative to the gallery stone in linear light.
+// This keeps grout, mineral grain and tile variation continuous at the join.
+export const MUSEUM_PASSAGE_STONE = '#514e48';
+export const MUSEUM_GALLERY_STONE = '#4e4b45';
+export const MUSEUM_PASSAGE_LIGHT = new Color('#b8b4af');
+const passage = new Color(MUSEUM_PASSAGE_STONE).multiply(MUSEUM_PASSAGE_LIGHT);
+const gallery = new Color(MUSEUM_GALLERY_STONE);
+export const forumThresholdLight = new Color().setRGB(
+  passage.r / gallery.r, passage.g / gallery.g, passage.b / gallery.b,
+);
+export const isForumFloor = (cell: MuseumSpatialCell) => cell.id.startsWith('forum-') && cell.id.endsWith('-bay');
+export const forumThreshold = {end: 14, halfWidth: 5, fade: 2.4};
 
 // Four soft, low-frequency elevations packed in quadrants, one for each side
 // of the room. We only need the broad contrast of the wall and installation,
@@ -102,7 +119,7 @@ const atriumReflection = `
     vec2 mouth = ceiling - museumDome.xy;
     vec2 drum = mouth + slope * (museumDome.w - museumHeight);
     float radius = museumDome.z;
-    float blur = .74 + .42 * distanceXZ;
+    float blur = .47 + .31 * distanceXZ;
     float edge = max(length(mouth), length(drum)) - radius;
     float aperture = 1. - smoothstep(-blur, blur, edge);
     vec2 grid = abs(mod(ceiling + 2., 4.) - 2.);
@@ -124,18 +141,43 @@ const atriumReflection = `
       vec2 n = pane / max(.01, r);
       float divisions = abs(4. * n.x * n.y * (n.x*n.x - n.y*n.y));
       float ribs = (1. - smoothstep(.0, .55, divisions)) * smoothstep(1., 6., r);
-      float sky = 1. - .16 * ribs + .13 * (pane.y - pane.x) / radius;
-      roof = mix(roof, vec3(.129, .136, .143) * sky, aperture);
+      float sky = 1. - .23 * ribs + .13 * (pane.y - pane.x) / radius;
+      // The polished stone reflects a much softer version of the same sky.
+      float veil = textureLod(cloudLayer, cloudUV(slope), 5.8).r;
+      vec2 angle = slope - sunSlope;
+      vec3 glass = vec3(.097, .122, .154) + vec3(.081,.073,.061) * veil;
+      glass += vec3(.118,.097,.064) * exp(-12. * dot(angle,angle)) * (1. - .8 * veil);
+      roof = mix(roof, glass * sky, aperture);
     }
   }
   vec3 bounce = mix(roof, room * (.038 + .063 * grazing), wall);
-  outgoingLight = outgoingLight * vec3(1.98, 2.02, 2.06) + stone * bounce;
+  // Only the direct pool responds to cloud cover. Average a small patch
+  // around the solar direction, as seen through the diffusing glazing.
+  vec2 sunOffset = vFloor - museumDome.xy + museumHeight * sunSlope;
+  float pool = max(0., (diffuseColor.a * 255. - 128.) / 127.);
+  float cloud = textureLod(cloudLayer, cloudUV(sunSlope + sunOffset/850.), 4.6).r;
+  vec3 sun = vec3(1.,.84,.61) * pool * (2.28 - 1.76 * cloud);
+  outgoingLight *= inlaidStone(vFloor, museumDome.xy);
+  outgoingLight = outgoingLight * (vec3(1.98, 2.02, 2.06) + sun) + stone * bounce;
+
+  // Resolve narrow joints and the last few millimetres of mineral grain
+  // below the baked map's texel size. Filter both as the view recedes.
+  vec2 pixel = max(fwidth(vFloor),vec2(.0001));
+  vec2 edge = abs(mod(vFloor + 1., 2.) - 1.);
+  vec2 line = clamp(.5 + (.003 - edge) / pixel, 0., 1.) * min(.006 / pixel, 1.);
+  vec3 q = fract(floor(vFloor.xyx * 207.) * vec3(.1031,.103,.0973));
+  q += dot(q, q.yzx + 33.33);
+  float fleck = fract((q.x + q.y) * q.z) - .5;
+  float detail = 1. - smoothstep(.003, .013, max(pixel.x,pixel.y));
+  float grout = mix(.06, .41, smoothstep(9.5,9.54,length(vFloor - museumDome.xy)));
+  outgoingLight *= 1. - grout * max(line.x,line.y) + .18 * fleck * detail;
 `;
 
 // Box projection keeps the soft reflection attached to the architecture as
 // the visitor moves. The specularMap slot lets Three own the sampler and
 // lets render preparation clone the descriptor without retaining its pixels.
-function stoneResponse(cell: MuseumSpatialCell, lighting?: MuseumLightingDefinition, entrance = false, origin?: MuseumSpatialCell['bounds'], atrium = false) {
+function stoneResponse(cell: MuseumSpatialCell, lighting?: MuseumLightingDefinition, entrance = false, origin?: MuseumSpatialCell['bounds'], daylight?: ContextType<typeof AtriumMotion>) {
+  const atrium = Boolean(daylight);
   const bounds = cell.renderBounds ?? cell.bounds;
   const x = (bounds.minX + bounds.maxX) / 2, z = (bounds.minZ + bounds.maxZ) / 2;
   const half = new Vector2(bounds.maxX - x, bounds.maxZ - z);
@@ -145,10 +187,13 @@ function stoneResponse(cell: MuseumSpatialCell, lighting?: MuseumLightingDefinit
       .filter(light => light.spatialCellId === cell.id)
       .map(light => new Vector4(light.center.x - x, light.center.z - z, light.size.width / 2, light.size.depth / 2));
   const height = atrium ? MUSEUM_ATRIUM.soffit : entrance ? 5.675 : Math.max(cell.ceilingHeight, ...(lighting?.ambientDiffusers ?? []).map(light => light.center.y));
-  const key = atrium ? 'museum-honed-atrium-1' : 'museum-honed-floor-2-' + panels.length;
+  const forum = isForumFloor(cell) && museumCollectionStudy();
+  const key = atrium ? 'museum-honed-atrium-4' : 'museum-honed-floor-2-' + panels.length + (forum ? '-crosscut' : '');
   const onBeforeCompile: MeshBasicMaterial['onBeforeCompile'] = shader => {
-    if (atrium) {
+    if (daylight) {
       const {centerX, centerZ, radius, spring, peak} = MUSEUM_ATRIUM;
+      shader.uniforms.seconds = daylight.time;
+      shader.uniforms.cloudLayer = daylight.clouds;
       shader.uniforms.museumDome = {value: new Vector4(centerX - x, centerZ - z, radius, spring)};
       shader.uniforms.museumPeak = {value: peak};
     }
@@ -165,9 +210,13 @@ function stoneResponse(cell: MuseumSpatialCell, lighting?: MuseumLightingDefinit
       vFloor = position.xz + museumFloorOffset;
       vRay = position.xz - eye.xz;
     `);
-    const panelUniform = atrium ? 'uniform vec4 museumDome; uniform float museumPeak;\n'
+    const panelUniform = atrium ? cloudField + atriumMosaic + 'uniform vec4 museumDome; uniform float museumPeak;\n'
       : panels.length ? 'uniform vec4 museumPanels[' + panels.length + '];\n' : '';
     shader.fragmentShader = varyings + panelUniform + 'uniform vec2 museumRoom; uniform float museumHeight;\n' + shader.fragmentShader;
+    if (forum) {
+      shader.uniforms.museumPassageLight = {value: forumThresholdLight};
+      shader.fragmentShader = 'uniform vec3 museumPassageLight;\n' + shader.fragmentShader;
+    }
     shader.fragmentShader = shader.fragmentShader.replace('#include <specularmap_fragment>', '')
       .replace('#include <opaque_fragment>', `
       float distanceXZ = length(vRay);
@@ -199,10 +248,17 @@ function stoneResponse(cell: MuseumSpatialCell, lighting?: MuseumLightingDefinit
       vec3 roof = vec3(.006, .0055, .005) + min(1.,sheen) * vec3(.054,.047,.036);
       vec3 bounce = mix(roof, room * (.045 + .067 * grazing), wall);
       outgoingLight = outgoingLight * vec3(1.33, 1.36, 1.4) + stone * bounce;`}
+      ${forum ? `
+      // Blend after the reflection. Otherwise the line comes back at
+      // grazing angles even when the two light maps have identical edges.
+      float inset = ${forumThreshold.end}.0 - abs(vFloor.y);
+      float edge = 1.0 - smoothstep(0.0, ${forumThreshold.fade}, inset);
+      float opening = 1.0 - smoothstep(${forumThreshold.halfWidth}.0, ${forumThreshold.halfWidth + 1}.0, abs(vFloor.x));
+      outgoingLight = mix(outgoingLight, diffuseColor.rgb * museumPassageLight, edge * opening);` : ''}
       #include <opaque_fragment>
     `);
   };
-  return {onBeforeCompile, customProgramCacheKey: () => key};
+  return {onBeforeCompile, customProgramCacheKey: () => key, onBeforeRender: daylight?.showSun};
 }
 
 export function useMuseumStoneFinish(cell: MuseumSpatialCell, walls: readonly MuseumWallDefinition[],
@@ -212,11 +268,13 @@ export function useMuseumStoneFinish(cell: MuseumSpatialCell, walls: readonly Mu
   // The individual slabs still own exactly the same small texture budgets.
   const room = useMemo(() => reflectionBounds ? {...cell, renderBounds: reflectionBounds} : cell, [cell, reflectionBounds]);
   const atrium = entrance && museumCollectionStudy();
+  const motion = useContext(AtriumMotion);
+  const daylight = atrium ? motion : undefined;
   const map = useMemo(() => enabled ? roomReflections(room, walls, contacts ?? [], entrance, atrium) : null,
     [room, walls, contacts, entrance, enabled, atrium]);
   useEffect(() => () => map?.dispose(), [map]);
-  return useMemo(() => map ? {specularMap: map, ...stoneResponse(room, lighting, entrance, cell.renderBounds ?? cell.bounds, atrium)} : {},
-    [map, room, cell, lighting, entrance, atrium]);
+  return useMemo(() => map ? {specularMap: map, ...stoneResponse(room, lighting, entrance, cell.renderBounds ?? cell.bounds, daylight)} : {},
+    [map, room, cell, lighting, entrance, daylight]);
 }
 
 export type FloorContact = {x: number; z: number; width: number; depth: number; angle: number};

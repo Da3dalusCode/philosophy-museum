@@ -16,6 +16,9 @@ import {
   type MuseumPermanentStructuralHallId,
 } from './museumStructuralResidency';
 import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK} from './museumGrandEntranceFurnishings';
+import {MUSEUM_ATRIUM_PLANTS} from './museumAtriumPlants';
+import {galleryPlants} from './museumGalleryPlants';
+import {museumCollectionStudy} from './museumCoherentPilot';
 import {MUSEUM_VISITOR_MAP_KIOSK} from './museumVisitorMapKioskDefinition';
 import {MEDITERRANEAN_ORIENTATION_DISPLAY} from './mediterraneanGalleryCuration';
 import {
@@ -336,7 +339,8 @@ const createNavigationLayout = (
     ...(node.geometry?.furnishings ?? []),
     ...(node.id === MUSEUM_VISITOR_MAP_KIOSK.nodeId ? [MUSEUM_VISITOR_MAP_KIOSK] : []),
     ...(node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
-      ? [MEDITERRANEAN_ORIENTATION_DISPLAY, MUSEUM_GRAND_ENTRANCE_FRONT_DESK]
+      ? [MEDITERRANEAN_ORIENTATION_DISPLAY, MUSEUM_GRAND_ENTRANCE_FRONT_DESK,
+        ...(museumCollectionStudy() ? MUSEUM_ATRIUM_PLANTS : [])]
       : []),
   ];
   return {
@@ -375,9 +379,13 @@ const hallDefinitions: readonly MuseumHallDefinition[] = hallContents.map((conte
   const node = MUSEUM_BUILDING_MANIFEST.nodes.find(({publicHallId}) => publicHallId === content.id);
   if (!node) throw new Error(`Museum hall ${content.id} has no physical node in the building manifest.`);
   const shell = resolveMuseumHallShell(node, content.layout, activeSlotIdsForNode(node));
+  const plants = museumCollectionStudy() ? galleryPlants(content.id) : [];
   return {
     ...content,
-    layout: shell.layout,
+    layout: plants.length ? {
+      ...shell.layout,
+      obstacleColliders: [...shell.layout.obstacleColliders, ...plants],
+    } : shell.layout,
     physicalNodeId: node.id,
     worldTransform: node.transform,
     architectureWalls: [...shell.architectureWalls, ...(content.architectureOnlyWalls ?? [])],

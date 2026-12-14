@@ -1,9 +1,11 @@
-import {Color} from 'three';
 import {MUSEUM_ATRIUM as roof} from '../../data/museum/museumEntranceAtrium';
-import {AtriumSurface, BRASS, GLASS, STONE, TIMBER, tint, type Point, type Tint} from './museumAtriumSurface';
+import {AtriumSurface, BRASS, STONE, TIMBER, tint, type Point, type Tint} from './museumAtriumSurface';
 
 const tau = 2 * Math.PI;
 const {radius, soffit, peak, spring, ribs} = roof;
+const rise = peak - spring;
+const curvature = (radius ** 2 + rise ** 2) / (2 * rise);
+const dome = (r: number) => peak - curvature + Math.sqrt(curvature ** 2 - r ** 2);
 const polar = (r: number, y: number, a: number): Point =>
   [r * Math.cos(a), y, r * Math.sin(a)];
 
@@ -22,6 +24,15 @@ function coffer(s: AtriumSurface, x: number, z: number) {
   }
   s.grid(4, 4, TIMBER, (u,v) => [[x+2.94*(u-.5),soffit+.55,z+2.94*(v-.5)],
     tint(0x775540, 1.30 - 1.45 * ((u-.5)**2 + (v-.5)**2))]);
+}
+
+export function makeAtriumGlazing() {
+  const s = new AtriumSurface();
+  s.grid(ribs * 5, 23, 0, (u,v) => {
+    const r = .85 + v * (radius - .85);
+    return [polar(r, dome(r), u*tau), 0xffffff];
+  });
+  return s.geometry();
 }
 
 export function makeAtriumRoof() {
@@ -55,18 +66,8 @@ export function makeAtriumRoof() {
   }
 
   // Glazed shallow spherical cap. Curved structural ribs sit below the
-  // diffuser and carry a finer set of circular glazing bars.
-  const rise = peak - spring;
-  const curvature = (radius ** 2 + rise ** 2) / (2 * rise);
-  const dome = (r: number) => peak - curvature + Math.sqrt(curvature ** 2 - r ** 2);
-  const horizon = new Color(0xfff7e6), sky = new Color(0xa4d5f7);
-  s.grid(segments, 23, GLASS, (u,v) => {
-    const r = .85 + v * (radius - .85);
-    const haze = .52 * v + .23 + .29 * Math.cos(u*tau - 2.5);
-    const pane = sky.clone().lerp(horizon, Math.min(1,haze));
-    return [polar(r, dome(r), u*tau), pane.multiplyScalar(1.04 + .06 * Math.cos(u*tau*3) - .32 * v**16)];
-  });
-  for (const r of [2.6,4.35,6.05,7.59,8.88,9.9]) {
+  // glass and carry a finer set of circular glazing bars.
+  for (const r of roof.glazingBars) {
     const w = r === 7.59 ? .055 : .026;
     band(r-w,dome(r-w)-.066,r+w,dome(r+w)-.066,0x745c44,0x47392b);
     band(r-w,dome(r-w)-.066,r-w,dome(r-w)+.01,0x846749,0x453b30);
@@ -76,18 +77,42 @@ export function makeAtriumRoof() {
     const main = i % 2 === 0;
     const width = main ? .18 : .075;
     const bottom = main ? .205 : .11;
-    s.grid(24, 3, BRASS, (u,v) => {
-      const r = (main ? .82 : 2.59) * (1-u) + radius * u;
-      const h = dome(r) - (v === 0 || v === 1 ? -.02 : bottom);
-      const phi = a + (v < .5 ? -.5 : .5) * width / r;
-      return [polar(r,h,phi), v === 0 || v === 1 ? 0x433930 : v < .5 ? 0xc4a575 : 0x66503b];
+    // A narrow rolled edge picks up a line of light along each major rib.
+    const section = main
+      ? [[-.5,-.02,0x42372b],[-.5,bottom-.02,0x9a744c],[-.38,bottom,0xf3d29c],
+         [.38,bottom,0x947046],[.5,bottom-.02,0x60422a],[.5,-.02,0x413327]]
+      : [[-.5,-.02,0x433930],[-.5,bottom,0xc4a575],[.5,bottom,0x66503b],[.5,-.02,0x433930]];
+    s.grid(24, section.length-1, BRASS, (u,v) => {
+      const r = (main ? .82 : roof.glazingBars[0]-.01) * (1-u) + radius * u;
+      const [side, depth, color] = section[Math.round(v * (section.length-1))];
+      return [polar(r,dome(r)-depth,a + side * width / r), color];
     });
     if (main) {
-      s.grid(1,1,BRASS,(u,v) => [polar(10.69,8.51+v*1.18,a+(u-.5)*.017), v ? 0x6e553e : 0xc18f5d]);
+      // The shoe turns inwards to meet the spring of the arch.
+      const shoe = [[10.73,8.49,.33,0x6f4528],[10.62,8.55,.33,0xedc584],[10.65,8.62,.20,0x765135],
+        [10.65,9.32,.20,0xbb955a],[10.57,9.43,.28,0x795338],[10.50,9.47,.33,0xf2c686],
+        [10.50,9.55,.33,0x694829],[10.61,9.68,.30,0xab8456]];
+      s.grid(3,shoe.length-1,BRASS,(u,v) => {
+        const [r,y,w,c] = shoe[Math.round(v*(shoe.length-1))];
+        return [polar(u === 0 || u === 1 ? 10.84 : r,y,a+Math.sign(u-.5)*.5*w/r), tint(c,.64+.55*Math.sin(Math.PI*u))];
+      });
     }
   }
-  band(.92,peak-.024,.92,peak-.33,0x463527,0xba924f);
-  band(.92,peak-.33,.75,peak-.33,0xffdb97,0x7e532d,BRASS);
-  band(.75,peak-.33,0,peak-.42,0x442e1f,0xcd9b51);
+  // Stepped compression plate and fluted bronze boss around the hanger.
+  // Every flute aligns with a load-bearing rib. All share the ceiling draw.
+  const plate = [[.92,.024,0x493424],[.92,.27,0x997042],[.97,.31,0xffdf95],[.92,.37,0xb08245],
+    [.83,.37,0xd0a15a],[.81,.32,0x4f3721],[.75,.32,0x172d2e],[.74,.37,0xffdb97]];
+  for (let i=1;i<plate.length;i++) {
+    const [r,y,c] = plate[i-1], [s,h,d] = plate[i];
+    band(r,peak-y,s,peak-h,c,d,BRASS);
+  }
+  s.grid(ribs*4,4,BRASS,(u,v) => {
+    const groove = .5 + .5*Math.cos(tau*ribs*.5*u);
+    const round = Math.sin(v*Math.PI);
+    return [polar(.74-.52*v,peak-.37-.05*v-.083*groove*round,u*tau),
+      tint(0xe2ac63, .24+.90*groove*round+.32*Math.sin(tau*ribs*.5*u)*round)];
+  });
+  band(.22,peak-.42,.20,peak-.49,0x56331f,0xf6c879,BRASS);
+  band(.20,peak-.49,0,peak-.49,0xb2814a,0x644020);
   return s.geometry().translate(roof.centerX,0,roof.centerZ);
 }

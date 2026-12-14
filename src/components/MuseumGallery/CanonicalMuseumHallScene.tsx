@@ -44,6 +44,7 @@ import {
 /** Shared lazy subtree for every canonical hall; the definition supplies all differences. */
 export function CanonicalMuseumHallContent({
   definition,
+  detail,
   active,
   entryEntranceId,
   nearby,
@@ -55,13 +56,15 @@ export function CanonicalMuseumHallContent({
   const retainFull = useMuseumHallRetainsFullContent();
   const contentActive = active || retainFull;
   const coherentProof = isMuseumCoherentPilotEnabled();
-  const entryIds = definition.prefetch.entryExhibitIdsByEntrance[entryEntranceId ?? ''] ?? [];
-  const entryAssets = definition.prefetch.entrySceneAssetIdsByEntrance?.[entryEntranceId ?? ''] ?? [];
+  const entryIds = detail?.primary ?? definition.prefetch.entryExhibitIdsByEntrance[entryEntranceId ?? ''] ?? [];
+  const entryAssets = detail?.media ?? definition.prefetch.entrySceneAssetIdsByEntrance?.[entryEntranceId ?? ''] ?? [];
   const entryAssetIds = new Set(entryAssets);
   const structurePolicy = resolveMuseumHallStructureMountPolicy(definition.id);
   return <MuseumInstallationVisibilityProvider
+    definition={definition}
+    entryEntranceId={entryEntranceId}
     enabled={coherentProof}
-    active={active}
+    active={active || (retainFull && Boolean(entryEntranceId))}
     entryExhibitIds={entryIds}
     entryAssetIds={entryAssets}
   ><MuseumHallSpatialRoot definition={definition}>
