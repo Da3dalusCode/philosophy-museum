@@ -1,4 +1,4 @@
-import {useMemo, type ComponentProps} from 'react';
+import {useMemo, type ComponentProps, type ReactNode} from 'react';
 import {getMuseumInterpretation} from '../../data/museum/museumInterpretations';
 import type {MuseumExhibitRef} from '../../data/museum/museumWorldTypes';
 import type {MuseumExhibitCatalog, MuseumExhibitId, MuseumPublicHallId} from '../../data/museumCatalog';
@@ -11,10 +11,12 @@ export function MuseumPrimaryDirectorySummary({hallId, exhibitId}: {
   return <p>{getMuseumInterpretation({hallId, exhibitId}).lead}</p>;
 }
 
-export function MuseumPrimaryProximityCard({hallId, exhibit, onOpen}: {
+export function MuseumPrimaryProximityCard({hallId, exhibit, onOpen, children, next}: {
   hallId: MuseumPublicHallId;
   exhibit: MuseumExhibitCatalog;
   onOpen: () => void;
+  children?: ReactNode;
+  next?: ReactNode;
 }) {
   const content = useMemo(
     () => getMuseumInterpretation({hallId, exhibitId: exhibit.id}),
@@ -24,7 +26,9 @@ export function MuseumPrimaryProximityCard({hallId, exhibit, onOpen}: {
     <p><span>{exhibit.entityKind === 'philosopher' ? 'Philosopher' : 'School & tradition'}</span><span>{content.dateLabel}</span></p>
     <h2>{exhibit.displayName}</h2>
     <blockquote>{exhibit.question}</blockquote>
-    <button type="button" onClick={onOpen}>E / Enter · Interpret exhibit</button>
+    {children}
+    <button type="button" onClick={onOpen}>E / Enter · Read about the exhibit</button>
+    {next}
   </aside>;
 }
 

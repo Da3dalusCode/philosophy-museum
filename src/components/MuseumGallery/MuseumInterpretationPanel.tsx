@@ -1,5 +1,5 @@
 import {ArrowLeft, ArrowRight, ExternalLink, X} from 'lucide-react';
-import {useEffect, useId, useRef, type KeyboardEvent, type MouseEvent} from 'react';
+import {useId, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent} from 'react';
 import {getMuseumAsset} from '../../data/museum/museumAssets';
 import {
   museumInterpretationFacts,
@@ -10,7 +10,7 @@ import {
 import type {MuseumExhibitRef} from '../../data/museum/museumWorldTypes';
 import {getMuseumExhibitCatalog, type MuseumExhibitCatalog, type MuseumPublicHallId} from '../../data/museumCatalog';
 import type {RouteHref} from '../../routing/routes';
-import {MuseumAssetImage, MuseumSourceDetails} from './MuseumAssetPresentation';
+import {MuseumAssetImage, MuseumSourceDetails, MuseumWorkingCredit} from './MuseumAssetPresentation';
 import type {MuseumExitTrigger} from './museumVisitState';
 
 const focusableSelector = 'a[href],button:not([disabled]),summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -74,6 +74,7 @@ export function MuseumInterpretationPanel({
   const objectLed = content.presentation?.exhibitLayout === 'object-led';
 
   const principalFigure = principal && <figure className="museum-object-hero">
+    <MuseumWorkingCredit id={exhibit.id}/>
     <MuseumAssetImage asset={principal} priority/>
     <figcaption><strong>{principal.caption}</strong><span>{content.objectInterpretations[principal.id] ?? principal.historicalNote}</span></figcaption>
   </figure>;
@@ -93,12 +94,13 @@ export function MuseumInterpretationPanel({
     </section>)}
   </div>;
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => document.getElementById(titleId)?.focus({preventScroll: true}));
+  useLayoutEffect(() => {
+    // The panel owns Escape from the first frame, including on tour.
+    document.getElementById(titleId)?.focus({preventScroll: true});
     return () => {
-      window.cancelAnimationFrame(frame);
       if (focusReturn === 'none') return;
       window.requestAnimationFrame(() => {
+        if (document.activeElement?.closest('[role="dialog"]')) return;
         const target = focusReturn === 'canvas'
           ? document.querySelector<HTMLCanvasElement>('canvas.museum-scene-canvas')
           : document.getElementById('museum-enter-button');

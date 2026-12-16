@@ -10,6 +10,7 @@ import {MUSEUM_CANONICAL_HALL_IDS} from '../../data/museum/museumCanonicalProgra
 import type {MuseumPublicHallId} from '../../data/museumCatalog';
 import type {MuseumDoorwayDetail} from '../../data/museum/museumTextureBudget';
 import {warmMuseumSceneImage} from './museumSceneImages';
+import type {MuseumSceneGesture} from './museumRuntime';
 
 export type MuseumHallContentProps = {
   definition: MuseumHallDefinition;
@@ -22,7 +23,7 @@ export type MuseumHallContentProps = {
   onSelectExhibit: (exhibit: MuseumExhibitRef) => void;
   onSelectSupplementalExhibit: (exhibit: MuseumSupplementalExhibitRef) => void;
   onSelectVisitorMap: () => void;
-  onSceneGesture: () => void;
+  onSceneGesture: MuseumSceneGesture;
 };
 
 export type MuseumHallRegistration = {

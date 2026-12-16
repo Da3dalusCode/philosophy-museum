@@ -1,6 +1,6 @@
 # Canonical exhibit-review ledger
 
-Data as of: 2026-08-10
+Data as of: 2026-12-15
 
 This generated ledger inventories the canonical Museum program and joins each exhibit to the live canonical article registry, current article review lock, primary interpretation, principal object, and exhibit review lock. Authored review metadata remains in the canonical interpretation records; this file is a reproducible report, not a parallel source of truth.
 
@@ -39,7 +39,7 @@ No unmatched or ambiguous canonical exhibit-to-article relationships were found.
 | Pythagoras | claim-reviewed | standard-compliant | 32 | 305 | 3 | 3 | 5 | standard presentation |
 | Philolaus | claim-reviewed | standard-compliant | 32 | 290 | 3 | 3 | 5 | standard presentation |
 | Parmenides | claim-reviewed | standard-compliant | 32 | 313 | 3 | 3 | 5 | standard presentation |
-| Zeno of Elea | claim-reviewed | standard-compliant | 32 | 309 | 3 | 3 | 5 | standard presentation |
+| Zeno of Elea | claim-reviewed | standard-compliant | 32 | 320 | 4 | 2 | 4 | standard presentation |
 | Leucippus | claim-reviewed | standard-compliant | 33 | 317 | 3 | 3 | 5 | standard presentation |
 | Democritus | claim-reviewed | standard-compliant | 32 | 291 | 3 | 3 | 5 | standard presentation |
 | Heraclitus | claim-reviewed | standard-compliant | 32 | 290 | 3 | 3 | 5 | standard presentation |
@@ -96,11 +96,11 @@ No unmatched or ambiguous canonical exhibit-to-article relationships were found.
 | Aesthetics | claim-reviewed | standard-compliant | 32 | 319 | 3 | 3 | 6 | standard presentation |
 | Philosophy of Religion | claim-reviewed | standard-compliant | 32 | 303 | 3 | 3 | 6 | standard presentation |
 | Indian Philosophy | claim-reviewed | standard-compliant | 32 | 324 | 3 | 3 | 5 | standard presentation |
-| Jainism | claim-reviewed | standard-compliant | 32 | 302 | 3 | 3 | 6 | standard presentation |
+| Jainism | claim-reviewed | standard-compliant | 35 | 292 | 4 | 2 | 4 | standard presentation |
 | Mahāvīra | claim-reviewed | standard-compliant | 32 | 311 | 3 | 3 | 6 | standard presentation |
 | Kaṇāda | claim-reviewed | standard-compliant | 32 | 307 | 3 | 3 | 5 | standard presentation |
 | Patañjali | claim-reviewed | standard-compliant | 32 | 312 | 3 | 3 | 6 | standard presentation |
-| Vedanta | claim-reviewed | standard-compliant | 32 | 306 | 3 | 3 | 6 | standard presentation |
+| Vedanta | claim-reviewed | standard-compliant | 32 | 297 | 4 | 2 | 5 | standard presentation |
 | Adi Shankara | claim-reviewed | standard-compliant | 32 | 320 | 3 | 3 | 6 | standard presentation |
 | Ramanuja | claim-reviewed | standard-compliant | 32 | 319 | 3 | 3 | 6 | standard presentation |
 | Madhva | claim-reviewed | standard-compliant | 32 | 320 | 3 | 3 | 6 | standard presentation |
@@ -158,7 +158,7 @@ No unmatched or ambiguous canonical exhibit-to-article relationships were found.
 | Cleanthes | claim-reviewed | standard-compliant | 33 | 308 | 3 | 3 | 6 | standard presentation |
 | Chrysippus | claim-reviewed | standard-compliant | 32 | 318 | 3 | 3 | 6 | standard presentation |
 | Epictetus | claim-reviewed | standard-compliant | 32 | 309 | 3 | 3 | 6 | standard presentation |
-| Seneca | claim-reviewed | standard-compliant | 32 | 316 | 3 | 3 | 6 | standard presentation |
+| Seneca | claim-reviewed | standard-compliant | 33 | 312 | 4 | 2 | 4 | standard presentation |
 | Marcus Aurelius | claim-reviewed | standard-compliant | 33 | 319 | 3 | 3 | 6 | standard presentation |
 | Skepticism | claim-reviewed | standard-compliant | 32 | 315 | 3 | 3 | 6 | standard presentation |
 | Pyrrho | claim-reviewed | standard-compliant | 33 | 310 | 3 | 3 | 6 | standard presentation |

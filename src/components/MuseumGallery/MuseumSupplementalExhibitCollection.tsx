@@ -99,7 +99,7 @@ const SupplementalInstallation = memo(function SupplementalInstallation({
     {hasMuseumCoherentSupplementalAssembly(layout.id)
       ? <MuseumCoherentSupplementalAssembly layout={layout} ink={ink}/>
       : <ExhibitBacking layout={layout} ink={ink}/>}
-    <MuseumSceneMedia mount={layout.mediaMount} nearby={nearby} accent={layout.accent}/>
+    <MuseumSceneMedia mount={layout.mediaMount} label={layout.label} nearby={nearby} accent={layout.accent}/>
     <ExhibitLabel layout={layout} ink={ink} getExhibit={getExhibit}/>
     <mesh position={[0, layout.footprint.height / 2, 0]} userData={{interactionForSupplemental: layout.id}}>
       <boxGeometry args={[layout.footprint.width, layout.footprint.height, layout.footprint.depth]}/>
@@ -119,6 +119,10 @@ export function MuseumSupplementalExhibitCollection({
   return <group userData={{supplementalCollection: collectionId}}>
     {layouts.map((layout) => {
       const activate = (event: ThreeEvent<MouseEvent>) => {
+        // The invisible reader box extends in front of the picture. Let a
+        // handle inside this same case receive a direct click on its face.
+        if (event.intersections.some(hit => hit.object.userData.instrumentHandle === layout.id &&
+          hit.distance <= hit.object.userData.handleRange)) return;
         event.stopPropagation();
         if (event.delta <= 7) onSelect(layout.id);
       };

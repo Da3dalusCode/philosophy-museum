@@ -12,6 +12,7 @@ const bundle = await build({
   plugins: [react(), {
     name: 'installation-audit', resolveId: id => id === entry ? '\0' + entry : undefined,
     load: id => id === '\0' + entry ? [
+      "export {museumPrintArea} from '/src/data/museum/museumMediaPolicy.ts';",
       "export {MUSEUM_WORLD_DEFINITIONS} from '/src/data/museum/museumWorldDefinitions.ts';",
       "export {museumSupplementalLightingProfile} from '/src/data/museum/museumSupplementalLightingGeometry.ts';",
       "export {museumMediaSupportParts, museumMediaFrameParts} from '/src/data/museum/museumInstallationDetailGeometry.ts';",
@@ -31,7 +32,7 @@ assert.equal(halls.length, 26);
 assert.deepEqual(Object.keys(api.museumLightingDesign.halls).sort(), halls.map(h => h.id).sort());
 const totals = {halls: halls.length, displays: 0, pieces: 0, meshes: 0, atlasBytes: 0, frames: 0};
 
-function checkFrame(mount) {
+function checkFrame(mount, label) {
   const parts = [...api.museumMediaSupportParts(mount), ...api.museumMediaFrameParts(mount)];
   const frame = api.createMuseumBakedFrameGeometry(mount, true);
   const {position, museumFrameFinish: finish, museumIrradiance: light} = frame.attributes;
@@ -47,7 +48,8 @@ function checkFrame(mount) {
     }
   }
   frame.dispose();
-  const plane = new api.PlaneGeometry(mount.width, mount.height, 8, 8);
+  const print = api.museumPrintArea(mount, label);
+  const plane = new api.PlaneGeometry(print.width, print.height, 8, 8);
   for (const physical of [true, false]) {
     assert(api.applyMuseumCoherentMediaLighting(plane, mount.id, physical), mount.id);
     const attribute = plane.getAttribute(physical ? 'museumIrradiance' : 'color');
@@ -142,7 +144,7 @@ for (const {id, layout} of halls) {
   }
   for (const display of layout.supplementalExhibits) {
     checkDisplay(id, display);
-    checkFrame(display.mediaMount);
+    checkFrame(display.mediaMount, display.label);
   }
 }
 assert.equal(api.supplementalLighting.size, totals.displays);

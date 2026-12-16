@@ -5,6 +5,8 @@ import {
 } from 'three';
 import {MuseumStaticInstances, type MuseumStaticInstance} from './MuseumStaticInstances';
 import {gallery02Focused} from './gallery02LampStudy';
+import {galleryFinish} from '../../data/museum/museumGalleryFinishes';
+import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {G02_CEILING} from '../../data/museum/museumG02TrackPlan';
 import type {MuseumCollectionTrackPlan} from '../../data/museum/museumCollectionTrackPlan';
@@ -129,15 +131,16 @@ const ivoryEnamel: import('three').MeshStandardMaterial['onBeforeCompile'] = sha
 // The diffuser samples in the lighting bake sit 30 mm below each center.
 // Keep that exact face and surround it with a slim stepped reveal. Draw the
 // opal panes and their divisions together, filtered at oblique distances.
-const glassKey = () => 'museum-opal-lane-1';
-const opalLane: import('three').MeshBasicMaterial['onBeforeCompile'] = shader => {
+const glassKey = () => 'museum-opal-lane-2';
+const opalLane = (roundels: boolean): import('three').MeshBasicMaterial['onBeforeCompile'] => shader => {
+  shader.uniforms.museumRoundels = {value: roundels};
   const vary = 'varying vec2 vPane; varying vec2 vSpan;\n';
   shader.vertexShader = vary + shader.vertexShader.replace('#include <begin_vertex>', `
     #include <begin_vertex>
     vSpan = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz));
     vPane = position.xz * vSpan;
   `);
-  shader.fragmentShader = vary + shader.fragmentShader.replace('#include <opaque_fragment>', `
+  shader.fragmentShader = 'uniform bool museumRoundels;\n' + vary + shader.fragmentShader.replace('#include <opaque_fragment>', `
     vec2 span = vSpan - .16;
     vec2 margin = span * .5 - abs(vPane);
     float edge = min(margin.x,margin.y);
@@ -147,15 +150,34 @@ const opalLane: import('three').MeshBasicMaterial['onBeforeCompile'] = shader =>
     float width = max(.002, fwidth(vPane.y));
     float mullion = clamp((.014 - joint) / width + .5, 0., 1.) * min(1., .028 / width);
     float soft = smoothstep(.0, .17, min(edge, joint));
-    vec3 pane = vec3(1.,.944,.819) * (.79 + .21 * soft);
+    vec3 pane = diffuse * (.79 + .21 * soft);
     pane = mix(pane, vec3(.32,.285,.23), mullion);
     vec3 rim = mix(vec3(.51,.475,.408),vec3(.19,.16,.128),smoothstep(-.045-aa,-.03+aa,edge));
+    // In the first gallery the existing slots carry linked amber and opal
+    // roundels. Work in metres so the bronze leading survives a change of pitch.
+    if (museumRoundels) {
+      float radius = span.x * .5;
+      float lengthY = span.y / max(1., floor(span.y / (radius * 2.9) + .5));
+      vec2 p = vec2(abs(vPane.x), abs(fract(vPane.y / lengthY) - .5) * lengthY) / radius;
+      float d = length(p);
+      float lead = min(abs(d - .69), abs(d - .52));
+      lead = min(lead, abs(p.x - .89));
+      lead = min(lead, abs(p.x + p.y * .68 - .86));
+      float blur = max(.009, max(fwidth(vPane.x), width) * .53 / radius);
+      pane = mix(vec3(1., .63, .245), vec3(1., .90, .66), smoothstep(.52-blur,.52+blur,d));
+      pane = mix(pane, vec3(.08,.25,.24), smoothstep(.89-blur,.89+blur,p.x));
+      pane = mix(pane, vec3(.22,.112,.038), (1. - smoothstep(.03-blur,.03+blur,lead)) * min(1., .09/blur));
+      rim = mix(vec3(.15,.075,.038),vec3(.82,.51,.21),smoothstep(-.072,-.02,edge));
+    }
     outgoingLight = mix(rim,pane,smoothstep(-aa,aa,edge));
     #include <opaque_fragment>
   `);
 };
 
 export function MuseumGalleryTrackStudy({plan, daylight, hallId}: {plan: TrackPlan; daylight: boolean; hallId: string}) {
+  const finish = museumCollectionStudy() ? galleryFinish(hallId) : undefined;
+  const roundels = Boolean(finish) && hallId === 'mediterranean-beginnings-classical';
+  const glassFinish = useMemo(() => opalLane(roundels), [roundels]);
   const {kit, rails, adapters, heads} = useMemo(() => trackPlacement(plan), [plan]);
   const lanes = useMemo(() => plan.ambientDiffusers.map(({id, center, size}) => ({
     id, matrix: new Matrix4().makeScale(size.width + .16, .036, size.depth + .16)
@@ -168,12 +190,12 @@ export function MuseumGalleryTrackStudy({plan, daylight, hallId}: {plan: TrackPl
   return <group userData={{museumLampStudy: daylight ? 'daylight' : 'track'}}>
     {lanes.length > 0 && <MuseumStaticInstances instances={lanes} userData={userData}>
       <boxGeometry/>
-      <meshBasicMaterial onBeforeCompile={opalLane} customProgramCacheKey={glassKey} toneMapped={false}/>
+      <meshBasicMaterial color={finish?.lamp ?? '#fff9ea'} onBeforeCompile={glassFinish} customProgramCacheKey={glassKey} toneMapped={false}/>
     </MuseumStaticInstances>}
     {([['rail', rails], ['adapter', adapters], ['head', heads]] as const).map(([part, instances]) =>
       <MuseumStaticInstances key={part} instances={instances} userData={userData}>
         <primitive attach="geometry" object={kit[part]}/>
-        <meshStandardMaterial vertexColors color={gallery02Focused() ? '#c8c5c0' : '#ffffff'} side={DoubleSide}
+        <meshStandardMaterial vertexColors color={roundels ? '#be9654' : gallery02Focused() ? '#c8c5c0' : '#ffffff'} side={DoubleSide}
           metalness={.03} roughness={.36} onBeforeCompile={ivoryEnamel} customProgramCacheKey={enamelKey}/>
       </MuseumStaticInstances>)}
     <MuseumStaticInstances instances={heads} userData={userData}>

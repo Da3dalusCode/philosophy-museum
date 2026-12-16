@@ -82,41 +82,66 @@ const record = (input: ReviewedSupplementalInput): MuseumSupplementalExhibit => 
 };
 
 export const LATE_ANTIQUITY_SUPPLEMENTAL_EXHIBITS = [
-  record({
-    id: 'porphyrian-tree-classification', assetId: 'neoplatonic-porphyrian-tree',
-    displayName: 'Porphyry’s Isagoge and the Tree That Came Later', shortTitle: 'The Porphyrian Tree',
-    workLabel: 'PORPHYRY · ISAGOGE, PREDICABLES, AND RECEPTION', dateLabel: 'Isagoge c. 270 CE · displayed tree attributed and dated cautiously on its source record',
-    question: 'How does a short introduction become a visual technology for classifying reality?',
-    frontSubtitle: 'A later Arbor porphyrii makes the Isagoge’s distinctions visible while raising questions about attribution, transmission, and universals.',
-    lead: 'This Latin Arbor porphyrii is reception evidence, not a drawing by Porphyry. Its branching form gave later readers a memorable way to arrange distinctions introduced in the Isagoge.',
-    keyIdeas: ['Porphyry postpones rather than settles the metaphysics of universals.', 'A diagram makes ordered division spatial and memorable.', 'Boethian translation and commentary became a major Latin transmission channel.'],
-    cautions: ['The source record attributes this tree to Boethius and calls it sixth-century, but supplies no holding institution; those claims remain qualified.', 'The displayed image is not Porphyry’s autograph or proof that he devised this exact diagram.'],
+  {
+    id: 'porphyrian-tree-classification', assetId: 'neoplatonic-porphyrian-tree', panelAssetId: 'neoplatonic-porphyrian-tree',
+    displayName: 'The Porphyrian Tree', shortTitle: 'The Porphyrian Tree',
+    workLabel: 'Porphyry · Isagoge', dateLabel: 'Third-century text · diagram printed in 1847',
+    question: 'Can the same thing be both a genus and a species?',
+    frontSubtitle: 'A lion, a donkey and a human being on three branches of a Latin tree',
+    lead: 'The fourth circle down the middle says Animal. Look to its left and it’s a genus. Look to its right and it’s a species. Both labels fit.',
+    keyIdeas: ['A genus includes narrower kinds called species.', 'A feature can help us pick out an animal without telling us what kind it is.', 'Porphyry describes a dog that seems to reason by elimination.'],
+    cautions: ['The diagram belongs to a later tradition of teaching Porphyry’s ideas.', 'The 1847 date belongs to this printing. The design may be older.'],
     sections: [
-      {paragraph: 'The displayed Arbor porphyrii is a Latin classification diagram whose source record attributes it to Boethius and dates it to the sixth century, while giving no holding institution. Those particulars are reported rather than independently established here. The image branches downward from substance through increasingly determinate divisions, making relations among genus, species, and difference spatially legible. It is not an autograph, a surviving page from Porphyry’s workshop, or evidence that Porphyry drew this exact tree. Its historical value lies instead in reception: later teachers and readers turned a compact logical introduction into a durable visual instrument.', sourceIds: ['porphyry-tree-commons', 'porphyry-sep']},
-      {paragraph: 'Porphyry wrote the Isagoge as an introduction to Aristotle’s Categories. It organizes five predicables—genus, species, difference, property, and accident—that describe ways a predicate can relate to a subject. At the opening, however, Porphyry explicitly postpones deeper questions: whether genera and species exist outside thought, whether they are corporeal or incorporeal, and whether they exist separately or in sensible things. The work therefore did not settle the later problem of universals. It furnished distinctions through which Greek, Arabic, Byzantine, and Latin readers could formulate that problem with increasing precision.', sourceIds: ['porphyry-sep', 'medieval-universals-sep']},
-      {paragraph: 'Boethius translated and commented on the Isagoge, helping establish it at the beginning of Latin logical study for centuries. A branching image clarifies ordered division, but it also interprets: every fork selects which difference counts and can make a contested hierarchy appear inevitable. Reading the tree well means holding its utility and its limits together. It preserves the intellectual afterlife of Porphyry’s distinctions without erasing the choices made by later transmitters. The object thus joins two histories—the ancient curriculum that placed Porphyry before Aristotle and the later graphic culture that made classification visible, teachable, and open to renewed metaphysical dispute.', sourceIds: ['porphyry-sep', 'medieval-universals-sep', 'porphyry-tree-commons']},
+      {heading: '', paragraphs: [
+        'Count four circles down the middle until you reach Animal. Find the little letter d below it. Follow that d out to the left margin and you’ll see “gen.”, short for genus. Follow it to the right and you’ll see species. Both labels fit. Look down a row. Asinus is a donkey, Homo a human being and Leo a lion. Animal is the wider kind, or genus, they all belong to. Now look one row above Animal. Vivens means a living thing. An animal is one kind of living thing among others, so in that company it’s a species.',
+      ], sourceIds: ['porphyry-print', 'porphyry-tree-commons', 'porphyry-introduction', 'porphyry-sep']},
+      {heading: '', paragraphs: [
+        'Suppose you had to add another fork to this tree. You could divide the animals into those that are awake and those that are asleep. You might need exactly that information if you were about to walk past a lion. Yet as soon as the lion wakes up it changes branches without changing what it is. Porphyry uses sleep as an example of what logicians call an accident. In his short book on logic, the Isagoge, he wants students to find differences that belong in a definition. Here the capacity to sense things distinguishes animals from other living things. Even a sleeping lion has that capacity.',
+      ], sourceIds: ['porphyry-print', 'porphyry-introduction', 'porphyry-sep']},
+      {heading: '', paragraphs: [
+        'Try the fork on either side of Animal. Rationale and Irrationale divide creatures according to whether they can reason. Porphyry himself gives us a way to test that division. In another book, On Abstinence, he tells of a dog following a trail to a place where three roads meet. The dog rules out two roads and sets off down the third. Porphyry takes this as evidence that other animals can reason too. Someone might say that the dog does this naturally. So do we, he replies. Where would you put the dog?',
+      ], sourceIds: ['porphyry-print', 'porphyry-abstinence', 'porphyry-introduction']},
     ],
     visitorGuide: [
-      {heading: 'Five predicables', items: [
-        {label: 'Kinds of predication', description: 'Genus, species, difference, property, and accident organize the Isagoge’s introduction to Aristotelian logic.', sourceIds: ['porphyry-sep']},
-        {label: 'Questions postponed', description: 'Porphyry declines to decide whether genera and species exist, are bodies, or are separable from sensible particulars.', sourceIds: ['porphyry-sep', 'medieval-universals-sep']},
+      {heading: 'Under the branches', items: [
+        {label: 'An individual', description: 'Look below Homo for Plato. The circle above him names a kind of being. His name picks out one particular person.', sourceIds: ['porphyry-print', 'porphyry-introduction']},
+        {label: 'A universal', description: 'The word “lion” applies to many animals. Porphyry leaves open whether the kind itself exists beyond our thoughts, and if so, whether it exists in the animals or separately.', sourceIds: ['porphyry-introduction', 'porphyry-sep']},
       ]},
-      {heading: 'Boethian afterlife', items: [
-        {label: 'Latin curriculum', description: 'Boethius’s translations and commentaries helped carry the Isagoge into long-lived Latin programs of logical study.', sourceIds: ['porphyry-sep']},
-        {label: 'Diagram, not autograph', description: 'The displayed tree is a later classification image; its source record does not make it a drawing by Porphyry.', sourceIds: ['porphyry-tree-commons', 'porphyry-sep']},
+      {heading: 'How the tree took shape', items: [
+        {label: 'Isagoge', description: 'The Greek title means “Introduction”. Later teachers turned Porphyry’s sequence of examples into branching diagrams.', sourceIds: ['porphyry-sep']},
       ]},
     ],
     sources: [
-      {id: 'porphyry-tree-commons', label: 'Wikimedia Commons: Arbor porphyrii source record', url: "https://commons.wikimedia.org/wiki/File:Arbor_porphyrii_(probably_from_one_of_Boethius'_translations).png", kind: 'collection-record'},
-      {id: 'porphyry-sep', label: 'Stanford Encyclopedia of Philosophy: Porphyry', url: 'https://plato.stanford.edu/entries/porphyry/', kind: 'academic-reference'},
-      {id: 'medieval-universals-sep', label: 'Stanford Encyclopedia of Philosophy: The Medieval Problem of Universals', url: 'https://plato.stanford.edu/entries/universals-medieval/', kind: 'academic-reference'},
+      {id: 'porphyry-print', label: 'Boethius · Opera omnia, vol. 2, Paris, 1847, cols. 41–42, In Porphyrium dialogus I', url: 'https://books.google.com/books?id=9Vpm6G4A8aAC&pg=PA41', kind: 'primary-text'},
+      {id: 'porphyry-tree-commons', label: 'Wikimedia Commons · Arbor porphyrii, reproduction of the printed tree', url: "https://commons.wikimedia.org/wiki/File:Arbor_porphyrii_(probably_from_one_of_Boethius'_translations).png", kind: 'collection-record'},
+      {id: 'porphyry-introduction', label: 'Porphyry · Isagoge, chapters I–III and V, translated by Octavius Freire Owen', url: 'https://www.tertullian.org/fathers/porphyry_isagogue_02_translation.htm', kind: 'primary-text'},
+      {id: 'porphyry-abstinence', label: 'Porphyry · On Abstinence from Animal Food, III.6–7, translated by Thomas Taylor', url: 'https://ccel.org/ccel/pearse/morefathers/files/porphyry_abstinence_03_book3.htm', kind: 'primary-text'},
+      {id: 'porphyry-sep', label: 'Stanford Encyclopedia of Philosophy · Porphyry, §§3.4 and 3.4.4', url: 'https://plato.stanford.edu/entries/porphyry/', kind: 'academic-reference'},
     ],
-    objectInterpretation: 'The Latin tree is a later visualization of distinctions associated with Porphyry’s Isagoge. Its attribution and date are cautiously reported from the source record; it is not Porphyry’s drawing or an authorial manuscript.',
-    articleRoute: {kind: 'philosopher', philosopherId: 'porphyry'}, entityKind: 'philosopher', articleActionLabel: 'Read the full sourced Porphyry article',
-    wallPlaque: {type: 'concept-argument-diagram-or-method', title: 'The Porphyrian Tree', invitation: 'A later Latin tree makes genus, species, and difference visible while showing how Boethian transmission transformed Porphyry’s introductory distinctions into a durable instrument of classification.', canonicalContexts: [{kind: 'philosopher', id: 'porphyry'}]},
-    resolution: 'Resolved: qualified the displayed tree’s source-record attribution and date, separated it from Porphyry’s authorship, expanded the claim-mapped interpretation, and preserved its natural proportions.',
-    lock: 'fnv1a64:fa534cdb7da7f1af',
-  }),
+    objectInterpretation: 'Boethius translated Porphyry’s Greek into Latin. The little letters running down the middle of this later tree connect each circle to the notes in both margins.',
+    articleRoute: {kind: 'philosopher', philosopherId: 'porphyry'},
+    presentation: {
+      panelKicker: 'Gallery 03 supplemental exhibit', proximityKicker: 'The Porphyrian Tree',
+      factRows: [{label: 'Print', value: 'Boethius, Opera omnia, vol. 2 · Paris, 1847'}],
+      articleActionLabel: 'Read the full sourced Porphyry article', entityKind: 'philosopher', exhibitLayout: 'object-led',
+    },
+    wallPlaque: {
+      type: 'concept-argument-diagram-or-method', title: 'The Porphyrian Tree',
+      invitation: 'Find Animal in the middle and Leo, the lion, below it to the right. This Latin tree shows how Porphyry taught students to tell one kind of thing from another.',
+      canonicalContexts: [{kind: 'philosopher', id: 'porphyry'}],
+    },
+    review: {
+      status: 'standard-compliant', reviewedOn: '2026-12-16',
+      method: 'Compared the mounted and reader images with the title page and cols. 41–42 of Migne’s edition, the Commons file, the Porphyry article, Isagoge I–III and V, On Abstinence III.6–7 and the SEP discussion of the later tree.',
+      resolution: 'The exact printed tree occurs in the second volume of Boethius’s works in 1847. The date concerns the printing. The first maker of the design remains unidentified. The dog tests the diagram through a separate work by Porphyry.',
+      lock: 'fnv1a64:edf9232830060d67',
+      visualReview: {
+        desktop: {reviewedOn: '2026-12-16', viewport: '1440×900', evidence: 'Full diagram and three paragraphs beside the visitor guide, with both article and return controls. The text expands the abbreviation at the left margin. See artifacts/dec16/chrome-proofA-porphyrian-tree-classification.jpg.'},
+        mobile: {reviewedOn: '2026-12-16', viewport: '390×844', evidence: 'The title wraps, the diagram retains its shape and the notes, source disclosure and both controls fit the reader. See artifacts/dec16/chrome-phone-proofA-porphyrian-tree-classification.jpg and its -guide.jpg view.'},
+        threeDimensional: {reviewedOn: '2026-12-16', viewport: '1440×900 and 390×844', evidence: 'The plaque and full printed tree are in frame at both arrivals. The marginal letters need a closer look. See artifacts/dec16/chrome-proofA-porphyrian-tree-classification-wall.jpg and chrome-phone-proofA-porphyrian-tree-classification-wall.jpg.'},
+      },
+    },
+  },
   record({
     id: 'augustine-confessions-memory-time', assetId: 'late-augustine-confessions-manuscript',
     displayName: 'Augustine’s Confessions: Memory, Time, and the Divided Will', shortTitle: 'Augustine: Confessions',
@@ -297,41 +322,68 @@ export const LATE_ANTIQUITY_SUPPLEMENTAL_EXHIBITS = [
     resolution: 'Resolved: identified the 1908 publication object, removed likeness implications, separated contemporary correspondence from later testimony, and mapped teaching, work attribution, murder, and modern reception claims.',
     lock: 'fnv1a64:7523ffc280a92f35',
   }),
-  record({
-    id: 'aristotle-across-languages', assetId: 'late-arabic-aristotle',
-    displayName: 'Aristotle Across Greek, Syriac, and Arabic Worlds', shortTitle: 'Aristotle Across Languages',
-    workLabel: 'TRANSLATION NETWORKS · GREEK, SYRIAC, AND ARABIC', dateLabel: 'Translation before and during Abbasid scholarship · displayed Arabic bestiary c. 1225',
-    question: 'How does a philosophical text change when translators inherit both the text and centuries of commentary?',
-    frontSubtitle: 'An Arabic bestiary imagines Aristotle teaching while a wider history of Syriac and Arabic scholarship replaces the myth of one simple translation relay.',
-    lead: 'British Library Or. 2784, folios 95v–96r, is an Arabic bestiary made around 1225, probably in Baghdad. Its teaching image is later reception, not a record of an Abbasid translation workshop.',
-    keyIdeas: ['Syriac scholars were authors, teachers, and terminologists—not invisible intermediaries.', 'Arabic translation often incorporated late-antique commentary traditions.', 'Translation choices can stabilize or reopen philosophical distinctions.'],
-    cautions: ['Not every Greek work followed a single Greek-to-Syriac-to-Arabic path.', 'The displayed bestiary draws on an Aristotelian reception but does not document Aristotle, a translator, or a late-antique commentary session.'],
+  {
+    id: 'aristotle-across-languages', assetId: 'late-arabic-aristotle', panelAssetId: 'late-arabic-aristotle',
+    displayName: 'Aristotle Across Languages', shortTitle: 'Aristotle Across Languages',
+    workLabel: 'Aristotle Across Greek, Syriac, and Arabic Worlds', dateLabel: 'Arabic book of animals · around 1225',
+    question: 'How did Aristotle come to teach in somebody else’s book?',
+    frontSubtitle: 'A Greek teacher in an Arabic book of animals',
+    lead: 'A picture of Aristotle introduces an Arabic account of animals. Its compiler names two authorities, separated by more than a thousand years.',
+    keyIdeas: ['A book can draw on several authors.', 'A familiar name on a title can change how readers understand an argument.', 'Syriac and Arabic readers studied many of the same Greek works.'],
+    cautions: ['The artist imagined this lesson many centuries after Aristotle lived.', 'The Theology of Aristotle adapts work by Plotinus. It belongs to a different book from the one on display.'],
     sections: [
-      {paragraph: 'The installed image shows British Library Or. 2784, folios 95v–96r, an open Arabic codex of Kitāb naʿt al-ḥayawān made around 1225, probably in Baghdad. A haloed, seated Aristotle-like figure instructs another figure beside written columns. The anonymous compiler describes a bestiary drawing on Aristotle and Ibn Bakhtīshūʿ. This is not an Arabic copy of an Aristotelian treatise and not evidence from the translation workshops of ninth-century Baghdad. It is a later reception object: by the thirteenth century, Aristotle could appear as an authoritative teacher within a composite Arabic work about animals and inherited knowledge.', sourceIds: ['arabic-aristotle-commons', 'arabic-aristotle-bl']},
-      {paragraph: 'The movement of Greek philosophy into Arabic cannot be reduced to a relay in which one fixed text passed from Greek to Syriac and then to Arabic. Syriac Christian scholarly communities had translated and taught Aristotelian logic and Porphyry before Islam, developed technical vocabularies, and continued working alongside Arabic translation. Individual works followed different routes. They could be translated directly from Greek, mediated through Syriac, rendered more than once, checked against additional copies, summarized, revised, or embedded within commentary. Translators, physicians, patrons, libraries, religious communities, and multilingual families all shaped which materials became available and what new questions they could answer.', sourceIds: ['greek-arabic-sep']},
-      {paragraph: 'Arabic philosophical corpora inherited not only Aristotelian sentences but late-antique explanations, curricular arrangements, and works transmitted under uncertain or pseudo-Aristotelian identities. Choosing a Syriac or Arabic equivalent for a technical term could stabilize one distinction while opening another association, so translation was philosophical labor as well as linguistic transfer. The bestiary image belongs downstream from that long history without illustrating it literally. It shows reception becoming newly productive: Aristotle’s authority is selected and combined with other knowledge in a different genre. Distinguishing the manuscript from an imagined workshop makes the larger achievement clearer—Greek, Syriac, and Arabic scholars did not passively carry one package; they repeatedly reconstructed texts, terminology, and intellectual lineages.', sourceIds: ['greek-arabic-sep', 'arabic-aristotle-bl', 'arabic-aristotle-commons']},
+      {
+        heading: '', sourceIds: ['arabic-aristotle-commons', 'arabic-aristotle-bl'],
+        paragraphs: ['Two figures face one another on the left page. Look at the round gold shapes behind their heads and the patterned seat beneath them. In a book full of information about animals, the artist has given a good deal of space to a lesson between two people. The teacher is usually identified as Aristotle. He studied animals closely, but the author of this book was somebody else. An anonymous compiler tells us that he drew on writings by Aristotle and by a physician called Ibn Bakhtīshūʿ. The two men lived more than a thousand years apart.'],
+      },
+      {
+        heading: '', sourceIds: ['greek-arabic-sep'],
+        paragraphs: ['How could their work end up on the same shelf? Long before the artist painted this scene, Christian scholars were teaching Aristotle’s logic in Syriac. When scholars began translating Greek works into Arabic, some could consult a Syriac version as well as the Greek. Sometimes you can follow the work through a single family. In the ninth century, Ḥunayn ibn Isḥāq translated Aristotle’s On Interpretation into Syriac. His son Isḥāq translated it into Arabic. Their subject was language itself. What makes a string of words into a statement that can be true or false?'],
+      },
+      {
+        heading: '', sourceIds: ['greek-arabic-sep', 'arabic-aristotle-bl'],
+        paragraphs: ['There was another way to acquire a book by Aristotle. In ninth-century Baghdad a group of scholars adapted parts of a work by Plotinus, a philosopher who lived nearly six centuries after him. Their Arabic version became known as the Theology of Aristotle. Imagine trying to work out what Aristotle believed about the soul with that book on your desk. You’d have good reason to read two quite different philosophers as if they spoke with one voice. The compiler of the animal book has done readers a useful service by giving us two names. The picture gives pride of place to just one.'],
+      },
     ],
     visitorGuide: [
-      {heading: 'Syriac scholarly worlds', items: [
-        {label: 'Before Islam', description: 'Syriac Christian traditions translated and taught Aristotelian logic and Porphyry before the major Arabic translation movement.', sourceIds: ['greek-arabic-sep']},
-        {label: 'Beside Arabic', description: 'Syriac translation and scholarship continued alongside Arabic work rather than disappearing after a single handoff.', sourceIds: ['greek-arabic-sep']},
+      {heading: 'Reading the manuscript', items: [
+        {label: 'Folio 95r', description: 'On the other side of one of these leaves, the compiler explains whose writings he used.', sourceIds: ['arabic-aristotle-bl', 'arabic-aristotle-commons']},
+        {label: 'Medicine', description: 'A reader could consult this book for the medicinal uses of animals as well as for descriptions of them.', sourceIds: ['arabic-aristotle-bl']},
       ]},
-      {heading: 'The bestiary’s Aristotle', items: [
-        {label: 'Composite source', description: 'The compiler of Kitāb naʿt al-ḥayawān names Aristotle and Ibn Bakhtīshūʿ among the work’s sources.', sourceIds: ['arabic-aristotle-bl']},
-        {label: 'Later teaching image', description: 'The c. 1225 miniature imagines Aristotelian authority; it is not a documentary view of translation practice.', sourceIds: ['arabic-aristotle-commons', 'arabic-aristotle-bl']},
+      {heading: 'Following the books', items: [
+        {label: 'Syriac', description: 'Scholars continued to translate into Syriac alongside the work being done in Arabic.', sourceIds: ['greek-arabic-sep']},
+        {label: 'Plotinus', description: 'The Theology draws on books IV to VI of the Enneads, including discussions of the soul, intellect and the One.', sourceIds: ['greek-arabic-sep']},
       ]},
     ],
     sources: [
       {id: 'arabic-aristotle-commons', label: 'Wikimedia Commons / British Library: Aristotle instructing a pupil in Kitāb naʿt al-ḥayawān', url: 'https://commons.wikimedia.org/wiki/File:Aristotle_instructs_a_pupil_in_the_%22Kitab_na%E2%80%98t_al-hayawan%22.jpg', kind: 'collection-record'},
-      {id: 'arabic-aristotle-bl', label: 'British Library archives: Oriental Manuscripts related to Aristotle, including Or. 2784', url: 'https://searcharchives.bl.uk/?f%5Bcollection_area_ssi%5D%5B%5D=Oriental+Manuscripts&f%5Brelated_names_ssim%5D%5B%5D=Aristotle%2C+philosopher%2C+384+BC-322+BC&per_page=100&search_field=all_fields&sort=date', kind: 'collection-record'},
+      {id: 'arabic-aristotle-bl', label: 'British Library · Or 2784, catalogue entry and compiler’s note on folio 95r', url: 'https://searcharchives.bl.uk/catalog/032-002837156', kind: 'collection-record'},
       {id: 'greek-arabic-sep', label: 'Stanford Encyclopedia of Philosophy: Greek Sources in Arabic and Islamic Philosophy', url: 'https://plato.stanford.edu/entries/arabic-islamic-greek/', kind: 'academic-reference'},
     ],
-    objectInterpretation: 'The c. 1225 British Library bestiary imagines Aristotle teaching within a later Arabic compilation. It witnesses reception, not an Abbasid translation workshop or Aristotle’s historical classroom.',
-    articleRoute: {kind: 'branch', branchId: 'neoplatonism'}, entityKind: 'branch', articleActionLabel: 'Read the full sourced Neoplatonism article',
-    wallPlaque: {type: 'reception-or-transmission-history', title: 'Aristotle Across Languages', invitation: 'A thirteenth-century Arabic bestiary imagines Aristotle teaching after centuries in which Greek, Syriac, and Arabic scholars translated, revised, interpreted, and recombined philosophical materials.', canonicalContexts: [{kind: 'branch', id: 'neoplatonism'}]},
-    resolution: 'Resolved: identified the c. 1225 bestiary and its composite source tradition, separated it from translation-workshop evidence, restored Syriac agency, and corrected the 4:3 image mount.',
-    lock: 'fnv1a64:9ec36c67e9420382',
-  }),
+    objectInterpretation: 'The Arabic book of animals called Kitāb naʿt al-ḥayawān was made around 1225, probably in Baghdad. This imagined lesson faces a page of writing.',
+    articleRoute: {kind: 'branch', branchId: 'neoplatonism'},
+    presentation: {
+      panelKicker: 'Gallery 03 supplemental exhibit', proximityKicker: 'Aristotle Across Languages',
+      factRows: [{label: 'Manuscript', value: 'British Library, Or. 2784 · folios 95v–96r'}],
+      articleActionLabel: 'Read the full sourced Neoplatonism article', entityKind: 'branch', exhibitLayout: 'object-led',
+    },
+    wallPlaque: {
+      type: 'reception-or-transmission-history', title: 'Aristotle Across Languages',
+      invitation: 'This Arabic book of animals pictures Aristotle as a teacher, but the compiler names a second expert who lived over a thousand years later.',
+      canonicalContexts: [{kind: 'branch', id: 'neoplatonism'}],
+    },
+    review: {
+      status: 'standard-compliant', reviewedOn: '2026-12-16',
+      method: 'Checked the image and folios against the Commons record and British Library cataloguing of Or 2784. Compared Syriac teaching, Ḥunayn and Isḥāq, and the Arabic Plotinus with the SEP account and Neoplatonism article.',
+      resolution: 'The pictured book is a composite bestiary. The father and son and the Theology of Aristotle are separate translation examples. The illustration represents a later imagined lesson.',
+      lock: 'fnv1a64:1bf15956efc3798c',
+      visualReview: {
+        desktop: {reviewedOn: '2026-12-16', viewport: '1440×900', evidence: 'Checked the full image, three sections of prose, notes, credit, sources and article link with no horizontal overflow. See artifacts/dec16/chrome-cases-aristotle-across-languages.jpg.'},
+        mobile: {reviewedOn: '2026-12-16', viewport: '390×844', evidence: 'The shorter title fits two lines. The image retains its natural ratio. The scroll reaches the notes and sources above both footer actions. See artifacts/dec16/chrome-phone-cases-aristotle-across-languages.jpg and its -guide.jpg view.'},
+        threeDimensional: {reviewedOn: '2026-12-16', viewport: '1440×900 and 390×844', evidence: 'After closing the direct reader, the intended work was selected and both the loaded image and the plaque fit the view. See artifacts/dec16/chrome-cases-aristotle-across-languages-wall.jpg and chrome-phone-cases-aristotle-across-languages-wall.jpg.'},
+      },
+    },
+  },
   record({
     id: 'proclus-elements-afterlife', assetId: 'late-proclus-elements-latin',
     displayName: 'Proclus’s Elements: Axiomatic Metaphysics and Its Afterlives', shortTitle: 'Proclus: Elements of Theology',

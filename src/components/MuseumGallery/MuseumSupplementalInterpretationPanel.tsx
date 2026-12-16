@@ -1,9 +1,9 @@
 import {ArrowLeft, ArrowRight, ExternalLink, X} from 'lucide-react';
-import {useEffect, useId, useRef, type KeyboardEvent} from 'react';
+import {useId, useLayoutEffect, useRef, type KeyboardEvent} from 'react';
 import {getMuseumAsset} from '../../data/museum/museumAssets';
 import type {MuseumSupplementalExhibit} from '../../data/museum/platoSupplementalExhibits';
 import type {RouteHref} from '../../routing/routes';
-import {MuseumAssetImage, MuseumSourceDetails} from './MuseumAssetPresentation';
+import {MuseumAssetImage, MuseumSourceDetails, MuseumWorkingCredit} from './MuseumAssetPresentation';
 import type {MuseumExitTrigger} from './museumVisitState';
 
 const focusableSelector = 'a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
@@ -58,6 +58,7 @@ export function MuseumSupplementalInterpretationPanel({
   const publicPanelKicker = presentation.panelKicker.replace(/^Gallery \d{2}\s+/, '');
   const objectLed = presentation.exhibitLayout === 'object-led';
   const principalFigure = <figure className="museum-object-hero">
+    <MuseumWorkingCredit id={exhibit.id}/>
     <MuseumAssetImage asset={asset} priority/>
     <figcaption><strong>{asset.caption}</strong><span>{exhibit.objectInterpretation ?? asset.historicalNote}</span></figcaption>
   </figure>;
@@ -82,9 +83,10 @@ export function MuseumSupplementalInterpretationPanel({
     </section>)}
   </div>;
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => document.getElementById(titleId)?.focus({preventScroll: true}));
-    return () => window.cancelAnimationFrame(frame);
+  useLayoutEffect(() => {
+    // Escape is handled inside the panel. Focus it before the first visible
+    // frame so a quick dismissal cannot land on the previous scene instead.
+    document.getElementById(titleId)?.focus({preventScroll: true});
   }, [titleId]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {

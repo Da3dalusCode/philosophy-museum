@@ -55,6 +55,21 @@ try {
       const passing = resolveMuseumHallApproachAtPose(node, pose(5), undefined, parallel);
       assert.notEqual(passing?.hallId, id, 'Pass a side door without a false approach ' + c.id);
       assert.equal(resolveMuseumHallApproachAtPose(node, pose(1), undefined, parallel)?.hallId, id);
+      const start = pose(5);
+      const prepared = resolveMuseumHallApproachAtPose(node, start, undefined, {x: -n.x, z: -n.z});
+      assert.equal(prepared?.hallId, id, 'Approach ' + c.id);
+      for (const sign of [-1, 1]) {
+        const side = {x: sign * parallel.x, z: sign * parallel.z};
+        const step = {...start, x: start.x + .08 * side.x, z: start.z + .08 * side.z};
+        const other = resolveMuseumHallApproachAtPose(node, step, undefined, side);
+        assert.notEqual(other?.hallId, id, 'Passing must not prepare ' + c.id);
+        assert.deepEqual(resolveMuseumHallApproachAtPose(node, step, prepared, side), other ?? prepared,
+          'Keep a doorway in view during a sidestep unless travel selects another exit ' + c.id);
+        const turned = {...step, yaw: start.yaw + Math.PI / 2};
+        assert.notEqual(resolveMuseumHallApproachAtPose(node, turned, prepared, side)?.hallId, id, 'Turn away ' + c.id);
+        assert.notEqual(resolveMuseumHallApproachAtPose(node, pose(12), prepared, side)?.hallId, id, 'Distant ' + c.id);
+      }
+      assert.notEqual(resolveMuseumHallApproachAtPose(node, start, prepared, n)?.hallId, id, 'Retreat ' + c.id);
     }
     const def = registration(id).definition;
     const full = estimate(id, 'active'), entry = estimate(id, 'entry-resident', c.targetEntranceId);
@@ -88,7 +103,23 @@ try {
       'Pausing near a side door while looking ahead must keep the Forum ready');
   }
   assert(doorways > 0);
-  let peak = 0, cases = 0;
+  let peak = 0, cases = 0, studyPeak = 0, studyCases = 0, noRoom = 0;
+  const {studyDimensions} = await data('museumTextureBudget');
+  const {MUSEUM_ASSETS} = await data('museumAssets');
+  for (const asset of MUSEUM_ASSETS) {
+    const {scene, panel} = asset.variants;
+    for (const compact of [true, false]) {
+      for (const limit of [0, 2**20, 3*2**20, Infinity]) {
+        const size = studyDimensions(asset, compact, limit);
+        if (!size) continue;
+        assert(size.width > scene.width && size.height > scene.height);
+        assert(size.width <= panel.width && size.height <= panel.height);
+        assert(Math.max(size.width, size.height) <= (compact ? 896 : 1280));
+        assert.equal(size.bytes, size.width * size.height * 4);
+        assert(size.bytes <= limit, asset.id);
+      }
+    }
+  }
   function check(node, owner, recent, history) {
     visited.add(node.id);
     const entries = new Map(connections(node.id).filter(target).map(c => [target(c), c.targetEntranceId]));
@@ -134,6 +165,26 @@ try {
       if (retention) assert.equal(retention.cost.totalDecodedTextureBytes, total, node.id);
       const optional = admitted.some(id => id !== node.publicHallId && id !== approachedHallId);
       assert(total <= budget && (!(optional || coherent) || total <= admission), node.id);
+      if (retention && node.publicHallId) {
+        const request = 1280 * 1280 * 4;
+        const study = planMuseumContentRetention(history.map(registration), admitted.map(registration),
+          admitted.find(active), entries, node.id, approachedHallId, request);
+        const mandatory = total - (retention.detail?.bytes ?? 0);
+        assert.deepEqual(study.registrations.map(r => r.definition.id), retained);
+        assert.equal(study.cost.studyBytes, Math.min(request, admission - mandatory));
+        if (retention.detail) {
+          const door = entries.get(approachedHallId);
+          const {prefetch} = registration(approachedHallId).definition;
+          assert(prefetch.entryExhibitIdsByEntrance[door].every(id => study.detail.primary.includes(id)));
+          assert(prefetch.entrySceneAssetIdsByEntrance[door].every(id => study.detail.media.includes(id)));
+        }
+        const charged = mandatory + study.cost.studyBytes + (study.detail?.bytes ?? 0);
+        assert.equal(study.cost.totalDecodedTextureBytes, charged);
+        assert(charged <= admission, node.id);
+        studyPeak = Math.max(studyPeak, charged);
+        if (!study.cost.studyBytes) noRoom++;
+        studyCases++;
+      }
       peak = Math.max(peak, total);
       cases++;
     }
@@ -159,6 +210,10 @@ try {
     }
   }
   assert.equal(visited.size, nodes.length);
+  if (coherent) {
+    assert(studyCases > 0);
+    console.log('Inspection checks', {assets: MUSEUM_ASSETS.length, studyCases, studyPeak, noRoom});
+  }
   for (const {id} of nodes) assert.equal(screenResident(id), !coherent || id === entrance.id || id === first.id);
   console.log(`${coherent ? 'Default' : 'Legacy'} Museum passed ${cases} residency cases across ${visited.size} nodes and ${doorways} doorways, peak ${(peak / 2 ** 20).toFixed(3)} MiB.`);
 } finally {

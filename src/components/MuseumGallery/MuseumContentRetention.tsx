@@ -26,6 +26,7 @@ export function planMuseumContentRetention(
   entryByHall: ReadonlyMap<MuseumPublicHallId, string>,
   activeNodeId: string,
   approachedHallId?: MuseumPublicHallId,
+  requestedStudyBytes = 0,
 ) {
   const current = new Map(admitted.map(registration => [registration.definition.id, registration]));
   const mounted = new Map(admitted.map(({definition: {id}}) => [id, estimateMuseumHallTextureResidency(
@@ -63,8 +64,11 @@ export function planMuseumContentRetention(
   const target = approachedHallId && current.get(approachedHallId);
   const door = approachedHallId && entryByHall.get(approachedHallId);
   const used = admittedBytes + additionalContentTextureBytes;
+  // A deliberate close look can use optional distant detail, never the
+  // guaranteed doorway set or a retained hall. Keep the 4 MiB reserve intact.
+  const studyBytes = Math.min(requestedStudyBytes, Math.max(0, MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES - used));
   const detail = target && door && activeHallId !== approachedHallId && !registrations.includes(target)
-    ? planMuseumDoorwayDetail(target.definition, door, MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES - used)
+    ? planMuseumDoorwayDetail(target.definition, door, MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES - used - studyBytes)
     : undefined;
   return {
     detail,
@@ -77,7 +81,8 @@ export function planMuseumContentRetention(
       additionalContentTextureBytes,
       admittedBytes,
       doorwayDetailBytes: detail?.bytes ?? 0,
-      totalDecodedTextureBytes: used + (detail?.bytes ?? 0),
+      studyBytes,
+      totalDecodedTextureBytes: used + studyBytes + (detail?.bytes ?? 0),
       ordinaryAdmissionBytes: MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES,
       ordinaryPolicyBudgetBytes: MUSEUM_DECODED_TEXTURE_BUDGET_BYTES,
       limitations: 'Modeled scene textures only. Excludes renderer targets, driver allocations and transient decode overlap.',

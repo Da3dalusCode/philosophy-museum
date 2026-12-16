@@ -473,6 +473,8 @@ const CANONICAL_DIRECT_INTERPRETATION_SOURCES: Readonly<Record<string, readonly 
     academicSource('Internet Encyclopedia of Philosophy — Epictetus', 'https://iep.utm.edu/epictetu/'),
   ],
   seneca: [
+    primarySource('Seneca, Letter 13, §§4–9 — anticipating trouble', 'https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_13'),
+    primarySource('Seneca, On Clemency I.1 — addressing Nero (Latin)', 'https://www.thelatinlibrary.com/sen/sen.clem.shtml'),
     academicSource('Stanford Encyclopedia of Philosophy — Seneca', 'https://plato.stanford.edu/entries/seneca/'),
     academicSource('Internet Encyclopedia of Philosophy — Seneca', 'https://iep.utm.edu/seneca/'),
   ],
@@ -588,6 +590,7 @@ const CANONICAL_DIRECT_INTERPRETATION_SOURCES: Readonly<Record<string, readonly 
     primarySource('Plato, Parmenides 127a–128e — ancient dramatic testimony', 'https://scaife-reader.perseus.tufts.edu/reader/urn:cts:greekLit:tlg0059.tlg009.perseus-eng2:127/'),
   ],
   'zeno-elea': [
+    academicSource('Stanford Encyclopedia of Philosophy — Zeno of Elea', 'https://plato.stanford.edu/entries/zeno-elea/'),
     academicSource("Stanford Encyclopedia of Philosophy — Zeno's Paradoxes", 'https://plato.stanford.edu/entries/paradox-zeno/'),
     academicSource("Internet Encyclopedia of Philosophy — Zeno's Paradoxes", 'https://iep.utm.edu/zenos-paradoxes/'),
     primarySource("Aristotle, Physics VI.9 — reports of Zeno's motion arguments", 'https://classics.mit.edu/Aristotle/physics.6.vi.html#752'),
@@ -709,6 +712,14 @@ const CANONICAL_DIRECT_INTERPRETATION_SOURCES: Readonly<Record<string, readonly 
     academicSource('Stanford Encyclopedia of Philosophy — Alfred North Whitehead', 'https://plato.stanford.edu/entries/whitehead/'),
     academicSource('Internet Encyclopedia of Philosophy — Alfred North Whitehead', 'https://iep.utm.edu/whitehead/'),
     primarySource('Alfred North Whitehead, The Concept of Nature — 1920 first-edition scan', 'https://archive.org/details/cu31924012068593'),
+  ],
+  jainism: [
+    primarySource('Ācārāṅga Sūtra II.3.2, §13 — walking with muddy feet', 'https://sacred-texts.com/book/jaina-sutras-part-i/book-ii-lecture-3-lesson-2'),
+  ],
+  vedanta: [
+    academicSource('Śaṅkara, §2.1 — the example of clay', 'https://plato.stanford.edu/entries/shankara/'),
+    academicSource('Rāmānuja — Brahman and the self', 'https://iep.utm.edu/ramanuja/'),
+    academicSource('Madhva — the independence of God', 'https://iep.utm.edu/madhva/'),
   ],
   mahavira: [
     academicSource('Stanford Encyclopedia of Philosophy — Jaina Philosophy', 'https://plato.stanford.edu/entries/jaina-philosophy/'),

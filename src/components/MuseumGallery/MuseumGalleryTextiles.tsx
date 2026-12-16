@@ -1,10 +1,22 @@
 import {useEffect, useMemo} from 'react';
-import {DoubleSide, Float32BufferAttribute, type MeshBasicMaterial, type Texture} from 'three';
+import {Color, DoubleSide, Float32BufferAttribute, type MeshBasicMaterial, type Texture} from 'three';
 import {designs, galleryHangings} from '../../data/museum/museumGalleryTextiles';
 import type {MuseumHallDefinition} from '../../data/museum/museumWorldTypes';
 import {AtriumSurface, tint, type Point} from './museumAtriumSurface';
 
 const {sin, cos, PI} = Math;
+
+// The two fold patterns repeat across all 26 galleries. Store just their
+// dimensionless drape and lighting. Positions and pigments stay hall-local.
+const folds: {depth: number; drape: number; light: number}[][] = [[],[]];
+function fold(u: number, v: number, side: number) {
+  const a = 2*PI*u;
+  const wave = a*5 + side*.38*sin(a*2.5 + v*3) + v*.52;
+  const depth = .085 + (.027 - .009*v)*sin(wave) + .011*sin(2*a+v) + .006*cos(2*wave);
+  const drape = .018*v*(1-cos(a)) + .008*sin(wave)*v;
+  const light = (.78 + .23*cos(wave) + .1*sin(2*wave) + .15*cos(2*a+v)) * (1.24-.55*v);
+  return {depth,drape,light};
+}
 
 export function hangingGeometry(hall: MuseumHallDefinition) {
   const cloth = new AtriumSurface(), shadow = new AtriumSurface();
@@ -12,30 +24,34 @@ export function hangingGeometry(hall: MuseumHallDefinition) {
   for (const panel of galleryHangings(hall)) {
     const {width, height, top, color, side, yaw} = panel;
     const tile = designs.indexOf(panel.design);
+    const dye = new Color(color);
+    const cx = cos(yaw), sx = sin(yaw);
     const world = (along: number, below: number, lift: number): Point =>
-      [panel.x + along*cos(yaw) + lift*sin(yaw), top - below, panel.z - along*sin(yaw) + lift*cos(yaw)];
+      [panel.x + along*cx + lift*sx, top - below, panel.z - along*sx + lift*cx];
 
     // A suspended woven panel, narrow gathered folds at the pole with
     // a more relaxed hem. Bake light from the tracks into the folds.
+    const pattern = folds[side > 0 ? 1 : 0];
+    let stitch = 0;
     cloth.grid(56, 15, 0, (u,v) => {
-      const a = 2*PI*u;
-      const wave = a*5 + side*.38*sin(a*2.5 + v*3) + v*.52;
-      const depth = .085 + (.027 - .009*v)*sin(wave) + .011*sin(2*a+v) + .006*cos(2*wave);
-      const drape = .018*v*(1-cos(a)) + .008*sin(wave)*v;
-      const light = (.78 + .23*cos(wave) + .1*sin(2*wave) + .15*cos(2*a+v)) * (1.24-.55*v);
+      const {depth,drape,light} = pattern[stitch++] ??= fold(u,v,side);
       thread.push((tile%4 + (side > 0 ? u : 1-u))/4, (Math.floor(tile/4)+v)/2, light);
-      return [world((u-.5)*width, height*v+drape, depth), color];
+      return [world((u-.5)*width, height*v+drape, depth), dye];
     });
 
     // Turned brass pole and end caps. Negative u marks solid hardware.
     const profile = [[-.13,.003],[-.126,.036],[-.102,.047],[-.079,.04],[-.068,.025],
       [-.043,.025],[-.04,.039],[-.025,.039],[-.019,.029],[0,.029]];
     const pole = [...profile, ...profile.slice().reverse().map(([x,r]) => [width-x,r])];
+    const brass = Array.from({length: 15}, (_, i) => {
+      const a = i/14*2*PI;
+      return tint(0xc19757, .48 + .4*cos(a) + 1.45*Math.max(0,cos(a+.6))**12);
+    });
     cloth.grid(pole.length-1, 14, 0, (u,v) => {
       const [x,r] = pole[Math.round(u*(pole.length-1))], a = v*2*PI;
       thread.push(-1,0,1);
       return [world(x-width/2, r*sin(a), .086 + r*cos(a)),
-        tint(0xc19757, .48 + .4*cos(a) + 1.45*Math.max(0,cos(a+.6))**12)];
+        brass[Math.round(v*14)]];
     });
     for (const sign of [-1,1]) {
       cloth.grid(10,1,0,(u,v) => {

@@ -1,0 +1,117 @@
+/* Guided walks. Keep the center of the lens free, including on a phone. */
+.shell-museum:has(.museum-page[data-guided=true])>.app-header {display:none}
+.museum-page[data-guided=true] {height:100dvh}
+.museum-tour-welcome,.museum-tour-welcome>span,.museum-tour-voice,.museum-tour-join,
+.museum-docent-dock,.museum-docent-heading,.museum-docent button,.museum-tour-end {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.museum-tour-welcome {justify-content:space-between;gap:24px;margin-bottom:14px}
+.museum-tour-welcome p {max-width:62ch;color:#e2d9ca}
+.museum-tour-welcome>span,.museum-tour-voice {
+  color:#f3d6a5;font:600 14px/1.35 system-ui,sans-serif;flex-shrink:0;
+  background:#121a1d;border:1px solid #d9b4777d;padding:10px 14px;min-height:44px;
+}
+.museum-tour-voice[aria-pressed=true] {background:#263632;border-color:#b29e70}
+.museum-tour-voice:hover {border-color:#f7d699}
+.museum-tour-choice {
+  display:grid;grid-template-columns:124px 1fr auto;align-items:center;gap:22px;width:100%;
+  text-align:left;padding:15px 12px 15px 0;border:none;border-top:1px solid #99896757;
+  color:#ced0ce;background:none;font:inherit;font-size:14px;line-height:1.45;
+}
+.museum-tour-choice:last-child {border-bottom:1px solid #99896757}
+.museum-tour-choice img {display:block;object-fit:cover;width:100%;height:86px;box-shadow:0 6px 16px #0004}
+.museum-tour-choice small {display:block;color:#dbb883;letter-spacing:.09em;font:600 11px/1.35 system-ui,sans-serif;text-transform:uppercase}
+.museum-tour-choice strong {display:block;margin:5px 0;color:#fff2da;font:normal 25px/1.15 'Playfair Display',Georgia,serif}
+.museum-tour-join {justify-self:end;font-weight:650;color:#f1d09b}
+.museum-tour-choice:hover,.museum-tour-choice:focus-visible {background:#87775726}
+.museum-tour-choice:focus-visible,.museum-docent button:focus-visible,.museum-tour-voice:focus-visible {
+  outline:2px solid #f0cd93;outline-offset:2px;
+}
+.museum-docent {position:absolute;z-index:10;inset:0;pointer-events:none;isolation:isolate}
+.museum-docent-dock,.museum-docent-lower {
+  position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);
+}
+.museum-docent-dock {
+  top:max(env(safe-area-inset-top),16px);gap:1px;width:max-content;
+  padding:4px;color:#faf1de;background:#0c161af2;
+  border:1px solid #d3b47c88;box-shadow:0 6px 25px #0704033d;pointer-events:auto;
+}
+.museum-docent-heading {padding:5px 18px 5px 12px;border-right:1px solid #ead8b244;margin-right:4px}
+.museum-docent-heading span {
+  white-space:nowrap;font:600 11px/1.3 system-ui,sans-serif;color:#edc28a;letter-spacing:.12em;text-transform:uppercase;
+}
+.museum-docent-heading strong {font:normal 18px/1.15 'Playfair Display',Georgia,serif}
+.museum-docent button {
+  min-height:42px;min-width:42px;justify-content:center;
+  padding:6px 10px;border:0;color:#e6e3d9;background:none;font:600 13px/1.2 system-ui,sans-serif;
+}
+.museum-docent button svg {width:17px;height:17px}
+.museum-docent .docent-ask {color:#f6d59e;gap:6px}
+.museum-docent-question {pointer-events:auto}
+.museum-docent-question button {
+  gap:16px;min-height:58px;max-width:650px;padding:15px 22px;
+  text-align:left;text-wrap:balance;color:#ffedce;background:#101c20fa;
+  font:normal clamp(19px,1.65vw,27px)/1.3 Georgia,serif;
+  box-shadow:0 8px 42px #05040054;border:1px solid #cfac73;
+}
+.museum-docent-question button svg {color:#e8bd7d;flex-shrink:0;width:23px;height:23px}
+.museum-docent-question button:hover {background:#263632}
+.museum-docent .docent-join,.museum-docent .docent-skip,.museum-docent button[aria-pressed=true] {color:#ffda9e}
+.museum-docent button[aria-pressed=true] {background:#493c29}
+.museum-docent .docent-join,.museum-docent .museum-tour-end button {color:#121616;background:#edcc93}
+.museum-docent button:hover {background:#3e494b;color:white}
+.museum-docent .docent-stop {border-left:1px solid #ead8b244}
+.museum-docent-lower {
+  bottom:max(env(safe-area-inset-bottom),28px);width:max-content;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.museum-docent-caption {
+  max-width:min(770px,100%);color:white;line-height:1.75;
+  text-wrap:balance;text-align:center;font-size:clamp(18px,1.42vw,25px);font-weight:500;
+}
+.museum-docent-caption span {
+  background:#060c10e8;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  padding:4px 13px;box-shadow:0 3px 10px #0004;
+}
+.museum-tour-end,.museum-docent-lower .museum-experiment,.docent-unavailable {
+  background:#101719f4;border:1px solid #d3b47c99;color:#efe4cf;padding:8px 14px;pointer-events:auto;
+}
+.museum-tour-end {gap:18px;flex-wrap:wrap;justify-content:center}
+.museum-tour-end strong {font:normal 22px/1.2 'Playfair Display',Georgia,serif}
+.museum-docent-lower .museum-experiment {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.museum-page[data-guided=true] .museum-touch-controls {display:none!important}
+@media (max-width:950px) {
+  .museum-docent-dock {flex-wrap:wrap;justify-content:center}
+  .museum-docent-heading {justify-content:center;flex-basis:100%;border-right:none;margin:0 0 3px;border-bottom:1px solid #d3b47c55}
+  .museum-docent-heading strong {font-size:16px}
+}
+@media (max-width:660px) {
+  .museum-tour-welcome {display:block}
+  .museum-tour-welcome>span,.museum-tour-voice {margin-top:10px}
+  .museum-tour-choice {grid-template-columns:74px 1fr;gap:11px;font-size:13px;padding:13px 0}
+  .museum-tour-choice strong {font-size:20px}
+  .museum-tour-choice small {font-size:10px}
+  .museum-tour-choice img {height:88px}
+  .museum-tour-join {grid-column:1;grid-row:2;justify-self:center}
+  .museum-tour-choice>span:first-of-type {grid-row:1/3;grid-column:2}
+  .museum-docent-dock,.museum-docent-lower {max-width:calc(100% - 16px)}
+  .museum-docent-dock {top:max(8px,env(safe-area-inset-top))}
+  .museum-docent-lower {bottom:max(12px,env(safe-area-inset-bottom));gap:7px}
+  .museum-docent-caption {font-size:16px;line-height:1.7}
+  .museum-docent button {min-width:39px;min-height:44px;padding:6px 7px;gap:6px}
+  .museum-docent .docent-skip svg,.museum-docent .docent-join svg {display:none}
+  .museum-docent .docent-ask span {font-size:0}
+  .museum-docent .docent-ask span::after {content:'Ask';font-size:13px}
+  .museum-docent-question button {padding:12px;gap:10px}
+  .museum-docent-lower .museum-experiment {gap:4px}
+  .museum-tour-end {gap:9px}
+}
+@media (max-height:500px) and (min-width:600px) {
+  .museum-docent-dock {top:5px;flex-wrap:nowrap}
+  .museum-docent-heading {flex-basis:auto;padding:3px 6px;border:none;min-width:0}
+  .museum-docent-heading strong {font-size:14px}
+  .museum-docent-lower {bottom:6px;gap:5px}
+  .museum-docent-caption {font-size:15px}
+}

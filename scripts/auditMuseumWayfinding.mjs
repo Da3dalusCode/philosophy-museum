@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -88,10 +89,31 @@ for (const stateFragment of [
 }
 assert.match(museumPage, /const modalOpen = intentionalInterfaceOpen \|\| entranceStartOffered/,
   'the first visit dialog must suppress other visit overlays');
-assert.match(museumPage, /interfaceOpen: modalOpen \|\| \(atGrandEntrance && !activeIntent\) \|\| atFinalThreshold/,
-  'resume overlay must yield to active visitor interfaces');
-assert.match(museumPage, /!resumeVisitOffered && !entranceStartOffered && <div className="museum-entry-row">/,
-  'resume overlay must replace the left entry CTA');
+// The previous left entry button and location-specific recovery prompts
+// were replaced by one focusable Resume Visit, including at both thresholds.
+assert.match(museumPage, /interfaceOpen: modalOpen,/,
+  'an open visitor interface, not location alone, must suppress resume');
+assert.match(museumPage, /atFinalThreshold && !resumeVisitOffered && overlay === null/,
+  'the final threshold controls must yield to the resume interface');
+assert.match(museumPage, /atGrandEntrance\s+&& visitPhase === 'unentered'\s+&& !intentionalInterfaceOpen/,
+  'an active or paused visit must not reopen the arrival dialog');
+assert.doesNotMatch(museumPage, /className="museum-entry-row"/, 'a second left entry button returned');
+assert.equal(museumPage.match(/id="museum-enter-button"/g)?.length,1,'only one resume action is permitted');
+assert.match(museumPage, /resumeVisitOffered && <section className="museum-resume-visit"[\s\S]{0,830}onClick=\{resumeVisit\}/);
+const compiled = ts.transpileModule(visitState, {
+  compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022},
+}).outputText;
+const {shouldShowMuseumResumeVisit} = await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+for (const phase of ['unentered','active','focus-suspended','explicitly-paused']) {
+  for (const controlMode of ['idle','locked','drag-look','suspended','paused']) {
+    for (const unavailable of [false,true]) for (const interfaceOpen of [false,true]) {
+      const state = {phase,controlMode,unavailable,interfaceOpen};
+      assert.equal(shouldShowMuseumResumeVisit(state),
+        !interfaceOpen && !unavailable && phase !== 'active' && !['locked','drag-look'].includes(controlMode),
+        'unexpected resume state '+JSON.stringify(state));
+    }
+  }
+}
 assert.match(museumPage, /resumeButtonRef\.current\?\.focus/,
   'resume overlay must receive keyboard focus');
 assert.match(museumCss, /\.museum-resume-visit\{[^}]*inset:0;display:grid;place-items:center/,

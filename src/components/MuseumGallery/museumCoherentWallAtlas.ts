@@ -4,6 +4,7 @@ import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest
 import {MUSEUM_LIGHTING_ROLLOUT_RULES} from '../../data/museum/museumLightingRollout';
 import {makeMuseumPlasterTexture} from './museumMineralSurface';
 import {configureMuseumCoherentAtlasMaterial} from './museumCoherentAtlasMaterial';
+import {setWallWash} from './museumWallWash';
 import {BoxGeometry, ClampToEdgeWrapping, Color, DataTexture, Float32BufferAttribute, LinearFilter, MeshStandardMaterial, NoColorSpace, RGFormat, UnsignedByteType} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {MuseumWallDefinition} from '../../data/museum/museumWorldTypes';
@@ -74,6 +75,7 @@ export function createMuseumCoherentWallAtlas(
     }
     geometry.setAttribute('museumWallUv', new Float32BufferAttribute(uv, 2));
     geometry.rotateY(wall.rotation); geometry.translate(center.x, (wall.bottom ?? 0) + wall.height / 2, center.z);
+    setWallWash(geometry, hallId);
     // UV0 belongs to the finish. Keep the packed irradiance coordinates
     // independent so long walls never stretch a single grain across a room.
     const positions = geometry.getAttribute('position'), normals = geometry.getAttribute('normal');

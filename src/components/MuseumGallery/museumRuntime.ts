@@ -1,9 +1,11 @@
 import type {MutableRefObject} from 'react';
+import type {DocentSession} from './museumDocentSession';
 import type {
   MuseumExhibitRef,
   MuseumDirectedConnection,
   MuseumInteractionTarget,
   MuseumPhysicalNodeId,
+  MuseumPoint3,
   MuseumPose,
   MuseumRuntimeNodeDefinition,
   MuseumSupplementalExhibitRef,
@@ -27,10 +29,18 @@ export type MuseumInputState = {
   slideRequested: boolean;
   lookX: number;
   lookY: number;
+  /** Held keyboard turn, from left (−1) to right (+1). */
+  turn?: number;
+  /** The pending or active world-space floor hit. Walking still uses the normal collision rig. */
+  floorDestination?: MuseumPoint3;
+  /** Momentary optical magnification, independent of pose and focus. */
+  magnify?: boolean;
   requestFrame?: () => void;
 };
 
-export type MuseumControlMode = 'idle' | 'requesting-lock' | 'locked' | 'drag-look' | 'suspended' | 'paused';
+export type MuseumSceneGesture = (point?: MuseumPoint3) => void;
+
+export type MuseumControlMode = 'idle' | 'locked' | 'drag-look' | 'suspended' | 'paused';
 
 export type MuseumHallLoadStatus = 'idle' | 'loading' | 'ready' | 'failed';
 
@@ -70,6 +80,7 @@ export const resolveMuseumHallApproachAtPose = (
   let approachedHall: MuseumHallApproach | undefined;
   let approachedDistance = Number.POSITIVE_INFINITY;
   let predicted: MuseumHallApproach | undefined;
+  let sidestep: MuseumHallApproach | undefined;
   let best = -Infinity;
   const predict = isMuseumCoherentPilotEnabled();
   const speed = movement ? Math.hypot(movement.x, movement.z) : 0;
@@ -96,7 +107,14 @@ export const resolveMuseumHallApproachAtPose = (
     // Never let walking parallel to them displace the gallery straight
     // ahead. Always prepare the actual threshold, even during a sharp turn.
     const passing = moving || (!keep && (!near || previous));
-    if (predict && distance > 2 && passing && towardDoor < .15) continue;
+    if (predict && distance > 2 && passing && towardDoor < .15) {
+      // Keep the pictures in a doorway we are already watching during
+      // a sidestep. An actual approach to any other exit still wins.
+      if (keep && towardDoor > -.15 && distance <= 10 && dx * lookX + dz * lookZ >= distance * .8) {
+        sidestep = previous;
+      }
+      continue;
+    }
     if (near && distance < approachedDistance) {
       approachedDistance = distance;
       approachedHall = {hallId: targetHallId, entranceId: candidate.targetEntranceId};
@@ -114,7 +132,7 @@ export const resolveMuseumHallApproachAtPose = (
       predicted = {hallId: targetHallId, entranceId: candidate.targetEntranceId};
     }
   }
-  return approachedHall ?? predicted;
+  return approachedHall ?? predicted ?? sidestep;
 };
 
 const MUSEUM_HALL_READINESS_SEPARATOR = '::museum-entry::';
@@ -284,9 +302,13 @@ export type MuseumNodeTransition = {
 export type MuseumNodeTransitionBlockReason = 'unready' | 'invalid-target';
 
 export type MuseumAtmosphere = 'visitors' | 'sound' | 'empty';
+export type MuseumQuality = 'auto' | 'low' | 'high';
 
 export type MuseumSceneRuntimeProps = {
+  docent?: DocentSession;
   atmosphere: MuseumAtmosphere;
+  quality: MuseumQuality;
+  visitedGalleryNumbers: readonly number[];
   definition: MuseumRuntimeNodeDefinition;
   activeHallId: MuseumHallId;
   registrations: readonly MuseumHallRegistration[];
@@ -316,7 +338,7 @@ export type MuseumSceneRuntimeProps = {
   onHallContentReady: (hallId: MuseumPublicHallId, readinessKey: string) => void;
   onHallContentUnavailable: (hallId: MuseumPublicHallId, readinessKey: string) => void;
   onHallContentError: (hallId: MuseumPublicHallId, error: unknown) => void;
-  onSceneGesture: () => void;
+  onSceneGesture: MuseumSceneGesture;
   onSceneError: (error: unknown) => void;
 };
 

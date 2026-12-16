@@ -6,12 +6,14 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
   type PointerEventHandler,
+  type RefObject,
 } from 'react';
 import {
   createMuseumInputState,
   hasMuseumBrowserModifier,
   type MuseumControlMode,
   type MuseumInputState,
+  type MuseumSceneGesture,
 } from './museumRuntime';
 import {
   normalizeMoveInput,
@@ -21,8 +23,8 @@ import {
 import {
   MUSEUM_POINTER_LOCK_SETTLED,
   museumControlModeAfterUngesturedResume,
+  museumLookOnReturn,
   museumPointerLockEventFailureRequestId,
-  museumPointerLockSurvivesBlockedOverlay,
   transitionMuseumPointerLock,
   type MuseumPointerLockEvent,
   type MuseumPointerLockTransition,
@@ -34,7 +36,9 @@ import {
 } from './museumTouchInput';
 
 const DRAG_THRESHOLD = 7;
+const MOUSE_LOOK_UNAVAILABLE = 'Mouse look unavailable. Drag to look or turn with the comma and period keys.';
 const movementCodes = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const turnCodes = new Set(['Comma', 'Period']);
 const temporaryFastCodes = new Set(['ShiftLeft', 'ShiftRight']);
 const jumpCodes = new Set(['Space']);
 const slideCodes = new Set(['ControlLeft', 'ControlRight', 'KeyC']);
@@ -61,12 +65,17 @@ export type UseMuseumControlsOptions = {
   active: boolean;
   suspended: boolean;
   blocked: boolean;
+  guided: boolean;
+  surfaceRef: RefObject<HTMLDivElement | null>;
   controlScheme: MuseumControlScheme;
   canInteract: boolean;
   onInteract: () => void;
+  onManualInput?: (kind: 'move' | 'look') => void;
   onNextStop?: () => void;
   onReset: () => void;
   onOpenVisitorMap: () => void;
+  onOpenTours?: () => void;
+  onFindExhibit?: () => void;
   onPause?: () => void;
   onSuspend?: () => void;
   onReactivate?: () => void;
@@ -76,12 +85,15 @@ export type MuseumControls = {
   inputRef: MutableRefObject<MuseumInputState>;
   mode: MuseumControlMode;
   walkingPace: MuseumWalkingPace;
+  studying: boolean;
   pointerLockSupported: boolean;
+  mouseLookPreferred: boolean;
+  setMouseLookPreferred: (enabled: boolean) => void;
+  toggleMouseLook: () => void;
+  mouseLookError: string | null;
   onCanvasReady: (canvas: HTMLCanvasElement) => void;
   beginExploring: () => void;
-  handleSceneGesture: () => void;
-  requestOverlayCloseResume: () => void;
-  completeOverlayCloseResume: () => void;
+  handleSceneGesture: MuseumSceneGesture;
   resumeWithoutGesture: () => void;
   blockInput: () => void;
   pauseExploring: () => void;
@@ -108,12 +120,29 @@ const release = (target: Element, pointerId: number): void => {
   } catch { /* lostpointercapture is already a complete cleanup signal. */ }
 };
 
-const isEditableTarget = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, button, a, [contenteditable="true"]'));
+const isReservedKey = ({target, code}: KeyboardEvent): boolean => {
+  if (!(target instanceof Element)) return false;
+  if (target.closest('input, textarea, select, a, [contenteditable="true"], [role="dialog"], [role="menu"]')) return true;
+  // A click on a HUD action can leave focus on its button. Keep native
+  // button activation but let the visitor walk again immediately.
+  return Boolean(target.closest('button'))
+    && (code === 'Enter' || code === 'Space' || !target.closest('.museum-page'));
+};
 
 export function useMuseumControls(options: UseMuseumControlsOptions): MuseumControls {
   const inputRef = useRef<MuseumInputState>(createMuseumInputState());
   const [mode, setModeState] = useState<MuseumControlMode>('idle');
+  const [mouseLookError, setMouseLookError] = useState<string | null>(null);
+  const [walkLook, setWalkLook] = useState(true);
+  const [studying, setStudying] = useState(false);
+  // Escape and Tab give the visitor a cursor until the next explicit entry.
+  // They must neither opt out of mouse look nor recapture on a panel close.
+  const [cursorReleased, setCursorReleased] = useState(false);
+  const [tourLook, setTourLook] = useState(false);
+  const mouseLookPreferred = options.guided ? tourLook : walkLook;
+  const setMouseLookPreferred = options.guided ? setTourLook : setWalkLook;
+  const pointerLockSupported = options.controlScheme === 'desktop'
+    && typeof Element !== 'undefined' && typeof Element.prototype.requestPointerLock === 'function';
   const [walkingPace, setWalkingPaceState] = useState<MuseumWalkingPace>('standard');
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const modeRef = useRef(mode);
@@ -128,9 +157,13 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
   const touchMoveRef = useRef({strafe: 0, forward: 0});
   const movePointerRef = useRef<PointerSlot | null>(null);
   const lookPointerRef = useRef<PointerSlot | null>(null);
-  const suppressUntilRef = useRef(0);
+  const suppressDragClickRef = useRef(false);
+  const windowBlurredRef = useRef(false);
   const nextPointerLockRequestIdRef = useRef(0);
   const pointerLockTransitionRef = useRef<MuseumPointerLockTransition>(MUSEUM_POINTER_LOCK_SETTLED);
+  const lockTargetRef = useRef<HTMLElement | null>(null);
+  const previouslyLockedRef = useRef(false);
+  const needsGestureRef = useRef(false);
   walkingPaceRef.current = walkingPace;
   activeRef.current = options.active;
   suspendedRef.current = options.suspended;
@@ -138,6 +171,10 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
   controlSchemeRef.current = options.controlScheme;
   canInteractRef.current = options.canInteract;
   callbacksRef.current = options;
+
+  // A tour opens with its controls available. On leaving, restore the way
+  // the visitor walked before joining the group.
+  useEffect(() => { if (!options.guided) setTourLook(false); }, [options.guided]);
 
   const setMode = useCallback((next: MuseumControlMode) => {
     modeRef.current = next;
@@ -150,7 +187,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     return next;
   }, []);
 
-  const updateMovement = useCallback(() => {
+  const updateMovement = useCallback((shiftKey = false) => {
     const keys = keysRef.current;
     const keyboardForward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'));
     const keyboardStrafe = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
@@ -160,9 +197,12 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     );
     inputRef.current.strafe = normalized.x;
     inputRef.current.forward = normalized.z;
+    inputRef.current.turn = Number(keys.has('Period')) - Number(keys.has('Comma'));
     inputRef.current.walkingSpeed = resolveMuseumWalkingSpeed(
       walkingPaceRef.current,
-      keys.has('ShiftLeft') || keys.has('ShiftRight'),
+      // Shift can already be held when a dialog closes or the tab regains
+      // focus. The next movement event carries the physical modifier.
+      shiftKey || keys.has('ShiftLeft') || keys.has('ShiftRight'),
     );
     inputRef.current.requestFrame?.();
   }, []);
@@ -173,8 +213,24 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     updateMovement();
   }, [updateMovement]);
 
+  const cancelLookDrag = useCallback(() => {
+    const look = lookPointerRef.current;
+    if (!look) return;
+    suppressDragClickRef.current = true;
+    lookPointerRef.current = null;
+    release(look.target, look.id);
+  }, []);
+
+  const magnify = useCallback((enabled: boolean) => {
+    if (Boolean(inputRef.current.magnify) === enabled) return;
+    inputRef.current.magnify = enabled;
+    setStudying(enabled);
+    inputRef.current.requestFrame?.();
+  }, []);
+
   const clearInput = useCallback(() => {
     keysRef.current.clear();
+    magnify(false);
     touchMoveRef.current = {strafe: 0, forward: 0};
     inputRef.current.forward = 0;
     inputRef.current.strafe = 0;
@@ -183,65 +239,118 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     inputRef.current.slideRequested = false;
     inputRef.current.lookX = 0;
     inputRef.current.lookY = 0;
+    inputRef.current.turn = 0;
+    inputRef.current.floorDestination = undefined;
     inputRef.current.requestFrame?.();
     const movement = movePointerRef.current;
-    const look = lookPointerRef.current;
     if (movement?.target instanceof HTMLElement) {
       movement.target.style.removeProperty('--museum-touch-x');
       movement.target.style.removeProperty('--museum-touch-y');
     }
     if (movement) release(movement.target, movement.id);
-    if (look) release(look.target, look.id);
     movePointerRef.current = null;
-    lookPointerRef.current = null;
-  }, []);
+    cancelLookDrag();
+  }, [cancelLookDrag, magnify]);
 
   const canControl = useCallback(() =>
     activeRef.current
+    && !suspendedRef.current
     && !blockedRef.current
     && (modeRef.current === 'locked' || modeRef.current === 'drag-look'), []);
 
+  const manualInput = useCallback((kind: 'move' | 'look') => {
+    inputRef.current.floorDestination = undefined;
+    callbacksRef.current.onManualInput?.(kind);
+  }, []);
+
   const requestJump = useCallback(() => {
     if (!canControl()) return;
+    manualInput('move');
     inputRef.current.jumpRequested = true;
     inputRef.current.requestFrame?.();
-  }, [canControl]);
+  }, [canControl, manualInput]);
 
   const requestSlide = useCallback(() => {
     if (!canControl()) return;
+    manualInput('move');
     inputRef.current.slideRequested = true;
     inputRef.current.requestFrame?.();
-  }, [canControl]);
+  }, [canControl, manualInput]);
+
+  const ownsMouseLook = useCallback(() => Boolean(lockTargetRef.current
+    && document.pointerLockElement === lockTargetRef.current), []);
+
+  const releaseMouseLook = useCallback(() => {
+    advancePointerLock({type: 'cancel'});
+    if (ownsMouseLook()) document.exitPointerLock?.();
+  }, [advancePointerLock, ownsMouseLook]);
+
+  const chooseCursor = useCallback((temporary = false) => {
+    setCursorReleased(temporary);
+    if (!temporary) setMouseLookPreferred(false);
+    releaseMouseLook();
+    setMode('drag-look');
+    inputRef.current.lookX = 0;
+    inputRef.current.lookY = 0;
+  }, [releaseMouseLook, setMode, setMouseLookPreferred]);
+
+  const blockInput = useCallback(() => {
+    releaseMouseLook();
+    clearInput();
+    setMode(activeRef.current || suspendedRef.current ? 'suspended' : 'paused');
+  }, [clearInput, releaseMouseLook, setMode]);
+
+  const suspendForFocusLoss = useCallback(() => {
+    if (!activeRef.current || blockedRef.current) return;
+    activeRef.current = false;
+    suspendedRef.current = true;
+    blockInput();
+    callbacksRef.current.onSuspend?.();
+  }, [blockInput]);
 
   const rejectPointerLock = useCallback((requestId: number) => {
-    if (canvas && document.pointerLockElement === canvas) return;
+    if (ownsMouseLook()) return;
     const previous = pointerLockTransitionRef.current;
     const next = advancePointerLock({type: 'lock-rejected', requestId});
     if (next === previous) return;
-    if (museumPointerLockSurvivesBlockedOverlay(next) && blockedRef.current) {
-      setMode('suspended');
-      return;
-    }
-    if (activeRef.current && !blockedRef.current) setMode('drag-look');
-  }, [advancePointerLock, canvas, setMode]);
+    // Escape after a long read may lack a fresh activation. Give the
+    // returning visitor one Resume Visit. If that click is denied too,
+    // leave the cursor available without asking again.
+    if (needsGestureRef.current && canControl()) return suspendForFocusLoss();
+    chooseCursor();
+    setMouseLookError(MOUSE_LOOK_UNAVAILABLE);
+  }, [advancePointerLock, canControl, ownsMouseLook, suspendForFocusLoss, chooseCursor]);
 
-  const requestPointerLock = useCallback((source: 'entry' | 'scene' | 'overlay-close') => {
-    const requestId = ++nextPointerLockRequestIdRef.current;
-    advancePointerLock({
-      type: source === 'entry'
-        ? 'begin-entry'
-        : source === 'scene'
-          ? 'begin-scene'
-          : 'begin-overlay-close',
-      requestId,
-    });
-    setMode(source === 'overlay-close' ? 'requesting-lock' : 'drag-look');
-    if (!canvas || typeof canvas.requestPointerLock !== 'function') {
-      rejectPointerLock(requestId);
+  useEffect(() => {
+    if (!mouseLookError) return;
+    const timer = window.setTimeout(() => setMouseLookError(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [mouseLookError]);
+
+  const captureMouseLook = useCallback((needsGesture = false) => {
+    if (controlSchemeRef.current === 'touch') {
+      setMode('drag-look');
       return;
     }
+    if (pointerLockTransitionRef.current.kind !== 'settled' || document.hidden || windowBlurredRef.current) return;
+    // The welcome button can be clicked seconds before WebGL is ready.
+    // Lock the permanent scene surface in that case while this gesture is
+    // still valid. Keep ownership tied to the exact element we requested.
+    const target = canvas?.isConnected ? canvas : callbacksRef.current.surfaceRef.current;
+    if (!target || typeof target.requestPointerLock !== 'function') {
+      chooseCursor();
+      setMouseLookError(MOUSE_LOOK_UNAVAILABLE);
+      return;
+    }
+    setMouseLookError(null);
+    cancelLookDrag();
+    inputRef.current.floorDestination = undefined;
+    lockTargetRef.current = target;
+    needsGestureRef.current = needsGesture;
+    const requestId = ++nextPointerLockRequestIdRef.current;
+    advancePointerLock({type: 'enable-mouse-look', requestId});
     try {
-      const result = canvas.requestPointerLock() as unknown;
+      const result = target.requestPointerLock() as unknown;
       if (result && typeof (result as Promise<void>).catch === 'function') {
         advancePointerLock({type: 'use-promise-failure', requestId});
         void (result as Promise<void>).catch(() => rejectPointerLock(requestId));
@@ -249,142 +358,101 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     } catch {
       rejectPointerLock(requestId);
     }
-  }, [advancePointerLock, canvas, rejectPointerLock, setMode]);
+  }, [advancePointerLock, cancelLookDrag, canvas, rejectPointerLock, setMode, chooseCursor]);
+
+  const toggleMouseLook = useCallback(() => {
+    if (!canControl() || controlSchemeRef.current === 'touch') return;
+    canvas?.focus({preventScroll: true});
+    if (pointerLockTransitionRef.current.kind !== 'settled' || ownsMouseLook()) return chooseCursor();
+    setCursorReleased(false);
+    setMouseLookPreferred(true);
+    captureMouseLook();
+  }, [canControl, canvas, captureMouseLook, ownsMouseLook, setMouseLookPreferred, chooseCursor]);
 
   const pauseExploring = useCallback(() => {
     activeRef.current = false;
     suspendedRef.current = false;
-    advancePointerLock({type: canvas && document.pointerLockElement === canvas ? 'expect-release' : 'cancel'});
+    releaseMouseLook();
     clearInput();
     setMode('paused');
-    if (canvas && document.pointerLockElement === canvas) document.exitPointerLock?.();
     callbacksRef.current.onPause?.();
-  }, [advancePointerLock, canvas, clearInput, setMode]);
+  }, [clearInput, releaseMouseLook, setMode]);
 
   const beginExploring = useCallback(() => {
     activeRef.current = true;
     suspendedRef.current = false;
+    windowBlurredRef.current = false;
     clearInput();
     canvas?.focus({preventScroll: true});
-    if (controlSchemeRef.current === 'touch') {
-      advancePointerLock({type: 'cancel'});
-      setMode('drag-look');
-    } else requestPointerLock('entry');
-  }, [advancePointerLock, canvas, clearInput, requestPointerLock, setMode]);
+    setMode('drag-look');
+    setCursorReleased(false);
+    if (mouseLookPreferred) captureMouseLook();
+  }, [canvas, captureMouseLook, clearInput, mouseLookPreferred, setMode]);
 
-  const handleSceneGesture = useCallback(() => {
-    if (blockedRef.current || (canvas && document.pointerLockElement === canvas)) return;
+  const handleSceneGesture = useCallback<MuseumSceneGesture>((point) => {
+    if (blockedRef.current) return;
     if (suspendedRef.current) {
-      activeRef.current = true;
-      suspendedRef.current = false;
-      clearInput();
+      beginExploring();
       callbacksRef.current.onReactivate?.();
+    } else if (activeRef.current) {
+      // A plain click must not cancel a held movement key.
       canvas?.focus({preventScroll: true});
-      if (controlSchemeRef.current === 'touch') setMode('drag-look');
-      else requestPointerLock('scene');
-      return;
+      if (point && canControl() && modeRef.current === 'drag-look'
+        && controlSchemeRef.current === 'desktop' && !suppressDragClickRef.current
+        && pointerLockTransitionRef.current.kind === 'settled') {
+        inputRef.current.floorDestination = {x: point.x, y: point.y, z: point.z};
+        inputRef.current.requestFrame?.();
+      }
     }
-    if (!activeRef.current || modeRef.current !== 'drag-look') return;
-    clearInput();
-    canvas?.focus({preventScroll: true});
-    if (controlSchemeRef.current === 'touch') setMode('drag-look');
-    else requestPointerLock('scene');
-  }, [canvas, clearInput, requestPointerLock, setMode]);
-
-  const requestOverlayCloseResume = useCallback(() => {
-    activeRef.current = true;
-    suspendedRef.current = false;
-    clearInput();
-    if (controlSchemeRef.current === 'touch') {
-      advancePointerLock({type: 'cancel'});
-      setMode('drag-look');
-    } else requestPointerLock('overlay-close');
-  }, [advancePointerLock, clearInput, requestPointerLock, setMode]);
-
-  const completeOverlayCloseResume = useCallback(() => {
-    activeRef.current = true;
-    suspendedRef.current = false;
-    clearInput();
-    const locked = Boolean(canvas && document.pointerLockElement === canvas);
-    advancePointerLock({type: 'complete-overlay-close'});
-    if (document.hidden || !document.hasFocus()) {
-      activeRef.current = false;
-      suspendedRef.current = true;
-      advancePointerLock({type: locked ? 'expect-release' : 'cancel'});
-      setMode('suspended');
-      if (locked) document.exitPointerLock?.();
-      callbacksRef.current.onSuspend?.();
-      return;
-    }
-    setMode(locked ? 'locked' : 'drag-look');
-    window.requestAnimationFrame(() => canvas?.focus({preventScroll: true}));
-  }, [advancePointerLock, canvas, clearInput, setMode]);
+  }, [beginExploring, canControl, canvas]);
 
   const resumeWithoutGesture = useCallback(() => {
+    if (suspendedRef.current) return;
+    if (!canControl()) clearInput();
     activeRef.current = true;
     suspendedRef.current = false;
-    const locked = Boolean(canvas && document.pointerLockElement === canvas);
-    advancePointerLock({type: 'cancel'});
-    clearInput();
-    if (document.hidden || !document.hasFocus()) {
+    // The platform can report hasFocus() as false throughout a visit
+    // even while delivering normal keyboard and pointer input. Require
+    // recovery after a real loss of focus or visibility.
+    if (document.hidden || windowBlurredRef.current) {
       activeRef.current = false;
       suspendedRef.current = true;
-      advancePointerLock({type: locked ? 'expect-release' : 'cancel'});
-      setMode('suspended');
-      if (locked) document.exitPointerLock?.();
+      blockInput();
       callbacksRef.current.onSuspend?.();
       return;
     }
+    // A physical crossing can leave a chosen lock intact. A modal has
+    // already revoked it, even if the browser is still processing the exit.
+    const locked = ownsMouseLook() && pointerLockTransitionRef.current.kind === 'locked';
     setMode(museumControlModeAfterUngesturedResume(locked));
-    window.requestAnimationFrame(() => canvas?.focus({preventScroll: true}));
-  }, [advancePointerLock, canvas, clearInput, setMode]);
-
-  const blockInput = useCallback(() => {
-    advancePointerLock({type: canvas && document.pointerLockElement === canvas ? 'expect-release' : 'cancel'});
-    clearInput();
-    setMode(activeRef.current || suspendedRef.current ? 'suspended' : 'paused');
-    if (canvas && document.pointerLockElement === canvas) document.exitPointerLock?.();
-  }, [advancePointerLock, canvas, clearInput, setMode]);
-
-  const suspendForFocusLoss = useCallback(() => {
-    if (!activeRef.current || blockedRef.current) return;
-    activeRef.current = false;
-    suspendedRef.current = true;
-    advancePointerLock({type: canvas && document.pointerLockElement === canvas ? 'expect-release' : 'cancel'});
-    clearInput();
-    setMode('suspended');
-    if (canvas && document.pointerLockElement === canvas) document.exitPointerLock?.();
-    callbacksRef.current.onSuspend?.();
-  }, [advancePointerLock, canvas, clearInput, setMode]);
+  }, [blockInput, canControl, clearInput, ownsMouseLook, setMode]);
 
   useEffect(() => {
     const onPointerLockChange = () => {
-      if (canvas && document.pointerLockElement === canvas) {
+      if (ownsMouseLook()) {
         const next = advancePointerLock({type: 'lock-acquired'});
-        if (museumPointerLockSurvivesBlockedOverlay(next)) {
-          setMode('requesting-lock');
-        } else if (activeRef.current && !blockedRef.current) {
-          setMode('locked');
+        if (next.kind !== 'locked' || !canControl() || controlSchemeRef.current === 'touch'
+          || document.hidden || windowBlurredRef.current) {
+          releaseMouseLook();
+          return;
         }
-        else document.exitPointerLock?.();
+        cancelLookDrag();
+        previouslyLockedRef.current = true;
+        suppressDragClickRef.current = false;
+        setMode('locked');
         return;
       }
-      if (pointerLockTransitionRef.current.kind === 'expected-release') {
-        advancePointerLock({type: 'release-observed'});
-        return;
-      }
-      if (pointerLockTransitionRef.current.kind === 'overlay-close') {
-        advancePointerLock({type: 'release-observed'});
-        if (blockedRef.current) setMode('suspended');
-        else if (activeRef.current) setMode('drag-look');
-        return;
-      }
-      if (modeRef.current !== 'locked' && modeRef.current !== 'requesting-lock') return;
+      const nativeRelease = pointerLockTransitionRef.current.kind === 'locked';
       advancePointerLock({type: 'release-observed'});
-      clearInput();
+      if (modeRef.current !== 'locked') return;
+      inputRef.current.lookX = 0;
+      inputRef.current.lookY = 0;
       if (activeRef.current && !blockedRef.current) {
-        if (document.hidden || !document.hasFocus()) suspendForFocusLoss();
-        else setMode('drag-look');
+        if (document.hidden || windowBlurredRef.current) suspendForFocusLoss();
+        else {
+          if (nativeRelease) setCursorReleased(true);
+          setMode('drag-look');
+        }
       } else if (suspendedRef.current || blockedRef.current) setMode('suspended');
       else setMode('paused');
     };
@@ -398,40 +466,68 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       document.removeEventListener('pointerlockchange', onPointerLockChange);
       document.removeEventListener('pointerlockerror', onPointerLockError);
     };
-  }, [advancePointerLock, canvas, clearInput, rejectPointerLock, setMode, suspendForFocusLoss]);
+  }, [advancePointerLock, canControl, cancelLookDrag, ownsMouseLook, rejectPointerLock, releaseMouseLook, setMode, suspendForFocusLoss]);
 
   useEffect(() => {
-    if (options.blocked) {
-      if (museumPointerLockSurvivesBlockedOverlay(pointerLockTransitionRef.current)) {
-        clearInput();
-        return;
-      }
+    if (options.blocked || options.suspended) {
       blockInput();
       return;
     }
-    if (options.suspended) {
-      const locked = Boolean(canvas && document.pointerLockElement === canvas);
-      advancePointerLock({type: locked ? 'expect-release' : 'cancel'});
-      clearInput();
-      if (modeRef.current !== 'suspended') setMode('suspended');
-      if (locked) document.exitPointerLock?.();
-      return;
-    }
     if (options.active) {
-      if (modeRef.current === 'idle' || modeRef.current === 'paused' || modeRef.current === 'suspended') {
+      if (document.hidden || windowBlurredRef.current) return suspendForFocusLoss();
+      if ((!mouseLookPreferred || cursorReleased) && pointerLockTransitionRef.current.kind !== 'settled') {
+        releaseMouseLook();
         setMode('drag-look');
       }
+      if (modeRef.current !== 'locked') setMode('drag-look');
+      const activated = navigator.userActivation?.isActive !== false || Boolean(document.fullscreenElement);
+      const action = museumLookOnReturn({
+        desktop: options.controlScheme === 'desktop',
+        preferred: mouseLookPreferred && !cursorReleased,
+        supported: pointerLockSupported,
+        transition: pointerLockTransitionRef.current,
+        activated,
+        previouslyLocked: previouslyLockedRef.current,
+      });
+      if (action === 'resume') suspendForFocusLoss();
+      if (action === 'capture') captureMouseLook(!activated);
       return;
     }
-    advancePointerLock({type: canvas && document.pointerLockElement === canvas ? 'expect-release' : 'cancel'});
+    releaseMouseLook();
     clearInput();
     if (modeRef.current !== 'idle' && modeRef.current !== 'paused') setMode('idle');
-    if (canvas && document.pointerLockElement === canvas) document.exitPointerLock?.();
-  }, [advancePointerLock, blockInput, canvas, clearInput, options.active, options.blocked, options.suspended, setMode]);
+  }, [blockInput, captureMouseLook, clearInput, cursorReleased, mouseLookPreferred, options.active, options.blocked,
+    options.controlScheme, options.suspended, pointerLockSupported, releaseMouseLook, setMode, suspendForFocusLoss]);
+
+  useEffect(() => {
+    if (!canvas || !options.active || options.blocked || options.suspended) return;
+    // Finish clearing the dialog's inert background, then restore keyboard
+    // control without waiting for a potentially busy 3D frame. Leave focus
+    // alone if the visitor has already tabbed to something else.
+    queueMicrotask(() => {
+      if (canvas.isConnected && canControl() && !windowBlurredRef.current && !document.hidden
+        && document.activeElement === document.body) canvas.focus({preventScroll: true});
+    });
+  }, [canControl, canvas, options.active, options.blocked, options.suspended]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isEditableTarget(event.target)) return;
+      if (event.defaultPrevented || isReservedKey(event) || !canControl()) return;
+      if (event.code === 'Tab') {
+        chooseCursor(true);
+        return;
+      }
+      if (event.code === 'Escape' && !event.repeat) {
+        if (modeRef.current === 'locked' || pointerLockTransitionRef.current.kind === 'requesting') {
+          event.preventDefault();
+          chooseCursor(true);
+        } else if (!document.fullscreenElement) {
+          event.preventDefault();
+          pauseExploring();
+        }
+        return;
+      }
+      if (hasMuseumBrowserModifier(event) && event.code !== 'ControlLeft' && event.code !== 'ControlRight') return;
       if (!event.repeat && jumpCodes.has(event.code) && canControl()) {
         event.preventDefault();
         requestJump();
@@ -442,28 +538,34 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
         requestSlide();
         return;
       }
-      if (hasMuseumBrowserModifier(event)) return;
       if (temporaryFastCodes.has(event.code)) {
-        if (!canControl()) return;
         event.preventDefault();
         keysRef.current.add(event.code);
-        updateMovement();
+        updateMovement(event.shiftKey);
         return;
       }
       if (movementCodes.has(event.code)) {
-        if (!canControl()) return;
         event.preventDefault();
+        if (!keysRef.current.has(event.code)) manualInput('move');
         keysRef.current.add(event.code);
-        updateMovement();
+        updateMovement(event.shiftKey);
         return;
       }
-      if (event.code === 'Escape' && modeRef.current === 'drag-look' && activeRef.current) {
+      if (turnCodes.has(event.code)) {
         event.preventDefault();
-        pauseExploring();
+        manualInput('look');
+        keysRef.current.add(event.code);
+        updateMovement(event.shiftKey);
         return;
       }
-      if (!canControl() || event.repeat) return;
-      if ((event.code === 'KeyE' || event.code === 'Enter') && canInteractRef.current) {
+      if (event.repeat) return;
+      if (event.code === 'KeyZ') {
+        event.preventDefault();
+        magnify(true);
+      } else if (event.code === 'KeyL') {
+        event.preventDefault();
+        toggleMouseLook();
+      } else if ((event.code === 'KeyE' || event.code === 'Enter') && canInteractRef.current) {
         event.preventDefault();
         callbacksRef.current.onInteract();
       } else if (event.code === 'KeyN' && callbacksRef.current.onNextStop) {
@@ -478,12 +580,22 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
         event.preventDefault();
         clearInput();
         callbacksRef.current.onOpenVisitorMap();
+      } else if (event.code === 'KeyT' && callbacksRef.current.onOpenTours) {
+        event.preventDefault();
+        clearInput();
+        callbacksRef.current.onOpenTours();
+      } else if ((event.code === 'Slash' || event.key === '/') && callbacksRef.current.onFindExhibit) {
+        event.preventDefault();
+        clearInput();
+        callbacksRef.current.onFindExhibit();
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      if (!movementCodes.has(event.code) && !temporaryFastCodes.has(event.code)) return;
-      keysRef.current.delete(event.code);
-      updateMovement();
+      if (event.code === 'KeyZ') return magnify(false);
+      if (!movementCodes.has(event.code) && !temporaryFastCodes.has(event.code) && !turnCodes.has(event.code)) return;
+      if (keysRef.current.delete(event.code) || (temporaryFastCodes.has(event.code) && canControl())) {
+        updateMovement(event.shiftKey);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -491,17 +603,24 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [canControl, clearInput, pauseExploring, requestJump, requestSlide, updateMovement]);
+  }, [canControl, clearInput, magnify, manualInput, pauseExploring, requestJump, requestSlide, toggleMouseLook, updateMovement, chooseCursor]);
 
   useEffect(() => {
     const onVisibility = () => document.hidden && suspendForFocusLoss();
+    const onBlur = () => {
+      windowBlurredRef.current = true;
+      suspendForFocusLoss();
+    };
+    const onFocus = () => { windowBlurredRef.current = false; };
     const onViewportChange = () => clearInput();
-    window.addEventListener('blur', suspendForFocusLoss);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
     window.addEventListener('resize', onViewportChange);
     window.addEventListener('orientationchange', onViewportChange);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('blur', suspendForFocusLoss);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
       window.removeEventListener('resize', onViewportChange);
       window.removeEventListener('orientationchange', onViewportChange);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -514,6 +633,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       lookPointerRef.current?.id,
       movePointerRef.current?.id,
     )) return;
+    suppressDragClickRef.current = false;
     lookPointerRef.current = {id: pointerId, startX: clientX, startY: clientY, lastX: clientX, lastY: clientY, dragged: false, target};
     capture(target, pointerId);
   }, [canControl]);
@@ -521,21 +641,26 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
   const moveLook = useCallback((pointerId: number, clientX: number, clientY: number) => {
     const pointer = lookPointerRef.current;
     if (!pointer || pointer.id !== pointerId || !canControl()) return;
+    if (!pointer.dragged && Math.hypot(clientX - pointer.startX, clientY - pointer.startY) < DRAG_THRESHOLD) return;
     const deltaX = clientX - pointer.lastX;
     const deltaY = clientY - pointer.lastY;
+    if (!deltaX && !deltaY) return;
     pointer.lastX = clientX;
     pointer.lastY = clientY;
-    if (!pointer.dragged && Math.hypot(clientX - pointer.startX, clientY - pointer.startY) >= DRAG_THRESHOLD) pointer.dragged = true;
-    if (!pointer.dragged) return;
-    inputRef.current.lookX += deltaX;
-    inputRef.current.lookY += deltaY;
+    pointer.dragged = true;
+    manualInput('look');
+    // A continuous mouse can travel indefinitely. A drag needs to turn a
+    // corner in one stroke, including on a phone with a narrow look pad.
+    const gain = controlSchemeRef.current === 'touch' ? 3 : 2;
+    inputRef.current.lookX += deltaX * gain;
+    inputRef.current.lookY += deltaY * gain;
     inputRef.current.requestFrame?.();
-  }, [canControl]);
+  }, [canControl, manualInput]);
 
   const endLook = useCallback((pointerId: number, releaseCapture: boolean) => {
     const pointer = lookPointerRef.current;
     if (!pointer || pointer.id !== pointerId) return;
-    if (pointer.dragged) suppressUntilRef.current = performance.now() + 300;
+    if (pointer.dragged) suppressDragClickRef.current = true;
     if (releaseCapture) release(pointer.target, pointer.id);
     lookPointerRef.current = null;
   }, []);
@@ -544,15 +669,31 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     if (!canvas) return;
     const previousTouchAction = canvas.style.touchAction;
     canvas.style.touchAction = options.active && !options.blocked ? 'none' : previousTouchAction;
+    // The scene's picking listener lives on the wrapper. Under mouse look
+    // only relative mousemove and the centered click are meaningful. Keep
+    // stale pointer coordinates out of the gallery's per-object hit tests.
+    const lockedPointer = (event: PointerEvent) => {
+      if (modeRef.current !== 'locked' || document.pointerLockElement !== canvas) return false;
+      event.stopPropagation();
+      return true;
+    };
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || modeRef.current !== 'drag-look') return;
+      if (lockedPointer(event) || event.button !== 0) return;
+      if (modeRef.current !== 'drag-look') return;
+      if (event.shiftKey && canControl()) updateMovement(true);
       startLook(event.pointerId, event.clientX, event.clientY, canvas);
     };
-    const move = (event: PointerEvent) => moveLook(event.pointerId, event.clientX, event.clientY);
-    const up = (event: PointerEvent) => endLook(event.pointerId, true);
+    const move = (event: PointerEvent) => {
+      if (!lockedPointer(event)) moveLook(event.pointerId, event.clientX, event.clientY);
+    };
+    const up = (event: PointerEvent) => {
+      if (!lockedPointer(event)) endLook(event.pointerId, true);
+    };
     const lost = (event: PointerEvent) => endLook(event.pointerId, false);
     const click = (event: MouseEvent) => {
-      if (performance.now() >= suppressUntilRef.current) return;
+      // Ignore only the click produced by this drag. A new pointerdown
+      // begins an independent gesture, even if it follows immediately.
+      if (!suppressDragClickRef.current) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
@@ -571,32 +712,46 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       canvas.removeEventListener('lostpointercapture', lost);
       canvas.removeEventListener('click', click, true);
     };
-  }, [canvas, endLook, moveLook, options.active, options.blocked, startLook]);
+  }, [canControl, canvas, endLook, moveLook, options.active, options.blocked, startLook, updateMovement]);
 
   useEffect(() => {
-    if (options.controlScheme !== 'touch' || !canvas || document.pointerLockElement !== canvas) return;
-    advancePointerLock({type: 'expect-release'});
+    if (options.controlScheme !== 'touch' || pointerLockTransitionRef.current.kind === 'settled') return;
+    releaseMouseLook();
     clearInput();
-    setMode('drag-look');
-    document.exitPointerLock?.();
-  }, [advancePointerLock, canvas, clearInput, options.controlScheme, setMode]);
+    if (canControl()) setMode('drag-look');
+  }, [canControl, clearInput, options.controlScheme, releaseMouseLook, setMode]);
 
   useEffect(() => {
     const onMouseMove = (event: MouseEvent) => {
-      if (modeRef.current !== 'locked' || !canControl()) return;
+      if (modeRef.current !== 'locked' || !canControl() || !canvas || !ownsMouseLook()
+        || (!event.movementX && !event.movementY)) return;
+      manualInput('look');
       inputRef.current.lookX += event.movementX;
       inputRef.current.lookY += event.movementY;
       inputRef.current.requestFrame?.();
     };
+    // A locked click keeps the cursor's old screen coordinates. Intercept it
+    // before the scene can raycast there. The center target agrees with E.
+    const onLockedClick = (event: MouseEvent) => {
+      if (!ownsMouseLook() || event.target !== lockTargetRef.current) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.button === 0 && modeRef.current === 'locked' && canControl() && canInteractRef.current) {
+        callbacksRef.current.onInteract();
+      }
+    };
     document.addEventListener('mousemove', onMouseMove);
-    return () => document.removeEventListener('mousemove', onMouseMove);
-  }, [canControl]);
+    document.addEventListener('click', onLockedClick, true);
+    return () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('click', onLockedClick, true);
+    };
+  }, [canControl, canvas, manualInput, ownsMouseLook]);
 
   useEffect(() => () => {
-    advancePointerLock({type: canvas && document.pointerLockElement === canvas ? 'expect-release' : 'cancel'});
+    releaseMouseLook();
     clearInput();
-    if (canvas && document.pointerLockElement === canvas) document.exitPointerLock?.();
-  }, [advancePointerLock, canvas, clearInput]);
+  }, [clearInput, releaseMouseLook]);
 
   const beginMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
     if (!canControl() || !canClaimMuseumTouchPointer(
@@ -622,23 +777,25 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       event.clientX,
       event.clientY,
     );
+    if (axes.strafe || axes.forward) manualInput('move');
     touchMoveRef.current = axes;
     event.currentTarget.style.setProperty('--museum-touch-x', `${axes.strafe * 18}px`);
     event.currentTarget.style.setProperty('--museum-touch-y', `${-axes.forward * 18}px`);
     updateMovement();
-  }, [canControl, updateMovement]);
+  }, [canControl, manualInput, updateMovement]);
   const moveJoystick = useCallback((event: ReactPointerEvent<HTMLElement>) => {
     const pointer = movePointerRef.current;
     if (!pointer || pointer.id !== event.pointerId || !canControl()) return;
     event.preventDefault();
     const axes = resolveMuseumTouchAxes(pointer.startX, pointer.startY, event.clientX, event.clientY);
+    if (axes.strafe || axes.forward) manualInput('move');
     touchMoveRef.current = axes;
     if (pointer.target instanceof HTMLElement) {
       pointer.target.style.setProperty('--museum-touch-x', `${axes.strafe * 18}px`);
       pointer.target.style.setProperty('--museum-touch-y', `${-axes.forward * 18}px`);
     }
     updateMovement();
-  }, [canControl, updateMovement]);
+  }, [canControl, manualInput, updateMovement]);
   const endMove = useCallback((event: ReactPointerEvent<HTMLElement>, releaseCapture: boolean) => {
     const pointer = movePointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
@@ -693,12 +850,15 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     inputRef,
     mode,
     walkingPace,
-    pointerLockSupported: Boolean(canvas?.requestPointerLock),
+    studying,
+    pointerLockSupported,
+    mouseLookPreferred,
+    setMouseLookPreferred,
+    toggleMouseLook,
+    mouseLookError,
     onCanvasReady: setCanvas,
     beginExploring,
     handleSceneGesture,
-    requestOverlayCloseResume,
-    completeOverlayCloseResume,
     resumeWithoutGesture,
     blockInput,
     pauseExploring,
@@ -708,6 +868,6 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     requestSlide,
     movementBindings,
     lookBindings,
-    shouldSuppressActivation: () => performance.now() < suppressUntilRef.current,
+    shouldSuppressActivation: () => suppressDragClickRef.current,
   };
 }

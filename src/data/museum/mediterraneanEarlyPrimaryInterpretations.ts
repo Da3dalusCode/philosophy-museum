@@ -7,9 +7,9 @@ type OrientationSection = {
   readonly items: readonly {readonly label: string; readonly description: string}[];
 };
 
-const standardReview = (lock: string): MuseumExhibitReview => ({
+const standardReview = (lock: string, reviewedOn = '2026-08-09'): MuseumExhibitReview => ({
   status: 'standard-compliant',
-  reviewedOn: '2026-08-09',
+  reviewedOn,
   method: 'Reconciled against the current claim-reviewed article, registered sources, and principal-object provenance; object-led presentation and subject-specific visitor guide reviewed against the locked exhibit standard.',
   lock,
 });
@@ -21,7 +21,7 @@ const STANDARD_REVIEW_BY_NAME: Readonly<Record<string, MuseumExhibitReview>> = {
   Pythagoras: standardReview('fnv1a64:dd22810670d2d668'),
   Philolaus: standardReview('fnv1a64:a89d81871adf4a49'),
   Parmenides: standardReview('fnv1a64:786e5aaae9456869'),
-  'Zeno of Elea': standardReview('fnv1a64:89fe7e6fe7992b03'),
+  'Zeno of Elea': standardReview('fnv1a64:c2b51d10f0490316', '2026-12-15'),
   Leucippus: standardReview('fnv1a64:06f236b1cfa0d820'),
 };
 
@@ -196,25 +196,23 @@ Readonly<Record<string, MuseumPrimaryInterpretationEnrichment>> = {
   'zeno-elea': standard(
     'Zeno of Elea',
     [
-      'Zeno of Elea is known above all through arguments challenging plurality and motion, not a surviving book. Plato presents him in the dramatic Parmenides; Aristotle formulates several paradoxes in Physics 6; Simplicius preserves later reports and objections. These witnesses are indispensable but not interchangeable. Plato’s scene is not neutral biography, Aristotle’s formulations may select targets for his own purposes, and reconstructions supply steps no text gives whole. Zeno is conventionally linked to Parmenides and early fifth-century Elea, yet the relation and chronology remain less secure than a textbook image suggests. His achievement is dialectical pressure, not a recoverable theory of space.',
-      'The familiar motion arguments ask how a runner can traverse infinitely many intervals, how an arrow can move if it occupies an equal space at each instant, and how unequal runners can pass in contradictory times. The plurality arguments press different problems about finite and infinite size or number. They do not simply say motion is impossible. They expose tensions among divisibility, magnitude, place, time, and completed traversal. Modern mathematics models convergent series, and physics formulates instantaneous velocity, but neither achievement by itself recovers every ancient target or settles every metaphysical issue. The arguments force precise questions about what ordinary descriptions silently assume.',
-      'Bernard Picart’s 1699 print presents an imagined downcast bearded head as “Zeno of Elea,” possibly after Rembrandt. More than two millennia late, it offers visual commemoration but no evidence for Zeno’s face, lost book, or original demonstrations. The print’s authority should not replace the mediated textual dossier. Nor should the paradoxes become a contest in which one clever modern solution defeats an ancient fool. Zeno matters because later philosophers, mathematicians, and scientists returned to problems about continuity and division. The exhibit asks visitors to slow down: when a path looks continuous, what must be true of its parts, and what would count as crossing them?',
+      'Zeno of Elea could make the short walk across this room seem impossible. Watch the runner beside his portrait. The first stretch takes him halfway. Next he has to cover half the distance he has left. That takes him three quarters of the way across. Watch the marks get closer together. Pick the last one you can see. There’s still room for another halfway point between it and the finish. He has an endless list of places to reach. How can he get through it?',
+      'Look at the fractions under his feet. Each one measures a stretch of ground. Try giving the runner a different job. At every halfway point, even those too close together to draw, he has to stop for one second. Now even the tiniest stretch costs him a whole second of waiting. He really will take forever. Where in the original race did he have to wait?',
+      'Aristotle, who tells us about the puzzle, thought we could divide the time as finely as we divide the track. He also drew a distinction between a continuous run and a series of separate runs. Our model slows down so you can follow it. Imagine instead a runner going at a steady pace for eight seconds. The first stretch takes four seconds, the next two, the next one. In modern mathematics the whole series adds up to eight. Whether each division gives the runner a separate task is a different question.',
+      'Zeno lived in southern Italy in the fifth century BCE. His book is lost. In Plato’s dialogue Parmenides, Zeno takes an idea his listeners find obvious and shows how strange its consequences are. The idea there is that many things exist. We’re still unsure how closely the puzzles about motion fit that project. Try one more on the way out. Before getting halfway to the door, you have to get halfway to halfway. Where does your walk begin?',
     ],
     [
-      {heading: 'Sources and setting', items: [
-        {label: 'A lost book', description: 'Zeno’s own work does not survive; Plato, Aristotle, Simplicius, and later reconstruction preserve different evidence layers.'},
-        {label: 'Eleatic connection', description: 'Zeno is linked by ancient tradition to Parmenides and Elea, but that link does not supply a complete shared doctrine.'},
+      {heading: 'Two more puzzles', items: [
+        {label: 'Achilles', description: 'A faster runner gives a slower one a head start. Every time Achilles reaches the other runner’s old position, the other runner has moved on.'},
+        {label: 'The arrow', description: 'Freeze a flying arrow at one instant. What could distinguish it from an arrow resting in the same place?'},
       ]},
-      {heading: 'The paradoxes', items: [
-        {label: 'Motion', description: 'Arguments about traversing intervals, the arrow, and racing bodies test assumptions about time, division, and completed movement.'},
-        {label: 'Plurality', description: 'Separate arguments press whether many things must be both finite and infinite, or possess impossible magnitudes.'},
-      ]},
-      {heading: 'Continuing question', items: [
-        {label: 'Modern mathematics', description: 'Convergent series answer some formal problems but do not automatically identify or exhaust Zeno’s physical and metaphysical targets.'},
+      {heading: 'Who tells the story?', items: [
+        {label: 'Parmenides', description: 'An older thinker from Elea. In Plato’s dialogue, Zeno defends him against critics. How far the two agreed is still debated.'},
+        {label: 'Simplicius', description: 'A commentator writing about a thousand years later. He quotes parts of Zeno’s argument about how many things there are.'},
       ]},
     ],
     'zeno-elea-rijksmuseum-print',
-    'Bernard Picart’s 1699 Rijksmuseum engraving, possibly after Rembrandt, imagines a bearded Zeno of Elea in a contemplative profile. Made more than two millennia after Zeno’s conventional lifetime, it is a reception portrait. It cannot establish his appearance, the contents of his lost book, or the original wording of the paradoxes.',
+    'Notice how the light picks out one lowered eyelid. Picart imagined this pensive face more than two thousand years after Zeno lived. The Rijksmuseum suggests he may have worked from a design by Rembrandt.',
   ),
   leucippus: standard(
     'Leucippus',

@@ -1,5 +1,6 @@
 import {
-  useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   type KeyboardEvent,
   type ReactNode,
@@ -26,7 +27,7 @@ export function MuseumModal({labelledBy, describedBy, panelClassName, returnFocu
   children: ReactNode;
 }) {
   const dialogRef = useRef<HTMLElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previousHtmlOverflow = document.documentElement.style.overflow;
     const previousBodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = 'hidden';
@@ -109,4 +110,13 @@ export function MuseumModal({labelledBy, describedBy, panelClassName, returnFocu
       onKeyDown={trapFocus}
     >{children}</section>
   </div>;
+}
+
+/** A first import can take longer than it takes to change your mind. */
+export function MuseumPendingDialog({title, onClose}: {title: string; onClose: () => void}) {
+  const titleId = useId();
+  return <MuseumModal labelledBy={titleId} onClose={onClose} panelClassName="museum-pending-dialog">
+    <h2 id={titleId}>{title}</h2>
+    <button type="button" onClick={onClose}>Cancel</button>
+  </MuseumModal>;
 }

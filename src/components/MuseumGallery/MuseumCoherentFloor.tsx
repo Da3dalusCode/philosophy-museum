@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useMemo} from 'react';
-import {BoxGeometry, CanvasTexture, Color, MathUtils, RepeatWrapping, SRGBColorSpace} from 'three';
+import {BoxGeometry, CanvasTexture, Color, MathUtils, RepeatWrapping, SRGBColorSpace, type MeshBasicMaterial} from 'three';
 import type {MuseumLightingDefinition, MuseumSpatialCell, MuseumWallDefinition, MuseumWorldTransform} from '../../data/museum/museumWorldTypes';
 import {
   MUSEUM_COHERENT_FLOOR_ALBEDO_SPEC,
@@ -184,8 +184,31 @@ export function createMuseumCoherentFloorGeometry(cell: MuseumSpatialCell, world
   return geometry;
 }
 
+// The last room's sunrise is centred on the end of the brass line. Continue
+// its gold ripples in the existing stone, without a reflection texture/pass.
+const sunriseFloor = {
+  customProgramCacheKey: () => 'museum-sunrise-floor',
+  onBeforeCompile(shader: Parameters<MeshBasicMaterial['onBeforeCompile']>[0]) {
+    const vary = 'varying vec2 vLake;\n';
+    shader.vertexShader = vary + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vLake = vec2(5.82 - position.x, position.z);
+    `);
+    shader.fragmentShader = vary + shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float r = length(vLake);
+      float penumbra = 1. / (1. + .07 * r * r + .52 * vLake.y * vLake.y);
+      float ring = min(abs(r - 3.4), min(abs(r - 3.54), abs(r - 6.8)));
+      float aa = max(.001, fwidth(r) * .6);
+      float gilding = (1. - smoothstep(.018 - aa, .018 + aa, ring)) * min(1., .025 / aa);
+      outgoingLight += vec3(.59, .232, .058) * penumbra * (.32 + 12. * outgoingLight.r);
+      outgoingLight = mix(outgoingLight, vec3(.46, .242, .068), .66 * gilding);
+      #include <opaque_fragment>
+    `);
+  },
+};
+
 /** Continuous stone detail without a separate light/contact map per corridor. */
-export function MuseumCoherentCirculationFloor({cell, color, worldTransform, lit = false, lighting}: Pick<FloorProps, 'cell' | 'color' | 'worldTransform' | 'lighting'> & {lit?: boolean}) {
+export function MuseumCoherentCirculationFloor({cell, color, worldTransform, lit = false, lighting, sunrise}: Pick<FloorProps, 'cell' | 'color' | 'worldTransform' | 'lighting'> & {lit?: boolean; sunrise?: boolean}) {
   const bounds = cell.renderBounds ?? cell.bounds;
   const map = useSharedStoneTile();
   const geometry = useMemo(() => createMuseumCoherentFloorGeometry(cell, worldTransform, .2, lit, lighting), [cell, worldTransform, lit, lighting]);
@@ -194,7 +217,7 @@ export function MuseumCoherentCirculationFloor({cell, color, worldTransform, lit
   const baseColor = useMemo(() => new Color(color).multiply(MUSEUM_PASSAGE_LIGHT), [color]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return <mesh position={[(bounds.minX + bounds.maxX) / 2, -.1, (bounds.minZ + bounds.maxZ) / 2]} geometry={geometry} receiveShadow>
-    <meshBasicMaterial vertexColors={lit || Boolean(lighting)} color={lighting ? color : baseColor} map={map} toneMapped={false}/>
+    <meshBasicMaterial {...(sunrise && sunriseFloor)} vertexColors={lit || Boolean(lighting)} color={lighting ? color : baseColor} map={map} toneMapped={false}/>
   </mesh>;
 }
 

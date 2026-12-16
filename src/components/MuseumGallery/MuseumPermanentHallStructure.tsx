@@ -8,6 +8,7 @@ import {MediterraneanOrientationStructure} from './MediterraneanOrientationStruc
 import {MuseumHallSpatialRoot} from './MuseumHallSpatialRoot';
 import {MuseumPrimaryExhibitStructures} from './MuseumPrimaryExhibitStructure';
 import {MuseumDistantArt} from './MuseumDistantArt';
+import type {MuseumSceneGesture} from './museumRuntime';
 
 const MEDITERRANEAN_GALLERY_ID = 'mediterranean-beginnings-classical';
 const structures = MUSEUM_PERMANENT_STRUCTURAL_HALLS.map(hall => ({
@@ -29,7 +30,7 @@ export function MuseumPermanentHallStructure({
   surfaceResidentHallIds: readonly string[];
   shadowKeyReserved: boolean;
   shadowsEnabled: boolean;
-  onSceneGesture: () => void;
+  onSceneGesture: MuseumSceneGesture;
 }) {
   // A boundary can face the current room while its physical owner has
   // no admitted exhibits. Keep only its wall finish in that case.

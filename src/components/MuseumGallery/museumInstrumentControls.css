@@ -1,0 +1,75 @@
+.museum-experiment {
+  color: #f6ecdc;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.32;
+  min-width: 0;
+  pointer-events: none;
+}
+.museum-experiment-prompt {
+  display: block;
+  margin-block: 4px 9px;
+  text-wrap: pretty;
+}
+.museum-experiment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.museum-page .museum-stage .museum-experiment-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  min-height: 40px;
+  width: auto;
+  margin: 0;
+  padding: 6px 11px;
+  gap: 7px;
+  font: 600 13px/1.25 system-ui, sans-serif;
+  color: #f7ebd5;
+  border: 1px solid #c6a67899;
+  border-radius: 4px;
+  background: #172328;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.museum-experiment-actions kbd {
+  padding: 2px 5px;
+  border: 1px solid #c6a67899;
+  border-radius: 3px;
+  font: 600 11px/1 system-ui, sans-serif;
+}
+.museum-page .museum-stage .museum-experiment[data-phase=waiting] button:first-child,
+.museum-page .museum-stage .museum-experiment-actions button:is(:hover,:focus-visible) {
+  background: #edcf99;
+  color: #211b14;
+}
+.museum-page .museum-stage .museum-experiment-actions button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.museum-page[data-control-scheme=touch] .museum-stage[data-exploring=true] .museum-experiment .museum-experiment-actions button {
+  display: inline-flex;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+
+/* Two pulses on approach, then a steady edge for the rest of the encounter. */
+.museum-experiment-actions {
+  border-radius: 5px;
+  width: fit-content;
+  max-width: 100%;
+  box-shadow: 0 0 0 2px #141c20, 0 0 0 3px #e8bd7866;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .museum-experiment-actions {
+    animation: museum-invite-action 1.65s ease-in-out .25s 2;
+  }
+  .museum-experiment-actions:focus-within { animation: none }
+  @keyframes museum-invite-action {
+    48% { box-shadow: 0 0 0 2px #141c20, 0 0 0 4px #ffdc96, 0 0 17px 4px #ffbc4b66 }
+  }
+}

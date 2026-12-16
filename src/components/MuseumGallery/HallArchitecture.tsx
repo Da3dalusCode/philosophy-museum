@@ -1,4 +1,5 @@
 import type {ThreeEvent} from '@react-three/fiber';
+import type {MuseumSceneGesture} from './museumRuntime';
 import {useMemo} from 'react';
 import {Quaternion, Vector3} from 'three';
 import type {
@@ -249,7 +250,7 @@ function GalleryFurnishing({definition}: {definition: MuseumFurnishingDefinition
 
 export function HallArchitecture({definition, onSceneGesture}: {
   definition: MuseumHallDefinition;
-  onSceneGesture: () => void;
+  onSceneGesture: MuseumSceneGesture;
 }) {
   const {layout} = definition;
   const publicHallId = definition.id as MuseumPlannedHallId;
@@ -263,7 +264,7 @@ export function HallArchitecture({definition, onSceneGesture}: {
   const activateScene = (event: ThreeEvent<MouseEvent>) => {
     if (event.delta > 7) return;
     event.stopPropagation();
-    onSceneGesture();
+    onSceneGesture(event.point);
   };
   return <group onClick={activateScene}>
     {layout.spatialCells.map((cell) => <CellShell key={cell.id} cell={cell}/>)}

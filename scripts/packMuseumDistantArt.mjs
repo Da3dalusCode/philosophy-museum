@@ -44,18 +44,44 @@ const pixels = run(Buffer.concat(sources), [
 const stride = tile * 3;
 assert.equal(pixels.length, ids.length * tile * stride, 'One tile required per source image');
 const sheet = Buffer.alloc(side * side * 3, 255); // white corner for untextured faces
-for (let i = 0; i < ids.length; i++) {
-  const x = (i % columns) * tile, y = Math.floor(i / columns) * tile;
-  for (let j = 0; j < tile; j++) {
-    const start = (i * tile + j) * stride;
-    pixels.copy(sheet, ((y + j) * side + x) * 3, start, start + stride);
+// From the Cave the group can see the portrait in 02 for several seconds
+// before the detailed wall is resident. Use the spare corner of this same
+// sheet, moving only tiles that intersect the larger portrait.
+const featured = 'seneca-pseudo-seneca-bm';
+const rect = [side - 52, side - 72, 52, 70]; // leave the white corner texel
+const box = i => [(i % columns) * tile, Math.floor(i / columns) * tile, tile, tile];
+const overlaps = ([x,y,w,h]) => x + w > rect[0] && y + h > rect[1];
+const slots = new Map(ids.map((id, i) => [id, box(i)]));
+assert(slots.has(featured));
+const free = Array.from({length: columns ** 2 - ids.length}, (_, i) => box(i + ids.length))
+  .filter(cell => !overlaps(cell));
+if (!overlaps(slots.get(featured))) free.push(slots.get(featured));
+const overrides = {[featured]: rect};
+for (const [id, cell] of slots) {
+  if (id === featured || !overlaps(cell)) continue;
+  assert(free.length, 'Repack the doorway portrait to preserve the 512px preview budget');
+  overrides[id] = free.shift();
+}
+function copyRect(data, [x, y, width, height], start = 0) {
+  for (let row = 0; row < height; row++) {
+    const from = start + row * width * 3;
+    data.copy(sheet, ((y + row) * side + x) * 3, from, from + width * 3);
   }
 }
+for (const [i, id] of ids.entries()) {
+  if (id !== featured) copyRect(pixels, overrides[id] ?? box(i), i * tile * stride);
+}
+const portrait = run(sources[ids.indexOf(featured)], [
+  '-f', 'image2pipe', '-vcodec', 'webp', '-i', 'pipe:0', '-filter_threads', '1',
+  '-vf', 'scale=' + rect[2] + ':' + rect[3] + ':flags=area', '-pix_fmt', 'rgb24', '-f', 'rawvideo',
+]);
+assert.equal(portrait.length, rect[2] * rect[3] * 3);
+copyRect(portrait, rect);
 const webp = run(sheet, [
   '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${side}x${side}`, '-i', 'pipe:0',
   '-frames:v', '1', '-c:v', 'libwebp', '-lossless', '1', '-f', 'webp',
 ]);
 const base = 'src/data/museum/distantArt';
 writeFileSync(base + '.webp', webp);
-writeFileSync(base + '.json', JSON.stringify({side, columns, ids}, null, 2) + '\n');
+writeFileSync(base + '.json', JSON.stringify({side, columns, ids, overrides}, null, 2) + '\n');
 console.log(`Packed ${ids.length} scene images into ${webp.length} bytes (${side * side * 4} decoded)`);

@@ -78,6 +78,28 @@ export function makeAuditoriumDoors() {
   }
   panel(s,0,3.51,.091,4.31,.717);
   panel(s,0,1.88,.119,2.36,.392);
+  // Two facing profiles on the doors of the listening station. The warm
+  // and cool enamels also distinguish the voices in the performance.
+  for (const side of [-1,1]) {
+    const cx = side*.667, cy = 2.542;
+    const circle = (r: number,z: number,color: number) => {
+      s.grid(40,1,BRASS,(u,v)=>{
+        const a=u*Math.PI*2;
+        return [[cx+r*v*Math.cos(a),cy+r*v*Math.sin(a),z],tint(color,1.16-.33*v+.17*Math.sin(a))];
+      });
+    };
+    circle(.385,.112,gold);
+    circle(.365,.115,side<0 ? 0x582326 : 0x153b45);
+    // Each interval is a horizontal section of the same struck cameo.
+    const bust = [[-.272,-.201,.157],[-.221,-.142,.137],[-.132,-.081,.061],
+      [-.101,-.072,.062],[-.09,-.096,.132],[-.062,-.119,.143],[-.048,-.141,.15],
+      [-.029,-.144,.129],[-.012,-.15,.135],[.012,-.159,.136],[.019,-.163,.182],
+      [.091,-.181,.113],[.159,-.123,.117],[.217,-.07,.085],[.249,.003,.025]];
+    s.grid(1,bust.length-1,BRASS,(u,v)=>{
+      const [y,a,b]=bust[Math.round(v*(bust.length-1))];
+      return [[cx-side*(u?b:a),cy+y,.122],tint(0xffd392,.7+.39*v+.12*u)];
+    });
+  }
   // Brass fanlight and illuminated jambs give the recessed doors a silhouette
   // above eye level, even across the entire rotunda.
   const ray = (a:number, radius:number, z:number): Point =>

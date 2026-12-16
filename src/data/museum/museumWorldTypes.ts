@@ -67,6 +67,8 @@ export type MuseumMediaMountKind =
   | 'wall-frame';
 
 export type MuseumMediaMountDefinition = {
+  /** Optional inner print, measured in the existing frame’s local coordinates. */
+  print?: {width: number; height: number; offsetY: number};
   id: string;
   assetId: MuseumAssetId;
   kind: MuseumMediaMountKind;
@@ -119,6 +121,11 @@ export type MuseumInstallationTreatment =
 
 /** Stable ids for interpreted work exhibits that do not consume a primary assignment. */
 export type MuseumSupplementalExhibitId =
+  | 'china-confucian-ritual-music'
+  | 'china-guodian-laozi'
+  | 'avicenna-floating-person'
+  | 'china-gongsun-long-white-horse'
+  | 'china-zhuangzi-cook-ding'
   | 'china-zhuangzi-butterfly-dream'
   | 'miletus-ionian-coast'
   | 'greek-philosophy-reception'
@@ -1030,7 +1037,7 @@ export type MuseumSupplementalExhibitRef = {
   supplementalExhibitId: MuseumSupplementalExhibitId;
 };
 
-export type MuseumEntranceStop = 'bookshop' | 'model' | 'tour' | 'reception';
+export type MuseumEntranceStop = 'bookshop' | 'model' | 'tour' | 'reception' | 'listening' | 'shipyard';
 
 export type MuseumInteractionTarget =
   | {kind: 'entrance-stop'; nodeId: MuseumPhysicalNodeId; stop: MuseumEntranceStop; furnishingId: string}

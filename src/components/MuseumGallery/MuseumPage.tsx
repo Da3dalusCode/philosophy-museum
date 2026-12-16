@@ -1,7 +1,12 @@
 import {
   DoorOpen,
-  Info,
-  Landmark,
+  Footprints,
+  Headphones,
+  MousePointer2,
+  Pause,
+  Search,
+  Settings2,
+  ArrowRight,
   Map as MapIcon,
   MapPinned,
   Maximize2,
@@ -39,7 +44,7 @@ import {
 } from '../../data/museum/museumBuildingRuntime';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
 import {isMuseumCoherentPilotEnabled, museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
-import type {MuseumAtmosphere} from './museumRuntime';
+import type {MuseumAtmosphere, MuseumQuality} from './museumRuntime';
 import {unlockMuseumPeopleAudio} from './museumPeopleAudio';
 import {getMuseumPublicGalleryNumber} from '../../data/museum/museumPublicRoute';
 import {MUSEUM_PERMANENT_STRUCTURAL_HALL_IDS} from '../../data/museum/museumStructuralResidency';
@@ -71,15 +76,29 @@ import type {
 } from '../../routing/routes';
 import {isRouteLoadError} from '../../routing/routeLoadErrors';
 import {MuseumSupplementalInterpretationPanel} from './MuseumSupplementalInterpretationPanel';
-import {MuseumModal} from './MuseumModal';
+import {MuseumModal, MuseumPendingDialog} from './MuseumModal';
 import {MuseumTouchControls} from './MuseumTouchControls';
+import {MuseumLocation} from './MuseumLocation';
 import {MuseumVisitorMap} from './MuseumVisitorMap';
-import {MuseumVisitPostcard} from './MuseumVisitPostcard';
 import {MuseumVisitGuide} from './MuseumVisitGuide';
+import {MuseumDocentControls} from './MuseumDocent';
+import {yardView} from '../../data/museum/museumShipyard';
+import {MuseumShipControls, MuseumShipLog} from './MuseumShipyard';
+import {MuseumWitnessPrint} from './MuseumWitnessPrint';
+import {witnessChapters} from '../../data/museum/museumWitnessTour';
+import {MuseumWitnessRoom} from './MuseumWitnessRoom';
+import type {RoomVisit} from './museumWitnessRooms';
+import {MuseumDirectorySearch} from './MuseumDirectorySearch';
+import type {DirectoryDestination} from './museumDirectoryIndex';
+import {MuseumInstrumentControls} from './MuseumInstrumentControls';
+import {createDocentSession, type DocentSession} from './museumDocentSession';
+import {localTourView, tourIncludes, tourNode, type TourArrival} from './museumDocentRoute';
+import type {DocentTour} from '../../data/museum/museumDocentTours';
 import {museumInstrumentPose} from '../../data/museum/museumInstrumentGeometry';
+import {greekCaseView} from '../../data/museum/museumGreekCases';
 import {
   MUSEUM_WELCOME_STOPS, bookshopPrompt, shelfForFurniture, savedShelf, type MuseumTrailStop,
-  MUSEUM_MEANING_VISITS, MUSEUM_INSTRUMENT_VISITS,
+  MUSEUM_MEANING_VISITS, MUSEUM_WORKING_VISITS,
 } from '../../data/museum/museumVisitGuide';
 import type {MuseumWalkingPace} from './museumMovement';
 import {
@@ -140,7 +159,6 @@ import {
   parseMuseumGuidedVisitContext,
   parseMuseumHallTravelContext,
   parseMuseumExhibitVisitContext,
-  resolveMuseumCloseResumeStrategy,
   resolveMuseumExitPolicy,
   shouldShowMuseumResumeVisit,
   transitionMuseumVisitPhase,
@@ -150,12 +168,17 @@ import {
   type MuseumVisitPhase,
 } from './museumVisitState';
 import './museum.css';
+import './museumIllustratedVisit.css';
+import './museumNavigation.css';
 
 const createLazyMuseumWorldScene = () => lazy(() => import('./MuseumWorldScene').then(
   ({MuseumWorldScene}) => ({default: MuseumWorldScene}),
 ));
 
 const loadMuseumPrimaryRuntimeContent = () => import('./MuseumPrimaryRuntimeContent');
+const LazyMuseumListeningRoom = lazy(() => import('./MuseumListeningRoom').then(
+  ({MuseumListeningRoom}) => ({default: MuseumListeningRoom}),
+));
 const LazyMuseumPrimaryDirectorySummary = lazy(() => loadMuseumPrimaryRuntimeContent().then(
   ({MuseumPrimaryDirectorySummary}) => ({default: MuseumPrimaryDirectorySummary}),
 ));
@@ -167,8 +190,8 @@ const LazyMuseumPrimaryInterpretationModal = lazy(() => loadMuseumPrimaryRuntime
 ));
 
 type WelcomePoint = MuseumEntranceStop | 'kiosk';
-type WelcomePanel = 'visitor-map' | 'bookshop' | 'tour' | 'reception' | 'postcard';
-type Overlay = 'directory' | 'help' | WelcomePanel | null;
+type WelcomePanel = 'visitor-map' | 'bookshop' | 'tour' | 'reception' | 'experiments' | 'listening';
+type Overlay = 'shipyard' | 'room' | 'directory' | 'find' | 'help' | WelcomePanel | null;
 
 const MUSEUM_HALLS_IN_ROUTE_ORDER = [...MUSEUM_HALLS].sort((first, second) =>
   getMuseumPublicGalleryNumber(first.id) - getMuseumPublicGalleryNumber(second.id));
@@ -368,7 +391,7 @@ function DirectoryContents({route, hallId = route.hallId, href, push, onExhibitA
   </div>;
 }
 
-function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVisitGuide, onReadingList, onPostcard, onHallActivate, onExhibitViewpoint, onSupplementalViewpoint, onZoneViewpoint}: {
+function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVisitGuide, onReadingList, onFind, onHallActivate, onExhibitViewpoint, onSupplementalViewpoint, onZoneViewpoint}: {
   route: MuseumRoute;
   href: RouteHref;
   push: RouteNavigator;
@@ -377,7 +400,7 @@ function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVi
   onGuidedStart: () => void;
   onVisitGuide: () => void;
   onReadingList: () => void;
-  onPostcard: () => void;
+  onFind: (destination: DirectoryDestination) => void;
   onHallActivate: (hallId: MuseumHallId) => void;
   onExhibitViewpoint: (reference: MuseumExhibitRef) => void;
   onSupplementalViewpoint: (reference: MuseumSupplementalExhibitRef) => void;
@@ -385,6 +408,7 @@ function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVi
 }) {
   const titleId = useId();
   const descriptionId = useId();
+  const [browsing, setBrowsing] = useState(false);
   const [selectedHallId, setSelectedHallId] = useState<MuseumHallId>(route.hallId);
   const selectedHall = getMuseumHallCatalog(selectedHallId)!;
   const interpretedStopCount = MUSEUM_HALLS_IN_ROUTE_ORDER.reduce((total, hall) => total + hall.exhibits.length, 0)
@@ -394,19 +418,30 @@ function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVi
       <div>
         <p className="eyebrow">Collection guide</p>
         <h2 id={titleId}>Museum directory</h2>
-        <p className="museum-directory-count">{MUSEUM_HALLS.length} connected galleries · {interpretedStopCount} interpreted stops</p>
+        <p id={descriptionId} className="museum-directory-count">{MUSEUM_HALLS.length} galleries · {interpretedStopCount} exhibits</p>
       </div>
       <button className="museum-icon-button" type="button" onClick={onClose} aria-label="Close Museum directory"><X/></button>
     </div>
-    <p id={descriptionId}>Choose a gallery, stage a safe room viewpoint, or open any exhibit without relying on free movement.</p>
-    {museumCollectionStudy() && <button className="museum-experiment-link" type="button" onClick={onVisitGuide}>
-      Featured visits · Existentialism & meaning and working exhibits →
-    </button>}
-    {museumCollectionStudy() && <button className="museum-experiment-link" type="button" onClick={onPostcard}>Visit postcard →</button>}
-    {museumCollectionStudy() && <button className="museum-experiment-link" type="button" onClick={onReadingList}>My reading list →</button>}
+    <MuseumDirectorySearch onVisit={onFind}>
+    <nav className="museum-collection-links" aria-label="Plan your visit">
+      <button className="museum-experiment-link museum-browse-exhibits" type="button" onClick={() => setBrowsing(value => !value)}>
+        {browsing ? 'All galleries' : 'Browse exhibits'} <ArrowRight aria-hidden/>
+      </button>
+      {museumCollectionStudy() && <>
+      <button className="museum-experiment-link" type="button" onClick={onVisitGuide}>Tours &amp; working exhibits <ArrowRight/></button>
+      <button className="museum-experiment-link" type="button" onClick={onReadingList}>My reading list <ArrowRight/></button>
+    </>}
+    </nav>
+    {!browsing ? <div className="museum-directory-halls" role="group" aria-label="Visit a gallery">
+      {MUSEUM_HALLS_IN_ROUTE_ORDER.map(item => <button key={item.id} type="button"
+        onClick={() => onHallActivate(item.id)} aria-label={`Visit ${item.galleryNumber} · ${item.title}`}>
+        <span>{item.galleryNumber}</span><ArrowRight aria-hidden size={17}/>
+        <b>{item.title}</b><small>{item.period}</small>
+      </button>)}
+    </div> : <>
     <div className="museum-directory-overview">
-      <label className="museum-directory-mobile-select">
-        <span>Choose a gallery</span>
+      <label className="museum-directory-filter">
+        <span>Exhibits in</span>
         <select
           value={selectedHallId}
           onChange={(event) => setSelectedHallId(event.currentTarget.value as MuseumHallId)}
@@ -414,16 +449,11 @@ function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVi
           {MUSEUM_HALLS_IN_ROUTE_ORDER.map((item) => <option key={item.id} value={item.id}>{item.galleryNumber} · {item.title}</option>)}
         </select>
       </label>
-      <div className="museum-directory-halls" role="group" aria-label="Choose a Museum gallery">
-        {MUSEUM_HALLS_IN_ROUTE_ORDER.map((item) => <button key={item.id} type="button" aria-pressed={selectedHallId === item.id} className={selectedHallId === item.id ? 'is-selected' : ''} onClick={() => setSelectedHallId(item.id)}>
-          <span>{item.galleryNumber}</span><b>{item.title}</b><small>{item.period}</small>
-        </button>)}
-      </div>
       <section className="museum-directory-hall-intro">
         <div><p className="eyebrow">{selectedHall.galleryNumber} · {selectedHall.period}</p><h3>{selectedHall.title}</h3><p>{selectedHall.description}</p><p className="museum-directory-sweep">{selectedHall.sweep.join(' → ')}</p></div>
         <div className="museum-directory-hall-actions">
           <button className="btn btn-primary" type="button" onClick={() => onHallActivate(selectedHallId)}>{route.hallId === selectedHallId ? 'Return to this hall' : `Go to ${selectedHall.title}`}</button>
-          <button className="btn" type="button" onClick={onGuidedStart} disabled={selectedHallId !== route.hallId}>Start guided visit</button>
+          {selectedHallId === route.hallId && <button className="btn" type="button" onClick={onGuidedStart}>Self-guided route from here</button>}
         </div>
       </section>
     </div>
@@ -434,10 +464,33 @@ function Directory({route, href, push, returnFocus, onClose, onGuidedStart, onVi
       onSupplementalViewpoint(reference);
       onClose();
     }}/>
+    </>}
+    </MuseumDirectorySearch>
   </MuseumModal>;
 }
 
 const atmosphereKey = 'philosophy-atlas.museum.atmosphere';
+const qualityKey = 'philosophy-atlas.museum.quality';
+
+function savedQuality(): MuseumQuality {
+  try {
+    const value = localStorage.getItem(qualityKey);
+    if (value === 'low' || value === 'high') return value;
+  } catch { /* Private browsing can disable storage. */ }
+  return 'auto';
+}
+
+function Quality({value, onChange}: {value: MuseumQuality; onChange: (mode: MuseumQuality) => void}) {
+  return <fieldset className="museum-quality">
+    <legend>Quality</legend>
+    {([['auto', 'Auto', 'Adapt to this device'], ['low', 'Low', 'Lower resolution and no soft shadows'],
+      ['high', 'High', 'Full detail while walking']] as const).map(([mode, label, hint]) =>
+      <label key={mode} title={hint}>
+        <input name="museum-quality" type="radio" value={mode} checked={value === mode} onChange={() => onChange(mode)}/>
+        {label}
+      </label>)}
+  </fieldset>;
+}
 
 function savedAtmosphere(): MuseumAtmosphere | undefined {
   try {
@@ -472,10 +525,11 @@ function Help({returnFocus, onClose, walkingPace, onWalkingPaceChange, atmospher
     <div className="museum-overlay-head"><div><p className="eyebrow">Controls & access</p><h2 id={titleId}>Explore at your pace</h2></div><button className="museum-icon-button" type="button" onClick={onClose} aria-label="Close Museum help"><X/></button></div>
     <div className="museum-help-grid">
       {atmosphere}
-      <section><h3>Keyboard & mouse</h3><p>Choose Enter museum, then use W A S D or the arrow keys. Hold Shift for Fast, press Space to jump, and press Ctrl or C while moving to slide. Jump during a slide to cancel it into an airborne momentum boost. Look with the mouse. Press E or Enter near an exhibit, R to reset, and M for the visitor map. Escape releases mouse capture; in drag-look it pauses. The Directory remains click-only because D is a movement key.</p></section>
-      <section><h3>Immersive viewing</h3><p>Immersive mode hides Atlas chrome. Fullscreen uses the browser’s real Fullscreen API; press F when no panel is open. Native Escape exits browser fullscreen.</p></section>
-      <section><h3>Touch</h3><p>Use the left movement control and separate right look area. Speed switches between Standard and Fast; Jump and Slide provide the same arcade movement as the keyboard. Tap Jump during a slide to cancel it. A contextual Interact action appears when an exhibit is near.</p></section>
-      <section><h3>Without free movement</h3><p>The directory contains every exhibit and native article link. Guided mode moves between safe viewpoints without requiring manual movement.</p></section>
+      <section><h3>Move & look</h3><p>Walk with WASD or the arrow keys. Hold Shift to go faster. Move the mouse to turn, or use the comma and period keys. Hold Z to zoom in. Press L to switch between mouse look and a free cursor. With a free cursor, drag to turn or click the floor to walk.</p></section>
+      <section><h3>Explore</h3><p>Click an exhibit or press E to read it. Press M for the map or / to find any exhibit. X operates a working exhibit when prompted.</p></section>
+      <section><h3>Guided tours</h3><p>Press T for tours. A tour starts with a free cursor. Press P to pause, N to advance or G to rejoin the group. At a stop, press Q to see a question and Q again to ask the tour guide. On the long walk, press B to explore the other works in the room. Choose one or visit them all.</p></section>
+      <section><h3>Touch</h3><p>Drag the left circle to walk and the right one to look. Tap Interact when a label appears. The map and directory can take you straight to a gallery or an exhibit.</p></section>
+      <section><h3>More controls</h3><p>Escape frees the cursor. With the cursor free, press Escape to pause and open the menu. F toggles fullscreen. R resets your position. Space jumps and C or Ctrl slides. Jump during a slide for a running leap.</p></section>
       <fieldset className="museum-walking-pace">
         <legend>Preferred walking speed</legend>
         <label><input type="radio" name="museum-walking-pace" value="standard" checked={walkingPace === 'standard'} onChange={() => onWalkingPaceChange('standard')}/> Standard</label>
@@ -497,9 +551,27 @@ function MuseumFallback({route, href, push, onRetry, onReload, immersive, fullsc
   onToggleImmersive: () => void;
   onToggleFullscreen: () => void;
 }) {
+  // The optional illustrated edition travels with its own film, guide and book.
+  // Ordinary builds must never request a companion file they do not ship.
+  const illustrated = Boolean(document.querySelector('meta[name="museum-illustrated-edition"]'));
   return <div className="museum-fallback" role="region" aria-labelledby="museum-fallback-title">
-    <p className="eyebrow">Directory mode</p><h2 id="museum-fallback-title" tabIndex={-1}>The walkable hall is unavailable on this device.</h2>
-    <p>You can still visit every interpreted object and open every complete Atlas article.</p>
+    <section className="museum-illustrated">
+      <div>
+        <p className="eyebrow">The Philosophy Museum · Galleries 01–04</p>
+        <h2 id="museum-fallback-title" tabIndex={-1}>What did you see?</h2>
+        <p>One bronze casts two shadows. From one side you see a horse, from the other a jar. Find the sculpture in Gallery 04.</p>
+        {illustrated && <div className="museum-fallback-actions">
+            <a href="./first-visit.html" className="btn">First visit</a>
+            <a href="./reading-copy.html" className="btn">Read the tour</a>
+        </div>}
+      </div>
+      {illustrated ? <figure>
+        <video controls muted playsInline preload="none" poster="./meeting.jpg" src="./in-the-room.mp4"
+          aria-label="The group meets at reception, walks to the painting and trades places at the bronze"/>
+        <figcaption>A minute in the museum · Silent film with captions</figcaption>
+      </figure> : <MuseumWitnessPrint/>}
+    </section>
+    <p className="museum-illustrated-note">The 3D hall couldn’t open in this browser. You can still explore every work in the directory below.</p>
     <div className="museum-fallback-actions">
       <button className="btn btn-primary" type="button" onClick={onRetry}>Retry 3D hall</button>
       <button className="btn" type="button" onClick={onReload}>Reload atlas</button>
@@ -542,6 +614,7 @@ export function MuseumPage({route, href, push, replace}: {
   const atGrandEntrance = activeNode.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId;
   const atFinalThreshold = activeNode.id === MUSEUM_BUILDING_MANIFEST.finalThresholdNodeId;
   const [visitedGalleries, setVisitedGalleries] = useState<MuseumHallId[]>([]);
+  const visitedGalleryNumbers = useMemo(() => visitedGalleries.map(id => getMuseumPublicGalleryNumber(id)), [visitedGalleries]);
   useEffect(() => {
     const id = activeNode.publicHallId;
     if (id) setVisitedGalleries(previous => [...previous.filter(hallId => hallId !== id), id]);
@@ -567,12 +640,18 @@ export function MuseumPage({route, href, push, replace}: {
   const experienceRootRef = useRef<HTMLDivElement>(null);
   const backgroundRef = useRef<HTMLDivElement>(null);
   const sceneCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const arrivalAspect = useCallback(() => {
+    const canvas = sceneCanvasRef.current;
+    if (canvas?.clientHeight) return canvas.clientWidth / canvas.clientHeight;
+    // A direct link can stage a reading before WebGL has mounted.
+    const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    return window.innerWidth / Math.max(1, window.innerHeight - header);
+  }, []);
   const overlayOpenerRef = useRef<HTMLElement | null>(null);
   const beginVisitButtonRef = useRef<HTMLButtonElement | null>(null);
   const resumeButtonRef = useRef<HTMLButtonElement | null>(null);
   const overlayReturnFocusPendingRef = useRef(false);
   const welcomeResumeRef = useRef(false);
-  const travelResumeModeRef = useRef<'locked' | 'drag-look'>('drag-look');
   const controlsRef = useRef<MuseumControls | null>(null);
   const poseRef = useRef<MuseumPose>((() => {
     if (route.entry === 'entrance') return {...activeNode.layout.spawn};
@@ -584,7 +663,7 @@ export function MuseumPage({route, href, push, replace}: {
     if (session && (!route.exhibitId || marker)) {
       return {x: session.x, z: session.z, yaw: session.yaw, pitch: session.pitch};
     }
-    const directViewpoint = museumRouteViewpoint(layout, route.exhibitId);
+    const directViewpoint = museumRouteViewpoint(layout, route.exhibitId, arrivalAspect());
     return {...(directViewpoint ?? layout.spawn)};
   })());
   const activeHallIdRef = useRef<MuseumHallId>(activeHallId);
@@ -640,7 +719,12 @@ export function MuseumPage({route, href, push, replace}: {
     ? nearbySupplementalReference.supplementalExhibitId
     : undefined;
   const [shortVisit, setShortVisit] = useState<readonly MuseumTrailStop[]>([]);
-  const shortIndex = shortVisit.findIndex(v => v.id === nearbySupplementalId);
+  const [docent, setDocent] = useState<DocentSession>();
+  useEffect(() => () => docent?.dispose(), [docent]);
+  useEffect(() => {
+    if (docent && !tourIncludes(docent.tour,activeNode)) setDocent(undefined);
+  }, [docent,activeNode]);
+  const shortIndex = shortVisit.findIndex(v => v.id === (nearbySupplementalId ?? nearbyId));
   const nextVisit = shortIndex < 0 ? undefined : shortVisit[shortIndex+1];
   const [readyHallIds, setReadyHallIds] = useState<Set<MuseumHallId>>(() => new Set());
   const [readyHallEntryKeys, setReadyHallEntryKeys] = useState<Set<string>>(() => new Set());
@@ -697,15 +781,23 @@ export function MuseumPage({route, href, push, replace}: {
   const LazyMuseumWorldScene = useMemo(createLazyMuseumWorldScene, [sceneEpoch]);
   const reducedMotion = useReducedMotion();
   const [previousAtmosphere] = useState(savedAtmosphere);
+  const [quality, setQuality] = useState(savedQuality);
   const [atmosphere, setAtmosphere] = useState<MuseumAtmosphere>(previousAtmosphere ?? 'visitors');
   // On the first visit give Empty & quiet a chance to avoid all figure
   // requests, even when the canvas is ready behind the welcome panel.
   const awaitingAtmosphere = atGrandEntrance && visitPhase === 'unentered' && !previousAtmosphere;
-  const atmosphereControl = <Atmosphere value={atmosphere} onChange={mode => {
-    if (mode === 'sound') unlockMuseumPeopleAudio();
-    setAtmosphere(mode);
-    try { localStorage.setItem(atmosphereKey, mode); } catch { /* Keep the in-memory choice. */ }
-  }}/>;
+  const atmosphereControl = <div className="museum-visit-settings">
+    <Atmosphere value={atmosphere} onChange={mode => {
+      if (mode === 'sound') unlockMuseumPeopleAudio();
+      if (mode === 'empty') docent?.mute(true);
+      setAtmosphere(mode);
+      try { localStorage.setItem(atmosphereKey, mode); } catch { /* Keep the in-memory choice. */ }
+    }}/>
+    <Quality value={quality} onChange={mode => {
+      setQuality(mode);
+      try { localStorage.setItem(qualityKey, mode); } catch { /* Use this visit's choice. */ }
+    }}/>
+  </div>;
   const controlScheme = useMuseumControlScheme();
   const intentionalInterfaceOpen = Boolean(exhibit || supplementalExhibit || overlay);
   const activeHallLoadFailed = Boolean(activeNode.publicHallId) && hallLoadStatus[activeHallId] === 'failed';
@@ -967,7 +1059,9 @@ export function MuseumPage({route, href, push, replace}: {
     });
   }, [push, saveCurrentHallSession, visitPhase]);
 
-  const returnToEntrance = useCallback((mode: 'travel' | 'reset') => {
+  const returnToEntrance = useCallback((mode: 'travel' | 'reset', meeting?: MuseumPose) => {
+    if (!meeting) setDocent(undefined);
+    setShortVisit([]);
     const targetHallId: MuseumHallId = 'mediterranean-beginnings-classical';
     const targetRegistration = getMuseumHallRegistration(targetHallId);
     const targetNode = getMuseumRuntimeNode(MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId);
@@ -994,7 +1088,7 @@ export function MuseumPage({route, href, push, replace}: {
     setApproachedHall(undefined);
     setRecentHallId(undefined);
     residentHallIdsRef.current = new Set();
-    poseRef.current = {...targetNode.layout.reset};
+    poseRef.current = {...(meeting ?? targetNode.layout.reset)};
     nearbyRef.current = undefined;
     setNearbyReference(undefined);
     nearbySupplementalRef.current = undefined;
@@ -1020,11 +1114,10 @@ export function MuseumPage({route, href, push, replace}: {
   }, [replace, saveCurrentHallSession]);
   const resetPosition = useCallback(() => returnToEntrance('reset'), [returnToEntrance]);
 
-  const showWelcome = useCallback((panel: WelcomePanel) => {
+  const showWelcome = useCallback((panel: Exclude<Overlay,null>) => {
     overlayOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : sceneCanvasRef.current;
     const resumeOnClose = museumPhaseHasActiveIntent(visitPhase);
     welcomeResumeRef.current = resumeOnClose;
-    travelResumeModeRef.current = resumeOnClose && controlsRef.current?.mode === 'locked' ? 'locked' : 'drag-look';
     saveCurrentHallSession();
     if (resumeOnClose) controlsRef.current?.blockInput();
     else {
@@ -1050,22 +1143,11 @@ export function MuseumPage({route, href, push, replace}: {
   const closeWelcome = useCallback(() => {
     const resume = welcomeResumeRef.current && museumPhaseHasActiveIntent(visitPhase);
     welcomeResumeRef.current = false;
-    const resumeLocked = resume && travelResumeModeRef.current === 'locked';
-    if (resumeLocked) controlsRef.current?.requestOverlayCloseResume();
     dismissOverlay();
-    if (resume) {
-      window.requestAnimationFrame(() => {
-        if (resumeLocked) controlsRef.current?.completeOverlayCloseResume();
-        else controlsRef.current?.resumeWithoutGesture();
-      });
-    }
+    if (resume) window.requestAnimationFrame(() => controlsRef.current?.resumeWithoutGesture());
   }, [dismissOverlay, visitPhase]);
 
   const interactNearby = useCallback(() => {
-    if (activeNodeIdRef.current === MUSEUM_BUILDING_MANIFEST.finalThresholdNodeId) {
-      showWelcome('postcard');
-      return;
-    }
     const stop = welcomeRef.current;
     if (stop && activeNodeIdRef.current === MUSEUM_VISITOR_MAP_KIOSK.nodeId) {
       if (stop === 'bookshop') setShelf(shelfForFurniture(bookcase));
@@ -1083,16 +1165,38 @@ export function MuseumPage({route, href, push, replace}: {
     if (reference?.hallId === activeHallIdRef.current) openExhibit(reference.exhibitId);
   }, [bookcase, openExhibit, openSupplementalExhibit, openVisitorMap, showVisitorMap, showWelcome]);
 
+  // A room guide can only move the visitor between works mounted in
+  // the current hall. Leave the active visit, history and group in place.
+  const visitRoomWork = (destination: RoomVisit) => {
+    if (!docent || destination.room.hallId !== activeNodeRef.current.publicHallId) return;
+    if (!docent.stepAside(destination)) return;
+    controlsRef.current?.clearInput();
+    poseRef.current = {...destination.room.works[destination.position].pose};
+    setPoseRevision(value=>value+1);
+    if (overlay === 'room') closeWelcome();
+  };
+  const nextOnTour = () => {
+    const aside = docent?.get().aside;
+    if (!aside) return docent?.next();
+    if (aside.position+1 === aside.room.works.length) return docent?.rejoin();
+    visitRoomWork({...aside,position:aside.position+1});
+  };
+
   const controls = useMuseumControls({
     active: exploring,
     suspended: focusSuspended,
     blocked,
+    guided: Boolean(docent),
+    surfaceRef: backgroundRef,
     controlScheme,
-    canInteract: Boolean(nearbyId || nearbySupplementalId || welcomeStop || atFinalThreshold),
+    canInteract: Boolean(nearbyId || nearbySupplementalId || welcomeStop),
     onInteract: interactNearby,
-    onNextStop: nextVisit ? () => visitTrailStop(nextVisit) : undefined,
+    onManualInput: docent?.manual,
+    onNextStop: docent ? nextOnTour : nextVisit ? () => visitTrailStop(nextVisit) : undefined,
     onReset: resetPosition,
     onOpenVisitorMap: showVisitorMap,
+    onOpenTours: museumCollectionStudy() && !museumPilotDebugEnabled() ? () => showWelcome('tour') : undefined,
+    onFindExhibit: () => showWelcome('find'),
     onPause: () => setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'explicit-pause')),
     onSuspend: () => setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'focus-lost')),
     onReactivate: () => setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'scene-reactivate')),
@@ -1112,6 +1216,8 @@ export function MuseumPage({route, href, push, replace}: {
     const targetRegistration = getMuseumHallRegistration(hallId);
     const targetNode = getMuseumRuntimeHallNode(hallId);
     if (!targetRegistration || !targetNode) return false;
+    setDocent(undefined);
+    setShortVisit([]);
     const sourceHallId = activeHallIdRef.current;
     if (hallId !== sourceHallId) saveCurrentHallSession();
     const targetLayout = targetRegistration.definition.layout;
@@ -1151,14 +1257,13 @@ export function MuseumPage({route, href, push, replace}: {
     return true;
   }, [ensureHallEntry, recentHallId, saveCurrentHallSession]);
 
-  const resumeTravelWhenReady = useCallback((hallId: MuseumHallId, resumeLocked: boolean) => {
+  const resumeTravelWhenReady = useCallback((hallId: MuseumHallId) => {
     void ensureHallEntry(hallId).then(() => {
       if (activeHallIdRef.current !== hallId || !readyHallIdsRef.current.has(hallId)) return;
       setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'resume-active-origin'));
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
         if (activeHallIdRef.current !== hallId) return;
-        if (resumeLocked) controlsRef.current?.completeOverlayCloseResume();
-        else controlsRef.current?.resumeWithoutGesture();
+        controlsRef.current?.resumeWithoutGesture();
       }));
     }).catch(() => {
       if (activeHallIdRef.current !== hallId) return;
@@ -1188,10 +1293,8 @@ export function MuseumPage({route, href, push, replace}: {
       sourceHistoryState,
       createMuseumHallTravelContext(hallId),
     );
-    const resumeLocked = travelResumeModeRef.current === 'locked';
     welcomeResumeRef.current = false;
     overlayOpenerRef.current = sceneCanvasRef.current;
-    if (resumeLocked) controlsRef.current?.requestOverlayCloseResume();
     if (!activateHall(hallId, destination, 'resumable')) return false;
     saveMuseumSession(getMuseumHallRegistration(hallId)!.definition.layout, destination);
     if (hallId !== sourceHallId || sourceAtGrandEntrance) {
@@ -1200,7 +1303,7 @@ export function MuseumPage({route, href, push, replace}: {
     } else {
       window.history.replaceState(targetHistoryState, '');
     }
-    resumeTravelWhenReady(hallId, resumeLocked);
+    resumeTravelWhenReady(hallId);
     return true;
   }, [activateHall, push, resumeTravelWhenReady]);
 
@@ -1294,10 +1397,16 @@ export function MuseumPage({route, href, push, replace}: {
     );
   }, [activateHall, push]);
 
-  const handleNodeTransition = useCallback((transition: MuseumNodeTransition) => {
-    const {arrival, connection, crossingPose: sourcePose, targetNode} = transition;
+  const handleNodeTransition = useCallback((transition: MuseumNodeTransition | TourArrival) => {
+    const {arrival,targetNode} = transition;
+    const connection = 'connection' in transition ? transition.connection : undefined;
+    const sourcePose = 'crossingPose' in transition ? transition.crossingPose : poseRef.current;
+    if (!connection && targetNode.kind === 'entrance') {
+      returnToEntrance('travel',arrival);
+      return true;
+    }
     const source = activeNodeRef.current;
-    if (source.id !== connection.sourceNodeId || targetNode.id !== connection.targetNodeId) {
+    if (connection && (source.id !== connection.sourceNodeId || targetNode.id !== connection.targetNodeId)) {
       setAnnouncement('The connected doorway changed before the crossing could finish.');
       return false;
     }
@@ -1311,7 +1420,7 @@ export function MuseumPage({route, href, push, replace}: {
     const sourceNearby = nearbyRef.current;
     if (source.publicHallId) {
       const sourceHall = getMuseumHallRegistration(source.publicHallId)?.definition;
-      const sourceEntrance = source.entrances.find(({id}) => id === connection.localEntranceId);
+      const sourceEntrance = source.entrances.find(({id}) => id === connection?.localEntranceId);
       const safeSourcePose = sourceEntrance
         ? {...sourceEntrance.arrivalPose, yaw: sourcePose.yaw, pitch: sourcePose.pitch}
         : sourcePose;
@@ -1332,7 +1441,8 @@ export function MuseumPage({route, href, push, replace}: {
     if (targetNode.publicHallId && targetRegistration) {
       const targetHallId = targetNode.publicHallId;
       const previousHallId = activeHallIdRef.current;
-      promotePreparedEntranceToActive(targetHallId, connection.targetEntranceId);
+      if (connection) promotePreparedEntranceToActive(targetHallId, connection.targetEntranceId);
+      else void ensureHallEntry(targetHallId).catch(() => undefined);
       saveMuseumSession(targetRegistration.definition.layout, arrival);
       if (previousHallId !== targetHallId) {
         // A long aisle may already have released the previous gallery.
@@ -1370,7 +1480,7 @@ export function MuseumPage({route, href, push, replace}: {
     }
     setPoseRevision((value) => value + 1);
     return true;
-  }, [promotePreparedEntranceToActive, replace]);
+  }, [promotePreparedEntranceToActive, replace, ensureHallEntry, returnToEntrance]);
 
   const handleNodeTransitionBlocked = useCallback((
     connection: MuseumDirectedConnection,
@@ -1429,7 +1539,7 @@ export function MuseumPage({route, href, push, replace}: {
   const stageExhibitViewpoint = useCallback((reference: MuseumExhibitRef) => {
     const targetRegistration = getMuseumHallRegistration(reference.hallId);
     const targetNode = getMuseumRuntimeHallNode(reference.hallId);
-    const viewpoint = targetNode && museumRouteViewpoint(targetNode.layout, reference.exhibitId);
+    const viewpoint = targetNode && museumRouteViewpoint(targetNode.layout, reference.exhibitId, arrivalAspect());
     if (!viewpoint) return;
     if (reference.hallId !== activeHallIdRef.current) saveCurrentHallSession();
     if (!targetRegistration || !targetNode) return;
@@ -1449,12 +1559,12 @@ export function MuseumPage({route, href, push, replace}: {
     setWelcome(undefined);
     saveMuseumSession(targetRegistration.definition.layout, poseRef.current, reference.exhibitId);
     setPoseRevision((value) => value + 1);
-  }, [saveCurrentHallSession]);
+  }, [arrivalAspect, saveCurrentHallSession]);
 
   const stageSupplementalViewpoint = useCallback((reference: MuseumSupplementalExhibitRef) => {
     const targetRegistration = getMuseumHallRegistration(reference.hallId);
     const targetNode = getMuseumRuntimeHallNode(reference.hallId);
-    const viewpoint = targetNode && museumRouteViewpoint(targetNode.layout, reference.supplementalExhibitId);
+    const viewpoint = targetNode && museumRouteViewpoint(targetNode.layout, reference.supplementalExhibitId, arrivalAspect());
     if (!targetRegistration || !targetNode || !viewpoint) return;
     if (reference.hallId !== activeHallIdRef.current) saveCurrentHallSession();
     activeHallIdRef.current = reference.hallId;
@@ -1473,16 +1583,8 @@ export function MuseumPage({route, href, push, replace}: {
     setWelcome(undefined);
     saveMuseumSession(targetRegistration.definition.layout, poseRef.current);
     setPoseRevision((value) => value + 1);
-  }, [saveCurrentHallSession]);
+  }, [arrivalAspect, saveCurrentHallSession]);
 
-  const pauseAndOpen = (next: Exclude<Overlay, null>) => {
-    welcomeResumeRef.current = false;
-    travelResumeModeRef.current = controls.mode === 'locked' ? 'locked' : 'drag-look';
-    overlayOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : sceneCanvasRef.current;
-    controls.pauseExploring();
-    setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'explicit-pause'));
-    setOverlay(next);
-  };
   const beginExploring = () => {
     if (
       sceneError
@@ -1499,7 +1601,7 @@ export function MuseumPage({route, href, push, replace}: {
     // Physical location is not an open interface. In particular, a focus loss
     // in the Grand Entrance must expose the same centered Resume Visit control
     // as every gallery while the browser and application lock states recover.
-    interfaceOpen: modalOpen || (atGrandEntrance && !activeIntent) || atFinalThreshold,
+    interfaceOpen: modalOpen,
     unavailable: Boolean(sceneError) || activeHallLoading || activeHallLoadFailed,
   });
   const resumeVisit = () => {
@@ -1512,12 +1614,8 @@ export function MuseumPage({route, href, push, replace}: {
   const closeExhibit = (trigger: MuseumExitTrigger) => {
     const context = visitContext ?? directMuseumVisitContext(activeHallId);
     const policy = resolveMuseumExitPolicy(context, trigger);
-    const resumeStrategy = resolveMuseumCloseResumeStrategy(context, trigger);
     pendingCloseRef.current = {context, trigger};
     lastExhibitContextRef.current = context;
-    if (resumeStrategy === 'request-pointer-lock') {
-      controls.requestOverlayCloseResume();
-    }
     if (policy.navigation === 'back') window.history.back();
     else replace(
       {kind: 'museum', hallId: activeHallId},
@@ -1647,23 +1745,57 @@ export function MuseumPage({route, href, push, replace}: {
     beginExploring();
   };
 
-  const startGuidedVisitFromEntrance = () => {
-    if (activeNodeIdRef.current !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId) {
-      setAnnouncement('Return to the Grand Entrance to begin the complete guided visit.');
+  const joinTour = (tour: DocentTour, narration: boolean, start = 0) => {
+    const node = tourNode(tour,start);
+    if (!node) return;
+    const voice = narration && atmosphere !== 'empty';
+    if (voice) unlockMuseumPeopleAudio();
+    const session = createDocentSession(tour,node,voice,
+      () => controlsRef.current?.inputRef.current.requestFrame?.(),start,handleNodeTransition);
+    const view = session.view(start,window.innerWidth/window.innerHeight,0,reducedMotion);
+    const pose = tour.continuous ? localTourView(node,view) : view;
+    if (!node.publicHallId) returnToEntrance('travel',pose);
+    else if (!travelToHall(node.publicHallId,pose)) {
+      session.dispose();
       return;
     }
-    goGuided(0);
+    controls.clearInput();
+    setDocent(session);
+    setAnnouncement('Joining the tour guide at ' + (tour.stops[start-1]?.title ?? tour.title) + '.');
+  };
+
+  const visitWork = (hallId: MuseumHallId, id: string, pose?: MuseumPose) => {
+    const hall = getMuseumHallRegistration(hallId)?.definition;
+    const viewpoint = hall && (pose ?? museumRouteViewpoint(hall.layout,id,arrivalAspect()));
+    const canvas = sceneCanvasRef.current;
+    const aspect = canvas?.clientHeight ? canvas.clientWidth/canvas.clientHeight : window.innerWidth/window.innerHeight;
+    return Boolean(viewpoint && travelToHall(hallId,greekCaseView(id,aspect) ?? museumInstrumentPose(id,viewpoint,aspect)));
+  };
+
+  const visitShipyard = () => {
+    const canvas = sceneCanvasRef.current;
+    const aspect = canvas?.clientHeight ? canvas.clientWidth/canvas.clientHeight : window.innerWidth/window.innerHeight;
+    setDocent(undefined);
+    returnToEntrance('travel',yardView(aspect));
+    setAnnouncement('The ship of Theseus. Press X to replace a piece or E to read the ship’s log.');
   };
 
   const visitTrailStop = (visit: MuseumTrailStop) => {
-    const hall = getMuseumHallRegistration(visit.hallId)?.definition;
-    const viewpoint = hall && (visit.pose ?? museumRouteViewpoint(hall.layout, visit.id));
-    const canvas = sceneCanvasRef.current;
-    const aspect = canvas?.clientHeight ? canvas.clientWidth/canvas.clientHeight : window.innerWidth/window.innerHeight;
-    if (viewpoint && travelToHall(visit.hallId, museumInstrumentPose(visit.id, viewpoint, aspect))) {
-      setShortVisit(MUSEUM_MEANING_VISITS.includes(visit) ? MUSEUM_MEANING_VISITS : MUSEUM_INSTRUMENT_VISITS);
+    if (visitWork(visit.hallId,visit.id,visit.pose)) {
+      setShortVisit(MUSEUM_MEANING_VISITS.includes(visit) ? MUSEUM_MEANING_VISITS : MUSEUM_WORKING_VISITS);
       setAnnouncement(visit.title + '. ' + visit.invitation);
     }
+  };
+
+  const trailButton = nextVisit && <button type="button" className="museum-trail-next" onClick={() => visitTrailStop(nextVisit)}
+    aria-label={`Next stop · ${nextVisit.title}`}>
+    {controlScheme === 'touch' ? 'Next' : `N · Next stop · ${nextVisit.title}`} →
+  </button>;
+
+  const visitSearchResult = ({hallId,id,title}: DirectoryDestination) => {
+    if (!id) return visitHallFromDirectory(hallId);
+    const authored = [...MUSEUM_WORKING_VISITS,...MUSEUM_MEANING_VISITS].find(stop=>stop.id === id);
+    if (visitWork(hallId,id,authored?.pose)) setAnnouncement(title + '. Press E to read about this exhibit.');
   };
 
   const endGuidedVisitAtThreshold = () => {
@@ -1746,7 +1878,7 @@ export function MuseumPage({route, href, push, replace}: {
       overlayReturnFocusPendingRef.current = false;
       return;
     }
-    if (route.exhibitId || modalOpen || activeIntent || activeHallLoadFailed || previousRouteExhibitRef.current) return;
+    if (entranceStartOffered || resumeVisitOffered || route.exhibitId || modalOpen || activeIntent || activeHallLoadFailed || previousRouteExhibitRef.current) return;
     const frame = window.requestAnimationFrame(() => {
       const target = sceneError
         ? document.getElementById('museum-fallback-title')
@@ -1754,7 +1886,7 @@ export function MuseumPage({route, href, push, replace}: {
       target?.focus({preventScroll: true});
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeHallLoadFailed, activeIntent, modalOpen, route.exhibitId, route.hallId, sceneError]);
+  }, [activeHallLoadFailed, activeIntent, entranceStartOffered, modalOpen, resumeVisitOffered, route.exhibitId, route.hallId, sceneError]);
 
   useEffect(() => {
     const failed = Boolean(sceneError);
@@ -1796,13 +1928,11 @@ export function MuseumPage({route, href, push, replace}: {
       return;
     }
     const policy = resolveMuseumExitPolicy(context, trigger);
-    const resumeStrategy = resolveMuseumCloseResumeStrategy(context, trigger);
     const returningHallTitle = getMuseumHallCatalog(route.hallId)?.title ?? 'the selected gallery';
     if (policy.resumeExploration) {
       setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'resume-active-origin'));
       setOverlay(null);
-      if (resumeStrategy === 'request-pointer-lock') controlsRef.current?.completeOverlayCloseResume();
-      else controlsRef.current?.resumeWithoutGesture();
+      controlsRef.current?.resumeWithoutGesture();
       setAnnouncement(`Returned to ${returningHallTitle}. Continue exploring.`);
     } else {
       controlsRef.current?.pauseExploring();
@@ -1928,7 +2058,7 @@ export function MuseumPage({route, href, push, replace}: {
     const syncsDifferentHall = activeHallIdRef.current !== route.hallId;
     if (syncsDifferentHall) saveCurrentHallSession();
     const targetLayout = targetRegistration.definition.layout;
-    const directViewpoint = museumRouteViewpoint(targetLayout, route.exhibitId);
+    const directViewpoint = museumRouteViewpoint(targetLayout, route.exhibitId, arrivalAspect());
     const session = directViewpoint ? undefined : loadMuseumSession(targetLayout);
     poseRef.current = directViewpoint
       ? {...directViewpoint}
@@ -1961,12 +2091,10 @@ export function MuseumPage({route, href, push, replace}: {
     pendingCrossHallCloseRef.current = undefined;
     if (crossHallClose) {
       const policy = resolveMuseumExitPolicy(crossHallClose.context, crossHallClose.trigger);
-      const resumeStrategy = resolveMuseumCloseResumeStrategy(crossHallClose.context, crossHallClose.trigger);
       if (policy.resumeExploration) {
         setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'resume-active-origin'));
         setOverlay(null);
-        if (resumeStrategy === 'request-pointer-lock') controlsRef.current?.completeOverlayCloseResume();
-        else controlsRef.current?.resumeWithoutGesture();
+        controlsRef.current?.resumeWithoutGesture();
       } else {
         controlsRef.current?.pauseExploring();
         setVisitPhase('explicitly-paused');
@@ -1998,7 +2126,7 @@ export function MuseumPage({route, href, push, replace}: {
       setVisitPhase('explicitly-paused');
       setAnnouncement(`${getMuseumHallCatalog(route.hallId)?.title ?? 'The selected gallery'} could not be prepared. Retry is available.`);
     });
-  }, [ensureHallEntry, recentHallId, route.entry, route.exhibitId, route.hallId, saveCurrentHallSession]);
+  }, [arrivalAspect, ensureHallEntry, recentHallId, route.entry, route.exhibitId, route.hallId, saveCurrentHallSession]);
 
   useEffect(() => {
     if (!activeNode.publicHallId) return;
@@ -2240,6 +2368,8 @@ export function MuseumPage({route, href, push, replace}: {
     data-immersive={experience.immersive ? 'true' : 'false'}
     data-fullscreen={experience.fullscreen ? 'true' : 'false'}
     data-exploring={exploring ? 'true' : 'false'}
+    data-guided={Boolean(docent)}
+    data-studying={controls.studying && exploring && !blocked}
     data-control-scheme={controlScheme}
     data-museum-pilot-debug={museumPilotDebugEnabled() ? 'true' : 'false'}
   >
@@ -2269,7 +2399,10 @@ export function MuseumPage({route, href, push, replace}: {
           <Suspense fallback={<div className="museum-load-chip" role="status">Preparing the walkable Museum…</div>}>
             <LazyMuseumWorldScene
               key={sceneEpoch}
+              docent={docent}
               atmosphere={awaitingAtmosphere ? 'empty' : atmosphere}
+              quality={quality}
+              visitedGalleryNumbers={visitedGalleryNumbers}
               activeHallId={activeHallId}
               registrations={sceneRegistrations}
               approachedHall={approachedHall}
@@ -2345,94 +2478,69 @@ export function MuseumPage({route, href, push, replace}: {
         </MuseumSceneBoundary>}
 
         <div className="museum-hud">
-          <header className="museum-masthead" data-condensed={activeIntent ? 'true' : 'false'}>
-            <p className="museum-masthead-kicker"><Landmark size={14}/> Philosophy Atlas Museum <span>{activeNode.publicGalleryNumber ? `Gallery ${String(activeNode.publicGalleryNumber).padStart(2, '0')}` : 'One public level'}</span></p>
-            <h1 id="museum-title" tabIndex={-1}>{atCuratedHall ? hall.title : activeNode.mapLabel}</h1>
-            <p className="museum-masthead-period">{atCuratedHall
-              ? hall.period
-              : activeNode.galleryState === 'planned-walkable'
-                ? 'Planned gallery · architectural shell open for walking'
-                : activeNode.kind === 'entrance'
-                  ? 'Grand Entrance · collection orientation'
-                  : 'Main-level circulation'}</p>
-            {!atCuratedHall && <p className="museum-masthead-location">Current location · {activeNode.mapLabel}</p>}
-            {atCuratedHall && <p className="museum-masthead-sweep">{hall.sweep.map((item, index) => <span key={item}>{index > 0 && <i aria-hidden="true">→</i>}{item}</span>)}</p>}
-            {!resumeVisitOffered && !entranceStartOffered && <div className="museum-entry-row">
-              <button
-                id="museum-enter-button"
-                className="museum-enter-button"
-                type="button"
-                onClick={beginExploring}
-                disabled={Boolean(sceneError) || activeHallLoading || activeHallLoadFailed}
-              >
-                <DoorOpen size={17}/>
-                {activeHallLoadFailed
-                  ? 'Gallery unavailable'
-                  : activeHallLoading
-                    ? 'Preparing gallery'
-                    : exploring
-                        ? 'Visit active'
-                        : atGrandEntrance
-                          ? 'Explore entrance freely'
-                          : 'Enter museum'}
-              </button>
-              <span>{activeIntent ? controls.mode.replace('-', ' ') : 'WASD · arrows · touch'}</span>
-            </div>}
-          </header>
+          {!docent && !entranceStartOffered && <MuseumLocation
+            key={String(experience.immersive)}
+            title={atGrandEntrance ? 'Grand Entrance' : sceneLocationLabel}
+            number={activeNode.publicGalleryNumber}
+            shortName={atGrandEntrance ? 'Entrance' : atFinalThreshold ? 'Exit' : activeNode.kind === 'court' ? 'Turn court' : 'Crosscut'}
+            active={exploring && !blocked}
+            immersive={experience.immersive}
+            arrival={poseRevision}
+            poseRef={poseRef}
+          />}
 
-          {!entranceStartOffered && <nav className="museum-utility-bar" aria-label="Museum display and navigation controls">
-            <button className="museum-control-map" type="button" onClick={showVisitorMap} aria-expanded={overlay === 'visitor-map'} aria-label="Open Museum visitor map" title="Visitor map (M)"><MapIcon size={16}/><span>MAP (M)</span></button>
-            <button className="museum-control-directory" type="button" onClick={() => pauseAndOpen('directory')} aria-expanded={overlay === 'directory'} aria-label="Open Museum directory" title="Directory"><MapPinned size={16}/><span>Directory</span></button>
-            <button className="museum-control-help" type="button" onClick={() => pauseAndOpen('help')} aria-expanded={overlay === 'help'} aria-label="Open Museum controls and access help" title="Controls"><Info size={16}/><span>Controls</span></button>
-            <button className="museum-control-reset" type="button" onClick={resetPosition} aria-label="Reset Museum position" title="Reset position"><RotateCcw size={16}/><span>Reset</span></button>
-            <button className="museum-control-immersive" type="button" onClick={experience.toggleImmersive} aria-pressed={experience.immersive} aria-label={experience.immersive ? 'Exit immersive Museum mode' : 'Enter immersive Museum mode'} title={experience.immersive ? 'Exit immersive' : 'Enter immersive'}><Scan size={16}/><span>{experience.immersive ? 'Exit immersive' : 'Immersive'}</span></button>
-            {experience.fullscreenSupported && <button className="museum-control-fullscreen" type="button" onClick={() => void experience.toggleFullscreen()} aria-pressed={experience.fullscreen} aria-label={experience.fullscreen ? 'Exit browser fullscreen' : 'Enter browser fullscreen'} title={experience.fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}>{experience.fullscreen ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}<span>{experience.fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</span></button>}
-            {exploring && <button className="museum-pause-button" type="button" onClick={controls.pauseExploring} aria-label="Pause Museum visit">Pause visit</button>}
+          {!docent && exploring && !blocked && <nav className="museum-tools" aria-label="Museum display and navigation controls">
+            {museumCollectionStudy() && <button type="button" className="museum-control-tours" onClick={() => showWelcome('tour')}
+              aria-label="Guided tours and working exhibits" title="Guided tours and working exhibits (T)"><Headphones/><span>Tours</span>{!museumPilotDebugEnabled() && <kbd>T</kbd>}</button>}
+            <button className="museum-control-map" type="button" onClick={showVisitorMap} aria-label="Open Museum visitor map" title="Visitor map (M)"><MapIcon/><span>MAP (M)</span></button>
+            <button className="museum-control-directory" type="button" onClick={() => showWelcome('directory')} aria-label="Open Museum directory" title="Find a gallery or an exhibit (/)"><Search/><span>Directory</span></button>
+            {controlScheme !== 'touch' && controls.pointerLockSupported &&
+              <button className="museum-mouse-look" type="button" aria-pressed={controls.mode === 'locked'} onClick={controls.toggleMouseLook}
+                aria-label="Continuous mouse look" title={controls.mode === 'locked' ? 'Free cursor (L or Esc)' : 'Continuous mouse look (L)'}>
+                <MousePointer2/><span><kbd>L</kbd> {controls.mode === 'locked' ? 'Free cursor' : 'Mouse look'}</span>
+              </button>}
+            <button className="museum-pause-button" type="button" onClick={controls.pauseExploring} aria-label="Pause Museum visit" title="Pause & settings (Esc)"><Pause/><span>Menu</span></button>
           </nav>}
+          {controls.mode === 'locked' && exploring && !blocked && <span className="museum-aim" aria-hidden="true"/>}
+          {controls.mouseLookError && !blocked && <div className="museum-status-message" role="status">{controls.mouseLookError}</div>}
 
-          {resumeVisitOffered && <section
-            className="museum-resume-visit"
-            aria-labelledby="museum-resume-visit-title"
-          >
+          {resumeVisitOffered && <section className="museum-resume-visit" aria-labelledby="museum-resume-visit-title">
             <div className="museum-resume-visit-card">
-              <p className="eyebrow">Visitor controls</p>
-              <h2 id="museum-resume-visit-title">Resume Visit</h2>
-              <p className="museum-resume-visit-support">{controlScheme === 'touch' ? 'Tap to continue using the move, look, and interact controls.' : 'Click to continue walking and looking around.'}</p>
-              <button ref={resumeButtonRef} type="button" onClick={resumeVisit}>
+              <p className="eyebrow">{docent ? 'Guided tour' : 'Philosophy Museum'}</p>
+              <h2 id="museum-resume-visit-title">{docent?.tour.title ?? (atGrandEntrance ? 'Grand Entrance' : sceneLocationLabel)}</h2>
+              <p className="museum-resume-visit-support">{controlScheme === 'touch'
+                ? 'Tap to continue exploring.' : 'Click to continue walking and looking around.'}</p>
+              <button id="museum-enter-button" ref={resumeButtonRef} type="button" onClick={resumeVisit}
+                title={atGrandEntrance ? 'Explore entrance freely' : 'Return to the gallery'}>
                 <DoorOpen size={20}/> Resume Visit
               </button>
+              <div className="museum-menu-actions">
+                <button type="button" onClick={showVisitorMap} title="Map & curated fast travel"><MapIcon/> Map</button>
+                <button type="button" onClick={() => showWelcome('directory')}><Search/> Directory</button>
+                <button type="button" onClick={() => showWelcome('tour')} title="Start guided route"><Headphones/> Guided tours</button>
+                <button className="museum-control-help" type="button" onClick={() => showWelcome('help')}><Settings2/> Controls &amp; sound</button>
+                <button className="museum-control-immersive" type="button" onClick={experience.toggleImmersive} aria-pressed={experience.immersive}>
+                  <Scan/> {experience.immersive ? 'Exit immersive mode' : 'Immersive mode'}
+                </button>
+                {experience.fullscreenSupported && <button className="museum-control-fullscreen" type="button" onClick={() => void experience.toggleFullscreen()} aria-pressed={experience.fullscreen}>
+                  {experience.fullscreen ? <Minimize2/> : <Maximize2/>}{experience.fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                </button>}
+                {atGrandEntrance ? <>
+                  <button type="button" onClick={beginChronologicalRoute}><Footprints/> Walk to Gallery 01</button>
+                  <button type="button" onClick={startAtForumCrosscut} title="Fast-travel to Forum crosscut"><MapPinned/> Questions Forum</button>
+                  {canResumeLastMuseumVisit && <button type="button" onClick={resumeLastMuseumVisit}>Resume saved visit</button>}
+                </> : <button type="button" onClick={() => returnToEntrance('travel')}><DoorOpen/> Grand Entrance</button>}
+                <button className="museum-control-reset" type="button" onClick={resetPosition}><RotateCcw/> Reset position</button>
+              </div>
             </div>
           </section>}
 
-          {atGrandEntrance && !activeIntent && !entranceStartOffered && overlay === null && <aside className="museum-route-choice-card" aria-label="Choose how to begin your Museum visit">
+          {atFinalThreshold && !resumeVisitOffered && overlay === null && <aside className="museum-route-choice-card museum-final-threshold-card" aria-label="Final Return / Exit threshold">
             <div>
-              <p className="eyebrow">Grand Entrance orientation</p>
-              <h2>Start your visit</h2>
-              <p>Walk through the framed Gallery 01 threshold, or choose a clearly mediated route through the one-level collection.</p>
+              {guidedAtFinalReturn && <h2>Guided route complete</h2>}
+              <p>Each bright star marks a gallery you visited. {controls.mode === 'locked' && 'L frees the cursor.'}</p>
             </div>
             <div className="museum-route-choice-actions">
-              <button type="button" onClick={beginChronologicalRoute}>Walk to Gallery 01</button>
-              <button type="button" onClick={startAtForumCrosscut}>Fast-travel to Forum crosscut</button>
-              <button type="button" onClick={startGuidedVisitFromEntrance}>Start guided route</button>
-              {canResumeLastMuseumVisit && <button
-                type="button"
-                onClick={resumeLastMuseumVisit}
-                title={savedMuseumHall ? `Resume in ${savedMuseumHall.title}` : 'Resume saved Museum visit'}
-              >
-                Resume saved visit
-              </button>}
-              <button type="button" onClick={showVisitorMap}>Map & curated fast travel</button>
-            </div>
-          </aside>}
-
-          {atFinalThreshold && overlay === null && <aside className="museum-route-choice-card museum-final-threshold-card" aria-label="Final Return threshold actions">
-            <div>
-              <p className="eyebrow">Final Return / Exit threshold</p>
-              <h2>{guidedAtFinalReturn ? 'Guided route complete' : 'End of the galleries'}</h2>
-              <p>{visitedGalleries.length} of 26 galleries visited this session. {exploring && controlScheme !== 'touch' && 'Esc to choose an exit.'}</p>
-            </div>
-            <div className="museum-route-choice-actions">
-              <button type="button" onClick={() => showWelcome('postcard')}>{exploring && controlScheme !== 'touch' && 'E · '}Visit postcard</button>
               <button type="button" onClick={() => returnToEntrance('travel')}>Return to Grand Entrance</button>
               <button type="button" onClick={showVisitorMap}>Open collection map</button>
               {!exploring && <button type="button" onClick={resumeVisit}>Walk back</button>}
@@ -2440,14 +2548,16 @@ export function MuseumPage({route, href, push, replace}: {
             </div>
           </aside>}
 
-          {welcomeStop && exploring && !modalOpen && <aside className="museum-proximity-card museum-map-proximity-card" data-zone={welcome === 'kiosk' ? 'visitor-map' : welcome}>
+          {!docent && welcome === 'shipyard' && atGrandEntrance && exploring && !blocked &&
+            <MuseumShipControls touch={controlScheme === 'touch'} reduced={reducedMotion} read={interactNearby}/>}
+          {!docent && welcome !== 'shipyard' && welcomeStop && exploring && !modalOpen && <aside className="museum-proximity-card museum-map-proximity-card" data-zone={welcome === 'kiosk' ? 'visitor-map' : welcome}>
             <p><span>Grand Entrance</span><span>{welcome === 'bookshop' ? 'Bookshop' : 'Visitor services'}</span></p>
             <h2>{modelHall ? modelHall.galleryNumber + ' · ' + modelHall.title : welcomeStop.title}</h2>
             <blockquote>{modelHall ? modelHall.exhibits.slice(0,5).map(e => e.displayName.split(':')[0]).join(' · ') : welcomeStop.prompt}</blockquote>
             <button type="button" onClick={interactNearby}>{controlScheme !== 'touch' && 'E / Enter · '}{welcomeStop.action}</button>
           </aside>}
 
-          {nearby && exploring && <Suspense fallback={<aside className="museum-proximity-card" data-zone={nearby.zoneId} aria-busy="true">
+          {nearby && exploring && !docent && <Suspense fallback={<aside className="museum-proximity-card" data-zone={nearby.zoneId} aria-busy="true">
             <p><span>{nearby.entityKind === 'philosopher' ? 'Philosopher' : 'School & tradition'}</span><span>Preparing…</span></p>
             <h2>{nearby.displayName}</h2>
             <blockquote>{nearby.question}</blockquote>
@@ -2455,25 +2565,47 @@ export function MuseumPage({route, href, push, replace}: {
             hallId={activeHallId}
             exhibit={nearby}
             onOpen={() => openExhibit(nearby.id)}
-          /></Suspense>}
+            next={trailButton}
+          >
+            {!blocked && <MuseumInstrumentControls id={nearby.id} touch={controlScheme === 'touch'} quiet={atmosphere === 'empty'}/>}
+          </LazyMuseumPrimaryProximityCard></Suspense>}
 
-          {nearbySupplemental && exploring && <aside className="museum-proximity-card" data-zone={activeHallId === 'mediterranean-beginnings-classical' ? 'med-plato-aristotle' : activeHallId} data-supplemental-id={nearbySupplemental.id}>
+          {nearbySupplemental && exploring && !docent && <aside className="museum-proximity-card" data-zone={activeHallId === 'mediterranean-beginnings-classical' ? 'med-plato-aristotle' : activeHallId} data-supplemental-id={nearbySupplemental.id}>
             <p><span>{nearbySupplemental.presentation?.proximityKicker ?? 'Supplemental Plato work'}</span><span>{nearbySupplemental.dateLabel}</span></p>
             <h2>{nearbySupplemental.displayName}</h2>
             <blockquote>{nearbySupplemental.question}</blockquote>
+            {!blocked && <MuseumInstrumentControls id={nearbySupplemental.id} touch={controlScheme === 'touch'} quiet={atmosphere === 'empty'}/>}
             <button type="button" onClick={() => openSupplementalExhibit(nearbySupplemental.id)}>E / Enter · {nearbySupplemental.presentation ? 'Explore exhibit' : 'Explore work'}</button>
-            {nextVisit && <button type="button" className="museum-trail-next" onClick={() => visitTrailStop(nextVisit)}>
-              {controlScheme !== 'touch' && 'N · '}Next stop · {nextVisit.title} →
-            </button>}
+            {trailButton}
           </aside>}
 
         </div>
 
+        {docent && exploring && !blocked && <MuseumDocentControls session={docent}
+          quiet={atmosphere === 'empty'} touch={controlScheme === 'touch'}
+          onEnd={() => {setDocent(undefined); controls.clearInput(); sceneCanvasRef.current?.focus();}}
+          rejoin={() => {controls.clearInput(); docent.rejoin();}}
+          onTours={() => showWelcome('tour')}
+          onRoom={() => showWelcome('room')}
+          onNext={nextOnTour}
+          nearby={nearbySupplemental?.displayName ?? nearby?.displayName}
+          onNearby={interactNearby}
+          onRead={() => {
+            const work = docent.tour.stops[docent.get().index-1];
+            if (!work) return;
+            const item = findMuseumSupplementalExhibit(activeHallId,work.id);
+            if (item) openSupplementalExhibit(item.id);
+            else {
+              const primary = getMuseumExhibitCatalog(activeHallId,work.id);
+              if (primary) openExhibit(primary.id);
+            }
+          }}
+        />}
         <MuseumTouchControls
           active={exploring}
           blocked={blocked}
-          canInteract={Boolean(nearby || nearbySupplemental || welcomeStop || atFinalThreshold)}
-          nearbyLabel={atFinalThreshold ? 'Visit postcard' : welcomeStop?.title ?? nearbySupplemental?.displayName ?? nearby?.displayName}
+          canInteract={Boolean(nearby || nearbySupplemental || welcomeStop)}
+          nearbyLabel={welcomeStop?.title ?? nearbySupplemental?.displayName ?? nearby?.displayName}
           movementBindings={controls.movementBindings}
           lookBindings={controls.lookBindings}
           walkingPace={controls.walkingPace}
@@ -2481,10 +2613,6 @@ export function MuseumPage({route, href, push, replace}: {
           onJump={controls.requestJump}
           onSlide={controls.requestSlide}
           onInteract={interactNearby}
-          onPause={controls.pauseExploring}
-          onReset={resetPosition}
-          onMap={showVisitorMap}
-          onDirectory={() => pauseAndOpen('directory')}
         />
         <div className="museum-live-region sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       </div>
@@ -2496,39 +2624,62 @@ export function MuseumPage({route, href, push, replace}: {
         aria-labelledby="museum-first-visit-title"
       >
         <div className="museum-first-visit-card">
-          <p className="eyebrow">Philosophy Atlas · {MUSEUM_WORLD_REGISTRY.length} galleries</p>
-          <h2 id="museum-first-visit-title">Enter the Museum</h2>
+          <p className="eyebrow">Philosophy Atlas &nbsp; / &nbsp; {MUSEUM_WORLD_REGISTRY.length} galleries</p>
+          <h2 id="museum-first-visit-title">The Philosophy<br/>Museum</h2>
           <p className="museum-first-visit-support">Follow the brass line to Gallery 01, browse the bookshop, or go straight to a working exhibit.</p>
-          <p className="museum-first-visit-controls">
-            {controlScheme === 'touch'
-              ? 'Drag the left control to move and strafe, drag the right control to look, and tap Interact near exhibits or signs. Use both controls together.'
-              : 'Move with WASD or the arrow keys. Look with the mouse, press E or Enter to interact, and press M for the map.'}
-          </p>
-          {atmosphereControl}
           <button ref={beginVisitButtonRef} type="button" onClick={beginExploring} autoFocus>
-            <DoorOpen size={21}/> Begin Museum Visit
+            <DoorOpen size={20}/> Begin Museum Visit
           </button>
-          {museumCollectionStudy() && <button className="museum-first-visit-resume" type="button"
-            onClick={() => setOverlay('tour')}>Featured visits · Sisyphus &amp; working exhibits</button>}
-          {canResumeLastMuseumVisit && <button
-            className="museum-first-visit-resume"
-            type="button"
-            onClick={resumeLastMuseumVisit}
-            title={savedMuseumHall ? `Resume in ${savedMuseumHall.title}` : 'Resume saved Museum visit'}
-          >
-            Resume saved visit
+          {museumCollectionStudy() && <button className="museum-start-tours" type="button" onClick={() => setOverlay('tour')}>
+            <MuseumWitnessPrint/><span>Guided tours<small>Join the group at reception</small></span>
           </button>}
+          <div className="museum-start-links">
+            {museumCollectionStudy() && <button type="button" onClick={() => setOverlay('experiments')}>Working exhibits</button>}
+            {museumCollectionStudy() && <button className="museum-start-listening" type="button" onClick={() => setOverlay('listening')}>Audio plays</button>}
+            {canResumeLastMuseumVisit && <button type="button" onClick={resumeLastMuseumVisit}
+              title={savedMuseumHall ? `Resume in ${savedMuseumHall.title}` : 'Resume saved Museum visit'}>Resume saved visit</button>}
+          </div>
+          {atmosphereControl}
+          <div className="museum-first-visit-controls">
+            {controlScheme === 'touch'
+              ? 'Move on the left. Look on the right. Use both controls together. Tap Interact near an exhibit.'
+              : <>
+                {controls.pointerLockSupported && <fieldset className="museum-look-choice">
+                  <legend className="sr-only">Desktop controls</legend>
+                  <label><input type="radio" name="museum-look" checked={controls.mouseLookPreferred}
+                    onChange={() => controls.setMouseLookPreferred(true)}/> Mouse look</label>
+                  <label><input type="radio" name="museum-look" checked={!controls.mouseLookPreferred}
+                    onChange={() => controls.setMouseLookPreferred(false)}/> Free cursor</label>
+                </fieldset>}
+                {controls.pointerLockSupported && controls.mouseLookPreferred
+                  ? 'Walk with WASD. Move the mouse to look. Press E to read. L frees the cursor.'
+                  : 'Click the floor or use WASD to walk. Drag to look. Click an exhibit to read it.'}
+              </>}
+          </div>
         </div>
       </section>}
 
       {!modalOpen && experience.fullscreenError && <div className="museum-status-message" role="status"><span>{experience.fullscreenError}</span><button type="button" onClick={experience.clearError}>Dismiss</button></div>}
-      {!modalOpen && activeHallLoading && !sceneError && <div className="museum-load-chip" role="status">Preparing {hall.title}…</div>}
+      {!modalOpen && activeHallLoading && !sceneError && (docent?.tour.continuous
+        ? <div className="witness-chapter-opening" role="status">
+          {!docent.tour.longVisit && <MuseumWitnessPrint/>}
+          <span className="witness-kicker">Gallery {String(activeNode.publicGalleryNumber).padStart(2,'0')}</span>
+          <h2>{docent.tour.longVisit ? docent.tour.stops[docent.get().index-1]?.title :
+            witnessChapters.find(chapter=>chapter.hallId===activeHallId)?.name}</h2>
+          <p>Preparing {hall.title}…</p>
+        </div>
+        : <div className="museum-load-chip" role="status">Preparing {hall.title}…</div>)}
       {!modalOpen && activeHallLoadFailed && <div className="museum-status-message museum-hall-load-error" role="alert"><span>{hall.title} could not finish loading. {hallLoadErrors[activeHallId]}</span><button type="button" onClick={() => retryHallContent(activeHallId)}>Retry gallery</button></div>}
       {!modalOpen && !activeHallLoadFailed && adjacentFailedHallIds.length > 0 && <div className="museum-status-message museum-adjacent-load-error" role="alert">
         <span>{adjacentFailedHallIds.length === 1 ? 'A connected gallery could not finish loading.' : `${adjacentFailedHallIds.length} connected galleries could not finish loading.`}</span>
         {adjacentFailedHallIds.map((hallId) => <button key={hallId} type="button" onClick={() => retryHallContent(hallId)}>Retry {getMuseumHallCatalog(hallId)?.title ?? 'connection'}</button>)}
       </div>}
       {!modalOpen && !activeHallLoadFailed && adjacentLoadingHallIds.length > 0 && <div className="museum-status-message museum-adjacent-load-status" role="status"><span>Preparing {adjacentLoadingHallIds.map((hallId) => getMuseumHallCatalog(hallId)?.title ?? 'an adjacent gallery').join(' and ')}…</span></div>}
+      {!exhibit && !supplementalExhibit && overlay === 'listening' &&
+        <Suspense fallback={<MuseumPendingDialog title="Opening the auditorium…" onClose={closeWelcome}/>}>
+          <LazyMuseumListeningRoom quiet={atmosphere === 'empty'} reduced={reducedMotion}
+            returnFocus={overlayOpenerRef.current} onClose={closeWelcome}/>
+        </Suspense>}
       {!exhibit && !supplementalExhibit && overlay === 'visitor-map' && <MuseumVisitorMap
         initialGallery={mapFocus}
         currentHallId={activeHallId}
@@ -2539,13 +2690,23 @@ export function MuseumPage({route, href, push, replace}: {
         onTravel={visitHallFromVisitorMap}
         onEntrance={() => returnToEntrance('travel')}
       />}
-      {!exhibit && !supplementalExhibit && overlay === 'postcard' && <MuseumVisitPostcard
-        galleries={visitedGalleries}
-        onClose={closeWelcome}
+      {!exhibit && !supplementalExhibit && overlay === 'shipyard' &&
+        <MuseumShipLog onClose={closeWelcome} returnFocus={overlayOpenerRef.current}/>}
+      {docent && !exhibit && !supplementalExhibit && overlay === 'room' && <MuseumWitnessRoom
+        session={docent} onClose={closeWelcome} onVisit={visitRoomWork}
+        onReturn={() => {
+          if (docent.get().aside) docent.rejoin();
+          closeWelcome();
+        }}
         returnFocus={overlayOpenerRef.current}
       />}
-      {!exhibit && !supplementalExhibit && (overlay === 'bookshop' || overlay === 'reception' || overlay === 'tour') && <MuseumVisitGuide
+      {!exhibit && !supplementalExhibit && (overlay === 'bookshop' || overlay === 'reception' || overlay === 'tour' || overlay === 'experiments') && <MuseumVisitGuide
         panel={overlay}
+        quiet={atmosphere === 'empty'}
+        reduced={reducedMotion}
+        onJoin={joinTour}
+        onShipyard={visitShipyard}
+        onListen={() => setOverlay('listening')}
         href={href}
         returnFocus={overlayOpenerRef.current}
         onClose={closeWelcome}
@@ -2555,20 +2716,37 @@ export function MuseumPage({route, href, push, replace}: {
         onVisit={visitTrailStop}
         onBook={(hallId, id) => {
           const node = getMuseumRuntimeHallNode(hallId);
-          const viewpoint = node && museumRouteViewpoint(node.layout, id);
+          const viewpoint = node && museumRouteViewpoint(node.layout, id, arrivalAspect());
           if (viewpoint) travelToHall(hallId, viewpoint);
         }}
       />}
+      {!exhibit && !supplementalExhibit && overlay === 'find' && <MuseumModal
+        labelledBy="museum-find-title" returnFocus={overlayOpenerRef.current} onClose={closeWelcome} panelClassName="museum-quick-find">
+        <div className="museum-overlay-head">
+          <h2 id="museum-find-title">Where to?</h2>
+          <button className="museum-icon-button" type="button" onClick={closeWelcome} aria-label="Close search"><X/></button>
+        </div>
+        <MuseumDirectorySearch onVisit={visitSearchResult}>
+          <p>Type a name or a gallery number. Enter takes you to the first match.</p>
+          <h3>Working exhibits</h3>
+          <div className="museum-find-shortcuts">
+            <button type="button" onClick={visitShipyard}>The ship of Theseus <ArrowRight size={16}/></button>
+            {MUSEUM_WORKING_VISITS.map(stop=><button type="button" key={stop.id} onClick={()=>visitTrailStop(stop)}>
+              {stop.title} <ArrowRight size={16}/>
+            </button>)}
+          </div>
+        </MuseumDirectorySearch>
+      </MuseumModal>}
       {!exhibit && !supplementalExhibit && overlay === 'directory' && <Directory
         route={route}
         href={href}
         push={push}
         returnFocus={overlayOpenerRef.current}
-        onClose={dismissOverlay}
+        onClose={closeWelcome}
         onGuidedStart={() => goGuided(getMuseumBuildingGuidedHallStartIndex(activeHallId))}
         onVisitGuide={() => setOverlay('tour')}
-        onPostcard={() => setOverlay('postcard')}
         onReadingList={() => { setShelf(savedShelf); setOverlay('bookshop'); }}
+        onFind={visitSearchResult}
         onHallActivate={visitHallFromDirectory}
         onExhibitViewpoint={stageExhibitViewpoint}
         onSupplementalViewpoint={stageSupplementalViewpoint}
@@ -2577,11 +2755,13 @@ export function MuseumPage({route, href, push, replace}: {
       {!exhibit && !supplementalExhibit && overlay === 'help' && <Help
         atmosphere={atmosphereControl}
         returnFocus={overlayOpenerRef.current}
-        onClose={dismissOverlay}
+        onClose={closeWelcome}
         walkingPace={controls.walkingPace}
         onWalkingPaceChange={controls.setWalkingPace}
       />}
-      {exhibit && <Suspense fallback={<div className="museum-load-chip" role="status">Preparing interpretation…</div>}><LazyMuseumPrimaryInterpretationModal
+      {exhibit && <Suspense fallback={
+        <MuseumPendingDialog title="Opening the exhibit…" onClose={() => closeExhibit('gesture')}/>
+      }><LazyMuseumPrimaryInterpretationModal
         key={exhibit.id}
         reference={{hallId: activeHallId, exhibitId: exhibit.id}}
         exhibit={exhibit}

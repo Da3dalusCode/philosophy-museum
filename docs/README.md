@@ -7,6 +7,9 @@ This index separates durable standards, current production authority, and histor
 - [`standards/README.md`](./standards/README.md) — mandatory product, editorial, conflict, and validation standards.
 - [`decisions/README.md`](./decisions/README.md) — accepted owner decisions and reopening conditions.
 - [`../README.md`](../README.md) — public product overview, local setup, routes, and release status.
+- [Guided visits](./museum-guided-visits.md) covers all eight tours, the controls, optional questions and returns to the group.
+- Read [A First Walk Through Philosophy](./museum-first-visit.md) and [The Giants of Philosophy](./museum-giants.md). The [production guide](./museum-tour-production.md) links both routes, their sources and the [recording notes](./museum-long-voice.md).
+- Visit [the ship of Theseus](./museum-shipyard.md), [one bronze and its shadows](./museum-one-bronze.md), [the kiln beyond the ridge](./museum-over-the-ridge.md) and [the billiards and bells](./museum-instruments-dec15.md).
 - [Walkable Museum release and handoff](./museum-rendering-checkpoint.md) — December 12, 2026 deployment, browser evidence, open performance and placement work, and the auditorium concept.
 - [`museum-masterplan/README.md`](./museum-masterplan/README.md) — entry point for the approved intellectual program and Continuous Enfilade building plan.
 - [`museum-masterplan/recommended-program.md`](./museum-masterplan/recommended-program.md) — current 10-wing, 26-gallery, 105-room curatorial program.

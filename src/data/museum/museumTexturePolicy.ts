@@ -11,6 +11,8 @@ export const MUSEUM_TEXTURE_SPECS = {
   surfacePilotEntranceFloor: {width: 768, height: 1024, mipmaps: true},
   surfacePilotEntranceWall: {width: 64, height: 256, mipmaps: true},
   galleryWeave: {width: 768, height: 768, mipmaps: true},
+  shipHarbour: {width: 1024, height: 576, mipmaps: true},
+  shipPlate: {width: 384, height: 72, mipmaps: true},
   receptionPrint: {width: 768, height: 512, mipmaps: true},
   bookshopPrint: {width: 512, height: 1024, mipmaps: true},
   bookshopAcrossDoor: {width: 256, height: 512, mipmaps: true},

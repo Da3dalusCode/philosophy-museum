@@ -1,4 +1,4 @@
-import {AnimationMixer, CatmullRomCurve3, MathUtils, Quaternion, Vector3, type AnimationClip} from 'three';
+import {AnimationMixer, CatmullRomCurve3, MathUtils, Quaternion, Vector3, type AnimationAction, type AnimationClip, type Object3D} from 'three';
 import type {MuseumVisitorRoute, MuseumVisitorStop} from '../../data/museum/museumVisitorRoutes';
 import type {MuseumPersonModel} from './museumPersonModel';
 
@@ -48,15 +48,102 @@ function itinerary(route: MuseumVisitorRoute) {
   return {legs, period};
 }
 
-export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisitorRoute, clips: AnimationClip[], seed: number) {
-  const {root, scene, head, expression} = model;
-  const {legs, period} = itinerary(route);
-  const feet = route.speed ? ['L','R'].map(side => {
-    const toe = scene.getObjectByName('Bip01_' + side + '_Toe0')!;
-    const ankle = toe.parent!;
-    return {toe, ankle, original: ankle.quaternion.clone()};
-  }) : [];
+// A person can leave the meeting point with a tour, then return to the
+// entrance. Keep one skeleton and one set of animation bindings throughout.
+function visitorPlayer({scene}: MuseumPersonModel, clips: AnimationClip[], guide: boolean) {
   const mixer = new AnimationMixer(scene);
+  const actions: Record<string, AnimationAction> = {};
+  const bound: AnimationAction[] = [];
+  const adjusted: {bone: Object3D; original: Quaternion}[] = [];
+  const toes: Object3D[] = [];
+  function correct(...bones: Object3D[]) {
+    for (const bone of bones) {
+      if (!adjusted.some(b => b.bone === bone)) adjusted.push({bone, original: bone.quaternion.clone()});
+    }
+  }
+  function bind(names: string[]) {
+    for (const clip of clips) {
+      if (actions[clip.name] || !names.includes(clip.name)) continue;
+      const action = mixer.clipAction(clip);
+      actions[clip.name] = action;
+      bound.push(action);
+    }
+    if (!toes.length && (actions.walk || actions.stroll)) {
+      for (const side of ['L','R']) {
+        const toe = scene.getObjectByName('Bip01_' + side + '_Toe0')!;
+        toes.push(toe);
+        correct(toe.parent!);
+      }
+    }
+  }
+  function begin() {
+    for (const {bone, original} of adjusted) bone.quaternion.copy(original);
+    for (const action of bound) action.enabled = false;
+  }
+  function pose(name: string, time: number, weight: number) {
+    if (weight <= 0) return;
+    const action = actions[name];
+    action.enabled = true;
+    action.play();
+    action.time = time % action.getClip().duration;
+    action.setEffectiveWeight(weight);
+  }
+  function apply(travel: number) {
+    mixer.update(0);
+    for (const {bone, original} of adjusted) original.copy(bone.quaternion);
+    // A blend between two clear poses can still put the swinging toe
+    // through the stone. Probe 8 cm along the toe and 6 mm below it,
+    // correcting just this ankle during acceleration and braking.
+    if (travel <= 0 || travel >= 1) return;
+    for (const toe of toes) {
+      toe.updateWorldMatrix(true, false);
+      const m = toe.matrixWorld.elements;
+      const depth = .006 * m[5] - .08 * m[1] - m[13];
+      if (depth > 0 && m[1] < 0) {
+        const reach = Math.max(.102, .19 + .105 * m[1]);
+        toe.parent!.rotateZ(Math.min(.29, depth / reach) * Math.min(1, 12 * travel * (1 - travel)));
+      }
+    }
+  }
+  // These weighted joints are present in the guide's mesh but the
+  // archived gestures don't animate them. The head's local X points up.
+  // Restore from the bind pose on every frame, including a paused visit
+  // and the first frame back from a walk.
+  const brows = guide ? ['LInner','LOuter','MMiddle','RInner','ROuter'].map((name,i) => {
+    const joint = scene.getObjectByName('Bip01_' + name + 'Eyebrow')!;
+    return {joint, base: joint.position.x, weight: [.94,.78,.7,1,.93][i]};
+  }) : [];
+  function raiseBrows(metres: number) {
+    for (const {joint,base,weight} of brows) joint.position.x = base + weight*metres;
+  }
+  return {actions, bind, correct, begin, pose, apply, raiseBrows};
+}
+export type MuseumVisitorPlayer = ReturnType<typeof visitorPlayer>;
+
+// Both eye joints are direct children of the head on every packed body.
+// Project the focus into that frame once instead of walking the whole
+// skeleton for the position and direction of each eye.
+export function createEyeMotion(head: Object3D, player: MuseumVisitorPlayer) {
+  const eyes = ['L','R'].map(side => head.getObjectByName('Bip01_' + side + 'Eye')!);
+  player.correct(...eyes);
+  const local = new Vector3(), forward = new Vector3(), target = new Vector3();
+  const adjust = new Quaternion();
+  return (focus: Vector3, weight: number, limit: number) => {
+    head.worldToLocal(local.copy(focus));
+    for (const eye of eyes) {
+      forward.set(1,0,0).applyQuaternion(eye.quaternion);
+      target.copy(local).sub(eye.position).normalize();
+      adjust.setFromUnitVectors(forward,target).multiply(eye.quaternion);
+      eye.quaternion.slerp(adjust,Math.min(weight,limit/Math.max(.001,forward.angleTo(target))));
+    }
+  };
+}
+
+export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisitorRoute, clips: AnimationClip[], seed: number,
+  besideTour?: MuseumVisitorRoute) {
+  const {root, scene, head, expression} = model;
+  const ordinary = itinerary(route);
+  const passing = besideTour && besideTour !== route ? itinerary(besideTour) : ordinary;
   const staff = route.role === 'reception' || route.role === 'clerk';
   const social = route.role === 'speaker' || route.role === 'listener';
   const guide = route.role === 'docent', guest = route.role === 'guest';
@@ -66,18 +153,25 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
   const takes = seat ? [seat] : staff ? ['work_table'] : social ? ['talk', 'listen']
     : guest ? ['listen', 'idle'] : ['idle', 'idle_breathe', walk, 'turn_left_90', 'turn_right_90'];
   if (guide) takes.push('talk');
-  const actions = Object.fromEntries(clips.filter(clip => takes.includes(clip.name))
-    .map(clip => [clip.name, mixer.clipAction(clip)]));
-  const bound = Object.values(actions);
+  const player = visitorPlayer(model, clips, guide);
+  player.bind(takes);
+  player.correct(head);
+  const {actions, pose} = player;
   const gait = actions[walk]?.getClip();
   const metadata = gait?.userData as {speed: number; heelStrikes: number[]; source: string} | undefined;
   const strikes = metadata?.heelStrikes ?? [];
   const stride = (metadata?.speed ?? 0) * root.scale.x;
   const lead = metadata?.source.startsWith('f_') ? .5 : 0;
   const focus = new Vector3(), glance = new Vector3(), forward = new Vector3(), target = new Vector3();
-  const world = new Quaternion(), adjust = new Quaternion(), parent = new Quaternion(), original = head.quaternion.clone();
+  const world = new Quaternion(), adjust = new Quaternion(), parent = new Quaternion();
   const chest = guest ? scene.getObjectByName('Bip01_Spine2') : undefined;
-  const stance = chest?.quaternion.clone();
+  if (chest) player.correct(chest);
+  const studying = route.role === 'visitor' && route.nodeId.startsWith('hall:');
+  const eyes = guide || studying ? createEyeMotion(head,player) : undefined;
+  // A reader divides the upward glance at a label between head and eyes.
+  // The guide faces the person directly in front of her.
+  const tilt = guide ? .156 : studying ? .092 : 0;
+  const sight = new Vector3(Math.sin(tilt),Math.cos(tilt),0);
   let torso = 0;
   const state = {x: 0, z: 0, step: false, talking: false, moving: false, nodeId: route.nodeId};
   let yaw = 0, turn = 0, turnTime = 0, travel = 0, gaitTime = 0, lastGait = 0, previous = -1;
@@ -96,8 +190,9 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
     aim = turn * .59;
   }
 
-  function sample(time: number, eye: Vector3, leader?: {x: number; z: number}) {
+  function sample(time: number, eye: Vector3, leader?: {x: number; z: number}, procession = false) {
     clock = time;
+    const {legs,period} = procession ? passing : ordinary;
     const t = (time + route.offset) % period;
     const leg = legs.find(l => t < l.end)!;
     const {stop, next, start, arrival, exit, duration, distance} = leg;
@@ -176,6 +271,15 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
         if (guide) {
           speaking = beat(progress, .02, .43, .1) + beat(progress, .58, .98, .1);
           state.talking = speaking > .05;
+          // Welcome someone entering the open side of the group. Only
+          // engage during a dwell and while they are in front of us.
+          const dx = eye.x - state.x, dz = eye.z - state.z;
+          const range = Math.hypot(dx,dz);
+          const facing = (dx*Math.sin(yaw) + dz*Math.cos(yaw))/Math.max(.01,range);
+          const meet = (1-smoothstep(range,2.75,5.3))*smoothstep(facing,.12,.78);
+          attention = previous < 0 || time < previous ? meet : MathUtils.damp(attention,meet,5,time-previous);
+          focus.lerp(eye,attention);
+          aim += .15*attention;
         }
         aim *= beat(progress, 0, 1, .18);
       }
@@ -192,22 +296,10 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
     return state;
   }
 
-  function pose(name: string, time: number, weight: number) {
-    if (weight <= 0) return;
-    const action = actions[name];
-    action.enabled = true;
-    action.play();
-    action.time = time % action.getClip().duration;
-    action.setEffectiveWeight(weight);
-  }
-
   // Sample absolute times, so a culled figure resumes in step on the very
   // first frame. Never accumulate a gaze correction into the next keyframe.
   function animate(fade: number) {
-    head.quaternion.copy(original);
-    if (chest && stance) chest.quaternion.copy(stance);
-    for (const foot of feet) foot.ankle.quaternion.copy(foot.original);
-    for (const action of bound) action.enabled = false;
+    player.begin();
     const t = clock * (.88 + (seed % 5) * .048) + seed * 3.19;
     if (seat) pose(seat, t, 1);
     else if (staff) pose('work_table', clock + route.offset, 1);
@@ -228,42 +320,30 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
       pose(walk, gaitTime, travel);
       pose(turnClip, turnTime * actions[turnClip].getClip().duration, turn);
     }
-    mixer.update(0);
-    original.copy(head.quaternion);
-    if (chest && stance) {
-      stance.copy(chest.quaternion);
+    player.apply(travel);
+    if (chest) {
       chest.parent!.getWorldQuaternion(parent);
       forward.set(0,1,0).applyQuaternion(parent.invert());
       chest.quaternion.premultiply(adjust.setFromAxisAngle(forward, torso));
     }
-    // A blend between two clear poses can still put the swinging toe
-    // through the stone. Probe 8 cm along the toe and 6 mm below it,
-    // correcting just this ankle during acceleration and braking.
-    for (const foot of feet) {
-      foot.original.copy(foot.ankle.quaternion);
-      if (travel <= 0 || travel >= 1) continue;
-      foot.toe.updateWorldMatrix(true, false);
-      const m = foot.toe.matrixWorld.elements;
-      const depth = .006 * m[5] - .08 * m[1] - m[13];
-      if (depth > 0 && m[1] < 0) {
-        const reach = Math.max(.102, .19 + .105 * m[1]);
-        foot.ankle.rotateZ(Math.min(.29, depth / reach) * Math.min(1, 12 * travel * (1 - travel)));
-      }
-    }
     if (aim > 0) {
       head.getWorldQuaternion(world);
-      forward.set(0,1,0).applyQuaternion(world);
+      forward.copy(sight).applyQuaternion(world);
       target.copy(focus).sub(head.getWorldPosition(glance)).normalize();
       adjust.setFromUnitVectors(forward, target);
       const weight = Math.min(aim, .85 / Math.max(.001, forward.angleTo(target)));
       head.parent!.getWorldQuaternion(parent);
       head.quaternion.slerp(parent.invert().multiply(adjust).multiply(world), weight);
+      eyes?.(focus,smoothstep(aim,0,.61),.21);
     }
     const blink = (t + .33 * Math.sin(t * 1.04)) % (3.5 + (seed % 6) * .39);
-    expression.set(beat(blink, 0, .195, .09),
-      staff ? .17 + .42 * attention : social ? .24 - .1 * speaking : .05,
+    const greeting = guide ? attention * aim : 0;
+    if (guide) player.raiseBrows(.0038*greeting + .0014*speaking);
+    const lid = guide ? .12+.076*greeting : 0;
+    expression.set(lid+(1-lid)*beat(blink, 0, .195, .09),
+      staff ? .17 + .42 * attention : guide ? .29 + .46*greeting : social ? .24 - .1 * speaking : .05,
       speaking * (.1 + .085 * Math.sin(t * 26) + .035 * Math.sin(t * 17)));
     model.ground(fade);
   }
-  return {sample, animate, period};
+  return {sample, animate, period: ordinary.period, player};
 }

@@ -9,6 +9,8 @@ import {configureMuseumCoherentDiffuseMaterial} from './museumCoherentLighting';
 import {configureMuseumCoherentAtlasMaterial, MUSEUM_COHERENT_ATLAS_PROGRAM, MUSEUM_COHERENT_BEVEL_ATLAS_PROGRAM} from './museumCoherentAtlasMaterial';
 import {createMuseumPhysicalArtworkMaterial, museumPhysicalArtworkRequested} from './MuseumPhysicalArtworkMaterial';
 import {isMuseumExhibitBevelEnabled} from './museumExhibitBevel';
+import {MUSEUM_FAST_WALK_SPEED} from './museumMovement';
+import type {MuseumSceneRuntimeProps} from './museumRuntime';
 
 export const museumPreparationEnabled = () => {
   const mode = museumOption('museumProof');
@@ -354,15 +356,19 @@ type MotionResolution = (dpr: number | undefined) => void;
 
 /** Only count consecutive camera frames. Idle visitor redraws are intentionally
  * slow, and should never lower resolution. Hold one scale until motion stops. */
-function useCameraMotion(camera: Camera, onResolution?: MotionResolution) {
-  const parallelCompile = useThree(({gl}) => gl.extensions.has('KHR_parallel_shader_compile'));
+function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inputRef'], onResolution?: MotionResolution) {
   const state = useMemo(() => ({
-    view: camera.matrixWorld.clone(), until: 0, moving: false, samples: 0, late: 0,
+    view: camera.matrixWorld.clone(), until: 0, moving: false, samples: 0, late: 0, slow: 0,
     timer: undefined as number | undefined,
   }), [camera]);
-  useEffect(() => () => window.clearTimeout(state.timer), [state]);
+  useEffect(() => () => {
+    window.clearTimeout(state.timer);
+    state.timer = undefined;
+    state.moving = false;
+  }, [state, onResolution]);
   useFrame(({size, viewport}, delta) => {
-    if (parallelCompile) return;
+    // Parallel compilation affects shader preparation, not how quickly the
+    // GPU can draw the next frame. Measure actual consecutive motion here.
     if (state.view.equals(camera.matrixWorld)) {
       state.moving = false;
       return;
@@ -373,16 +379,34 @@ function useCameraMotion(camera: Camera, onResolution?: MotionResolution) {
     state.moving = true;
     state.until = now + 500;
     if (!onResolution || state.timer !== undefined) return;
-    if (!continuous || state.samples >= 12) state.samples = state.late = 0;
+    if (!continuous || state.samples >= 12) state.samples = state.late = state.slow = 0;
     if (!continuous) return;
     state.samples++;
+    if (delta > .034) state.slow++;
     if (delta <= .023 || ++state.late < 3) return;
-    const target = Math.max(viewport.dpr * .6, Math.sqrt(1_440_000 / (size.width * size.height)));
+    // Only a fast walk that actually missed frames on a large drawing buffer
+    // warrants the lower tier. Keep detail for turns in place and guided visits.
+    const pixels = size.width * size.height;
+    const {walkingSpeed, forward, strafe} = inputRef.current;
+    const sprint = walkingSpeed >= MUSEUM_FAST_WALK_SPEED && (forward !== 0 || strafe !== 0)
+      && pixels * viewport.dpr ** 2 > 2_000_000;
+    // A school laptop can struggle even at 1366 × 768, below both pixel
+    // budgets. Require sustained slow frames before softening a small view.
+    const target = state.slow >= 6 && pixels * viewport.dpr ** 2 <= 1_600_000
+      ? viewport.dpr * .8
+      : sprint
+      ? Math.max(viewport.dpr * .53, Math.sqrt(1_060_000 / pixels))
+      : Math.max(viewport.dpr * .6, Math.sqrt(1_440_000 / pixels));
     if (target >= viewport.dpr * .95) return;
     onResolution(target);
     // Demand rendering can sleep indefinitely after key-up.
     function restore() {
-      const remaining = state.until - performance.now();
+      // A compositor gap can exceed half a second even while keys are
+      // still down. Don't immediately resize twice as drawing resumes.
+      const input = inputRef.current;
+      const grace = sprint && (input.forward || input.strafe) ? 350 : 0;
+      const settling = state.until - performance.now();
+      const remaining = settling > 0 ? settling : settling + grace;
       if (remaining > 0) {
         state.timer = window.setTimeout(restore, remaining);
         return;
@@ -396,10 +420,14 @@ function useCameraMotion(camera: Camera, onResolution?: MotionResolution) {
 }
 
 /** Share compiled programs across transitions without changing displayed light or content. */
-export function MuseumRenderPreparation({revision, onResolution}: {revision: string; onResolution?: MotionResolution}) {
+export function MuseumRenderPreparation({revision, inputRef, onResolution}: {
+  revision: string;
+  inputRef: MuseumSceneRuntimeProps['inputRef'];
+  onResolution?: MotionResolution;
+}) {
   const {gl, scene, camera} = useThree();
   const preparation = useRef<ReturnType<typeof createPreparation> | null>(null);
-  const motion = useCameraMotion(camera, onResolution);
+  const motion = useCameraMotion(camera, inputRef, onResolution);
   useEffect(() => {
     const instance = createPreparation(gl, scene, camera, () => performance.now() < motion.until);
     preparation.current = instance;

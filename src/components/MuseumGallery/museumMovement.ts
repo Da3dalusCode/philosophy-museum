@@ -3,12 +3,15 @@ import type {
   MuseumCollider,
   MuseumExhibitLayout,
   MuseumPoint,
+  MuseumPose,
   MuseumSpatialCell,
 } from '../../data/museum/museumWorldTypes';
 import type {MuseumExhibitId} from '../../data/museumCatalog';
+import type {MuseumInputState} from './museumRuntime';
 
 const EPSILON = 1e-7;
 const DEFAULT_MAX_DELTA = .05;
+const MAX_MOVEMENT_CATCH_UP = .25;
 const MAX_SUBSTEP_DISTANCE = .12;
 const MAX_RESOLUTION_PASSES = 4;
 const MAX_PITCH = Math.PI / 2 - .08;
@@ -237,6 +240,53 @@ export const normalizeYaw = (yaw: number): number => {
 
 export const clampPitch = (pitch: number): number =>
   Number.isFinite(pitch) ? clamp(pitch, -MAX_PITCH, MAX_PITCH) : 0;
+
+/** Demand rendering can include a long idle period in the first frame.
+ * Only catch up ongoing motion, with the usual safety limit on each step. */
+export function advanceMuseumPlayerFrame({
+  previous, input, pose, zoom, rawDelta, continuing, floorStep, move,
+}: {
+  previous: MuseumArcadeMotionState;
+  input: MuseumInputState;
+  pose: MuseumPose;
+  zoom: number;
+  rawDelta: number;
+  continuing: boolean;
+  floorStep: (delta: number, state: MuseumArcadeMotionState) => MuseumInputState | undefined;
+  move: (motion: MuseumArcadeMotionFrame, delta: number) => boolean;
+}): MuseumArcadeMotionFrame {
+  const elapsed = clampFrameDelta(rawDelta, continuing ? MAX_MOVEMENT_CATCH_UP : DEFAULT_MAX_DELTA);
+  let count = Math.max(1, Math.ceil(elapsed / DEFAULT_MAX_DELTA));
+  const delta = elapsed / count;
+  let frame: MuseumArcadeMotionFrame;
+  let changed = false;
+  do {
+    const step = floorStep(delta, previous);
+    frame = advanceMuseumArcadeMotion(previous, step ?? input, delta);
+    previous = frame.state;
+    input.jumpRequested = false;
+    input.slideRequested = false;
+    if (frame.changed) changed = true;
+
+    if (input.lookX || input.lookY || input.turn) {
+      // Mouse and touch deltas are consumed once. A held key turns throughout.
+      const turn = (input.turn ?? 0) * 1.85 * delta;
+      pose.yaw = normalizeYaw(pose.yaw - (input.lookX * .00235 + turn) / zoom);
+      pose.pitch = clampPitch(pose.pitch - input.lookY * .0021 / zoom);
+      input.lookX = 0;
+      input.lookY = 0;
+      changed = true;
+    }
+
+    if (frame.forward || frame.strafe) {
+      changed = true;
+      // Recheck collisions and thresholds before taking another step.
+      if (!move(frame, delta)) break;
+    } else if (!frame.active && !input.turn) break;
+  } while (--count > 0);
+  frame.changed = changed;
+  return frame;
+}
 
 export const circleIntersectsCollider = (
   position: MuseumPoint,

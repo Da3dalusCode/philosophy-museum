@@ -8,6 +8,7 @@ import {
   Texture,
 } from 'three';
 import {
+  museumPrintArea,
   MUSEUM_SCENE_IMAGE_PLANE_Z,
   MUSEUM_SCENE_MEDIA_LOADING_COLOR,
 } from '../../data/museum/museumMediaPolicy';
@@ -16,10 +17,11 @@ import {
   MUSEUM_TEXTURE_SPECS,
   museumTextureDimensionsForPlane,
 } from '../../data/museum/museumTexturePolicy';
-import type {MuseumMediaMountDefinition} from '../../data/museum/museumWorldTypes';
+import type {MuseumMediaMountDefinition, MuseumSupplementalExhibitLayout} from '../../data/museum/museumWorldTypes';
 import {MUSEUM_FRAME_BACK_COLOR, museumMediaFrameParts, museumMediaSupportLightingId, museumMediaSupportParts} from '../../data/museum/museumInstallationDetailGeometry';
 import {usePlaqueTexture} from './plaqueTextures';
 import {museumRenderExperiment} from './museumRenderExperiment';
+import {studyImageReady} from './MuseumArtStudy';
 import {acquireMuseumSceneImage} from './museumSceneImages';
 import {useMuseumPendingMedia} from './museumMediaReadiness';
 import {MuseumDistantImageMaterial} from './MuseumDistantArt';
@@ -42,6 +44,7 @@ type TextureState =
 
 const useIsolatedMuseumTexture = (url: string): TextureState => {
   const gl = useThree(state => state.gl);
+  const scene = useThree(state => state.scene);
   const invalidate = useThree(state => state.invalidate);
   const [state, setState] = useState<TextureState>({status: 'loading'});
   useEffect(() => {
@@ -71,8 +74,9 @@ const useIsolatedMuseumTexture = (url: string): TextureState => {
     };
   }, [gl, url]);
   useEffect(() => {
+    if (state.status === 'ready') studyImageReady(scene);
     invalidate();
-  }, [invalidate, state]);
+  }, [invalidate, scene, state]);
   return state.status === 'loading' || state.url === url ? state : {status: 'loading'};
 };
 
@@ -119,7 +123,8 @@ function MountSupport({mount, bronze}: {mount: MuseumMediaMountDefinition; bronz
 // its material, while only a changed mount or highlight needs new frame work.
 const StableBakedFrame = memo(MuseumBakedFrame);
 
-export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, nearby, accent, framedByCase = false}: {
+export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, label, nearby, accent, framedByCase = false}: {
+  label?: MuseumSupplementalExhibitLayout['label'];
   framedByCase?: boolean;
   mount: MuseumMediaMountDefinition;
   nearby: boolean;
@@ -132,11 +137,12 @@ export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, nearby, a
   const physicalArtwork = coherentLight && museumPhysicalArtworkRequested();
   const batchFrame = coherentLight && hasMuseumCoherentInstallationLighting(mount.id)
     && hasMuseumCoherentInstallationLighting(museumMediaSupportLightingId(mount.id));
+  const print = museumPrintArea(mount, label);
   const imageGeometry = useMemo(() => {
-    const geometry = new PlaneGeometry(mount.width, mount.height, coherentLight ? 8 : 1, coherentLight ? 8 : 1);
+    const geometry = new PlaneGeometry(print.width, print.height, coherentLight ? 8 : 1, coherentLight ? 8 : 1);
     if (coherentLight) applyMuseumCoherentMediaLighting(geometry, mount.id, physicalArtwork);
     return geometry;
-  }, [mount.width, mount.height, mount.id, coherentLight, physicalArtwork]);
+  }, [print.width, print.height, mount.id, coherentLight, physicalArtwork]);
   useEffect(() => () => imageGeometry.dispose(), [imageGeometry]);
   const bronze = nearby ? accent : '#675039';
   return <group position={mount.position} userData={{mountId: mount.id, mountKind: mount.kind, anchorId: mount.anchorId}}>
@@ -150,7 +156,8 @@ export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, nearby, a
         color={back ? MUSEUM_FRAME_BACK_COLOR : bronze}
         {...part}
       />)}
-      <mesh position={[0, 0, MUSEUM_SCENE_IMAGE_PLANE_Z]} geometry={imageGeometry}>
+      <mesh position={[0, print.offsetY, MUSEUM_SCENE_IMAGE_PLANE_Z]} geometry={imageGeometry}
+        userData={{studyAsset: textureState.status === 'ready' ? asset.id : undefined}}>
         {textureState.status === 'ready'
           ? physicalArtwork
             ? <MuseumPhysicalArtworkMaterial key="scene-physical" texture={textureState.texture}/>
@@ -161,8 +168,8 @@ export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, nearby, a
               title={asset.title}
               subtitle={asset.objectDate}
               accent={accent}
-              planeWidth={mount.width}
-              planeHeight={mount.height}
+              planeWidth={print.width}
+              planeHeight={print.height}
             />
             : isMuseumCoherentPilotEnabled()
               ? <MuseumDistantImageMaterial key="scene-preview" assetId={mount.assetId}/>

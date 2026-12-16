@@ -1,4 +1,5 @@
 import type {MuseumHallDefinition} from '../../data/museum/museumWorldTypes';
+import type {MuseumSceneGesture} from './museumRuntime';
 import {
   museumHallHasPermanentSignFaces,
   resolveMuseumHallStructureMountPolicy,
@@ -15,7 +16,7 @@ import {
  */
 export function MuseumResidentHallStructure({definition, onSceneGesture}: {
   definition: MuseumHallDefinition;
-  onSceneGesture: () => void;
+  onSceneGesture: MuseumSceneGesture;
 }) {
   const structurePolicy = resolveMuseumHallStructureMountPolicy(definition.id);
   return <>

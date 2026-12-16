@@ -336,7 +336,7 @@ const ANCIENT_MUSEUM_ASSETS = [
     sourcePageUrl: 'https://commons.wikimedia.org/wiki/File:Portret_van_Zeno_van_Elea,_RP-P-OB-17.264.jpg',
     license: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', rightsKind: 'dedication', attribution: 'Bernard Picart, Portrait of Zeno of Elea, 1699. Rijksmuseum, CC0.',
     variants: {scene: assetPath('zeno-elea-rijksmuseum-print', 'scene', 460, 640), panel: assetPath('zeno-elea-rijksmuseum-print', 'panel', 920, 1280)},
-    alt: 'Seventeenth-century engraved bust presenting an imagined, bearded Zeno of Elea in profile within an oval frame.',
+    alt: 'A bearded man lowers his head. Light falls across one eyelid and the bridge of his nose against a dark background.',
     caption: 'Bernard Picart’s imagined portrait of Zeno of Elea, dated 1699, from the Rijksmuseum.',
     historicalNote: 'Created more than two millennia after Zeno, this print is a conventional reception image rather than an authenticated likeness.', likenessStatus: 'imagined', focalPoint: {x: .5, y: .4},
   },

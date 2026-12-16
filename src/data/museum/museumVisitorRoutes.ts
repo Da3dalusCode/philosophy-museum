@@ -31,8 +31,8 @@ type Study = [x: number, z: number, imageX: number, imageY: number, imageZ: numb
 type Companion = [model: string, x: number, z: number];
 const studies: Record<string, [model: string, first: Study, second: Study | Companion][]> = {
   'hall:late-antiquity-inheritance': [
-    ['Female_Adult_04', [-18.45, -74.06, -22.94, 2.14, -75.55, -22.85, 4.04, -75.55], [-10.47, -72.8, -5.73, 2.14, -75.55, -5.82, 4.04, -75.55]], // aristotle-across-languages → ficino-late-antique-revival
-    ['Male_Adult_18', [-49.95, -64.82, -51.667, 1.88, -58.46, -51.667, 4.04, -58.487], [-46.17, -61.88, -42.76, 1.88, -64.45, -42.787, 4.04, -64.45]], // neoplatonism → proclus
+    ['Female_Adult_17', [-18.45, -74.06, -22.94, 2.14, -75.55, -22.85, 4.04, -75.55], [-10.47, -72.8, -5.73, 2.14, -75.55, -5.82, 4.04, -75.55]], // aristotle-across-languages → ficino-late-antique-revival
+    ['Male_Adult_08', [-49.95, -64.82, -51.667, 1.88, -58.46, -51.667, 4.04, -58.487], [-46.17, -61.88, -42.76, 1.88, -64.45, -42.787, 4.04, -64.45]], // neoplatonism → proclus
   ],
   'hall:classical-south-asian-worlds': [
     ['Female_Adult_01', [-110.57, -72.8, -106.53, 2.14, -75.55, -106.62, 4.04, -75.55], ['Male_Adult_03', -111.31, -74.09]], // south-ashoka-public-dhamma
@@ -83,7 +83,7 @@ const studies: Record<string, [model: string, first: Study, second: Study | Comp
     ['Male_Adult_12', [-99.41, -8.4, -98, 1.88, -2.46, -98, 4.04, -2.487], [-102.77, -11.76, -106.61, 2.14, -8.45, -106.52, 4.04, -8.45]], // spinoza → spinoza-ethics-geometrical-order
   ],
   'hall:empiricism-science-political-order': [
-    ['Female_Adult_05', [-101.61, 16.66, -106.94, 2.14, 19.55, -106.85, 4.04, 19.55], ['Male_Adult_03', -101.1, 18.06]], // hume-causation-billiard-table
+    ['Female_Adult_05', [-104.1, 23.8, -106.94, 2.14, 19.55, -106.85, 4.04, 19.55], ['Male_Adult_03', -102.7, 23.3]], // hume-causation-billiard-table
     ['Male_Adult_07', [-121.77, 6.58, -125.61, 2.14, 8.45, -125.52, 4.04, 8.45], [-118.41, 7.42, -117, 2.14, 2.76, -117, 4.04, 2.85]], // berkeley-bermuda-college-project → berkeley-camera-obscura-signs
     ['Female_Adult_06', [-137.73, 21.7, -135.667, 1.88, 25.54, -135.667, 4.04, 25.513], [-140.25, 22.12, -144.27, 2.14, 19.55, -144.18, 4.04, 19.55]], // empiricism → empiricism-micrographia-enlarged-sight
   ],
@@ -117,7 +117,7 @@ const studies: Record<string, [model: string, first: Study, second: Study | Comp
     ['Male_Adult_12', [32.01, 35.42, 27.63, 2.14, 36.45, 27.72, 4.04, 36.45], [34.11, 37.52, 38.37, 2.14, 36.45, 38.28, 4.04, 36.45]], // wittgenstein-investigations → wittgenstein-language-games
   ],
   'hall:phenomenology-existence-embodiment': [
-    ['Female_Adult_05', [-60.03, 33.32, -56.401, 1.88, 30.46, -55.4, 4.04, 30.487], [-57.93, 33.32, -60.77, 2.14, 36.45, -60.68, 4.04, 36.45]], // husserl → husserl-time-consciousness
+    ['Female_Adult_05', [-58.9, 38.6, -56.401, 1.88, 30.46, -55.4, 4.04, 30.487], [-57.28, 37.88, -60.77, 2.14, 36.45, -60.68, 4.04, 36.45]], // husserl → husserl-time-consciousness
     ['Male_Adult_07', [-20.55, 38.36, -16.43, 2.14, 36.45, -16.52, 4.04, 36.45], [-23.07, 34.58, -27.17, 2.14, 36.45, -27.08, 4.04, 36.45]], // beauvoir-ethics-ambiguity → beauvoir-second-sex
   ],
   'hall:critique-power-deconstruction': [
@@ -220,7 +220,8 @@ export const MUSEUM_VISITOR_ROUTES: readonly MuseumVisitorRoute[] = [
   {
     id: 'introduction', nodeId: entrance, role: 'visitor', speed: 1.26, offset: 12.1,
     stops: [
-      {x: 103.8, z: -66.3, look: armillary, dwell: 6.6},
+      // Walk over from the boards and listen in, leaving a place to join.
+      {x: 104.43, z: -66.85, look: guide, glance: armillary, dwell: 16.3},
       {x: 98.6, z: -65.6, look: [95.98, 1.86, -65.08], glance: [95.98, 1.54, -64.53], dwell: 9.8},
       {x: 99.85, z: -62.16, look: [95.95, 2.23, -62.52], glance: [95.95, 1.19, -62.52], dwell: 13.4},
     ],
@@ -245,7 +246,7 @@ export const MUSEUM_VISITOR_ROUTES: readonly MuseumVisitorRoute[] = [
   },
   {
     id: 'tour-right', nodeId: entrance, role: 'guest', speed: 0, offset: 9.8,
-    stops: [{x: 109.55, z: -67.8, look: guide, glance: model, dwell: 24.3}],
+    stops: [{x: 109.85, z: -67.25, look: guide, glance: model, dwell: 24.3}],
   },
   {
     id: 'maquette', nodeId: entrance, role: 'visitor', speed: .86, offset: 11.8,
@@ -365,13 +366,39 @@ export const MUSEUM_VISITOR_ROUTES: readonly MuseumVisitorRoute[] = [
   },
 ];
 
+// Keep readers in the room while the larger party is visiting. Five
+// study the same works from the side. The last two already leave enough
+// room. At other times everyone follows their ordinary gallery route.
+const besideTour: Record<string, [number,number][]> = {
+  athens: [[78.74,-78.37],[80.63,-79.27]],
+  trial: [[49.57,-77.97],[50.36,-80.03]],
+  'skeptics-speaker': [[21.89,-74.29]],
+  'skeptics-listener': [[22.76,-75.17]],
+  'late-antiquity-inheritance-1': [[-14.05,-75.06],[-9.47,-73.8]],
+};
+export const museumProcessionReaders = new Map<MuseumVisitorRoute,MuseumVisitorRoute>();
+for (const route of MUSEUM_VISITOR_ROUTES) {
+  const positions = besideTour[route.id];
+  if (positions) {
+    const stops = route.stops.map((stop,i): MuseumVisitorStop => {
+      const [x,z] = positions[i];
+      const other = route.role === 'speaker' ? besideTour['skeptics-listener'][0]
+        : route.role === 'listener' ? besideTour['skeptics-speaker'][0] : undefined;
+      return {...stop,x,z,look: other ? [other[0],stop.look[1],other[1]] : stop.look};
+    });
+    museumProcessionReaders.set(route,{...route,stops});
+  } else if (route.id === 'late-antiquity-inheritance-2' || route.id === 'classical-south-asian-worlds-2') {
+    museumProcessionReaders.set(route,route);
+  }
+}
+
 // Small differences in stature and measured sole clearance, in metres.
 export const MUSEUM_VISITOR_CAST: Record<string, Casting> = {
 
-  guide: ['Business_Male_04', 1.018, -.0015],
-  'tour-left': ['Male_Adult_18', 1, -.0015],
-  'tour-center': ['Female_Adult_04', 1, .006],
-  'tour-right': ['Male_Adult_13', .98, -.0015],
+  guide: ['Business_Female_02', 1.012, .001, '#127d91'],
+  'tour-left': ['Male_Adult_12', 1.025, -.0015],
+  'tour-center': ['Female_Adult_04', 1, .006, '#386e66'],
+  'tour-right': ['Business_Male_04', 1.018, -.0015],
   maquette: ['Female_Adult_07', 1.01, .0015],
   bench: ['Female_Adult_05', 1, .0165],
   clerk: ['Female_Adult_09', 1, 0],
@@ -386,7 +413,7 @@ export const MUSEUM_VISITOR_CAST: Record<string, Casting> = {
   'dome-speaker': ['Female_Adult_01', 1, .006],
   'dome-listener': ['Male_Adult_03', 1, -.0015],
   arrival: ['Female_Adult_08', 1.035, .0015],
-  introduction: ['Male_Adult_12', 1.04, -.0015],
+  introduction: ['Male_Adult_18', 1.025, -.0015],
   athens: ['Male_Adult_02', 1, -.0015],
   elea: ['Female_Adult_06', .98, .003],
   trial: ['Male_Adult_04', 1.035, -.0015],

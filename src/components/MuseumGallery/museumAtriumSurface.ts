@@ -2,7 +2,7 @@ import {BufferGeometry, Color, Float32BufferAttribute, type MeshBasicMaterial} f
 
 export type Point = [number, number, number];
 export type Tint = number | Color;
-export const STONE = 1, TIMBER = 2, BRASS = 3;
+export const STONE = 1, TIMBER = 2, BRASS = 3, WATER = 4;
 export const tint = (color: Tint, light = 1) =>
   (typeof color === 'number' ? new Color(color) : color.clone()).multiplyScalar(light);
 
@@ -13,6 +13,8 @@ export class AtriumSurface {
   private colors: number[] = [];
   private indices: number[] = [];
   private uv: number[] = [];
+
+  get vertexCount() { return this.points.length / 3; }
 
   grid(cols: number, rows: number, material: number,
     sample: (u: number, v: number) => [Point, Tint]) {
@@ -60,7 +62,7 @@ export class AtriumSurface {
 // A camera-independent grain for the limestone, and ribbon grain sliced
 // lengthwise on the veneer. Filter out high frequencies at a distance.
 export const atriumFinish = {
-  customProgramCacheKey: () => 'museum-atrium-surface-v1',
+  customProgramCacheKey: () => 'museum-atrium-surface-v2',
   onBeforeCompile: (shader: Parameters<MeshBasicMaterial['onBeforeCompile']>[0]) => {
     const varyings = 'varying vec3 vLocal; varying vec3 vEye; varying float vFinish;\n';
     shader.vertexShader = varyings + shader.vertexShader.replace('#include <begin_vertex>', `
@@ -95,6 +97,21 @@ export const atriumFinish = {
           float bands = mineral(vec2(grainX * 32., p.y * .7));
           float fine = mineral(vec2(grainX * 180., p.y * 2.));
           outgoingLight *= 1. + .32 * bands + .43 * fine * (1. - smoothstep(.003,.04,pixel)) + .17 * grain;
+        } else if (vFinish > 3.5) {
+          // Horizontal strokes in lacquer. Tighter as the shore recedes.
+          // Integrate the finest glints away before they can shimmer.
+          vec2 lake = vLocal.xy;
+          float depth = clamp((lake.y - 1.) / 1.295, 0., 1.);
+          float row = lake.y * (23. + 31. * depth);
+          float swell = mineral(vec2(lake.x * 3., row * .43));
+          float chop = mineral(vec2(lake.x * 9., row * 1.25 + swell));
+          float brush = mineral(vec2(lake.x * 24., row * 3.8 + 2. * chop));
+          float near = 1. - smoothstep(.001, .008, pixel);
+          float sheen = smoothstep(.11, .42, swell * .6 + chop + .28 * brush * near);
+          float reflection = exp(-abs(lake.x + .14 * swell) * (2.8 + 5. * depth));
+          outgoingLight *= 1. + swell * .72 + .58 * chop + .34 * near * brush;
+          outgoingLight += mix(vec3(.022,.06,.065),vec3(1.,.68,.22),reflection) * sheen;
+          outgoingLight += vec3(.95,.61,.25) * reflection * near * smoothstep(.27,.47,brush + .46 * chop);
         } else {
           vec3 ray = normalize(vEye);
           float gloss = pow(max(0., dot(ray, normalize(vec3(.32,.25,1.)))), 18.);

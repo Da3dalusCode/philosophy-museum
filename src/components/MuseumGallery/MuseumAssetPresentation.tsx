@@ -2,6 +2,22 @@ import {ExternalLink, ImageOff} from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {museumAssetUrl} from '../../data/museum/museumAssets';
 import type {MuseumAssetRecord} from '../../data/museum/museumAssetTypes';
+import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
+import {MUSEUM_CAMUS_VISIT, sisyphusTitle, workingExhibitCredit} from '../../data/museum/museumInstrumentGeometry';
+import {MUSEUM_WORKING_VISITS} from '../../data/museum/museumVisitGuide';
+
+/** Both the working model and its neighbouring artwork open this reading. */
+export function MuseumWorkingCredit({id}: {id: string}) {
+  const visit = MUSEUM_WORKING_VISITS.find(stop => stop.id === id);
+  if (!visit || !museumCollectionStudy()) return null;
+  return <>
+    <div className="museum-working-credit">
+      <strong>{id === MUSEUM_CAMUS_VISIT.id ? sisyphusTitle : visit.title}</strong>
+      {workingExhibitCredit}
+    </div>
+    <div className="museum-comparison-label">{id === 'greek-philosophy-reception' ? 'The fresco' : 'For comparison'}</div>
+  </>;
+}
 
 export function MuseumAssetImage({asset, priority = false}: {asset: MuseumAssetRecord; priority?: boolean}) {
   const [failed, setFailed] = useState(false);

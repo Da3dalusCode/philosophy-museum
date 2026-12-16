@@ -1,9 +1,16 @@
 import {visitorMapInteractionAtPose} from '../../data/museum/museumVisitorMap';
+import {facingGoldenTree, MUSEUM_TREE_VISIT} from '../../data/museum/museumTreeGeometry';
+import {facingYard} from '../../data/museum/museumShipyard';
+import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
+import {facingGreekCase, greekHall} from '../../data/museum/museumGreekCases';
 import {MUSEUM_BOOKSHOP_FURNISHINGS} from '../../data/museum/museumBookshop';
 import {MUSEUM_ORIENTATION_MODEL, MUSEUM_ORIENTATION_SIGN} from '../../data/museum/museumOrientationCourt';
 import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK} from '../../data/museum/museumGrandEntranceFurnishings';
 import {
-  camusRelief, camusViewingDepth, dreamRelief, musicBoxX, MUSEUM_CAMUS_VISIT,
+  berkeleyCase, camusRelief, camusViewingDepth, dreamRelief, facingBronzeCase, humeTable, musicBoxX, musicBoxZ,
+  MUSEUM_BRONZE_VISIT, MUSEUM_NYAYA_VISIT, facingRidgeCase,
+  MUSEUM_BERKELEY_VISIT, MUSEUM_CAMUS_VISIT,
+  MUSEUM_HUME_VISIT, MUSEUM_HUSSERL_VISIT,
   rawlsRelief, rawlsViewingDepth, MUSEUM_RAWLS_VISIT,
 } from '../../data/museum/museumInstrumentGeometry';
 import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
@@ -30,20 +37,24 @@ const entranceStops = new Map<string, MuseumEntranceStop>([
 // either end as well as head on. Don't offer a stop behind the player.
 function entranceScore(pose: MuseumPose, item: MuseumFurnishingDefinition, stop: MuseumEntranceStop) {
   const dx = pose.x - item.center.x, dz = pose.z - item.center.z;
-  if (Math.abs(dx) > 2.25 + item.size.width / 2 + item.size.depth / 2 ||
-    Math.abs(dz) > 2.25 + item.size.width / 2 + item.size.depth / 2) return Infinity;
+  // Guests stand in front of the meeting sign. Invite someone looking
+  // directly at the group before they have to walk through the circle.
+  const reach = stop === 'tour' ? 7.25 : 2.25;
+  if (Math.abs(dx) > reach + item.size.width / 2 + item.size.depth / 2 ||
+    Math.abs(dz) > reach + item.size.width / 2 + item.size.depth / 2) return Infinity;
   const s = Math.sin(item.rotation), c = Math.cos(item.rotation);
   const x = c * dx - s * dz, z = s * dx + c * dz;
   if (stop === 'reception' && z < item.size.depth / 2) return Infinity;
   const edgeX = Math.sign(x) * Math.max(0, Math.abs(x) - item.size.width / 2);
   const edgeZ = Math.sign(z) * Math.max(0, Math.abs(z) - item.size.depth / 2);
   const distance = Math.hypot(edgeX, edgeZ);
-  if (distance > 2.25 || distance === 0) return Infinity;
+  if (distance > reach || distance === 0) return Infinity;
   const yaw = pose.yaw - item.rotation;
   // A long range can be in front of you while its centre is behind you.
   const facing = (edgeX * Math.sin(yaw) + edgeZ * Math.cos(yaw)) / distance;
   const centre = (dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw)) / Math.hypot(dx, dz);
   const alignment = Math.max(facing, centre);
+  if (distance > 2.25 && (z > 0 || alignment < .84)) return Infinity;
   return alignment > .52 ? distance + 2 * (1 - alignment) : Infinity;
 }
 
@@ -57,22 +68,32 @@ const isEligibleAuthoredViewpointTarget = (
 
 // A visitor can be closer to Laozi while still studying the right side
 // of the fins. Resolve the actual object within its bay and only while
-// facing it. The table is centred on its painting and needs no exception.
+// facing it. The wider instruments also have their own visitor positions
+// beyond the ordinary wall-plaque radius on a portrait display.
 function facingInstrument(definition: MuseumRuntimeNodeDefinition, pose: MuseumPose) {
   const hall = definition.publicHallId;
   const chinese = hall === 'classical-chinese-traditions';
   const rawls = hall === MUSEUM_RAWLS_VISIT.hallId;
-  if (!chinese && !rawls && hall !== MUSEUM_CAMUS_VISIT.hallId) return;
+  const optics = hall === MUSEUM_BERKELEY_VISIT.hallId && pose.z < 0;
+  const billiards = hall === MUSEUM_HUME_VISIT.hallId && !optics;
+  if (!chinese && !rawls && !billiards && !optics && hall !== MUSEUM_CAMUS_VISIT.hallId) return;
   const camus = hall === MUSEUM_CAMUS_VISIT.hallId && pose.z > 0;
   const id = rawls ? MUSEUM_RAWLS_VISIT.id : camus ? MUSEUM_CAMUS_VISIT.id :
-    chinese ? 'china-zhuangzi-butterfly-dream' : 'husserl-time-consciousness';
+    chinese ? 'china-zhuangzi-butterfly-dream' : optics ? MUSEUM_BERKELEY_VISIT.id :
+      billiards ? MUSEUM_HUME_VISIT.id : MUSEUM_HUSSERL_VISIT.id;
   const anchor = definition.layout.supplementalExhibits?.find(e => e.id === id);
   if (!anchor || !museumCollectionStudy()) return;
   const facing = camus || rawls ? -1 : 1;
-  const offset = rawls ? rawlsRelief : camus ? camusRelief : chinese ? dreamRelief : {x: musicBoxX,z: 0};
+  const offset = rawls ? rawlsRelief : camus ? camusRelief : chinese ? dreamRelief :
+    optics ? berkeleyCase : billiards ? {x: 0, z: humeTable.z} : {x: musicBoxX, z: musicBoxZ};
   const x = pose.x - anchor.position.x - facing*offset.x;
   const z = pose.z - anchor.position.z - facing*offset.z;
   if (facing*z < .3 || (chinese && x < -1.05)) return;
+  if (billiards || optics || id === MUSEUM_HUSSERL_VISIT.id) {
+    const radius = Math.abs(x) < 1.2 ? (billiards ? 8.7 : optics ? 6.8 : 5.35) : anchor.interactionRadius;
+    if (Math.hypot(x,z) <= radius && Math.cos(pose.yaw - Math.atan2(x,z)) > .86) return anchor;
+    return;
+  }
   const radius = facing < 0 && Math.abs(x) < 1.45 ?
     (rawls ? rawlsViewingDepth : camusViewingDepth)+.05 : anchor.interactionRadius;
   if (Math.hypot(x,z) > radius) return;
@@ -95,7 +116,30 @@ export const resolveMuseumInteractionTargetAtPose = (
   }
   const visitorMap = visitorMapInteractionAtPose(definition.id, pose);
   if (visitorMap) return visitorMap;
+  if (hallId === MUSEUM_BRONZE_VISIT.hallId && museumCollectionStudy() && facingBronzeCase(pose)) {
+    return {kind:'exhibit',hallId,exhibitId:MUSEUM_BRONZE_VISIT.id};
+  }
+  if (hallId === MUSEUM_NYAYA_VISIT.hallId && museumCollectionStudy() && facingRidgeCase(pose)) {
+    return {kind:'supplemental-exhibit',hallId,supplementalExhibitId:MUSEUM_NYAYA_VISIT.id};
+  }
+  if (hallId===MUSEUM_TREE_VISIT.hallId && museumCollectionStudy() && facingGoldenTree(pose)) {
+    return {kind:'supplemental-exhibit',hallId,supplementalExhibitId:MUSEUM_TREE_VISIT.id};
+  }
+  if (hallId === greekHall && museumCollectionStudy()) {
+    const installation = facingGreekCase(pose);
+    if (installation) return installation.id === 'zeno-elea'
+      ? {kind:'exhibit',hallId,exhibitId:installation.id}
+      : {kind:'supplemental-exhibit',hallId,supplementalExhibitId:installation.id};
+  }
   if (definition.kind === 'entrance' && museumCollectionStudy()) {
+    if (facingYard(pose)) {
+      return {kind:'entrance-stop',nodeId:definition.id,stop:'shipyard',furnishingId:'theseus-yard'};
+    }
+    const dx = pose.x+19.64, dz = pose.z-MUSEUM_ATRIUM.auditoriumZ;
+    if (dx > .08 && dx < 5.25 && Math.abs(dz) < 2.85 &&
+      Math.cos(pose.yaw-Math.atan2(dx,dz))>.81 && Math.abs(pose.pitch)<.84) {
+      return {kind:'entrance-stop',nodeId:definition.id,stop:'listening',furnishingId:'auditorium-listening'};
+    }
     let best = Infinity, target: MuseumInteractionTarget | undefined;
     for (const item of definition.layout.furnishings) {
       const stop = entranceStops.get(item.id);

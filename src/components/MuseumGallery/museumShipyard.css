@@ -1,0 +1,87 @@
+.museum-ship-controls {
+  box-sizing:border-box;position:absolute;z-index:8;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:min(94%,680px);padding:15px 18px 12px;border:1px solid #d6b27599;background:#0c191cf5;
+  color:#fff3dd;text-align:center;box-shadow:0 7px 22px #0004;
+}
+.museum-ship-controls small {display:block;font:600 .74rem/1.34 system-ui,sans-serif;letter-spacing:.1em;color:#edc488;text-transform:uppercase}
+.museum-ship-controls p {margin:6px auto 12px;font:normal clamp(17px,1.4vw,21px)/1.27 Georgia,serif;text-wrap:balance}
+.ship-actions,.ship-actions button {display:flex;align-items:center;justify-content:center;gap:8px}
+.ship-actions {flex-wrap:wrap}
+.ship-actions button {
+  padding:8px 13px;min-height:44px;background:#193438;border:1px solid #c8a46987;color:#fae1b5;
+  font:600 14px/1.24 system-ui,sans-serif;
+}
+.ship-actions button svg {width:16px;height:16px}
+.ship-actions kbd {font:normal .8rem system-ui,sans-serif;padding:1px 4px;border:1px solid currentColor;border-radius:2px}
+.ship-actions button:hover {background:#315652;color:#fff}
+.ship-actions button[aria-pressed=true],.ship-actions button:first-child:not([aria-pressed]):not(.ship-log-action) {background:#efd198;color:#0d232a}
+.ship-actions button:disabled {opacity:.65}
+.ship-actions button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+.ship-actions .ship-log-action {min-width:44px;background:transparent;color:#eedec5;border-color:transparent}
+.museum-overlay-panel.museum-ship-log {max-width:740px}
+.museum-ship-log>p,.museum-ship-log section,.museum-ship-log blockquote {line-height:1.64;color:#e7ddce;font-size:1.02rem}
+.museum-ship-log blockquote {background:#143132;margin:12px 0;padding:16px 20px;font:italic 22px/1.38 Georgia,serif}
+.museum-ship-log h3 {font:normal 1.7rem/1.25 Georgia,serif;color:#f6e6c7;margin:1.1em 0 0}
+.museum-ship-log summary,.museum-ship-log a {color:#f6ce92;cursor:pointer}
+.museum-ship-log details {margin-block:14px}
+@media(max-width:670px), (max-height:540px) {
+ .museum-ship-controls {padding:10px 7px 7px;bottom:max(8px,env(safe-area-inset-bottom))}
+ .ship-actions {gap:4px}
+ .ship-actions button {gap:4px;font-size:13px;padding:6px 8px}
+ .museum-ship-controls small {font-size:.67rem}
+ .museum-ship-controls p {font-size:16px;margin:3px 0 7px}
+ .ship-actions kbd,.ship-actions .ship-log-action span {display:none}
+}
+@media(max-height:540px) and (min-width:640px) {
+ .museum-ship-controls {display:flex;text-align:left;gap:10px;align-items:center;justify-content:space-between;width:min(96%,875px);padding-inline:12px}
+ .ship-actions {flex-shrink:0}
+ .museum-ship-controls p {margin-bottom:0}
+}
+.museum-hud .museum-ship-controls {pointer-events:auto}
+.museum-page[data-control-scheme=touch] .museum-ship-controls {
+  bottom:var(--touch-caption);
+  .ship-actions button {min-width:44px}
+}
+@media(max-width:710px), (max-height:570px) {
+  .museum-page[data-control-scheme=touch] .museum-ship-controls {
+    display:contents;
+    [role=status],.ship-actions {
+      position:absolute;left:50%;transform:translateX(-50%);width:min(96%,465px);
+      background:#0c191cf5;border:1px solid #d6b27599;padding:5px 6px;
+    }
+    [role=status] {top:max(59px,calc(env(safe-area-inset-top) + 50px))}
+    p {font-size:15px;margin:3px 0 0}
+    .ship-actions {bottom:var(--touch-caption);padding:4px}
+    .ship-actions button {font-size:13px;padding:5px 6px}
+    .ship-actions button[data-yard="0"] span {display:none}
+  }
+}
+@media(max-width:375px) {
+  .museum-page[data-control-scheme=touch] .museum-ship-controls {
+    p {font-size:14px}
+    .ship-actions button {font-size:12px;padding-inline:4px}
+    .ship-actions button[data-yard="2"]:not([aria-pressed]) svg {display:none}
+  }
+}
+/* In a shallow phone viewport leave the centre and both thumb pads open.
+   The permanent Interact button still opens the log in this arrangement. */
+@media(max-height:570px) and (min-width:520px) and (orientation:landscape) {
+  .museum-page[data-control-scheme=touch] .museum-ship-controls {
+    [role=status],.ship-actions {
+      top:48%;bottom:auto;transform:translateY(-50%);width:min(30%,244px);
+    }
+    [role=status] {left:var(--touch-left);padding:4px 6px}
+    p {font-size:13px;line-height:1.14;margin:1px 0 0}
+    small {letter-spacing:.06em;font-size:10px}
+    small span {display:none}
+    .ship-actions {
+      left:auto;right:var(--touch-right);padding:2px;display:grid;
+      grid-template-columns:1fr 1fr;gap:2px;
+    }
+    .ship-actions button {font-size:12px;padding:2px 4px}
+    .ship-actions button[data-yard="0"] span {display:inline}
+    .ship-actions button[data-yard="2"]:not([aria-pressed]) svg,
+    .ship-actions .ship-log-action {display:none}
+    &[data-stage="return"] .ship-actions {display:none}
+  }
+}

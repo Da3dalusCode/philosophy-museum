@@ -1,4 +1,6 @@
-import {useMemo} from 'react';
+import {useLayoutEffect, useMemo} from 'react';
+import {Color, type BufferAttribute} from 'three';
+import {returnFinish} from '../../data/museum/museumGalleryFinishes';
 import {BRASS, STONE, TIMBER, tint} from './museumAtriumSurface';
 import {Stonework} from './MuseumEntranceAtrium';
 import {Relief, bronze, enamel, gold, shade, tau, walnut} from './museumFinalOrnament';
@@ -17,9 +19,10 @@ function sconce(s:Relief,x:number) {
 }
 
 function wall(s:Relief,x:number,w:number) {
+  const dusk = new Color(returnFinish.wash);
   s.grid(22,8,STONE,(u,v)=>{
     const bounce=.48+.375*Math.sin(v*Math.PI)+.56*Math.cos(u*tau)**6*v;
-    return [[x+(u-.5)*w,v*5.655,.038],tint(0xe8d9ba,bounce)];
+    return [[x+(u-.5)*w,v*5.655,.038],tint(dusk,bounce).lerp(tint(0xffd79c),.47*Math.sin(u*tau)**8*bounce)];
   });
   s.box(x,.21,.063,w,.42,.088,shade,TIMBER);
   s.box(x,.417,.101,w,.043,.051,gold,BRASS);
@@ -99,6 +102,7 @@ function wings(s:Relief) {
 }
 
 function canopy(s:Relief) {
+  const blue = new Color(returnFinish.ceiling);
   s.face(0,0);
   s.box(0,5.693,0,27.634,.092,11.64,walnut,TIMBER);
   for(let i=-3;i<=3;i++) for(let j=-1;j<=1;j++) {
@@ -106,7 +110,7 @@ function canopy(s:Relief) {
     s.box(x,5.619,z,3.779,.039,3.692,bronze,BRASS);
     s.box(x,5.596,z,3.684,.025,3.592,shade,TIMBER);
     s.grid(6,6,STONE,(u,v)=>[[x+(u-.5)*3.462,5.575,z+(v-.5)*3.38],
-      tint(0xecdabb,.57+.52*Math.sin(u*Math.PI)*Math.sin(v*Math.PI))]);
+      tint(blue,.93+2.12*Math.sin(u*Math.PI)*Math.sin(v*Math.PI))]);
     if (j===0) {
       s.box(x,5.542,z,3.292,.093,3.207,bronze,BRASS);
       s.box(x,5.477,z,3.12,.056,3.058,0xffedbf);
@@ -126,14 +130,30 @@ function canopy(s:Relief) {
 
 function returnHall() {
   const s = new Relief();
-  sunrise(s);
+  const stars = sunrise(s);
   wings(s);
   canopy(s);
-  return s.geometry();
+  const geometry = s.geometry();
+  // Keep the original gold gradients. Only this short span of vertex colours
+  // changes as someone walks, even when they return to the same gallery.
+  const colors = geometry.getAttribute('color') as BufferAttribute;
+  const offset = stars[0].start * 3;
+  const golds = colors.array.slice(offset, stars[stars.length - 1].end * 3);
+  function illuminate(visited: readonly number[]) {
+    colors.array.set(golds, offset);
+    for (const star of stars) {
+      if (visited.includes(star.number)) continue;
+      for (let v = star.start; v < star.end; v++) colors.setXYZ(v, .19, .078, .036);
+    }
+    colors.addUpdateRange(offset, golds.length);
+    colors.needsUpdate = true;
+  }
+  return {geometry, illuminate};
 }
 
-export function MuseumFinalReturn() {
-  const geometry = useMemo(returnHall, []);
+export function MuseumFinalReturn({visited}: {visited: readonly number[]}) {
+  const {geometry, illuminate} = useMemo(returnHall, []);
+  useLayoutEffect(() => illuminate(visited), [illuminate, visited]);
   return <group rotation={[0,-Math.PI/2,0]}>
     <Stonework geometry={geometry} feature="final-return"/>
   </group>;

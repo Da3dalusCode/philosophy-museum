@@ -13,6 +13,7 @@ const objectLed = (
   assetId: MuseumAssetId,
   objectText: string,
   lock: `fnv1a64:${string}`,
+  reviewedOn = '2026-08-10',
 ): MuseumPrimaryInterpretationEnrichment => ({
   lead: '',
   keyIdeas: [],
@@ -30,7 +31,7 @@ const objectLed = (
   objectInterpretations: {[assetId]: objectText},
   review: {
     status: 'standard-compliant',
-    reviewedOn: '2026-08-10',
+    reviewedOn,
     method: 'Reconciled separately against the current claim-reviewed article, registered sources, and principal-object provenance; object-led presentation and subject-specific visitor guide reviewed against the locked exhibit standard.',
     lock,
   },
@@ -121,27 +122,25 @@ Readonly<Record<string, MuseumPrimaryInterpretationEnrichment>> = {
   seneca: objectLed(
     'Seneca',
     [
-      'Lucius Annaeus Seneca writes Stoicism from inside moral incompletion. His Latin dialogues and Moral Letters examine anger, grief, illness, time, friendship, wealth, death, and the possibility of progress without claiming that their author has become a sage. This is why the work retains its pressure. Seneca asks readers to rehearse better judgments while showing how readily fear, ambition, resentment, and self-excusing stories return. His use of vivid scenes and direct address is philosophical craft, not a transparent diary. The polished letters to Lucilius and the works conventionally called dialogues stage a voice for moral training and a wider readership; their speakers, occasions, and chronology must not automatically be treated as independently established biography.',
-      'Seneca’s proximity to Nero makes that distinction ethically urgent. He held wealth and influence, advised the young emperor, was exiled and recalled, and was forced to die after implication in the Pisonian conspiracy. A Stoic account of wealth as a preferred indifferent says that money is normally worth selecting without constituting happiness; it does not prove that its holder used it justly or erase unequal dependence. Likewise, On Clemency can be read as an attempt to restrain imperial violence, accommodation to monarchy, or both. The strongest encounter holds philosophical ideals, rhetorical self-presentation, imperial service, and the costs borne by others together instead of treating either hypocrisy or Stoic vocabulary as a complete verdict.',
-      'The displayed marble is the Pseudo-Seneca type: a Roman copy of a lost Hellenistic portrait identified with Seneca and rejected after discovery of an inscribed portrait. It may represent Hesiod; it cannot identify Seneca’s face, office, wealth, or character. Its mistaken name shows how an image can make a philosopher seem more securely known than the evidence permits. The object opens a question for Seneca’s writing: what happens when a persuasive appearance gains authority? Test this portrait against the literary voice—attentive to its effects, history, and what it cannot excuse.',
+      'The Roman philosopher Seneca had a practical use for Stoicism. He wanted to catch the moment when a first impression turns into a judgment we’re ready to act on. Look at the open mouth of this marble head. Perhaps you see a man about to speak. Give him Seneca’s name and it’s easy to imagine what he might say. For centuries people thought they knew who this was. Then a very different face turned up with Seneca’s name carved beside it.',
+      'In a letter to his friend Lucilius, Seneca describes soldiers who see a cloud of dust and abandon their camp. A herd of cattle kicked up the dust. Think how quickly a frightened mind can put an army behind that dust. For Seneca, we do something similar whenever a rumor reaches us and we begin to suffer the consequences of an event that may never happen. He asks Lucilius to examine the evidence for the trouble he expects. The letters let us practice alongside a writer who admits to struggles of his own.',
+      'In On Anger, Seneca gives the distinction a sharper edge. You can’t always help the first flush of heat when someone insults you. Deciding that the person deserves to suffer takes a further step. Imagine having the power to order a punishment on the spot.',
+      'Seneca taught the young Nero and advised him as emperor. He grew wealthy at court. In On Clemency he offers Nero a flattering portrait of himself as a ruler who knows when to spare a life. Perhaps the emperor will want to live up to it. Yet the person awaiting sentence still has to depend on the emperor’s restraint. In 65 CE, after Seneca was implicated in a plot against Nero, the emperor ordered him to take his own life. How much could a philosopher challenge that power while sharing in its rewards?',
     ],
     [
-      {heading: 'Moral progress', items: [
-        {label: 'The proficiens', description: 'A person making progress rather than a Stoic sage; Seneca writes as someone practicing correction amid recurring failure and pressure.'},
-        {label: 'Anger', description: 'A destructive evaluative response for Seneca, not a claim that injustice, injury, grief, or political wrong should be ignored.'},
+      {heading: 'In the letters', items: [
+        {label: 'Letter 13', description: 'Seneca separates trouble we invent from trouble we exaggerate and trouble we anticipate too soon.'},
+        {label: 'Lucilius', description: 'The friend Seneca addresses. The letters teach a wider audience too, so read them as carefully shaped lessons.'},
       ]},
-      {heading: 'Goods under pressure', items: [
-        {label: 'Preferred indifferents', description: 'Health, wealth, and reputation may rationally be selected, but they do not constitute happiness or morally excuse their acquisition and use.'},
-        {label: 'Clemency', description: 'An imperial virtue intended to restrain punishment; it also raises the question why the ruler holds such discretionary power at all.'},
-      ]},
-      {heading: 'A contested life and corpus', items: [
-        {label: 'Literary persona', description: 'Letters and dialogues are crafted exhortation, so their self-presentation cannot simply be read as a dated record of private life.'},
-        {label: 'Nero and power', description: 'Seneca’s court career is neither canceled by Stoic ideals nor settled by a simple charge of hypocrisy; the tension remains ethical evidence.'},
+      {heading: 'At court', items: [
+        {label: 'Wealth', description: 'A Stoic can reasonably prefer wealth to poverty. Happiness depends on good judgment, including how you acquire and use money.'},
+        {label: 'Clemency', description: 'A ruler can choose a lighter penalty. Seneca tries to make restraint attractive to someone with few checks on his power.'},
       ]},
     ],
     'seneca-pseudo-seneca-bm',
-    'This marble “Pseudo-Seneca” head in the British Museum, GR 1962,0824.1, is a Roman copy of a lost Hellenistic portrait type long mistaken for Seneca and now often associated instead with Hesiod. It cannot show Seneca’s appearance, prove a personal trait, or authenticate his writings. The object preserves a history of misidentification and reception, making it evidence for how authority attaches to images rather than a likeness of the Roman Stoic author.',
-    'fnv1a64:6328322dd736d7c2',
+    'The portrait that changed the identification came to light in 1813. We still don’t know whose face we see here. One proposal is the Greek poet Hesiod.',
+    'fnv1a64:f8364cbc384fe030',
+    '2026-12-15',
   ),
   'marcus-aurelius': objectLed(
     'Marcus Aurelius',

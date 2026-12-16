@@ -2,7 +2,7 @@ import {museumEntranceMayBeVisible, museumKioskScreenMayBeVisible} from './museu
 import {museumPeopleTextureBytes} from './museumPeopleBudget';
 import lightingIndex from './lighting/index.json';
 import type {MuseumExhibitId, MuseumHallId} from '../museumCatalog';
-import type {MuseumAssetId} from './museumAssetTypes';
+import type {MuseumAssetId, MuseumAssetRecord} from './museumAssetTypes';
 import {MUSEUM_BUILDING_MANIFEST} from './museumBuildingManifest';
 import {getMuseumAsset} from './museumAssets';
 import {
@@ -182,6 +182,16 @@ export const persistentTextureEstimate = (coherent = isMuseumCoherentPilotEnable
     totalMiB: bytesToMiB(totalBytes),
   };
 };
+
+// The walking texture stays on the wall until its replacement is ready.
+// Charge both images. A source with no worthwhile gain keeps its scene map.
+export function studyDimensions({variants: {scene, panel}}: MuseumAssetRecord, compact: boolean, available = Infinity) {
+  const scale = Math.min(1, (compact ? 896 : 1280) / Math.max(panel.width, panel.height),
+    Math.sqrt(Math.max(0, available) / (4 * panel.width * panel.height)));
+  const width = Math.floor(panel.width * scale), height = Math.floor(panel.height * scale);
+  if (width < scene.width * 1.12 || height < scene.height * 1.12) return;
+  return {width, height, bytes: width * height * 4};
+}
 
 const sceneAssetBytes = (assetId: Parameters<typeof getMuseumAsset>[0]): number => {
   const scene = getMuseumAsset(assetId).variants.scene;
@@ -383,6 +393,8 @@ export function museumPersistentTextureBytes(activeNodeId?: string) {
   return estimate.totalBytes
     + (museumCollectionStudy() ? museumPeopleTextureBytes(activeNodeId) : 0)
     + (museumCollectionStudy() ? hangingBytes : 0)
+    + (museumCollectionStudy() && (!activeNodeId || activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId)
+      ? decodedTextureBytes(MUSEUM_TEXTURE_SPECS.shipHarbour) + decodedTextureBytes(MUSEUM_TEXTURE_SPECS.shipPlate) : 0)
     + (museumAtriumDetailsResident(activeNodeId) ? atriumDetailBytes + decodedTextureBytes(
       activeNodeId && activeNodeId !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
         ? MUSEUM_TEXTURE_SPECS.bookshopAcrossDoor : MUSEUM_TEXTURE_SPECS.bookshopPrint,

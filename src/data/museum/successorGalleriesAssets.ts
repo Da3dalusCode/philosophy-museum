@@ -201,9 +201,14 @@ export const SUCCESSOR_GALLERIES_ASSETS = [
   }),
   asset({
     id: 'neoplatonic-porphyrian-tree', folder: 'late-antiquity-inheritance', entityKind: 'philosopher', entityId: 'porphyry', role: 'context', mediaKind: 'drawing',
-    title: 'Arbor porphyrii', creator: 'Attributed on the source record to Boethius', objectDate: 'Sixth century (source-record attribution; uncertain)', institution: 'No holding institution supplied; Wikimedia Commons reproduction', sourcePageUrl: "https://commons.wikimedia.org/wiki/File:Arbor_porphyrii_(probably_from_one_of_Boethius'_translations).png", ...publicDomain,
-    attribution: 'Arbor porphyrii, attributed to Boethius and dated to the sixth century on the source record. Public domain.', scene: [605, 640], panel: [1211, 1280],
-    alt: 'A branching Latin diagram divides substance through successive genera and differences.', caption: 'The Porphyrian tree turns a short logical introduction into a durable visual classifier.', historicalNote: 'The tree’s familiar graphic form is a later reception device; Porphyry did not leave this exact diagram.', likenessStatus: 'not-applicable',
+    title: 'Arbor porphyrii', creator: 'Diagram maker unknown · printed with Boethius’s commentary, edited by J.-P. Migne',
+    objectDate: 'Paris, 1847 · date of this printing', institution: 'Staats- und Stadtbibliothek Augsburg, 4 Th Kv L 37 -64 · digitised in Google Books',
+    sourcePageUrl: "https://commons.wikimedia.org/wiki/File:Arbor_porphyrii_(probably_from_one_of_Boethius'_translations).png",
+    objectPageUrl: 'https://books.google.com/books?id=9Vpm6G4A8aAC&pg=PA41', ...publicDomain,
+    attribution: 'Arbor porphyrii in Boethius, Opera omnia, vol. 2, Paris, 1847, cols. 41–42. Public domain, via Wikimedia Commons.', scene: [605, 640], panel: [1211, 1280],
+    alt: 'A Latin tree places Animal between a genus label on the left and a species label on the right. The next row names a donkey, a human and a lion.',
+    caption: 'The Porphyrian Tree, printed in Paris in 1847.',
+    historicalNote: 'Porphyry described the sequence in words. Later readers drew trees. This one appears above columns 41 and 42 of an edition of Boethius’s works. Its original designer is unknown.', likenessStatus: 'not-applicable',
   }),
   asset({
     id: 'late-augustine-confessions-manuscript', folder: 'late-antiquity-inheritance', entityKind: 'philosopher', entityId: 'augustine', role: 'primary-source', mediaKind: 'manuscript',
@@ -239,7 +244,7 @@ export const SUCCESSOR_GALLERIES_ASSETS = [
     id: 'late-arabic-aristotle', folder: 'late-antiquity-inheritance', entityKind: 'branch', entityId: 'neoplatonism', role: 'context', mediaKind: 'manuscript',
     title: 'Aristotle instructing a pupil in Kitāb naʿt al-ḥayawān', creator: 'Unknown manuscript artist; modern photograph by British Library staff', objectDate: 'c. 1225, probably Baghdad; modern photograph', institution: 'British Library, Or. 2784, fols. 95v–96r', sourcePageUrl: 'https://commons.wikimedia.org/wiki/File:Aristotle_instructs_a_pupil_in_the_%22Kitab_na%E2%80%98t_al-hayawan%22.jpg', ...cc0,
     attribution: 'Aristotle instructing a pupil, British Library Or. 2784, fols. 95v–96r. CC0 1.0.', scene: [640, 480], panel: [1280, 960],
-    alt: 'An open Arabic manuscript depicts a haloed, seated Aristotle-like figure instructing another figure beside columns of text.', caption: 'A c. 1225 Arabic bestiary imagines Aristotle teaching and witnesses his later reception.', historicalNote: 'The miniature belongs to a later bestiary whose compiler drew on Aristotle and Ibn Bakhtīshūʿ; it is not a record of the Abbasid translation movement, Aristotle’s classroom, or a late-antique commentary session.', likenessStatus: 'imagined',
+    alt: 'An open Arabic manuscript depicts a haloed, seated Aristotle-like figure instructing another figure beside columns of text.', caption: 'Aristotle teaches a pupil in an Arabic book of animals, around 1225.', historicalNote: 'The miniature belongs to a later bestiary whose compiler drew on Aristotle and Ibn Bakhtīshūʿ; it is not a record of the Abbasid translation movement, Aristotle’s classroom, or a late-antique commentary session.', likenessStatus: 'imagined',
   }),
   asset({
     id: 'late-proclus-elements-latin', folder: 'late-antiquity-inheritance', entityKind: 'philosopher', entityId: 'proclus', role: 'material-history', mediaKind: 'engraving',

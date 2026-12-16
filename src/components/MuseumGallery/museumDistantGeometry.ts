@@ -2,14 +2,15 @@ import {
   BoxGeometry, BufferGeometry, Color, DynamicDrawUsage, Euler, Float32BufferAttribute,
   Matrix4, PlaneGeometry, Uint16BufferAttribute, Vector3,
 } from 'three';
-import {columns, ids, side} from '../../data/museum/distantArt.json';
+import {columns, ids, overrides, side} from '../../data/museum/distantArt.json';
 import {MUSEUM_FORUM_SUPPLEMENTAL_VISUAL_SCALE} from '../../data/museum/museumCoherentPilot';
-import {MUSEUM_SCENE_IMAGE_PLANE_Z} from '../../data/museum/museumMediaPolicy';
+import {MUSEUM_SCENE_IMAGE_PLANE_Z, museumPrintArea} from '../../data/museum/museumMediaPolicy';
 import {museumSupplementalLightingParts, museumSupplementalLightingProfile} from '../../data/museum/museumSupplementalLightingGeometry';
-import type {MuseumHallDefinition, MuseumMediaMountDefinition} from '../../data/museum/museumWorldTypes';
+import type {MuseumHallDefinition, MuseumMediaMountDefinition, MuseumSupplementalExhibitLayout} from '../../data/museum/museumWorldTypes';
 import {resolvePrimaryPlaqueConfiguration} from './primaryPlaqueContract';
 
 const tile = Math.floor(side / columns);
+const packed = new Map<string, number[]>(Object.entries(overrides));
 const slots = new Map(ids.map((id, index) => [id, index]));
 const white = [1 - .5 / side, .5 / side, 0, 0];
 const box = new BoxGeometry(), plane = new PlaneGeometry();
@@ -18,9 +19,8 @@ const box = new BoxGeometry(), plane = new PlaneGeometry();
 export function distantArtUv(assetId: string) {
   const index = slots.get(assetId);
   if (index === undefined) return undefined;
-  const span = (tile - 1) / side;
-  return [((index % columns) * tile + .5) / side,
-    1 - ((Math.floor(index / columns) + 1) * tile - .5) / side, span, span];
+  const [x, y, w, h] = packed.get(assetId) ?? [(index % columns) * tile, Math.floor(index / columns) * tile, tile, tile];
+  return [(x + .5) / side, 1 - (y + h - .5) / side, (w - 1) / side, (h - 1) / side];
 }
 
 type XYZ = [number, number, number];
@@ -53,12 +53,13 @@ export function createDistantArtBatch(definition: MuseumHallDefinition) {
     for (const index of template.index!.array) indices.push(base + index);
   }
 
-  function media(mount: MuseumMediaMountDefinition) {
+  function media(mount: MuseumMediaMountDefinition, label?: MuseumSupplementalExhibitLayout['label']) {
     const matrix = new Matrix4().makeRotationFromEuler(new Euler(...mount.rotation)).setPosition(...mount.position);
     matrix.premultiply(transform);
     add(matrix, [0, 0, -.015], [mount.width + .18, mount.height + .18, .11], '#412f21');
     const rect = distantArtUv(mount.assetId);
-    if (rect) add(matrix, [0, 0, MUSEUM_SCENE_IMAGE_PLANE_Z], [mount.width, mount.height, 0], '#eeeeee', rect);
+    const print = museumPrintArea(mount, label);
+    if (rect) add(matrix, [0, print.offsetY, MUSEUM_SCENE_IMAGE_PLANE_Z], [print.width, print.height, 0], '#eeeeee', rect);
   }
 
   for (const exhibit of definition.layout.exhibits) {
@@ -70,7 +71,7 @@ export function createDistantArtBatch(definition: MuseumHallDefinition) {
     const plaque = resolvePrimaryPlaqueConfiguration(definition, exhibit);
     add(transform, [0, y, backing.center.z + backing.size.depth / 2 + .017],
       [plaque.physicalWidth, plaque.physicalHeight, 0], labelColor);
-    mediaMounts.forEach(media);
+    for (const mount of mediaMounts) media(mount);
     sections.push({key: 'primary:' + exhibit.id, start, end: indices.length});
   }
 
@@ -87,7 +88,7 @@ export function createDistantArtBatch(definition: MuseumHallDefinition) {
         add(transform, [x, y, z + d / 2], [w, h, 0], part.kind === 'label' ? labelColor : '#252423');
       }
     }
-    media(display.mediaMount);
+    media(display.mediaMount, display.label);
     sections.push({key: 'supplemental:' + display.assetId, start, end: indices.length});
   }
 

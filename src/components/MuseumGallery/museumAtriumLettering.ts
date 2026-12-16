@@ -29,7 +29,7 @@ export function makeAtriumLettering() {
   line('GALLERY 01',.25,62,9);
   line('AUDITORIUM',.75,58,7);
   ctx.fillStyle = '#0000ff';
-  line('Closed for construction',.25,45,.25);
+  line('Audio plays  ·  Listen here',.25,43,.25);
   line('RECEPTION',.75,58,9);
   const texture = new CanvasTexture(canvas);
   texture.name = 'museum-grand-entrance-enter-the-conversation';

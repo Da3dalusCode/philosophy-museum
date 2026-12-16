@@ -37,6 +37,7 @@ const objectLed = (
   assetId: MuseumAssetId,
   objectText: string,
   lock: string,
+  reviewedOn = '2026-08-09',
 ): MuseumPrimaryInterpretationEnrichment => ({
   lead: '',
   keyIdeas: [],
@@ -54,7 +55,7 @@ const objectLed = (
   objectInterpretations: {[assetId]: objectText},
   review: {
     status: 'standard-compliant',
-    reviewedOn: '2026-08-09',
+    reviewedOn,
     method: 'Reconciled against the current claim-reviewed article, registered sources, and principal-object provenance; object-led presentation and subject-specific visitor guide reviewed against the locked exhibit standard.',
     lock,
   },
@@ -90,27 +91,25 @@ Readonly<Record<string, MuseumPrimaryInterpretationEnrichment>> = {
   jainism: objectLed(
     'Jainism',
     [
-      'Jainism is a long family of South Asian communities, texts, practices, and arguments, not one doctrine authored at a single founding moment. Its traditions remember twenty-four tīrthaṅkaras in the present cosmic cycle, with Pārśva and Mahāvīra central to recoverable early history. Those lineage narratives frame teaching as renewal and transmission, even when historical inquiry cannot treat each one as ordinary biography. Jain thought joins metaphysical analysis to the disciplines and institutions that give it purpose: mendicant lineages, household communities, ritual, pilgrimage, literature, art, debate, commerce, reform, and diaspora.',
-      'Jain accounts distinguish living selves, jīvas, from nonliving realities and describe karma as subtle material bondage attracted through activity and passion. Right faith, knowledge, conduct, vows, austerity, and close attention work together to halt new influx and shed accumulated karma. Ahiṃsā, nonviolence, reaches thought, speech, and action because the cosmos is densely inhabited by life. It is neither effortless purity nor a rule that makes all choices easy. Monastic and lay disciplines are related but not identical, and communities have debated bodily practice, possession, food, ritual, gender, authority, and liberation. The resulting ethics asks what ordinary habits fail to notice.',
-      'Many-sidedness, anekāntavāda, explains why a finite statement can capture an aspect of a complex reality without exhausting it. Standpoint analysis and qualified assertion are disciplined strategies, not permission to call contradictions equally correct or to suspend judgment. Jain thinkers used them in debates about persistence and change, substances and modes, knowledge, language, and rival positions. Śvetāmbara and Digambara traditions preserve different accounts of scripture and conduct. The later Lokapuruṣa diagram maps an inhabited cosmos through a stylized human form. It is a material witness to one cosmological imagination, not anatomy or a complete Jain system. Let it widen attention to lives ordinarily ignored without pretending that one image or description masters a many-sided tradition.',
+      'Jain teachers ask us to pay close attention to the lives around us, even the ones we can easily overlook. Find the little circle between the hands of the painted figure. It holds the whole middle world, the only region in this Jain universe where humans live. Above it are heavens. Below it are hells. Now imagine a patch of grass beside a path in that middle world.',
+      'In a Jain text called the Ācārāṅga Sūtra, a monk or nun sets out with muddy feet. A tempting way to clean them would be to step off the path and wipe them on the grass. The text advises looking for a route with little grass instead. Plants are living beings. That makes the choice of where to put a foot a matter of ahiṃsā, the commitment to avoid harming life. Monks and nuns undertake much stricter vows than householders do.',
+      'For Jain thinkers, each living being has a conscious self. Our actions draw in a subtle kind of matter called karma. Passions such as anger and greed help bind it to the self, clouding our ability to know and keeping us subject to rebirth. Restraint helps prevent new karma from entering. Disciplines such as fasting help shed what has already gathered. A self can change profoundly and still be the same self.',
+      'Try that last idea on the bronze nearby. Watch both shadows appear. You can describe either one accurately and still miss a great deal about the sculpture. Now imagine a metalworker melting it down to cast a bell. The sculpture has gone. The metal remains. Even if everyone agrees about what they saw, we still need to say what changed and what continued. For Jain philosophers, many-sidedness belongs to things themselves.',
     ],
     [
-      {heading: 'Key ideas', items: [
-        {label: 'Living selves and karma', description: 'Each living self is capable of knowledge and liberation, yet becomes entangled through karmic matter drawn by action and passion.'},
-        {label: 'Many-sided reality', description: 'A claim may be partly right from one standpoint without giving a complete account of a complex thing.'},
+      {heading: 'The path to freedom', items: [
+        {label: 'Mahāvīra', description: 'Jains honor him as the twenty-fourth teacher to show the way across rebirth in the present cycle.'},
+        {label: 'Three jewels', description: 'Right faith, right knowledge and right conduct belong together. Knowing where to step is only part of the work.'},
       ]},
-      {heading: 'Practice', items: [
-        {label: 'Nonviolence', description: 'Ahiṃsā extends careful attention to thought, speech, and action because life is more widespread and vulnerable than ordinary habits suggest.'},
-        {label: 'Graded vows', description: 'Mendicants take the most demanding restraints; householders adopt related commitments suited to another form of life.'},
-      ]},
-      {heading: 'Living traditions', items: [
-        {label: 'Different communities', description: 'Śvetāmbara and Digambara traditions differ over scripture, practice, and history while sharing many long-standing concerns.'},
-        {label: 'More than one inheritance', description: 'Temples, pilgrimage, trade, literature, art, reform, and diaspora show why Jainism cannot be reduced to a single abstract doctrine.'},
+      {heading: 'Looking at the bronze', items: [
+        {label: 'Standpoint', description: 'Name the screen you’re looking at. That can make a report more precise. It can’t turn a mistaken description into a true one.'},
+        {label: 'Many-sidedness', description: 'The Sanskrit term is anekāntavāda. A change in form can go together with the persistence of a substance.'},
       ]},
     ],
     'jain-lokapurusha-cosmology',
-    'This c. sixteenth-century Lokapuruṣa diagram maps the inhabited cosmos through a stylized human form. It is neither anatomy nor a complete statement of Jain philosophy. As one later manuscript image within a diverse cosmological tradition, it shows how location, embodiment, rebirth, and the conditions of bound and liberated life could be imagined materially without representing every Jain community, doctrine, or practice.',
-    'fnv1a64:30a10a6f0509de6d',
+    'The artist turns the middle world toward us so we can see its surface. Look up from that disk to the small figure on the forehead. In this map, liberated selves have a place above the heavens.',
+    'fnv1a64:bfd2fea0106edab0',
+    '2026-12-15',
   ),
   kanada: objectLed(
     'Kanada',
@@ -164,27 +163,26 @@ Readonly<Record<string, MuseumPrimaryInterpretationEnrichment>> = {
   vedanta: objectLed(
     'Vedanta',
     [
-      'Vedānta is not one school founded by one teacher or a single doctrine concealed inside a fixed archive. The name gathers rival traditions organized especially around the Upaniṣads and, in influential later formulations, the Bhagavad Gītā and Brahma Sūtra. “The end of the Veda” can name both a textual location and an asserted culmination of Vedic teaching; neither sense supplies a founding event. Commentaries, independent treatises, institutions, devotional communities, languages, and regional histories made the disagreements durable. Interpretation is where competing accounts of self, world, divine reality, knowledge, action, and liberation answer to shared authorities.',
-      'Advaita associated with Śaṅkara argues that liberating knowledge removes a mistake about nondual Brahman and the deepest self. Viśiṣṭādvaita associated with Rāmānuja holds that selves and world are real yet wholly dependent within a differentiated divine reality. Dvaita associated with Madhva defends enduring distinctions among God, souls, and matter. Bhedābheda and other Vedānta formations complicate any tidy three-school survey. These positions are not incomplete steps toward a winner. They disagree over whether plurality is appearance, a real qualification, a distinct dependent order, or something else; they also differ over what scripture, perception, inference, ritual, devotion, surrender, grace, meditation, and knowledge can accomplish. Shared Sanskrit words do not guarantee shared meanings.',
-      'Buddhist, Jain, Mīmāṃsā, Nyāya, and Sāṃkhya interlocutors helped shape these arguments rather than standing outside a sealed Hindu tradition. The installed Sanskrit manuscript in Telugu script is a Sāmaveda witness, not a Vedānta work. It is retained as a boundary object because Vedānta’s name and authority are historically related to the Vedic archive, while that relationship never turns every Vedic manuscript into Vedānta evidence. Read the competing figures in this room not as a roster but as rival answers to a persistent problem: how can unity and plurality, dependence and reality, agency and grace, be related without merely relabeling one another?',
+      'Vedānta brings together philosophers who read many of the same sacred texts and disagree about something as intimate as who you are. Look along one line of the manuscript. The language is Sanskrit and the script is Telugu. The text belongs to the Sāmaveda, part of the great body of teaching called the Veda. Vedānta means “the end of the Veda.” Its thinkers turn especially to the Upaniṣads, texts that often come at the end of Vedic collections.',
+      'In a different text, the Chāndogya Upaniṣad, a father asks his son about a remarkable kind of teaching. Could knowing one thing tell you about a whole range of things you’ve never seen? Take a lump of clay. Imagine the potter’s hands turning it into a jar and then pressing it flat. You’ve learned something about every clay jar. Whatever shape the potter gives it, its very existence depends on clay.',
+      'The philosopher Śaṅkara draws attention to how uneven that dependence is. The clay can do perfectly well without this jar. The jar can’t exist for a moment without the clay. Similarly, all the different things we encounter depend on one underlying reality, Brahman. For Śaṅkara, when you discover who you are at the deepest level, you find that you and Brahman are one. He thinks that discovery can free you from the cycle of rebirth.',
+      'How much does dependence tell us about identity? Rāmānuja describes individual selves and the world as the body of Brahman. Each of us remains real and distinct even in freedom. For Madhva, God alone is independent, and the difference between God and every soul lasts forever. These disagreements matter in worship. When someone prays, will there always be a distinction between the one who offers the prayer and the one who hears it?',
     ],
     [
-      {heading: 'The shared archive', items: [
-        {label: 'Texts under interpretation', description: 'The Upaniṣads, Bhagavad Gītā, and Brahma Sūtra are central authorities, but they differ in genre, date, and argument.'},
-        {label: 'Commentary as philosophy', description: 'Reading scripture is where schools defend incompatible accounts of self, world, divine reality, and liberation.'},
+      {heading: 'Two other shared texts', items: [
+        {label: 'Bhagavad Gītā', description: 'The warrior Arjuna asks Kṛṣṇa for guidance. Their conversation explores action, understanding and devotion.'},
+        {label: 'Brahma Sūtra', description: 'Short statements about the Upaniṣads. Commentators often have to explain whose objection a line expresses.'},
       ]},
-      {heading: 'Rival readings', items: [
-        {label: 'Advaita', description: 'Śaṅkara’s influential tradition treats liberating knowledge as removing a mistaken sense of ultimate separateness.'},
-        {label: 'Viśiṣṭādvaita and Dvaita', description: 'Rāmānuja and Madhva defend different accounts of real dependent selves and world rather than versions of one nondual view.'},
-      ]},
-      {heading: 'Why disagreement matters', items: [
-        {label: 'More than metaphysics', description: 'The disputes also concern interpretation, practice, devotion, grace, action, institutional authority, and who may pursue liberation.'},
-        {label: 'No single answer', description: 'Vedānta is not identical with Advaita, and later universal claims about one shared truth are contested receptions rather than a classical consensus.'},
+      {heading: 'Ways to read them', items: [
+        {label: 'Advaita', description: 'Śaṅkara’s tradition teaches nonduality. Ignorance makes the self seem ultimately separate.'},
+        {label: 'Viśiṣṭādvaita', description: 'Rāmānuja understands unity as a whole with real differences within it. Loving service continues in liberation.'},
+        {label: 'Dvaita', description: 'For Madhva, even a liberated soul remains distinct from Viṣṇu, the supreme Lord.'},
       ]},
     ],
     'samaveda-telugu-manuscript',
-    'The source record identifies this Sanskrit manuscript in Telugu script as Sāmaveda Prapāṭhaka 1–6, not a Vedānta work. It is installed as a boundary object for distinguishing the broader Vedic textual archive from the rival interpretive traditions called Vedānta. The record does not establish a copying date, holding institution, or connection to a particular Vedānta school, so the manuscript supplies context for the boundary and no direct evidence for a Vedānta doctrine.',
-    'fnv1a64:0b73c2abe19f7a44',
+    'Look between the dark letters for finer marks that help readers and reciters. The photographer identifies this passage as part of the Sāmaveda. The lesson about clay comes from another text.',
+    'fnv1a64:f41573e98ab51a0f',
+    '2026-12-15',
   ),
   shankara: objectLed(
     'Adi Shankara',

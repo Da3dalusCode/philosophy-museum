@@ -17,11 +17,29 @@ const server = await createServer({
 });
 try {
   const {MUSEUM_WORLD_DEFINITIONS: halls} = await server.ssrLoadModule('/src/data/museum/museumWorldDefinitions.ts');
-  const {MUSEUM_SCENE_IMAGE_PLANE_Z: z} = await server.ssrLoadModule('/src/data/museum/museumMediaPolicy.ts');
+  const {MUSEUM_SCENE_IMAGE_PLANE_Z: z, museumPrintArea} = await server.ssrLoadModule('/src/data/museum/museumMediaPolicy.ts');
   const {MUSEUM_FORUM_SUPPLEMENTAL_VISUAL_SCALE: scale} = await server.ssrLoadModule('/src/data/museum/museumCoherentPilot.ts');
   const {createDistantArtBatch, distantArtUv} = await server.ssrLoadModule('/src/components/MuseumGallery/museumDistantGeometry.ts');
+  // Test the entire sheet. Overlapping images in separate galleries would
+  // go unnoticed by the individual geometry checks below.
+  const occupied = new Uint8Array(atlas.side ** 2);
+  occupied[occupied.length - 1] = 1; // solid white for the frames
+  for (const key of Object.keys(atlas.overrides)) assert(atlas.ids.includes(key), key);
+  for (const id of atlas.ids) {
+    const [u, v, du, dv] = distantArtUv(id);
+    const x = u * atlas.side - .5, y = (1 - v - dv) * atlas.side - .5;
+    const w = du * atlas.side + 1, h = dv * atlas.side + 1;
+    assert([x, y, w, h].every(Number.isInteger));
+    assert(x >= 0 && y >= 0 && x + w <= atlas.side && y + h <= atlas.side);
+    assert(w >= 20 && h >= 20);
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
+      const pixel = j * atlas.side + i;
+      assert(!occupied[pixel], 'Overlapping preview at ' + id);
+      occupied[pixel] = 1;
+    }
+  }
   const assets = new Set();
-  let displays = 0, vertices = 0;
+  let displays = 0, vertices = 0, fitted = 0;
   for (const hall of halls) {
     const batch = createDistantArtBatch(hall);
     const {geometry, sync} = batch;
@@ -48,10 +66,25 @@ try {
           if (uv.getX(i) >= u && uv.getX(i) <= u + du && uv.getY(i) >= v && uv.getY(i) <= v + dv) matches.push(i);
         }
         assert.equal(matches.length, 4, 'Missing or duplicate image ' + id);
+        const print = museumPrintArea(mount, layout.label);
+        const offset = print.offsetY;
+        if (print.height !== mount.height || print.width !== mount.width || offset) {
+          fitted++;
+          assert(key.startsWith('supplemental:'), id);
+          assert(print.height > mount.height * .65 && print.width <= mount.width, id);
+          assert(Math.abs(print.width / print.height - mount.width / mount.height) < 1e-9, 'Distorted print ' + id);
+          assert(Math.abs(offset) + print.height / 2 <= mount.height / 2, 'Print outside frame ' + id);
+        }
+        if (key.startsWith('supplemental:')) {
+          const y = mount.position[1] + offset;
+          const edge = layout.label.position[1] - layout.label.height / 2 - .06;
+          assert(y + print.height / 2 <= edge - .049, 'Print behind plaque ' + id);
+          assert(y - print.height / 2 >= .259, 'Print behind plinth ' + id);
+        }
         for (const i of matches) {
           const expected = new Vector3(
-            ((uv.getX(i) - u) / du - .5) * mount.width,
-            ((uv.getY(i) - v) / dv - .5) * mount.height,
+            ((uv.getX(i) - u) / du - .5) * print.width,
+            ((uv.getY(i) - v) / dv - .5) * print.height + offset,
             z,
           ).applyEuler(new Euler(...mount.rotation)).add(new Vector3(...mount.position));
           if (hall.id === 'core-questions-forum' && key.startsWith('supplemental:')) expected.multiplyScalar(scale);
@@ -71,7 +104,7 @@ try {
     geometry.dispose();
   }
   assert.deepEqual([...assets].sort(), atlas.ids, 'Re-run node scripts/packMuseumDistantArt.mjs');
-  console.log({halls: halls.length, displays, images: assets.size, vertices, decodedBytes: atlas.side ** 2 * 4});
+  console.log({halls: halls.length, displays, images: assets.size, fitted, vertices, decodedBytes: atlas.side ** 2 * 4});
 } finally {
   await server.close();
 }

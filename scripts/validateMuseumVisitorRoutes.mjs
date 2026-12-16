@@ -48,7 +48,7 @@ function check(id, point, kind, shapes, clearance) {
 try {
   // Load the normal visitor layout. Offline legacy mode puts the desk elsewhere.
   globalThis.window = {location: {search: ''}};
-  const {MUSEUM_VISITOR_ROUTES: routes, MUSEUM_VISITOR_CAST: cast} = await data('museumVisitorRoutes');
+  const {MUSEUM_VISITOR_ROUTES: routes, MUSEUM_VISITOR_CAST: cast, museumProcessionReaders} = await data('museumVisitorRoutes');
   const {MUSEUM_ATRIUM: atrium} = await data('museumEntranceAtrium');
   const {museumPeopleVisit} = await data('museumPeopleBudget');
   const {MUSEUM_RUNTIME_NODES: nodes} = await data('museumBuildingRuntime');
@@ -66,7 +66,7 @@ try {
   assert.equal(routes.filter(r => r.role === 'clerk').length, 1);
   assert.equal(routes.filter(r => r.role === 'guest').length, 3);
   assert.equal(routes.filter(r => r.crossing).length, 1);
-  const paths = new Map(routes.map(r => [r, path(r)]));
+  const paths = new Map([...routes,...museumProcessionReaders.values()].map(r => [r, path(r)]));
   let samples = 0, displays = 0, entries = 0, legs = 0;
   for (const node of occupied) {
     const {layout, publicGalleryNumber: number} = node;
@@ -78,6 +78,12 @@ try {
     if (number) assert(people.length >= 2, 'Unoccupied gallery ' + number);
     const exhibits = [...layout.exhibits, ...layout.supplementalExhibits ?? []];
     const views = exhibits.map(exhibit => sightline(exhibit));
+    // The billiard balls are small from the aisle. Protect the diagonal
+    // approach as well as the final viewing position beside the table.
+    const table = exhibits.find(e => e.id === 'hume-causation-billiard-table');
+    if (table) {
+      views.push(sightline(table, {x:0,z:18.25}),sightline(table, {x:-4.21,z:22.99}));
+    }
     const arrivals = (layout.entryViews ?? []).flatMap(({pose, expectedVisibleExhibitIds}) =>
       expectedVisibleExhibitIds.map(id => sightline(exhibits.find(e => e.id === id), pose)));
     const guide = (layout.guidedWalkLegs ?? []).flatMap(({waypoints}) => segments(waypoints));
@@ -95,7 +101,10 @@ try {
     entries += arrivals.length;
     legs += layout.guidedWalkLegs?.length ?? 0;
 
-    for (const route of people) {
+    const alongside = people.map(r=>museumProcessionReaders.get(r) ?? r);
+    const alternatives = alongside.filter(r=>!people.includes(r));
+    for (const route of [...people,...alternatives]) {
+      const neighbors = alternatives.includes(route) ? alongside : people;
       const {id, stops, speed, role} = route;
       const seatId = role === 'rest' ? 'entrance-orientation-bench-0' : role === 'reader' ? 'bookshop-chair-0' : null;
       const owningNode = ({x}) => {
@@ -131,7 +140,7 @@ try {
         assert(Math.abs(desk.center.x - desk.size.depth / 2 - staff.x - .415) < .001);
       }
       if (role === 'speaker' || role === 'listener') {
-        const partner = people.find(p => p.role === (role === 'speaker' ? 'listener' : 'speaker'));
+        const partner = neighbors.find(p => p.role === (role === 'speaker' ? 'listener' : 'speaker'));
         assert.equal(partner.offset, route.offset);
         assert.equal(stops[0].dwell, partner.stops[0].dwell);
         assert.deepEqual(stops[0].glance, partner.stops[0].glance);
@@ -161,7 +170,7 @@ try {
       }
 
       // Compare entire paths, even when starting offsets or walk speeds differ.
-      const others = routes.filter(p => p !== route && people.includes(p)).flatMap(p => paths.get(p));
+      const others = neighbors.filter(p => p !== route).flatMap(p => paths.get(p));
       const radius = role === 'reception' || role === 'clerk' ? .39 : .55;
       const fixed = seatId ? blockers.filter(c => c.id !== seatId) : blockers;
       const journey = paths.get(route);

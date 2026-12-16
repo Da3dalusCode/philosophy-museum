@@ -2,6 +2,7 @@ import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeome
 import type {MuseumLightingDefinition, MuseumWallDefinition} from '../../data/museum/museumWorldTypes';
 import {museumDisplayBounce, gallery02LampStudy, museumCollectionStudy} from './gallery02LampStudy';
 import {applySatinFinish} from './museumMaterialFinish';
+import {applyCeilingInlay} from './museumWallWash';
 import {ClampToEdgeWrapping, Color, DataTexture, Float32BufferAttribute, LinearFilter, MeshStandardMaterial, NoColorSpace, RGBAFormat, UnsignedByteType, type BufferGeometry, type MeshStandardMaterialParameters} from 'three';
 import {frameLighting as frameParts, installationLighting as installationReceivers, mediaLighting as media, museumLightingDesign as design, museumLightingHall} from './museumLightingResource';
 import {MUSEUM_COHERENT_EXHIBIT_RESPONSE} from './museumCoherentAtlasMaterial';
@@ -120,9 +121,10 @@ export function createMuseumCoherentCeilingResources(hallId: string, parameters:
   const material = new MeshStandardMaterial({...parameters, lightMap: map, lightMapIntensity: 1});
   if (gallery02LampStudy(hallId) === 'focused' || museumCollectionStudy()) {
     const fill = lighting.ambientDiffusers?.length ? .76 : .50;
-    material.customProgramCacheKey = () => 'museum-indirect-ceiling-v2';
+    material.customProgramCacheKey = () => 'museum-indirect-ceiling-v3';
     material.onBeforeCompile = shader => {
       shader.uniforms.museumCeilingFill = {value: fill};
+      if (museumCollectionStudy()) applyCeilingInlay(shader, hallId);
       shader.fragmentShader = 'uniform float museumCeilingFill;\n' + shader.fragmentShader.replace(
         '#include <lights_fragment_maps>', 'irradiance *= museumCeilingFill;\n#include <lights_fragment_maps>');
     };

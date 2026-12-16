@@ -20,6 +20,7 @@ import {MUSEUM_ATRIUM_PLANTS} from './museumAtriumPlants';
 import {MUSEUM_BOOKSHOP_FURNISHINGS} from './museumBookshop';
 import {MUSEUM_ORIENTATION_FURNISHINGS} from './museumOrientationCourt';
 import {galleryPlants} from './museumGalleryPlants';
+import {MUSEUM_HUME_VISIT, withBilliardTable} from './museumInstrumentGeometry';
 import {museumCollectionStudy} from './museumCoherentPilot';
 import {MUSEUM_VISITOR_MAP_KIOSK} from './museumVisitorMapKioskDefinition';
 import {MEDITERRANEAN_ORIENTATION_DISPLAY} from './mediterraneanGalleryCuration';
@@ -382,12 +383,15 @@ const hallDefinitions: readonly MuseumHallDefinition[] = hallContents.map((conte
   const node = MUSEUM_BUILDING_MANIFEST.nodes.find(({publicHallId}) => publicHallId === content.id);
   if (!node) throw new Error(`Museum hall ${content.id} has no physical node in the building manifest.`);
   const shell = resolveMuseumHallShell(node, content.layout, activeSlotIdsForNode(node));
-  const plants = museumCollectionStudy() ? galleryPlants(content.id) : [];
+  const furnished = museumCollectionStudy();
+  const plants = furnished ? galleryPlants(content.id) : [];
+  const billiards = furnished && content.id === MUSEUM_HUME_VISIT.hallId;
+  const obstacles = billiards ? shell.layout.obstacleColliders.map(withBilliardTable) : shell.layout.obstacleColliders;
   return {
     ...content,
-    layout: plants.length ? {
+    layout: plants.length || billiards ? {
       ...shell.layout,
-      obstacleColliders: [...shell.layout.obstacleColliders, ...plants],
+      obstacleColliders: [...obstacles, ...plants],
     } : shell.layout,
     physicalNodeId: node.id,
     worldTransform: node.transform,

@@ -68,11 +68,15 @@ export class Relief extends AtriumSurface {
             bow(.4,.5,.6,.461,-tau/4,tau/4); break;
           case 'E': case 'L': line(0,0,0,1); line(0,.04,1,.04,.084);
             if (c==='E') {line(0,.96,1,.96,.084); line(0,.5,.843,.5,.077);} break;
+          case 'F': line(0,0,0,1); line(0,.96,1,.96,.084); line(0,.5,.843,.5,.077); break;
           case 'H': line(0,0,0,1); line(1,0,1,1); line(0,.49,1,.49,.083); break;
           case 'I': line(.5,0,.5,1); line(-.2,.038,1.2,.038,.071); line(-.2,.962,1.2,.962,.071); break;
           case 'K': line(0,0,0,1); line(0,.424,.93,1,.085); line(.369,.651,1,0); break;
+          case 'M': line(0,0,0,1,.086); line(0,.98,.52,.079); line(.5,.079,1,.98,.083); line(1,1,1,0); break;
           case 'N': line(0,0,0,1,.089); line(0,.98,1,.02); line(1,0,1,1,.089); break;
           case 'O': case 'Q': bow(.5,.5,.5,.47); if (c==='Q') line(.625,.213,1.079,-.079); break;
+          case 'P': line(0,0,0,1); line(0,.96,.483,.96,.085); line(0,.485,.483,.485,.085);
+            bow(.483,.7225,.421,.2375,-tau/4,tau/4); break;
           case 'R': line(0,0,0,1); line(0,.96,.483,.96,.085); line(0,.485,.483,.485,.085);
             bow(.483,.7225,.421,.2375,-tau/4,tau/4); line(.432,.484,1,0); break;
           case 'S': bow(.49,.727,.44,.239,.34,4.713); bow(.49,.262,.486,.226,tau*.55,tau*1.25); break;

@@ -1,5 +1,6 @@
 import {isCrosscutLintel} from '../../data/museum/museumCrosscut';
 import type {ThreeEvent} from '@react-three/fiber';
+import type {MuseumSceneGesture} from './museumRuntime';
 import {memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   BackSide,
@@ -66,6 +67,8 @@ import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeome
 import {MuseumTemplateInterfaces} from './MuseumTemplateInterfaces';
 import {usePlaqueTexture} from './plaqueTextures';
 import {MUSEUM_GALLERY_STONE as FLOOR, museumFloorContacts, type FloorContact} from './museumFloorFinish';
+import {galleryFinish} from '../../data/museum/museumGalleryFinishes';
+import {applyCeilingInlay} from './museumWallWash';
 import {MuseumForumSpill} from './MuseumForumSpill';
 import {MuseumCoherentCirculationFloor, MuseumCoherentFloor} from './MuseumCoherentFloor';
 import {MuseumPilotFloorMaterial} from './MuseumPilotSurfaceMaterial';
@@ -188,9 +191,11 @@ const CEILING_TRIM_MATERIAL = new MeshStandardMaterial({
 // detailed light map replaces only the spatial variation as visitors approach.
 function distantCeiling(hallId: string, daylight: boolean) {
   const {ceiling} = distantLight[hallId as keyof typeof distantLight];
-  const material = new MeshStandardMaterial({...MUSEUM_CANONICAL_CEILING_MATERIAL});
+  const material = new MeshStandardMaterial({...MUSEUM_CANONICAL_CEILING_MATERIAL, color: galleryFinish(hallId).ceiling});
   material.emissive.fromArray(ceiling).multiply(material.color).multiplyScalar(1 / (255 * Math.PI));
   material.color.multiplyScalar(daylight ? .76 : .50);
+  material.onBeforeCompile = shader => applyCeilingInlay(shader, hallId);
+  material.customProgramCacheKey = () => 'museum-distant-ceiling-v1';
   return {material, dispose: () => material.dispose()};
 }
 const PROTOTYPE_3000K_STANDARD_MATERIAL = new MeshStandardMaterial({
@@ -256,6 +261,7 @@ function CellShell({cell, floorIndex, reflectionBounds, floorContacts, hallId, r
   const x = (bounds.minX + bounds.maxX) / 2;
   const z = (bounds.minZ + bounds.maxZ) / 2;
   const renderCell = bounds === cell.bounds ? cell : {...cell, bounds};
+  const stone = museumCollectionStudy() ? galleryFinish(hallId).stone : FLOOR;
   // Generate the per-cell light and reflection canvases on different
   // frames. The same continuous stone stays visible while they are queued.
   const [floorReady, setFloorReady] = useState(Boolean(pilotWalls));
@@ -276,9 +282,9 @@ function CellShell({cell, floorIndex, reflectionBounds, floorContacts, hallId, r
     spatialCellId: cell.id,
     museumStructuralId: `cell:${cell.id}`,
   }}>
-    {pilotWalls && (floorReady || !museumCollectionStudy()) && museumHallHasCoherentPilot(hallId) ? <MuseumCoherentFloor cell={cell} reflectionBounds={reflectionBounds} contacts={floorContacts} walls={pilotWalls} lighting={pilotLighting} color={FLOOR} worldTransform={worldTransform}/>
+    {pilotWalls && (floorReady || !museumCollectionStudy()) && museumHallHasCoherentPilot(hallId) ? <MuseumCoherentFloor cell={cell} reflectionBounds={reflectionBounds} contacts={floorContacts} walls={pilotWalls} lighting={pilotLighting} color={stone} worldTransform={worldTransform}/>
       : museumCollectionStudy() && museumHallHasCoherentPilot(hallId)
-      ? <MuseumCoherentCirculationFloor cell={cell} color={FLOOR} worldTransform={worldTransform} lighting={pilotLighting}/>
+      ? <MuseumCoherentCirculationFloor cell={cell} color={stone} worldTransform={worldTransform} lighting={pilotLighting}/>
       : <mesh position={[x, -.11, z]} receiveShadow>
       <boxGeometry args={[width, .22, depth]}/>
       {pilotWalls ? <MuseumPilotFloorMaterial cell={cell} walls={pilotWalls} color={FLOOR} lighting={pilotLighting}/> : <meshStandardMaterial
@@ -1019,7 +1025,7 @@ export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchit
   adjacent?: boolean;
   surfaceTexturesResident?: boolean;
   sharedWallResident?: boolean;
-  onSceneGesture: () => void;
+  onSceneGesture: MuseumSceneGesture;
 }) {
   const {layout} = definition;
   const floorContacts = useMemo(() => surfaceTexturesResident && museumHallHasCoherentPilot(definition.id)
@@ -1039,9 +1045,11 @@ export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchit
     ambientDiffusers: study === 'daylight' ? plan.laylights : plan.ambientDiffusers,
   } : layout.lighting, [layout.lighting, plan, study]);
   const coherentCeiling = useMemo(() => lit && surfaceTexturesResident
-    ? createMuseumCoherentCeilingResources(definition.id, MUSEUM_CANONICAL_CEILING_MATERIAL, visualLighting, architectureWalls)
+    ? createMuseumCoherentCeilingResources(definition.id, collection
+      ? {...MUSEUM_CANONICAL_CEILING_MATERIAL, color: galleryFinish(definition.id).ceiling}
+      : MUSEUM_CANONICAL_CEILING_MATERIAL, visualLighting, architectureWalls)
     : hasDistantLight ? distantCeiling(definition.id, Boolean(visualLighting.ambientDiffusers?.length)) : null,
-  [definition.id, lit, visualLighting, architectureWalls, surfaceTexturesResident, hasDistantLight]);
+  [definition.id, collection, lit, visualLighting, architectureWalls, surfaceTexturesResident, hasDistantLight]);
   useEffect(() => () => coherentCeiling?.dispose(), [coherentCeiling]);
   const mediterranean = definition.id === MEDITERRANEAN_GALLERY_ID;
   const renaissance = definition.id === RENAISSANCE_GALLERY_ID;
@@ -1060,7 +1068,7 @@ export const ContemporaryHallArchitecture = memo(function ContemporaryHallArchit
   const activate = (event: ThreeEvent<MouseEvent>) => {
     if (event.delta > 7) return;
     event.stopPropagation();
-    onSceneGesture();
+    onSceneGesture(event.point);
   };
   return <group onClick={activate}>
     {layout.spatialCells.map((cell, floorIndex) => <CellShell

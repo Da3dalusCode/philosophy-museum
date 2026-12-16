@@ -129,6 +129,17 @@ export const advanceMuseumPhysicalFrame = ({
     layout.spatialCells,
   );
   const crossingPose = {...pose, x: moved.x, z: moved.z};
+  return resolveMuseumStep(definition, previousPose, crossingPose, readyHallEntryKeys);
+};
+
+/** Shared last step for a free walk and an authored camera track. Both must
+ * cross the actual signed plane and arrive on the same world-space point. */
+export const resolveMuseumStep = (
+  definition: MuseumRuntimeNodeDefinition,
+  previousPose: MuseumPose,
+  crossingPose: MuseumPose,
+  readyHallEntryKeys: ReadonlySet<string>,
+): MuseumPhysicalFrameResult => {
   const connection = museumConnectionCrossed(definition, previousPose, crossingPose);
   if (!connection) return {kind: 'moved', previousPose, pose: crossingPose};
 

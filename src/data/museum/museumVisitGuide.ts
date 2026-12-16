@@ -1,16 +1,23 @@
+import {MUSEUM_TREE_VISIT} from './museumTreeGeometry';
 import type {MuseumEntranceStop, MuseumPose, MuseumSupplementalExhibitId} from './museumWorldTypes';
-import type {MuseumPublicHallId} from '../museumCatalog';
+import type {MuseumExhibitId, MuseumPublicHallId} from '../museumCatalog';
+import {shipyard} from './museumShipyard';
+import {greekCases} from './museumGreekCases';
 import {cultureShelves} from './museumCultureShelves';
 import {modernShelves} from './museumBookRecommendations';
-import {MUSEUM_CAMUS_VISIT, MUSEUM_RAWLS_VISIT} from './museumInstrumentGeometry';
+import {
+  MUSEUM_BRONZE_VISIT, MUSEUM_BERKELEY_VISIT, MUSEUM_CAMUS_VISIT, MUSEUM_HUME_VISIT, MUSEUM_HUSSERL_VISIT, MUSEUM_NYAYA_VISIT, MUSEUM_RAWLS_VISIT,
+} from './museumInstrumentGeometry';
 import {MUSEUM_BOOKSHOP_BOOKS, shopSpotlight, shopIslands, shopSections, shopRounds, shopCases, shopCounter} from './museumBookshop';
 
 export const MUSEUM_WELCOME_STOPS = {
+  shipyard,
+  listening: {title:'Auditorium · Audio plays', action:'Choose a play', prompt:'Listen to two voices in disagreement. You choose the question that changes the ending.'},
   kiosk: {title: 'Museum visitor map', action: 'Open map', prompt: 'Plan your route through the connected halls and travel to a safe arrival in any gallery.'},
   model: {title: 'The museum in miniature', action: 'Open map', prompt: 'Follow the brass route across the model, then choose a gallery on the visitor map.'},
   bookshop: {title: 'The reading table', action: 'Browse books', prompt: 'Choose a reading, save it for later or meet the author in the galleries.'},
   reception: {title: 'Visitor information', action: 'Plan a visit', prompt: 'Explore existentialism and meaning with Dostoevsky, Nietzsche and Camus, or plan a visit of your own.'},
-  tour: {title: 'Guided visits', action: 'Choose a route', prompt: 'Follow three questions about meaning across Galleries 18 and 21, or join the full museum tour.'},
+  tour: {title: 'Guided tours', action: 'Meet the tour guide', prompt: 'The group is leaving for the Cave. Follow the guide through four galleries or choose a shorter walk.'},
 } as const satisfies Record<MuseumEntranceStop | 'kiosk', {title: string; action: string; prompt: string}>;
 
 const classicShelves = [
@@ -73,7 +80,7 @@ export const MUSEUM_READING_QUESTIONS = {
   dewey: 'After the first chapter, walk into the next gallery. When does an ordinary act of looking become an experience worth remembering?',
 } satisfies Record<Classic['id'], string>;
 
-export type MuseumTrailStop = {hallId: MuseumPublicHallId; id: MuseumSupplementalExhibitId; title: string; invitation: string; pose?: MuseumPose};
+export type MuseumTrailStop = {hallId: MuseumPublicHallId; id: MuseumSupplementalExhibitId | MuseumExhibitId; title: string; invitation: string; pose?: MuseumPose};
 
 export const MUSEUM_MEANING_VISITS: readonly MuseumTrailStop[] = [
   {hallId: 'faith-pessimism-life-value', id: 'dostoevsky-brothers-karamazov', title: 'Dostoevsky · The price of harmony',
@@ -88,12 +95,25 @@ export const MUSEUM_INSTRUMENT_VISITS = [
   {hallId: 'classical-chinese-traditions', id: 'china-zhuangzi-butterfly-dream', title: 'The dreamer and the butterfly',
     pose: {x: -9.49, z: 6.55, yaw: -.388, pitch: 0},
     invitation: 'Walk from one side of the bronze fins to the other. Which image belongs to the object?'},
-  {hallId: 'empiricism-science-political-order', id: 'hume-causation-billiard-table', title: 'The hidden collision',
-    pose: {x: -5.55, z: 12.9, yaw: 0, pitch: -.359},
-    invitation: 'Watch the billiard balls until the shutter closes. When did you first expect the second ball to move?'},
-  {hallId: 'phenomenology-existence-embodiment', id: 'husserl-time-consciousness', title: 'The missing note',
-    pose: {x: 7.1, z: -25.4, yaw: 0, pitch: -.06},
-    invitation: 'Follow the music box’s original six-note tune. When the mechanism pauses, can you anticipate the last note?'},
+  {...MUSEUM_HUME_VISIT, title: 'The hidden collision',
+    invitation: 'Watch two collisions at Hume’s billiard table. When the shutter rises, where do your eyes go?'},
+  {...MUSEUM_HUSSERL_VISIT, title: 'The missing note',
+    invitation: 'Follow six notes in light and sound beside Beethoven’s score. On the second turn, you release the last bell.'},
   {...MUSEUM_RAWLS_VISIT, title: 'Rawls · A town behind the veil',
     invitation: 'Decide how to pay for a safe route to school before the shutters open. You have no idea which house will be yours.'},
+  {...MUSEUM_BERKELEY_VISIT, title: 'Berkeley · The red door',
+    invitation: 'In this model a red door moves away from a brass eye. Could a smaller door give you the same view?'},
 ] as const satisfies readonly MuseumTrailStop[];
+
+export const MUSEUM_WORKING_VISITS: readonly MuseumTrailStop[] = [
+  ...greekCases,
+  MUSEUM_BRONZE_VISIT,
+  ...MUSEUM_INSTRUMENT_VISITS,
+  {...MUSEUM_CAMUS_VISIT, title:'Camus · On the way down',
+    invitation:'Wait for the stone to escape. What becomes visible once the figure lets go?'},
+  MUSEUM_NYAYA_VISIT,
+  MUSEUM_TREE_VISIT,
+  {hallId:'mediterranean-beginnings-classical',id:'greek-philosophy-reception',
+    title:'Raphael · The vanishing point',
+    invitation:'Stretch four threads across the painting. Where has Raphael led your eye?'},
+];

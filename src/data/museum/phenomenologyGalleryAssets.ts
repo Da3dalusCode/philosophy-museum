@@ -226,8 +226,8 @@ export const PHENOMENOLOGY_GALLERY_ASSETS = [
     sourcePageUrl: 'https://commons.wikimedia.org/wiki/File:Sisyphus_by_von_Stuck.jpg', ...publicDomain,
     attribution: 'Franz von Stuck, Sisyphus, 1920. Public domain.', derivativeNotice,
     scene: [554, 640], panel: [1108, 1280], alt: 'Dark, muscular figure of Sisyphus straining beneath a boulder against a red-black background.',
-    caption: 'Franz von Stuck, Sisyphus, 1920—a mythic image that predates Camus’s 1942 essay.',
-    historicalNote: 'The painting is part of Sisyphus’s earlier visual reception, not an illustration made for Camus. Camus’s absurd cannot be inferred from the painting alone.', likenessStatus: 'not-applicable',
+    caption: 'Franz von Stuck, Sisyphus, 1920. Painting.',
+    historicalNote: 'The painting predates Camus’s 1942 essay. The reproduction identifies the artist and date but gives no verified collection or accession number.', likenessStatus: 'not-applicable',
   }),
   galleryAsset({
     id: 'camus-plague-oran-port-1943', entityKind: 'philosopher', entityId: 'camus', role: 'context', mediaKind: 'photograph',

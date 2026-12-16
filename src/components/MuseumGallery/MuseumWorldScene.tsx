@@ -1,3 +1,5 @@
+import {museumWalkingFov} from './museumExhibitArrival';
+import {MuseumArtStudy, useStudyTarget} from './MuseumArtStudy';
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {
   Component,
@@ -10,6 +12,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ErrorInfo,
   type ReactNode,
 } from 'react';
@@ -36,10 +39,16 @@ import {
 } from '../../data/museum/museumBuildingRuntime';
 import {MUSEUM_TEXTURE_SPECS} from '../../data/museum/museumTexturePolicy';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
-import {museumAtriumDetailsResident, type MuseumDoorwayDetail} from '../../data/museum/museumTextureBudget';
+import {museumAtriumDetailsResident, studyDimensions, type MuseumDoorwayDetail} from '../../data/museum/museumTextureBudget';
 import {AtriumMotionProvider} from './museumAtriumMotion';
 import {MuseumPeople} from './MuseumPeople';
+import {useMuseumPointWalk} from './MuseumPointWalk';
 import {MuseumInstruments} from './MuseumInstruments';
+import {MuseumGreekCases} from './MuseumGreekCases';
+import {greekHall} from '../../data/museum/museumGreekCases';
+import {MuseumBronzeCase} from './MuseumBronzeCase';
+import {MuseumShipRelief} from './MuseumShipRelief';
+import {MUSEUM_BRONZE_VISIT} from '../../data/museum/museumInstrumentGeometry';
 import {MuseumSound, useMuseumPeopleAudio} from './museumPeopleAudio';
 import {MuseumGalleryPlants, MuseumPlantProvider} from './MuseumAtriumPlants';
 import {galleryPlants} from '../../data/museum/museumGalleryPlants';
@@ -49,10 +58,8 @@ import {useMuseumLighting} from './museumLightingResource';
 import {isMuseumCoherentPilotEnabled, museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import {getMuseumHallCatalog, type MuseumPublicHallId} from '../../data/museumCatalog';
 import {
-  advanceMuseumArcadeMotion,
-  clampPitch,
+  advanceMuseumPlayerFrame,
   createMuseumArcadeMotionState,
-  normalizeYaw,
   resolveMuseumArcadeCameraOffset,
 } from './museumMovement';
 import {
@@ -73,7 +80,7 @@ import {MuseumMediaReadiness, type MuseumPendingMedia} from './museumMediaReadin
 import type {MuseumAssetId} from '../../data/museum/museumAssetTypes';
 import {museumPoseToWorld} from './museumWorldTransform';
 import {resolveMuseumInteractionTargetAtPose} from './museumInteractionTarget';
-import {advanceMuseumPhysicalFrame, museumConnectionAtPose} from './museumHallTransitions';
+import {advanceMuseumPhysicalFrame, museumConnectionAtPose, resolveMuseumStep} from './museumHallTransitions';
 import {MuseumBuildingArchitecture} from './MuseumBuildingArchitecture';
 import {installMuseumVisibility} from './museumVisibility';
 import {MuseumRenderPreparation, museumPreparationEnabled} from './MuseumRenderPreparation';
@@ -200,6 +207,7 @@ const interactionTargetKey = (target: MuseumInteractionTarget | undefined): stri
 
 function MuseumPlayerRig({
   definition,
+  docent,
   active,
   blocked,
   poseRevision,
@@ -215,9 +223,17 @@ function MuseumPlayerRig({
 }: Pick<
   MuseumSceneRuntimeProps,
   'definition' | 'active' | 'blocked' | 'poseRevision' | 'reducedMotion' | 'inputRef' | 'poseRef' | 'onNearbyInteractionChange'
-  | 'readyHallEntryKeys' | 'onNodeTransition' | 'onNodeTransitionBlocked' | 'onApproachHall'
+  | 'readyHallEntryKeys' | 'onNodeTransition' | 'onNodeTransitionBlocked' | 'onApproachHall' | 'docent'
 > & {onNearbyVisualChange: (target: MuseumInteractionTarget | undefined) => void}) {
-  const {camera, invalidate} = useThree();
+  const {camera, invalidate, size: viewportSize, scene} = useThree();
+  const picturesReady = useMemo(()=>(ids:string[])=>{
+    const waiting = new Set(ids);
+    if (waiting.size) scene.traverseVisible(object=>{
+      const id = object.userData.studyAsset;
+      if (id) waiting.delete(id);
+    });
+    return !waiting.size;
+  },[scene]);
   const lastNearbyRef = useRef<MuseumInteractionTarget | undefined>(undefined);
   const transitionLatchRef = useRef<string | undefined>(undefined);
   const transitionTargetRef = useRef<string | undefined>(undefined);
@@ -226,6 +242,18 @@ function MuseumPlayerRig({
   const readyHallEntrySet = useMemo(() => new Set(readyHallEntryKeys), [readyHallEntryKeys]);
   const approachedHallRef = useRef<MuseumHallApproach | undefined>(undefined);
   const arcadeMotionRef = useRef(createMuseumArcadeMotionState());
+  const movingRef = useRef(false);
+  const walk = useMuseumPointWalk({definition, inputRef, poseRef, poseRevision, reducedMotion,
+    enabled: active && !blocked && !docent});
+  const wake = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!docent) return;
+    if (active && !blocked) invalidate();
+    return () => {
+      clearTimeout(wake.current);
+      docent.suspend();
+    };
+  }, [active, blocked, docent, invalidate]);
 
   useEffect(() => {
     const requestFrame = () => invalidate();
@@ -237,12 +265,17 @@ function MuseumPlayerRig({
 
   useEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    camera.fov = layout.cameraFov;
+    // Keep the table and both ends of the kinetic reliefs in a narrow
+    // visitor's field of view without moving them through a fellow guest.
+    const width = Math.max(1,viewportSize.width);
+    const portraitFov = 2 * Math.atan(.59*viewportSize.height/width) * 180/Math.PI;
+    camera.fov = docent ? Math.min(104,Math.max(layout.cameraFov,portraitFov))
+      : museumWalkingFov(layout.cameraFov, width/Math.max(1,viewportSize.height));
     camera.near = .08;
     camera.far = layout.cameraFar;
     camera.updateProjectionMatrix();
     invalidate();
-  }, [camera, invalidate, layout.cameraFar, layout.cameraFov]);
+  }, [camera, docent, invalidate, layout.cameraFar, layout.cameraFov, viewportSize.width, viewportSize.height]);
 
   const applyPose = useCallback(() => {
     const pose = poseRef.current;
@@ -282,6 +315,7 @@ function MuseumPlayerRig({
     // A physical doorway continues the same jump or slide. A reset, map
     // jump or direct link still starts with the visitor on the floor.
     if (transitionTargetRef.current !== definition.id) {
+      movingRef.current = false;
       arcadeMotionRef.current = createMuseumArcadeMotionState();
       inputRef.current.jumpRequested = false;
       inputRef.current.slideRequested = false;
@@ -308,13 +342,25 @@ function MuseumPlayerRig({
     input.slideRequested = false;
     input.lookX = 0;
     input.lookY = 0;
+    input.turn = 0;
+    movingRef.current = false;
     arcadeMotionRef.current = createMuseumArcadeMotionState();
     applyPose();
     publishNearby();
     invalidate();
   }, [active, applyPose, blocked, inputRef, invalidate, publishNearby]);
 
-  useFrame((_state, rawDelta) => {
+  useFrame(({size}, rawDelta) => {
+    // Bring the real 3D view closer without moving the visitor or changing
+    // the E target. Use the same camera for picking and visibility tests.
+    const zoom = active && !blocked && inputRef.current.magnify ? 2.25 : 1;
+    if (camera.zoom !== zoom) {
+      const offset = zoom-camera.zoom;
+      camera.zoom = reducedMotion || blocked || !active || Math.abs(offset)<.006
+        ? zoom : camera.zoom+offset*(1-Math.exp(-22*Math.min(.05,rawDelta)));
+      camera.updateProjectionMatrix();
+      if (camera.zoom !== zoom) invalidate();
+    }
     if (!active || blocked) return;
     // The target node is committed after the crossing frame returns. Do not
     // let the source rig reinterpret its resolved arrival as source-local data.
@@ -327,36 +373,46 @@ function MuseumPlayerRig({
     const pose = poseRef.current;
     let changed = false;
     let physicalFrame: ReturnType<typeof advanceMuseumPhysicalFrame> | undefined;
-    const arcadeFrame = advanceMuseumArcadeMotion(arcadeMotionRef.current, input, rawDelta);
+    if (docent) {
+      if (docent.awaitingRoom(definition)) return;
+      clearTimeout(wake.current);
+      const sideVisit = docent.get().aside;
+      const tracking = docent.tour.continuous && docent.get().following;
+      const previous = tracking ? {...pose} : undefined;
+      // Retry the same position until the adjacent scene is ready. Advancing
+      // the score while a gate is closed would strand the group across it.
+      const holding = tracking && Boolean(blockedTransitionLatchRef.current);
+      const delay = docent.tick(pose,holding ? 0 : rawDelta,size.width/size.height,reducedMotion,definition,picturesReady);
+      if (poseRef.current !== pose) return; // A skip or rejoin changed rooms.
+      changed = docent.get().following || sideVisit !== docent.get().aside;
+      if (previous && changed && (pose.x!==previous.x || pose.z!==previous.z)) {
+        physicalFrame = resolveMuseumStep(definition,previous,{...pose},readyHallEntrySet);
+        if (physicalFrame.kind === 'blocked') {
+          pose.x = previous.x;
+          pose.z = previous.z;
+          docent.suspend();
+        } else blockedTransitionLatchRef.current = undefined;
+      }
+      if (physicalFrame?.kind === 'blocked') wake.current = window.setTimeout(()=>invalidate(),90);
+      else if (!delay) invalidate();
+      else if (Number.isFinite(delay)) wake.current = window.setTimeout(() => invalidate(),delay);
+    }
+    const arcadeFrame = advanceMuseumPlayerFrame({
+      previous: arcadeMotionRef.current, input, pose, zoom: camera.zoom, rawDelta,
+      continuing: movingRef.current, floorStep: walk.step,
+      move: (motion, delta) => {
+        physicalFrame = advanceMuseumPhysicalFrame({
+          definition, pose, input: motion, rawDelta: delta, readyHallEntryKeys: readyHallEntrySet,
+        });
+        pose.x = physicalFrame.pose.x;
+        pose.z = physicalFrame.pose.z;
+        // React must commit a crossing before any further local movement.
+        return physicalFrame.kind === 'moved';
+      },
+    });
     arcadeMotionRef.current = arcadeFrame.state;
-    input.jumpRequested = false;
-    input.slideRequested = false;
+    movingRef.current = Boolean(arcadeFrame.forward || arcadeFrame.strafe || arcadeFrame.active || input.turn);
     if (arcadeFrame.changed) changed = true;
-
-    if (input.lookX || input.lookY) {
-      pose.yaw = normalizeYaw(pose.yaw - input.lookX * .00235);
-      pose.pitch = clampPitch(pose.pitch - input.lookY * .0021);
-      input.lookX = 0;
-      input.lookY = 0;
-      changed = true;
-    }
-
-    if (arcadeFrame.forward || arcadeFrame.strafe) {
-      physicalFrame = advanceMuseumPhysicalFrame({
-        definition,
-        pose,
-        input: {
-          forward: arcadeFrame.forward,
-          strafe: arcadeFrame.strafe,
-          walkingSpeed: arcadeFrame.walkingSpeed,
-        },
-        rawDelta,
-        readyHallEntryKeys: readyHallEntrySet,
-      });
-      pose.x = physicalFrame.pose.x;
-      pose.z = physicalFrame.pose.z;
-      changed = true;
-    }
 
     if (!changed) return;
     if (pose.arrival && (Math.hypot(pose.x-pose.arrival.x,pose.z-pose.arrival.z) >= .38 ||
@@ -377,7 +433,7 @@ function MuseumPlayerRig({
           pose.z = physicalFrame.previousPose.z;
           applyPose();
           publishNearby();
-          if (arcadeFrame.forward || arcadeFrame.strafe || arcadeFrame.active || input.lookX || input.lookY) invalidate();
+          if (arcadeFrame.forward || arcadeFrame.strafe || arcadeFrame.active || input.lookX || input.lookY || input.turn) invalidate();
         }
       }
       return;
@@ -397,9 +453,9 @@ function MuseumPlayerRig({
     }
     applyPose();
     publishNearby();
-    if (arcadeFrame.forward || arcadeFrame.strafe || arcadeFrame.active || input.lookX || input.lookY) invalidate();
+    if (arcadeFrame.forward || arcadeFrame.strafe || arcadeFrame.active || input.lookX || input.lookY || input.turn) invalidate();
   }, -.5); // Resolve the eye before visitor gaze, culling and spatial audio.
-  return null;
+  return walk.marker;
 }
 
 const LoadedHall = memo(function LoadedHall({
@@ -750,6 +806,7 @@ const GalleryFurnishings = memo(function GalleryFurnishings({hallIds}: {hallIds:
   })}</>;
 });
 
+const noTour = () => () => {};
 function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
   shadowsEnabled: boolean;
   onMotionResolution?: (dpr: number | undefined) => void;
@@ -757,6 +814,12 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
   const {scene, camera} = useThree();
   const [nearbyTarget, setNearbyTarget] = useState<MuseumInteractionTarget | undefined>();
   const running = props.active && !props.blocked;
+  const {docent} = props;
+  const narrating = useSyncExternalStore(docent?.subscribe ?? noTour, () =>
+    Boolean(docent && !docent.get().muted && !docent.get().unavailable &&
+      docent.get().phase === 'speaking' && docent.tour.stops[docent.get().index-1]?.id === 'husserl-time-consciousness'));
+  const tourPaused = useSyncExternalStore(docent?.subscribe ?? noTour, () =>
+    Boolean(docent && (docent.get().paused || docent.get().waiting || docent.get().phase === 'answering')));
   const sound = props.atmosphere === 'sound' && museumCollectionStudy();
   const audio = useMuseumPeopleAudio(sound, running, props.definition.id);
   const coherentProof = isMuseumCoherentPilotEnabled();
@@ -793,10 +856,12 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
       return hallId ? [[hallId, connection.targetEntranceId] as const] : [];
     }),
   ), [props.definition.id]);
+  const focus = useStudyTarget(running && coherentProof, props.inputRef, activeContentHallId);
+  const studyBytes = focus ? studyDimensions(focus.asset, !props.shadowsEnabled)?.bytes ?? 0 : 0;
   const retention = useMemo(() => coherentProof
     ? planMuseumContentRetention(retainedRegistrationRef.current, props.registrations,
-        activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId)
-    : undefined, [coherentProof, props.registrations, activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId]);
+        activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId, studyBytes)
+    : undefined, [coherentProof, props.registrations, activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId, studyBytes]);
   const retainedRegistrations = retention?.registrations ?? [];
   const retentionCost = retention?.cost;
   useLayoutEffect(() => {retainedRegistrationRef.current = retainedRegistrations;}, [retainedRegistrations]);
@@ -826,8 +891,10 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
   }, [scene, retentionCost]);
   return <>
     <MuseumPilotSceneBridge/>
+    <MuseumArtStudy focus={focus} compact={!props.shadowsEnabled} available={retentionCost?.studyBytes ?? 0}/>
     {museumPreparationEnabled() && <MuseumRenderPreparation
       revision={`${props.definition.id}:${props.readyHallEntryKeys.join(',')}:${[...retainedHallIds].join(',')}`}
+      inputRef={props.inputRef}
       onResolution={props.onMotionResolution}
     />}
     <color attach="background" args={['#d8d3ca']}/>
@@ -849,6 +916,7 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
       <MuseumPlantProvider>
         <MemoizedBuilding
           activeNodeId={props.definition.id}
+          visitedGalleryNumbers={props.visitedGalleryNumbers}
           activeHallId={props.activeHallId}
           surfaceResidentHallIds={surfaceResidentHallIds}
           shadowsEnabled={props.shadowsEnabled}
@@ -861,13 +929,27 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
           onSceneGesture={props.onSceneGesture}
         />
         <GalleryFurnishings hallIds={surfaceResidentHallIds}/>
+        {museumCollectionStudy() && props.definition.kind === 'entrance' &&
+          <group position={[props.definition.worldTransform.x,0,props.definition.worldTransform.z]} rotation={[0,props.definition.worldTransform.yaw,0]}>
+            <MuseumShipRelief running={running} reduced={props.reducedMotion}
+              nearby={nearbyTarget?.kind==='entrance-stop' && nearbyTarget.stop==='shipyard'}/>
+          </group>}
       </MuseumPlantProvider>
-      {props.atmosphere !== 'empty' && museumCollectionStudy() &&
+      {(props.atmosphere !== 'empty' || docent) && museumCollectionStudy() &&
         <MuseumPeople node={props.definition.id} running={running} audio={audio}
+          escort={docent?.frame} escortOnly={props.atmosphere === 'empty'}
           reduced={props.reducedMotion} sound={sound} compact={!props.shadowsEnabled}/>}
+      {museumCollectionStudy() && surfaceResidentHallIds.includes(greekHall) &&
+        <MuseumGreekCases active={props.definition.publicHallId === greekHall} running={running && !tourPaused}
+          compact={!props.shadowsEnabled} reduced={props.reducedMotion} tour={docent?.frame}/>}
+      {museumCollectionStudy() && surfaceResidentHallIds.includes(MUSEUM_BRONZE_VISIT.hallId) &&
+        <MuseumBronzeCase active={props.definition.publicHallId === MUSEUM_BRONZE_VISIT.hallId}
+          running={running && !tourPaused} compact={!props.shadowsEnabled}
+          reduced={props.reducedMotion} tour={docent?.frame}/>}
       <MuseumSound.Provider value={audio.output}>
-        <MuseumInstruments onSelectSupplementalExhibit={selectSupplemental} node={props.definition.id} hallIds={surfaceResidentHallIds}
-          running={running} reduced={props.reducedMotion} sound={sound} compact={!props.shadowsEnabled}/>
+        <MuseumInstruments tour={docent?.frame} onSelectSupplementalExhibit={selectSupplemental} node={props.definition.id} hallIds={surfaceResidentHallIds}
+          quiet={props.atmosphere === 'empty'} narrating={narrating} touring={Boolean(docent)}
+          running={running && !tourPaused} reduced={props.reducedMotion} sound={sound} compact={!props.shadowsEnabled}/>
       </MuseumSound.Provider>
     </AtriumMotionProvider>
     <MuseumReadinessGates
@@ -901,6 +983,7 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
       onHallContentError={props.onHallContentError}
     />)}
     <MuseumPlayerRig
+      docent={props.docent}
       definition={props.definition}
       active={props.active}
       blocked={props.blocked}
@@ -925,10 +1008,23 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
   const [inViewport, setInViewport] = useState(true);
   const [motionDpr, setMotionDpr] = useState<number>();
-  const lowPower = useMemo(
-    () => window.matchMedia('(pointer: coarse), (max-width: 760px)').matches,
-    [],
-  );
+  const compactDevice = useMemo(() => window.matchMedia('(pointer: coarse), (max-width: 760px)').matches, []);
+  // These hints can be absent or rounded. Visitors can always override Auto.
+  const memory = (navigator as Navigator & {deviceMemory?: number}).deviceMemory;
+  const modestDevice = (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+    || (memory !== undefined && memory > 0 && memory <= 4);
+  const lowPower = props.quality === 'low' || (props.quality === 'auto' && (compactDevice || modestDevice));
+  const adaptive = props.quality === 'auto' && !lowPower && !museumPilotDebugEnabled();
+  // Antialiasing and the GPU hint are creation-time options. Keep the same
+  // WebGL context and all its resident rooms when changing quality in a visit.
+  const [contextOptions] = useState(() => ({
+    antialias: !lowPower, alpha: false,
+    powerPreference: lowPower ? 'low-power' as const : 'high-performance' as const,
+  }));
+  const density = window.devicePixelRatio || 1;
+  const lowDpr = props.quality === 'low' ? Math.min(1, density * .8)
+    : compactDevice ? Math.min(1.25, density) : Math.min(1.1, density * .9);
+  useEffect(() => {if (!adaptive) setMotionDpr(undefined);}, [adaptive]);
 
   useEffect(() => {
     const onVisibilityChange = () => setDocumentVisible(!document.hidden);
@@ -973,15 +1069,15 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
       <Canvas
         className="museum-scene-canvas"
         camera={{position: [initialCameraPose.x, layout.eyeHeight, initialCameraPose.z], fov: layout.cameraFov, near: .08, far: layout.cameraFar}}
-        dpr={museumPilotDebugEnabled() ? 1 : lowPower ? [1, 1.25] : motionDpr ?? [1, 1.5]}
+        dpr={museumPilotDebugEnabled() ? 1 : lowPower ? lowDpr : (adaptive && motionDpr) || [1, 1.5]}
         frameloop={renderable ? 'demand' : 'never'}
-        gl={{antialias: !lowPower, alpha: false, powerPreference: lowPower ? 'low-power' : 'high-performance'}}
+        gl={contextOptions}
         shadows={lowPower ? false : 'percentage'}
         onCreated={onCreated}
-        onPointerMissed={props.onSceneGesture}
+        onPointerMissed={() => props.onSceneGesture()}
       >
         <MuseumWorldContents {...props} shadowsEnabled={!lowPower}
-          onMotionResolution={lowPower || museumPilotDebugEnabled() ? undefined : setMotionDpr}/>
+          onMotionResolution={adaptive ? setMotionDpr : undefined}/>
       </Canvas>
     </WorldSceneErrorBoundary>
   </div>;

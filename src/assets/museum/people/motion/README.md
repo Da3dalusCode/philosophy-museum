@@ -19,6 +19,16 @@ During walks, advance the clip by distance travelled divided by native speed and
 
 The 28.3-second `work_table` loop is fitted to `Business_Female_01` at original scale and checked separately on `Female_Adult_09` at the bookshop. Place each at floor level with the rear edge of the 1.16 m counter 0.415 m ahead. The original take reached below this counter. The Museum version reduces the lean, directs the gaze between the register and the hall, and uses a two-bone inverse kinematics solve on each arm to set the hands on the stone. Hand and finger poses are baked into the clip. Adjust the head and neck independently when greeting a visitor to keep the hands in contact.
 
+## Guided tours
+
+The people from the entrance keep their original rig and animation mixer. `museumEscortMotion.ts` binds additional takes when they first join a tour. Distance along each path drives a whole number of steps and the corresponding heel strikes. Curves and shortened steps can make a foot slip even when its height is correct. `museumEscortFootwork.ts` holds the planted forefoot near a world-space anchor, solves the knee and releases the correction as the shoe leaves the stone. It preserves the captured ankle orientation after easing the toe down for landing.
+
+The docent looks toward the visitor, the group or the actual object in the room. Her shoulders and head turn through a bounded angle. Interpolating directly between two world points can swing a listener's gaze through their own head. `museumDocentGesture.ts` positions the near hand toward the subject and the right hand toward her lapel at the Sartre stop. The jaw uses the recording's sampled envelope. The original talk clip supplies body language. The muted tour retains the same timing and facial cues. Reduced motion uses still poses.
+
+The continuous walk adds four listeners to the usual trio. Their paths in `museumProcessionPaths.ts` use world metres. `museumProcession.ts` samples all seven walkers on the same distance clock. At the bronze Jon and Kit look across the case and later exchange places. The person speaking and their voice always travel together. A skip during the greeting or exchange lets each moving guest finish their approach and turn into their own departure lane. A direct visit to the final stop starts in the original order. Reduced motion keeps the party in place.
+
+Run `node scripts/validateMuseumEscortCast.mjs` for the packed models on every tour. It checks shoe height, forefoot drift, head turns, gaze, hands, the badge, expression, separation from local readers and decoded map allocation. Run `node scripts/validateMuseumWitness.mjs` for world paths, walls, group spacing and handoffs. Also watch the sequence in the Museum to judge timing, scale and occlusion.
+
 ## Seated takes
 
 The two seated takes come from the same archive. They load separately for the two entrance seats and use the same compression and loop handling as the standing takes.

@@ -78,7 +78,7 @@ function SupplementalInstallation({layout, nearby}: {
       : layout.installationKind === 'cave-ascent'
       ? <CaveArchitecture/>
       : <RepublicArchitecture/>}
-    <MuseumSceneMedia mount={layout.mediaMount} nearby={nearby} accent={GALLERY_FRAME_BRONZE}/>
+    <MuseumSceneMedia mount={layout.mediaMount} label={layout.label} nearby={nearby} accent={GALLERY_FRAME_BRONZE}/>
     <ExhibitLabel layout={layout}/>
     {!hasMuseumCoherentSupplementalAssembly(layout.id) && <mesh position={[0, plinth.height / 2, structuralRearZ + plinth.largeDepth / 2]}>
       <boxGeometry args={[

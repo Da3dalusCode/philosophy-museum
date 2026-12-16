@@ -92,7 +92,7 @@ function SupplementalInstallation({layout, nearby}: {
     {hasMuseumCoherentSupplementalAssembly(layout.id)
       ? <MuseumCoherentSupplementalAssembly layout={layout} ink={RENAISSANCE_PALETTE.walnutEdge}/>
       : <FinishedBacking layout={layout}/>}
-    <MuseumSceneMedia mount={layout.mediaMount} nearby={nearby} accent={layout.accent}/>
+    <MuseumSceneMedia mount={layout.mediaMount} label={layout.label} nearby={nearby} accent={layout.accent}/>
     <ExhibitLabel layout={layout}/>
     <mesh position={[0, layout.footprint.height / 2, 0]} userData={{interactionForSupplemental: layout.id}}>
       <boxGeometry args={[layout.footprint.width, layout.footprint.height, layout.footprint.depth]}/>

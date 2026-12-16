@@ -621,5 +621,37 @@
     "zhou-dunyi-taijitu-reconstruction",
     "zhu-xi-four-books-edition",
     "zhu-xi-traditional-portrait"
-  ]
+  ],
+  "overrides": {
+    "seneca-pseudo-seneca-bm": [
+      460,
+      440,
+      52,
+      70
+    ],
+    "utility-redgrave-sempstress": [
+      380,
+      480,
+      20,
+      20
+    ],
+    "utility-ricardo-phillips-portrait": [
+      400,
+      480,
+      20,
+      20
+    ],
+    "wang-yangming-traditional-portrait": [
+      420,
+      480,
+      20,
+      20
+    ],
+    "white-deer-grotto-academy": [
+      440,
+      480,
+      20,
+      20
+    ]
+  }
 }

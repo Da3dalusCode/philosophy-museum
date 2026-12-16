@@ -1,0 +1,180 @@
+/* The invitation and the walk share the two cut-outs from the Cave. */
+.museum-witness-print {display:block;width:100%;height:auto}
+.museum-witness-programme {
+  color:#fbf2df;
+  background:linear-gradient(115deg,#123134,#172527 66%,#142225);
+  border-block:1px solid #c5985f94;margin:16px 0 24px;
+}
+.museum-witness-intro {
+  display:grid;grid-template-columns:minmax(180px,31%) 1fr;align-items:center;
+  gap:clamp(20px,2.1vw,34px);padding:20px;
+}
+.museum-witness-intro svg.museum-witness-print {border:1px solid #ceae755e;box-shadow:0 8px 12px #0002}
+.museum-witness-intro img.museum-witness-print {aspect-ratio:1.15;object-fit:cover;grid-row:1/3;border:1px solid #ceae755e}
+.museum-witness-programme[data-programme="giants"] {background:linear-gradient(115deg,#352421,#292124 70%,#261e23)}
+.museum-witness-intro .witness-kicker,.witness-chapters section button:first-child span,.witness-short {
+  color:#ebc489;font:650 .75rem/1.45 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.105em;
+}
+.museum-visit-guide .museum-witness-intro h3 {
+  margin:6px 0;font:normal clamp(28px,2.44vw,39px)/1.1 'Playfair Display',Georgia,serif;
+}
+.museum-visit-guide .museum-witness-intro p:not(.eyebrow) {
+  max-width:56ch;font-size:1rem;color:#e4e6e0;margin:.48em 0 1em;text-wrap:pretty;
+}
+.witness-join {display:flex;gap:5px 16px;align-items:center;flex-wrap:wrap}
+.witness-join button,.witness-chapters button,.witness-chapters summary {
+  display:flex;align-items:center;gap:9px;min-height:44px;
+  color:#efca8e;cursor:pointer;text-align:left;border:0;background:none;font:600 .9375rem/1.35 system-ui,sans-serif;
+}
+.witness-join button {padding:9px 17px;background:#efd19b;color:#142527}
+.witness-join button:hover {background:#ffdeb2}
+.witness-join .witness-resume {background:transparent;padding-inline:3px;color:#f3d199}
+.witness-chapters summary {border-top:1px solid #c7b18b4d;padding:8px 20px;list-style:none;justify-content:space-between}
+.witness-chapters summary::-webkit-details-marker {display:none}
+.witness-chapters[open] summary svg {transform:rotate(180deg)}
+.witness-chapters>div {display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;padding:12px 20px 22px}
+.witness-chapters section {border-top:1px solid #c4ac7b80}
+.witness-chapters button {padding:7px 6px;font-size:.91rem;font-weight:450;width:100%;color:#f6efdf}
+.witness-chapters button svg {color:#ebc489;flex-shrink:0}
+.witness-chapters button:first-child {display:block;padding-block:14px;border-bottom:1px solid #c7b18b4d}
+.witness-chapters button:first-child strong {display:block;margin-top:4px;font:normal 1.4rem/1.15 Georgia,serif}
+.witness-chapters button:hover,.witness-chapters summary:hover,.witness-join .witness-resume:hover {background:#39706d66;color:#fff}
+.museum-witness-programme :is(button,summary):focus-visible {outline:2px solid #f0cd93;outline-offset:2px}
+.museum-visit-guide .witness-short {display:block;margin-bottom:12px}
+.museum-page .museum-start-tours .museum-witness-print {width:78px;flex-shrink:0;margin-inline-start:-7px}
+.museum-page .museum-first-visit-card .museum-start-tours {
+  padding-block:7px;background:linear-gradient(100deg,#153739,#102426f7);text-align:left;
+}
+.museum-page .museum-first-visit-card .museum-start-tours:hover {background:#244746;border-color:#f5ca86}
+.museum-start-tours small {display:block;font:normal .875rem/1.35 system-ui,sans-serif;color:#edd6a9;margin-top:2px}
+.museum-tools .museum-control-tours {background:#214243;color:#ffdf9f;gap:8px}
+.museum-mouse-look kbd,.museum-control-tours kbd,.witness-keys kbd {
+  font:600 .8rem/1.2 system-ui,sans-serif;border:1px solid #eaca9070;min-width:20px;
+  border-radius:3px;padding:1px 4px;color:#ffe1ae;display:inline-block;text-align:center;
+}
+.museum-tools .museum-control-tours:hover {background:#315c5c}
+.museum-docent-caption b {
+  color:#f4ce90;font-size:.86em;margin-right:.65em;font-weight:650;
+}
+.museum-docent-caption b[data-speaker="1"] {color:#a3e3de}
+.museum-docent-caption b[data-speaker="2"] {color:#ffc3ad}
+.museum-docent .witness-stops {color:#ecc383}
+.museum-docent .witness-keys {
+  display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px;
+  color:#efe6d4;font-size:.875rem;background:#0c171bed;border:1px solid #f3c88673;
+}
+.witness-keys kbd:not(:first-child) {margin-left:8px}
+.museum-page .museum-tools .museum-control-tours kbd {margin-left:1px}
+.museum-page[data-control-scheme=touch] .museum-control-tours kbd {display:none}
+@media(max-width:1100px) {
+  .museum-docent-dock {flex-wrap:wrap;justify-content:center}
+  .museum-docent-heading {justify-content:center;flex-basis:100%;border-right:none;margin:0 0 3px;border-bottom:1px solid #d3b47c55}
+  .museum-tools .museum-control-tours kbd {display:none}
+}
+@media(max-width:720px) {
+  .museum-witness-intro {grid-template-columns:82px 1fr;align-items:start;gap:12px;padding:14px}
+  .museum-witness-intro .museum-witness-print {margin-top:5px}
+  .museum-witness-intro>div {display:contents}
+  .museum-witness-intro .witness-kicker {grid-column:2;font-size:.75rem}
+  .museum-witness-intro svg.museum-witness-print {grid-row:1/3}
+  .museum-visit-guide .museum-witness-intro h3 {grid-column:2;font-size:1.5rem;margin:0}
+  .museum-visit-guide .museum-witness-intro p:not(.eyebrow),.witness-join {grid-column:1/-1;margin:0}
+  .witness-join button {padding-inline:12px}
+  .witness-chapters>div {grid-template-columns:1fr;padding:10px 12px}
+  .witness-chapters summary {padding:10px 14px}
+  .witness-chapters summary svg {flex-shrink:0}
+  .museum-docent .witness-keys {display:none}
+  .museum-page .museum-start-tours .museum-witness-print {width:64px}
+}
+@media(max-height:520px) and (min-width:600px) {
+  .museum-docent-dock {flex-wrap:nowrap}
+  .museum-docent-heading {flex-basis:auto}
+  .museum-docent .witness-keys {display:none}
+}
+
+/* At the stop, open a two-page illustrated register of the surrounding works.
+   Keep the room number, return action and group distinct from the exhibits. */
+/* An explicit jump can get to a chapter ahead of its artwork. The
+   existing gallery readiness signal ends this plate with no extra delay. */
+.witness-chapter-opening {
+  position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;background:#102a2c;color:#f3e5cb;padding:12px;
+}
+.witness-chapter-opening .museum-witness-print {width:min(320px,62vw,39dvh);margin-bottom:clamp(5px,2.5vh,28px)}
+.witness-chapter-opening h2 {font:normal clamp(1.4rem,5vw,4.8rem)/1.12 Georgia,serif;color:#ffe1a0;margin:7px 0 12px}
+.witness-chapter-opening p {color:#d8ddcf;font:500 clamp(12px,1.23vw,18px)/1.4 system-ui,sans-serif;margin:0}
+@media(max-height:450px){.witness-chapter-opening .museum-witness-print{width:min(33dvh,160px);margin:0}}
+.museum-docent .docent-room {color:#9fe0d5;gap:6px}
+.museum-docent .docent-nearby {
+  pointer-events:auto;background:#112124f7;border:1px solid #cba463;
+  color:#efd4a4;padding-inline:16px;max-width:min(500px,95vw)
+}
+.museum-docent .docent-nearby svg {flex-shrink:0}
+.museum-docent-dock {max-width:calc(100% - 24px)}
+.museum-docent-heading {min-width:0}
+.museum-docent-heading strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+.museum-docent button {flex-shrink:0}
+.museum-overlay-panel.museum-witness-room {width:min(100%,1100px)}
+.museum-witness-room .museum-overlay-head h2 {font-size:clamp(1.7rem,3.2vw,2.75rem);line-height:1.18;max-width:32ch}
+.witness-room-note {
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  background:#163538;padding:13px 20px;color:#eddfcc;border-block:1px solid #b9925f8a
+}
+.witness-room-note p {font:normal 1.125rem/1.48 Georgia,serif;max-width:62ch;margin:0;text-wrap:pretty}
+.witness-room-note button {
+  flex-shrink:0;background:transparent;padding:10px 14px;border:1px solid #cca46f91;
+  color:#f1ce94;min-height:44px;display:flex;align-items:center;gap:8px;font:600 .94rem system-ui,sans-serif
+}
+.witness-room-note button:hover {background:#214b4e}
+.witness-room-note button.witness-loop {background:#f7d9a5;color:#0d2729}
+.witness-room-note button.witness-loop:hover {background:#ffedc9}
+@media(max-width:1020px) {
+ .witness-room-note {flex-wrap:wrap;gap:9px;justify-content:flex-start}
+ .witness-room-note p {flex:0 0 100%;max-width:none}
+ .witness-room-note button {font-size:.86rem;padding-inline:9px;gap:5px}
+}
+.witness-room-works {display:grid;grid-template-columns:1fr 1fr;list-style:none;margin:16px 0 0;padding:0;column-gap:34px}
+.witness-room-works li {list-style:none;display:flex;min-width:0;border-bottom:1px solid #8e846659}
+.witness-room-works button {
+  display:grid;width:100%;grid-template-columns:clamp(86px,10vw,124px) 1fr 20px;
+  align-items:center;gap:15px;text-align:left;background:transparent;border:none;
+  padding:16px 8px 16px 0;color:#e7ddd0;font:normal .92rem/1.45 system-ui,sans-serif
+}
+.witness-room-works button:hover,.witness-room-works button[aria-current] {background:#21434999}
+.witness-room-works button:focus-visible,.witness-room-note button:focus-visible {outline:2px solid #fad491;outline-offset:1px}
+.witness-room-works img {width:100%;height:clamp(112px,11vw,150px);object-fit:cover;box-shadow:0 4px 14px #0005}
+.witness-room-works button>span {grid-column:2}
+.witness-room-works small,.witness-room-works button>svg {color:#e5c08b}
+.witness-room-works small {display:flex;align-items:center;gap:6px;font:600 .74rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.witness-room-works strong {display:block;font:normal clamp(1.16rem,1.45vw,1.38rem)/1.16 Georgia,serif;color:#fff4e1;margin:5px 0}
+@media(max-width:900px) {
+ .witness-room-works {grid-template-columns:1fr}
+ .witness-room-works button {grid-template-columns:100px 1fr 18px;padding:12px 5px 12px 0}
+ .witness-room-note {padding:12px;gap:10px}
+}
+@media(max-width:660px) {
+ .witness-room-works button {grid-template-columns:74px 1fr 16px;gap:10px}
+ .witness-room-note {flex-wrap:wrap}
+ .witness-room-note p {font-size:1rem}
+ .museum-docent button.docent-room span,.museum-docent button.docent-ask span {display:none}
+ .museum-docent-heading strong {font-size:15px}
+ .museum-docent .docent-room,.museum-docent .docent-ask {color:#fedaaa}
+ .museum-docent .docent-room {color:#a8efdf}
+}
+@media(max-width:459px) {
+ .museum-docent-dock {max-width:calc(100% - 8px);gap:0;padding-inline:1px}
+ .museum-docent .docent-stop {position:absolute;top:0;right:0;min-height:38px;border:0;margin:0}
+ .museum-docent .museum-docent-heading {padding-right:36px;min-height:35px}
+ .museum-docent button {min-width:36px;padding-inline:5px}
+ .museum-docent-heading {max-width:98%;padding-inline:6px;flex-wrap:nowrap}
+ .museum-docent-heading strong {text-align:center}
+}
+@media(max-width:355px) {
+ .museum-docent-dock button {min-width:33px;padding-inline:4px}
+ .museum-docent-dock .docent-skip {font-size:12px}
+}
+@media(max-height:520px) and (min-width:600px) and (max-width:880px) {
+ .museum-docent-dock .docent-room span,.museum-docent-dock .docent-ask span {display:none}
+ .museum-docent-dock button {min-width:37px;padding-inline:5px}
+ .museum-docent-dock .museum-docent-heading span {letter-spacing:.04em}
+}

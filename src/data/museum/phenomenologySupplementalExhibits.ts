@@ -604,9 +604,9 @@ export const PHENOMENOLOGY_SUPPLEMENTAL_EXHIBITS = ([
     shortTitle: 'Camus: Absurd & Revolt',
     workLabel: 'CAMUS · SISYPHUS · REVOLT · SOLIDARITY',
     dateLabel: 'The Myth of Sisyphus, 1942 · The Rebel, 1951',
-    question: 'How can life be affirmed without a final guarantee—and resistance remain answerable to limits?',
+    question: 'What is left to Sisyphus once the stone has rolled away?',
     frontSubtitle: 'Lucidity, refusal, solidarity, and the danger of justified violence',
-    lead: 'Camus begins from the absurd: the confrontation between the human demand for meaning and a world that offers no final answer. The Myth of Sisyphus rejects both physical suicide and philosophical escape into a consoling certainty. The Rebel later asks how refusal can create solidarity without authorizing unlimited violence in the name of history. Camus resisted the existentialist label, even while sharing postwar debates with existentialists. Franz von Stuck’s 1920 Sisyphus supplies a powerful earlier visual reception of the myth, but it was not made for Camus and cannot stand in for his argument.',
+    lead: 'Watch the walk back down. Camus finds a moment of freedom in a punishment that never ends.',
     keyIdeas: [
       'The absurd is a relation between human questioning and the world, not a property of the world alone.',
       'Lucidity refuses both despair and a leap to an unsupported final guarantee.',
@@ -615,21 +615,20 @@ export const PHENOMENOLOGY_SUPPLEMENTAL_EXHIBITS = ([
     ],
     cautions: [
       'Camus explicitly resisted being classified as an existentialist.',
-      'Von Stuck’s painting predates Camus’s essay and should not be read as its authorized illustration.',
       'Camus’s positions on Algeria remain deeply contested and require the colonial setting to stay visible.',
     ],
     sections: [
       {
         heading: 'Recognition: the demand and the silence',
-        paragraphs: ['The absurd appears when the desire for unity, explanation, or justice meets contingency, suffering, and mortality. Camus does not solve the confrontation. He asks what way of living remains possible once it is held lucidly.'],
+        paragraphs: ['The stone takes a second to roll down. The man takes his time. In the museum’s moving relief, Sisyphus turns, lowers his arms and walks back down the brass slope. Behind him the sun hangs still over ridges of coloured enamel. For a few steps his hands are empty. This is the stretch of the journey that interests Albert Camus. The gods have decided what Sisyphus must do for the rest of time. Can they decide what he thinks of it?'],
       },
       {
         heading: 'Orientation: revolt creates a we',
-        paragraphs: ['To reject humiliation or murder is to appeal to a limit that concerns more than one isolated self. Revolt can therefore disclose solidarity. Yet the appeal becomes self-defeating when a movement treats future redemption as permission for present dehumanization.'],
+        paragraphs: ['In The Myth of Sisyphus, published in 1942, Camus starts with a question about our own lives. Is life worth living if the world gives us no final explanation for being here? We keep asking why. The world stays silent. Camus calls the encounter between that hunger for an answer and that silence the absurd. He rejects suicide as a solution. He also refuses the comfort of pretending to know that some greater purpose will make sense of it all. Imagine Sisyphus hoping, each morning, that today the stone will stay up. Each evening he would discover his defeat all over again. The man on the way down already knows what comes next. Camus asks us to imagine that man happy.'],
       },
       {
         heading: 'Depth: history without innocence',
-        paragraphs: ['Camus’s moral language of limits challenged revolutionary absolutism, but his relation to French Algeria exposes unresolved tensions in his universal claims. Fanon and anticolonial thought provide necessary counterroutes rather than optional footnotes.'],
+        paragraphs: ['What changes when someone else is made to push the stone? In The Rebel, Camus asks what we mean when we say that nobody should have to endure a particular humiliation. In refusing it for ourselves, we may discover a reason to stand beside a stranger. That gives revolt a limit. Can a movement that begins by defending human dignity justify killing people now for the sake of a promised future? Camus’s own position on French rule in Algeria remains contested. Read him alongside Frantz Fanon and ask whose experience of injustice each takes as a starting point.'],
       },
     ],
     sources: [
@@ -643,7 +642,7 @@ export const PHENOMENOLOGY_SUPPLEMENTAL_EXHIBITS = ([
     presentation: presentation('Gallery 03 work and context exhibit', 'Absurd and revolt', [
       {label: 'Author', value: 'Albert Camus'},
       {label: 'Works', value: 'The Myth of Sisyphus and The Rebel'},
-      {label: 'Visual', value: 'Franz von Stuck’s Sisyphus, 1920'},
+      {label: 'Comparison', value: 'Franz von Stuck’s Sisyphus, 1920'},
       {label: 'Atlas route', value: 'Camus’s full profile and colonial cautions'},
     ], 'Open Camus’s full Atlas article'),
   },

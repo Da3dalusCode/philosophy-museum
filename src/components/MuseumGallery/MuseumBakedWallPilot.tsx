@@ -3,7 +3,7 @@ import {Box3, BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, MeshSt
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type PilotData from '../../data/museum/generatedWallContactPilot.json';
 import {museumLightingDesign, museumLightingHall} from './museumLightingResource';
-import {isMuseumCoherentPilotEnabled} from '../../data/museum/museumCoherentPilot';
+import {isMuseumCoherentPilotEnabled, museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import {MUSEUM_CANONICAL_WALL_EDGE_MATERIAL, type MuseumWallMaterialSpec} from '../../data/museum/museumArchitectureMaterials';
 import {resolveMuseumWallRenderGeometry} from '../../data/museum/museumWallGeometry';
 import type {MuseumSpatialCell, MuseumWallDefinition} from '../../data/museum/museumWorldTypes';
@@ -11,6 +11,8 @@ import {notifyMuseumPreparationChanged} from './MuseumRenderPreparation';
 import {createMuseumCoherentWallAtlas} from './museumCoherentWallAtlas';
 import distantLight from '../../data/museum/lighting/distant.json';
 import {distantWallGeometry} from './museumDistantWallGeometry';
+import {galleryFinish} from '../../data/museum/museumGalleryFinishes';
+import {applyWallWash, setWallWash} from './museumWallWash';
 
 type Bake = {walls: {id: string; signature: string; segments: number[]; values: string; irradiance: string}[]};
 
@@ -153,10 +155,10 @@ function wallTrimGeometry(walls: readonly MuseumWallDefinition[]) {
 // Keep the same pools of light visible through multiple doorways even before
 // a gallery requests its full lighting pack. The vertex field stores the
 // contact-weighted ambient and fixture response, with no additional textures.
-const distantWallFinish = {
+const distantWallFinish = (hallId: string) => ({
   customProgramCacheKey: () => 'museum-distant-wall-v1',
   onBeforeCompile: (shader: Parameters<MeshStandardMaterial['onBeforeCompile']>[0]) => {
-    shader.uniforms.museumDistantTint = {value: new Color(museumLightingDesign.color).multiplyScalar(1.5 * 1.14)};
+    shader.uniforms.museumDistantTint = {value: new Color(galleryFinish(hallId).lamp).multiplyScalar(1.5 * 1.14)};
     shader.vertexShader = 'attribute vec2 museumField; varying vec2 vMuseumField;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMuseumField = museumField;');
     shader.fragmentShader = 'uniform vec3 museumDistantTint; varying vec2 vMuseumField;\n' +
@@ -165,12 +167,14 @@ const distantWallFinish = {
         irradiance = irradiance * vMuseumField.x + vMuseumField.y * museumDistantTint;
         #include <lights_fragment_end>
       `);
+    applyWallWash(shader);
   },
-};
+});
 
 export function MuseumDistantWalls({hallId, walls, wallMaterial}: Pick<WallPilotProps, 'hallId' | 'walls' | 'wallMaterial'>) {
   const resources = useMemo(() => {
     const pieces = walls.map(distantWallGeometry);
+    for (const piece of pieces) setWallWash(piece, hallId);
     const body = mergeGeometries(pieces);
     for (const piece of pieces) piece.dispose();
     const field = distantLight[hallId as keyof typeof distantLight];
@@ -178,7 +182,7 @@ export function MuseumDistantWalls({hallId, walls, wallMaterial}: Pick<WallPilot
     if (!body || samples.length !== body.getAttribute('position').count * 2) throw Error('Stale distant wall field: ' + hallId);
     body.deleteAttribute('uv');
     body.setAttribute('museumField', new Uint8BufferAttribute(samples, 2, true));
-    return {body, trim: wallTrimGeometry(walls)};
+    return {body, trim: wallTrimGeometry(walls), finish: distantWallFinish(hallId)};
   }, [hallId, walls]);
   useEffect(() => () => {
     resources.body.dispose();
@@ -186,7 +190,7 @@ export function MuseumDistantWalls({hallId, walls, wallMaterial}: Pick<WallPilot
   }, [resources]);
   return <group userData={{museumWallRepresentation: 'distant-field', wallIds: walls.map(({id}) => id)}}>
     <mesh geometry={resources.body} receiveShadow>
-      <meshStandardMaterial {...wallMaterial} {...distantWallFinish}/>
+      <meshStandardMaterial {...wallMaterial} {...resources.finish}/>
     </mesh>
     {resources.trim && <mesh geometry={resources.trim}>
       <meshStandardMaterial {...MUSEUM_CANONICAL_WALL_EDGE_MATERIAL} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1}/>
@@ -198,7 +202,8 @@ function CoherentAtlasWalls({hallId, walls, cells, wallMaterial, stabilizeTrim}:
   const resources = useMemo(() => {
     const coverage = museumLightingHall(hallId);
     if (!coverage?.wallAtlas) throw Error(`Missing coherent wall atlas data: ${hallId}`);
-    const {geometry, material: bodyMaterial, map} = createMuseumCoherentWallAtlas(walls, coverage.walls, coverage.wallAtlas, hallId, wallMaterial, museumLightingDesign.color);
+    const lamp = museumCollectionStudy() ? galleryFinish(hallId).lamp : museumLightingDesign.color;
+    const {geometry, material: bodyMaterial, map} = createMuseumCoherentWallAtlas(walls, coverage.walls, coverage.wallAtlas, hallId, wallMaterial, lamp);
     const bodyBatches = spatialBatches(geometry, cells);
     geometry.dispose();
     const trimGeometry = wallTrimGeometry(walls);

@@ -1,12 +1,14 @@
 import {useFrame, useThree} from '@react-three/fiber';
 import {useLayoutEffect, useMemo} from 'react';
 import {Box3, Frustum, Group, MathUtils, Matrix4, PerspectiveCamera, Vector3} from 'three';
-import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
-import {museumPeopleVisit} from '../../data/museum/museumPeopleBudget';
+import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, museumProcessionReaders, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
+import {museumEscortDetail, museumEscortParty, museumPeopleVisit, museumProcessionParty, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
 import {MuseumWallOcclusion} from './museumVisibility';
 import {useAtriumMotion} from './museumAtriumMotion';
 import type {useMuseumPeopleAudio, MuseumAudibleVisitor} from './museumPeopleAudio';
 import {createVisitorMotion} from './museumVisitorMotion';
+import {createEscortMotion} from './museumEscortMotion';
+import type {MuseumDocentFrame} from './museumDocentFrame';
 import {loadMuseumMotion, loadMuseumPerson} from './museumPersonModel';
 
 // Bounds also drive prefetch. The curved passage stays inside its control
@@ -14,6 +16,7 @@ import {loadMuseumMotion, loadMuseumPerson} from './museumPersonModel';
 const paths = new Map(MUSEUM_VISITOR_ROUTES.map(route => {
   const path = new Box3();
   for (const stop of route.stops) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
+  for (const stop of museumProcessionReaders.get(route)?.stops ?? []) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
   for (const [x,z] of route.crossing?.via ?? []) path.expandByPoint(new Vector3(x, 1, z));
   path.expandByVector(new Vector3(.66, 1.05, .66));
   return [route, path];
@@ -29,15 +32,19 @@ async function prepare(route: MuseumVisitorRoute, clips: ReturnType<typeof loadM
   model.root.scale.setScalar(scale);
   model.root.position.y = lift;
   model.root.visible = false;
-  const motion = createVisitorMotion(model, route, animations, MUSEUM_VISITOR_ROUTES.indexOf(route));
-  return {model, motion, route, path: paths.get(route)!, distance: Infinity, resident: false, detailed: false, nextPose: 0};
+  const motion = createVisitorMotion(model, route, animations, MUSEUM_VISITOR_ROUTES.indexOf(route),
+    museumProcessionReaders.get(route));
+  const slot = museumProcessionParty.indexOf(route);
+  return {model, motion, route, slot, escortMotion: undefined as ReturnType<typeof createEscortMotion> | undefined,
+    path: paths.get(route)!, distance: Infinity, resident: false, detail: 'far' as MuseumPersonDetail, nextPose: 0};
 }
 type Person = Awaited<ReturnType<typeof prepare>>;
 
 function release(person: Person) {
-  if (person.detailed) person.model.detail(false);
+  if (person.detail !== 'far') person.model.detail('far');
   if (person.resident) person.model.rest();
-  person.detailed = person.resident = false;
+  person.detail = 'far';
+  person.resident = false;
   person.nextPose = 0;
 }
 
@@ -46,12 +53,21 @@ function collection(group: Group, invalidate: () => void) {
   const resting = new Map<string, Person>();
   const motions = new Map<string, ReturnType<typeof loadMuseumMotion>>();
   const pending = new Set<string>();
+  const failed = new Set<string>();
   let active = '';
+  let tour: MuseumDocentFrame | undefined;
+  let party = museumEscortParty;
   let routes: MuseumVisitorRoute[] = [];
   let next: number | undefined;
   let eye: Vector3 | undefined;
   const lastCheck = new Vector3();
   let waiting = false;
+
+  function ready() {
+    // A missing optional character must not strand a visitor before the
+    // first line of the tour. Allow a later visit to retry the download.
+    if (tour) tour.ready = party.every(r => people.has(r.id) || failed.has(r.id));
+  }
 
   function start(route: MuseumVisitorRoute) {
     pending.add(route.id);
@@ -67,10 +83,25 @@ function collection(group: Group, invalidate: () => void) {
       }
       people.set(route.id, person);
       group.add(person.model.root);
+      ready();
       invalidate();
-    }).catch(error => console.warn('Museum visitor unavailable', route.id, error));
+    }).catch(error => {
+      failed.add(route.id);
+      if (motions.get(take) === clips) motions.delete(take);
+      ready();
+      invalidate();
+      console.warn('Museum visitor unavailable', route.id, error);
+    });
   }
   function loadNext() {
+    // A chapter may begin far from the original lobby paths. Give the
+    // other four guests priority without decoding all seven at once.
+    const member = tour && party.find(r=>!pending.has(r.id));
+    if (member) {
+      start(member);
+      next = window.setTimeout(loadNext,55);
+      return;
+    }
     // A sprint covers 9 m/s. Leave at least 11 m before the first trace of
     // a figure and give the nearest routes priority on a reverse approach.
     let route: MuseumVisitorRoute | undefined;
@@ -102,12 +133,18 @@ function collection(group: Group, invalidate: () => void) {
       // With a still camera there is no polling and no demand for frames.
       if (waiting && lastCheck.distanceToSquared(position) > .25) loadNext();
     },
-    visit(node: string) {
+    visit(node: string, escort?: MuseumDocentFrame, escortOnly?: boolean) {
       const entering = !active;
       active = node;
-      routes = museumPeopleVisit(node).routes;
+      tour = escort;
+      const visit = museumPeopleVisit(node);
+      const procession = escort?.actors.length === museumProcessionParty.length && visit.procession.length > 0;
+      party = procession ? museumProcessionParty : museumEscortParty;
+      routes = escort ? (escortOnly ? party : procession ? visit.procession : visit.touring) : visit.routes;
       clearTimeout(next);
       waiting = false;
+      for (const id of failed) pending.delete(id);
+      failed.clear();
       // Retain a bounded set of bound rigs for a quick about-face. Detached
       // people release their maps and bone textures before the next upload.
       for (const [id, person] of people) {
@@ -132,21 +169,28 @@ function collection(group: Group, invalidate: () => void) {
       // Keep subsequent figures staggered, especially on a running approach.
       const welcome = entering && routes[0]?.role === 'reception';
       if (welcome && !pending.size) routes.slice(0, 3).forEach(start);
-      if (routes.length) next = window.setTimeout(loadNext, welcome ? 85 : entering ? 0 : 350);
+      if (tour) {
+        for (const member of museumEscortParty) if (!pending.has(member.id)) start(member);
+        ready();
+      }
+      const gathering = tour && party.some(r=>!pending.has(r.id));
+      if (routes.length) next = window.setTimeout(loadNext, gathering ? 55 : welcome ? 85 : entering ? 0 : 350);
     },
   };
 }
 
-export function MuseumPeople({node, running, sound, reduced, compact, audio}: {
+export function MuseumPeople({node, running, sound, reduced, compact, audio, escort, escortOnly}: {
   node: string; running: boolean; sound: boolean; reduced: boolean; compact: boolean;
   audio: Pick<ReturnType<typeof useMuseumPeopleAudio>, 'frame'>;
+  escort?: MuseumDocentFrame;
+  escortOnly?: boolean;
 }) {
   const clock = useAtriumMotion();
   const invalidate = useThree(s => s.invalidate);
   const group = useMemo(() => new Group(), []);
   const company = useMemo(() => collection(group, invalidate), [group, invalidate]);
   useLayoutEffect(() => () => company.visit(''), [company]);
-  useLayoutEffect(() => company.visit(node), [company, node]);
+  useLayoutEffect(() => company.visit(node,escort,escortOnly), [company, node, escort, escortOnly]);
   const view = useMemo(() => ({
     frustum: new Frustum(), occlusion: new MuseumWallOcclusion(), box: new Box3(), projection: new Matrix4(),
     audible: [] as MuseumAudibleVisitor[], nearby: [] as Person[],
@@ -160,15 +204,18 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio}: {
     company.approach(eye);
     audible.length = nearby.length = 0;
     const time = reduced ? 0 : clock.time.value;
-    const guide = company.people.get('guide');
+    const guide = escort ? undefined : company.people.get('guide');
+    const procession = escort?.actors.length === museumProcessionParty.length;
     const leader = guide && guide.path.distanceToPoint(eye) < 40 ? guide.motion.sample(time, eye) : undefined;
     let retired = false;
     for (const person of company.people.values()) {
-      const {model, motion, route} = person;
-      const range = person.path.distanceToPoint(eye);
+      const {model, motion, route, slot} = person;
+      const member = escort && slot >= 0 ? escort.actors[slot] : undefined;
+      if (slot >= 0) model.light.value = !member || node.startsWith('place:');
+      const range = member ? Math.hypot(eye.x-member.x,eye.z-member.z) : person.path.distanceToPoint(eye);
       // Retire distant entrance textures gradually while crossing Gallery
       // 01. This avoids a 17-person disposal burst at the Gallery 02 door.
-      if (range > 40 || ((!sound || range > 22) && !frustum.intersectsBox(person.path))) {
+      if (range > 40 || (!member && (!sound || range > 22) && !frustum.intersectsBox(person.path))) {
         model.root.visible = false;
         person.nextPose = 0;
         if (range > 40 && person.resident && !retired) {
@@ -177,47 +224,55 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio}: {
         }
         continue;
       }
-      const state = person === guide && leader ? leader : motion.sample(time, eye, leader);
+      const companyMotion = member ? (person.escortMotion ??= createEscortMotion(model,motion.player,slot)) : undefined;
+      const state = escort && member && companyMotion
+        ? companyMotion.sample(member,escort.time,reduced)
+        : person === guide && leader ? leader : motion.sample(time, eye, leader,procession);
       const {x, z} = state;
       const distance = person.distance = Math.hypot(x - eye.x, z - eye.z);
       if (sound && distance < 22) {
         audible.push(state);
         // Footfalls and conversational turns continue out of sight.
-        if (running && !reduced) clock.request(120);
+        if (!member && running && !reduced) clock.request(120);
       }
-      box.min.set(x - .66, 0, z - .66);
-      box.max.set(x + .66, 2.05, z + .66);
+      const extent = member?.gesture ? .89 : .66;
+      box.min.set(x - extent, 0, z - extent);
+      box.max.set(x + extent, member ? 2.15 : 2.05, z + extent);
       model.root.visible = distance > .44 && distance < 39
         && frustum.intersectsBox(box) && !occlusion.hides(box);
       if (!model.root.visible) {
         person.nextPose = 0;
         // A walker can enter an otherwise still view without any camera input.
-        if (running && !reduced && route.speed && distance < 42 &&
+        if (!member && running && !reduced && route.speed && distance < 42 &&
             frustum.intersectsBox(person.path) && !occlusion.hides(person.path)) clock.request(240);
         continue;
       }
       person.resident = true;
-      if (route.role !== 'reception' && distance < 16) nearby.push(person);
-      if (running && !reduced) {
+      if (!member && route.role !== 'reception' && distance < 16) nearby.push(person);
+      // The tour schedules its own frames, including complete stops on pause.
+      if (!member && running && !reduced) {
         const animated = state.moving || route.role !== 'visitor';
         clock.request(distance > 20 ? 110 : compact ? 60 : animated && distance < 12 ? 29 : 48);
       }
       // Sample positions and sound at the input frame rate. A distant reader
       // can hold a pose for several frames while the camera moves past.
-      if (distance < 9 || !running || reduced || time >= person.nextPose) {
-        motion.animate(MathUtils.smoothstep(distance,.44,.94) * (1 - MathUtils.smoothstep(distance,32,39)));
+      if (member || distance < 9 || !running || reduced || time >= person.nextPose) {
+        (companyMotion ?? motion).animate(MathUtils.smoothstep(distance,.44,.94) * (1 - MathUtils.smoothstep(distance,32,39)));
         person.nextPose = time + (distance > 20 ? state.moving ? .045 : .095 : state.moving ? .025 : .038);
       }
     }
     if (sound) audio.frame(camera, audible);
-    nearby.sort((a,b) => (a.distance - Number(a.detailed)) - (b.distance - Number(b.detailed)));
-    nearby.length = Math.min(nearby.length, museumPeopleVisit(node).limit);
+    nearby.sort((a,b) => (a.distance - Number(a.detail === 'near')) - (b.distance - Number(b.detail === 'near')));
+    const {limit} = museumPeopleVisit(node);
+    nearby.length = Math.min(nearby.length, escort ? Math.max(0,limit-2) : limit);
     for (const person of company.people.values()) {
-      const {route, model} = person;
-      const detailed = nearby.includes(person) || (route.role === 'reception' && route.nodeId === node);
-      if (person.detailed !== detailed) {
-        person.detailed = detailed;
-        model.detail(detailed);
+      const {route, model, slot} = person;
+      const detail = escort && slot >= 0 && slot < escort.actors.length
+        ? museumEscortDetail(slot,limit,procession)
+        : nearby.includes(person) || (route.role === 'reception' && route.nodeId === node) ? 'near' : 'far';
+      if (person.detail !== detail) {
+        person.detail = detail;
+        model.detail(detail);
       }
     }
   });

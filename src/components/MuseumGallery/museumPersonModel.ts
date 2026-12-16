@@ -6,7 +6,9 @@ import {
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {distantPersonSize} from '../../data/museum/museumPeopleBudget';
+import {museumPersonMapSize, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
+import {fitDocentPortrait, portraitLight} from './museumDocentPortrait';
+import {makeDocentBadge} from './museumDocentBadge';
 import {takeMuseumOpeningPerson} from './museumOpeningPeople';
 
 const urls = import.meta.glob<string>('../../assets/museum/people/*/*.glb', {
@@ -47,8 +49,10 @@ const vertexShader = `
     gl_Position = projectionMatrix * viewMatrix * vec4(P,1.);
   }`;
 const fragmentShader = `
+  ${portraitLight}
   uniform sampler2D fabric;
   uniform float coverage;
+  uniform float alphaCut;
   uniform vec3 dye;
   varying float coat;
   uniform bool lobby;
@@ -56,7 +60,7 @@ const fragmentShader = `
   varying vec2 st;
   void main() {
     vec4 base = texture2D(fabric, st);
-    if (base.a < .32) discard;
+    if (base.a < alphaCut) discard;
     float value = dot(base.rgb,vec3(.25,.65,.10));
     base.rgb = mix(base.rgb, value * dye, .70 * coat);
     if (coverage < .999 && fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))) > coverage) discard;
@@ -68,6 +72,11 @@ const fragmentShader = `
     float edge = pow(1.-clamp(dot(n,eye),0.,1.),3.) * sky;
     float shine = pow(max(dot(n,normalize(eye+light)),0.),24.);
     vec3 color = base.rgb * diffuse + vec3(1.,.88,.75)*(.024*shine+.047*edge);
+    if (portrait > .5) {
+      // A little indirect light under the brows and along the cheeks.
+      float fill = max(0., .71-sky) * max(0.,dot(n,eye));
+      color = finishPortrait(color+base.rgb*fill*.23,st,edge,shine);
+    }
     color *= .64+.36*smoothstep(.01,.33,P.y);
     gl_FragColor = vec4(color,1.);
     #include <colorspace_fragment>
@@ -91,13 +100,15 @@ function floorContact() {
       uniform vec3 left, right;
       uniform float fade;
       float sole(vec3 foot) {
-        vec2 d = (p - foot.xz) * vec2(8.,5.5);
-        return .53 * exp(-dot(d,d)) * (1.-smoothstep(.1,.22,foot.y));
+        vec2 d = (p - foot.xz) * vec2(8.4,5.);
+        return .58 * exp(-dot(d,d)) * (1.-smoothstep(.085,.23,foot.y));
       }
       void main() {
         vec2 q = p - (left.xz+right.xz)*.5;
-        float shadow = .29 * exp(-4.7 * dot(q,q)) + sole(left) + sole(right);
-        gl_FragColor = vec4(.026,.018,.012,fade*shadow);
+        // The galleries have very dark stone. Convert from linear RGB
+        // only once so the contact remains darker than its surroundings.
+        float shadow = .25 * exp(-5.1 * dot(q,q)) + sole(left) + sole(right);
+        gl_FragColor = vec4(.0012,.0011,.001,fade*min(.7,shadow));
         #include <colorspace_fragment>
       }`,
   }));
@@ -161,9 +172,8 @@ function openBook() {
   return book;
 }
 
-function smallMap(texture: Texture, name: string) {
+function smallMap(texture: Texture, size: number) {
   const canvas = document.createElement('canvas');
-  const size = name.endsWith('_head') ? distantPersonSize.face : name.endsWith('_body') ? distantPersonSize.body : distantPersonSize.hair;
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
@@ -185,11 +195,25 @@ class PersonRoot extends Group {
 // Give repeat appearances different outerwear without duplicating a texture.
 // Use the existing skin weights, so the dye follows even a rolling shoulder
 // and never changes the face, hair or fingers.
-function markCoat(mesh: SkinnedMesh) {
+function markCoat(mesh: SkinnedMesh, docent: boolean) {
   const covered = mesh.skeleton.bones.map(bone => /Spine|Clavicle|UpperArm|Forearm/.test(bone.name));
-  const {skinIndex, skinWeight} = mesh.geometry.attributes;
+  const {skinIndex, skinWeight, uv} = mesh.geometry.attributes;
   const mask = new Uint8Array(skinIndex.count);
   for (let i = 0; i < mask.length; i++) {
+    // Keep the guide's double-breasted coat one color below the waist.
+    // This part of her garment shares pelvis weights with the trousers
+    // but has a separate island in the packed body material.
+    if (docent) {
+      const u = uv.getX(i), v = uv.getY(i);
+      // The blouse has two separate islands, the V between the lapels
+      // and the rolled collar. Keep both the original ivory.
+      if ((v > .475 && v < .625 && Math.abs(u-.5) < .043-.21*(v-.48)) ||
+          (v > .797 && v < .844 && Math.abs(u-.5) < .108)) continue;
+      if ((u > .297 && u < .699 && v < .82) || (v > .265 && v < .512)) {
+        mask[i] = 255;
+        continue;
+      }
+    }
     let weight = 0;
     for (let k = 0; k < 4; k++) {
       if (covered[skinIndex.getComponent(i,k)]) weight += skinWeight.getComponent(i,k);
@@ -199,20 +223,43 @@ function markCoat(mesh: SkinnedMesh) {
   mesh.geometry.setAttribute('coatWeight', new Uint8BufferAttribute(mask, 1, true));
 }
 
+// The hair card above the guide's right eye samples the transparent seam
+// at the parting. Bring the three points of that fold just inside the
+// printed edge, in pixels of the existing 160 × 160 opacity atlas.
+function fitFringe(mesh: SkinnedMesh) {
+  const {uv} = mesh.geometry.attributes;
+  for (let i=0;i<uv.count;i++) {
+    const x = uv.getX(i)*160, y = uv.getY(i)*160;
+    if (x>11 && x<24 && y>96 && y<102) uv.setY(i,(y-Math.min(2.9,.5+1.1*(y-96)))/160);
+  }
+}
+
 export async function loadMuseumPerson(model: string, lobby: boolean, role: string, coat?: string) {
   const {scene} = await load('models/' + model);
   const root = new PersonRoot(), contact = floorContact();
   const expression = new Vector3(), coverage = {value: 1};
-  const dye = {value: new Color(coat ?? '#ffffff').multiplyScalar(5)};
-  const surfaces: {mesh: SkinnedMesh; material: ShaderMaterial; full: Texture; small: Texture}[] = [];
+  const light = {value: lobby};
+  const docent = role === 'docent';
+  const dye = {value: new Color(coat ?? '#ffffff').multiplyScalar(docent ? 7.3 : 5)};
+  const surfaces: {mesh: SkinnedMesh; material: ShaderMaterial; name: string; full: Texture; small: Texture;
+    pair?: Texture; group?: Texture; speaker?: Texture; listener?: Texture}[] = [];
   scene.traverse(mesh => {
     if (!(mesh instanceof SkinnedMesh)) return;
     const source = mesh.material as MeshStandardMaterial;
     const full = source.map!;
-    const small = smallMap(full, source.name);
-    if (coat && source.name.endsWith('_body')) markCoat(mesh);
+    const small = smallMap(full, museumPersonMapSize('far',docent,source.name));
+    if (coat && source.name.endsWith('_body')) markCoat(mesh,docent);
+    if (docent && source.name.endsWith('_opacity')) fitFringe(mesh);
+    // Give the speaker a clear eye line. Keep the original frames in
+    // the packed model, with no draw or texture upload for that layer.
+    const portrait = {value: !docent ? 0 : source.name === 'f015_head' ? 1 : source.name === 'f015_opacity' ? 2 : 0};
+    if (docent) {
+      fitDocentPortrait(mesh, source.name);
+      if (source.name === 'f015_glasses') mesh.visible = false;
+    }
+    const alphaCut = {value: .32};
     const material = new ShaderMaterial({
-      uniforms: {fabric: {value: small}, coverage, lobby: {value: lobby}, expression: {value: expression}, dye},
+      uniforms: {fabric: {value: small}, coverage, alphaCut, portrait, lobby: light, expression: {value: expression}, dye},
       vertexShader, fragmentShader, side: source.transparent ? DoubleSide : FrontSide,
     });
     // Only face and lash geometry has expression attributes.
@@ -223,7 +270,7 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
     if (mesh.geometry.boundingSphere) mesh.boundingSphere = mesh.geometry.boundingSphere.clone();
     mesh.material = material;
     source.dispose();
-    surfaces.push({mesh, material, full, small});
+    surfaces.push({mesh, material, name: source.name, full, small});
   });
   root.add(scene, contact);
   const palms = role === 'reception' || role === 'clerk' ? deskContact() : undefined;
@@ -235,23 +282,29 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
   }
   const bone = (name: string) => scene.getObjectByName('Bip01_' + name)!;
   const head = bone('Head');
+  const badge = docent ? makeDocentBadge() : undefined;
+  if (badge) bone('Spine2').add(badge);
   const feet = ['L', 'R'].map((side, i) => ({
     heel: bone(side + '_Foot'), toe: bone(side + '_Toe0'),
     anchor: contact.material.uniforms[i ? 'right' : 'left'].value as Vector3,
   }));
   const tmp = new Vector3();
   return {
-    root, scene, head, expression,
-    detail(enabled: boolean) {
-      for (const {material, small, full} of surfaces) {
+    root, scene, head, expression, light,
+    detail(level: MuseumPersonDetail) {
+      for (const surface of surfaces) {
+        const {material, small, full, name} = surface;
         const texture = material.uniforms.fabric;
-        if (texture.value === (enabled ? full : small)) continue;
-        if (!enabled) full.dispose();
-        texture.value = enabled ? full : small;
+        const next = level === 'near' ? full : level === 'far' ? small
+          : surface[level] ??= smallMap(full, museumPersonMapSize(level,docent,name));
+        if (texture.value === next) continue;
+        if (texture.value !== small) texture.value.dispose();
+        texture.value = next;
       }
     },
     ground(fade: number) {
       contact.material.uniforms.fade.value = coverage.value = fade;
+      if (badge) badge.visible = fade > .4;
       for (const {heel, toe, anchor} of feet) {
         heel.getWorldPosition(anchor);
         anchor.lerp(toe.getWorldPosition(tmp), .6);
@@ -267,11 +320,15 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
     },
     dispose() {
       root.removeFromParent();
-      for (const {mesh, material, small, full} of surfaces) {
+      for (const {mesh, material, small, full, pair, group, speaker, listener} of surfaces) {
         mesh.geometry.dispose();
         mesh.skeleton.dispose();
         material.dispose();
         small.dispose();
+        pair?.dispose();
+        group?.dispose();
+        speaker?.dispose();
+        listener?.dispose();
         full.dispose();
         (full.image as ImageBitmap).close?.();
       }
@@ -281,6 +338,8 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
       palms?.material.dispose();
       book?.geometry.dispose();
       book?.material.dispose();
+      badge?.geometry.dispose();
+      badge?.material.dispose();
     },
   };
 }

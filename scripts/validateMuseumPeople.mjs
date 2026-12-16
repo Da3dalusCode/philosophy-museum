@@ -1,54 +1,10 @@
 // Run on Node with native type stripping. Exercise the actual packed cast,
 // motion and gait at 30 Hz, including the seams between the clips.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {Group, Vector3} from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {MUSEUM_VISITOR_ROUTES as routes, MUSEUM_VISITOR_CAST as cast} from '../src/data/museum/museumVisitorRoutes.ts';
+import {readRig, surface} from './museumPersonTestRig.mjs';
+import {MUSEUM_VISITOR_ROUTES as routes, MUSEUM_VISITOR_CAST as cast, museumProcessionReaders} from '../src/data/museum/museumVisitorRoutes.ts';
 import {createVisitorMotion} from '../src/components/MuseumGallery/museumVisitorMotion.ts';
-
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-async function readRig(path) {
-  const bytes = readFileSync(new URL('../src/assets/museum/people/' + path + '.glb', import.meta.url));
-  const end = 20 + bytes.readUInt32LE(12);
-  const doc = JSON.parse(bytes.subarray(20, end));
-  assert.match(doc.asset.copyright, /Permission is hereby granted/, path);
-  // Node has no image decoder. Keep the binary, skin and animation buffers
-  // intact, replacing the material declarations with JSON padding.
-  delete doc.materials;
-  delete doc.images;
-  delete doc.textures;
-  for (const mesh of doc.meshes ?? []) for (const primitive of mesh.primitives) delete primitive.material;
-  bytes.fill(32, 20, end);
-  assert(Buffer.byteLength(JSON.stringify(doc)) <= end - 20);
-  bytes.write(JSON.stringify(doc), 20);
-  return loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
-}
-
-function surface(scene, pattern) {
-  const samples = [];
-  const point = new Vector3();
-  scene.traverse(mesh => {
-    if (!mesh.isSkinnedMesh) return;
-    const {skinIndex, skinWeight} = mesh.geometry.attributes;
-    for (let i = 0; i < skinIndex.count; i++) {
-      for (let k = 0; k < 4; k++) {
-        if (skinWeight.getComponent(i,k) < .01) continue;
-        if (!pattern.test(mesh.skeleton.bones[skinIndex.getComponent(i,k)].name)) continue;
-        samples.push({mesh, i});
-        break;
-      }
-    }
-  });
-  assert(samples.length, 'Missing skin weights for ' + pattern);
-  return distance => {
-    let closest = Infinity;
-    for (const {mesh, i} of samples)
-      closest = Math.min(closest, distance(mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld)));
-    return closest;
-  };
-}
 
 const male = await readRig('motion/male');
 const female = await readRig('motion/female');
@@ -57,7 +13,10 @@ const bench = await readRig('motion/seated-female');
 assert.deepEqual(routes.map(route => route.id).sort(), Object.keys(cast).sort());
 const mm = metres => Math.round(metres * 1000 * 100) / 100;
 const rows = [];
-for (const [index, route] of routes.entries()) {
+let readerCount = 0, readerError = 0;
+const alternatives = [...museumProcessionReaders.values()].filter(r=>!routes.includes(r));
+for (const route of [...routes,...alternatives]) {
+  const index = routes.findIndex(r=>r.id === route.id);
   const [name, scale, lift] = cast[route.id];
   const {scene} = await readRig('models/' + name);
   const seated = route.role === 'reader' ? reader : route.role === 'rest' ? bench : null;
@@ -112,6 +71,27 @@ for (const [index, route] of routes.entries()) {
   assert.equal(steps > 0, route.speed > 0, route.id + ' footfalls');
   assert.equal(speaks, ['speaker','listener','docent'].includes(route.role), route.id + ' conversation');
   assert(blink, route.id + ' blink');
+  if (route.role === 'visitor' && route.nodeId.startsWith('hall:') && route.stops.length === 2) {
+    // Out-and-back walks have equal travel times in each direction. At
+    // the middle of each dwell the reader should be looking at the label.
+    for (const [i,stop] of route.stops.entries()) {
+      const middle = (i * motion.period + route.stops[0].dwell) / 2;
+      const t = middle - route.offset;
+      motion.sample(t - Math.floor(t / motion.period)*motion.period,eye);
+      motion.animate(1);
+      root.updateMatrixWorld(true);
+      for (const side of ['L','R']) {
+        const pupil = scene.getObjectByName('Bip01_'+side+'Eye');
+        assert(pupil.parent === head, name+' eye parent');
+        const toward = new Vector3().fromArray(stop.glance ?? stop.look).sub(pupil.getWorldPosition(new Vector3()));
+        const gaze = new Vector3(1,0,0).transformDirection(pupil.matrixWorld);
+        const error = gaze.angleTo(toward)*180/Math.PI;
+        assert(error < 9,route.id+' missed label '+i+' by '+error);
+        readerError = Math.max(readerError,error);
+      }
+      readerCount++;
+    }
+  }
   if (hands) {
     // Switching on reduced motion sets the clock back to zero mid-greeting.
     motion.sample(0, new Vector3(127, 1.7, -84));
@@ -119,7 +99,7 @@ for (const [index, route] of routes.entries()) {
     assert(expression.toArray().every(value => value >= 0 && value <= 1),
       'Invalid facial weights after the clock resets ' + expression.toArray());
   }
-  rows.push({id: route.id, seconds: +duration.toFixed(2), steps, soleLow: mm(low), soleHigh: mm(high),
+  rows.push({id: route.id + (alternatives.includes(route) ? ' · beside tour' : ''), seconds: +duration.toFixed(2), steps, soleLow: mm(low), soleHigh: mm(high),
     ...(hands && {handLow: mm(palm), handHigh: mm(gap)})});
 }
 console.table(rows);
@@ -127,4 +107,4 @@ for (const row of rows) {
   assert(row.soleLow > -12 && row.soleHigh < 12, row.id + ' shoe contact outside 12 mm');
   if (row.handLow != null) assert(row.handLow > -1 && row.handHigh < 3, row.id + ' counter contact');
 }
-console.log('Packed cast, contact in millimetres, route loops and facial cues passed.');
+console.log('Packed cast, contact in millimetres, route loops and facial cues passed.',{readerCount,readerError});

@@ -1,5 +1,5 @@
 {
-  "dataAsOf": "2026-08-10",
+  "dataAsOf": "2026-12-15",
   "museumProgramContext": {
     "supplementalExhibits": {
       "total": 411,
@@ -250,14 +250,14 @@
       "articleReviewStatus": "claim-reviewed",
       "exhibitAuthoredStatus": "standard-compliant",
       "exhibitStatus": "standard-compliant",
-      "reviewedOn": "2026-08-09",
+      "reviewedOn": "2026-12-15",
       "presentation": {
         "standardCompliant": true,
         "plaqueWords": 32,
-        "mainInterpretationWords": 309,
-        "paragraphCount": 3,
-        "guideSectionCount": 3,
-        "guideItemCount": 5,
+        "mainInterpretationWords": 320,
+        "paragraphCount": 4,
+        "guideSectionCount": 2,
+        "guideItemCount": 4,
         "principalAssetId": "zeno-elea-rijksmuseum-print",
         "issues": []
       }
@@ -1846,14 +1846,14 @@
       "articleReviewStatus": "claim-reviewed",
       "exhibitAuthoredStatus": "standard-compliant",
       "exhibitStatus": "standard-compliant",
-      "reviewedOn": "2026-08-09",
+      "reviewedOn": "2026-12-15",
       "presentation": {
         "standardCompliant": true,
-        "plaqueWords": 32,
-        "mainInterpretationWords": 302,
-        "paragraphCount": 3,
-        "guideSectionCount": 3,
-        "guideItemCount": 6,
+        "plaqueWords": 35,
+        "mainInterpretationWords": 292,
+        "paragraphCount": 4,
+        "guideSectionCount": 2,
+        "guideItemCount": 4,
         "principalAssetId": "jain-lokapurusha-cosmology",
         "issues": []
       }
@@ -1958,14 +1958,14 @@
       "articleReviewStatus": "claim-reviewed",
       "exhibitAuthoredStatus": "standard-compliant",
       "exhibitStatus": "standard-compliant",
-      "reviewedOn": "2026-08-09",
+      "reviewedOn": "2026-12-15",
       "presentation": {
         "standardCompliant": true,
         "plaqueWords": 32,
-        "mainInterpretationWords": 306,
-        "paragraphCount": 3,
-        "guideSectionCount": 3,
-        "guideItemCount": 6,
+        "mainInterpretationWords": 297,
+        "paragraphCount": 4,
+        "guideSectionCount": 2,
+        "guideItemCount": 5,
         "principalAssetId": "samaveda-telugu-manuscript",
         "issues": []
       }
@@ -3582,14 +3582,14 @@
       "articleReviewStatus": "claim-reviewed",
       "exhibitAuthoredStatus": "standard-compliant",
       "exhibitStatus": "standard-compliant",
-      "reviewedOn": "2026-08-10",
+      "reviewedOn": "2026-12-15",
       "presentation": {
         "standardCompliant": true,
-        "plaqueWords": 32,
-        "mainInterpretationWords": 316,
-        "paragraphCount": 3,
-        "guideSectionCount": 3,
-        "guideItemCount": 6,
+        "plaqueWords": 33,
+        "mainInterpretationWords": 312,
+        "paragraphCount": 4,
+        "guideSectionCount": 2,
+        "guideItemCount": 4,
         "principalAssetId": "seneca-pseudo-seneca-bm",
         "issues": []
       }

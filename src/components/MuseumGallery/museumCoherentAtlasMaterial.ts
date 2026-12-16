@@ -1,4 +1,5 @@
 import {applySatinFinish} from './museumMaterialFinish';
+import {applyWallWash} from './museumWallWash';
 import {gallery02Focused} from './gallery02LampStudy';
 import {Color, MeshStandardMaterial, Texture} from 'three';
 
@@ -54,6 +55,7 @@ export function configureMuseumCoherentAtlasMaterial(material: MeshStandardMater
             museumWallField.r *= 1. + .14 * inside;
           `);
       }
+      applyWallWash(shader);
     } else applySatinFinish(shader, 'exhibit');
     if (beveled) {
       // Merged details use Three's vertex colors and a constant finish per triangle.
