@@ -1,5 +1,11 @@
+import {ReceptionDetail} from './guide/reception.js';
+import {cityBytes, cityReservation, CityDetailBudget} from './MuseumCityDetail';
+import {Group,Frustum,Matrix4} from 'three';
 import {museumWalkingFov} from './museumExhibitArrival';
+import type {MuseumDocentFrame} from './museumDocentFrame';
 import {MuseumArtStudy, useStudyTarget} from './MuseumArtStudy';
+import {raphaelLevel, raphaelReservation, raphaelZoom} from './museumRaphaelStudy';
+import {visitZoom} from './museumVisitFocus';
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {
   Component,
@@ -353,7 +359,12 @@ function MuseumPlayerRig({
   useFrame(({size}, rawDelta) => {
     // Bring the real 3D view closer without moving the visitor or changing
     // the E target. Use the same camera for picking and visibility tests.
-    const zoom = active && !blocked && inputRef.current.magnify ? 2.25 : 1;
+    const intro = docent && !docent.freeLook && docent.get().following ? docent.frame.poster ?? 0 : 0;
+    const lens = camera instanceof PerspectiveCamera ? Math.max(
+      raphaelZoom(docent,camera,reducedMotion), visitZoom(docent,camera,reducedMotion),
+      1+intro*Math.min(3.15,2.8*camera.aspect),
+    ) : 1;
+    const zoom = active && !blocked && inputRef.current.magnify ? 2.25*lens : lens;
     if (camera.zoom !== zoom) {
       const offset = zoom-camera.zoom;
       camera.zoom = reducedMotion || blocked || !active || Math.abs(offset)<.006
@@ -383,6 +394,7 @@ function MuseumPlayerRig({
       // the score while a gate is closed would strand the group across it.
       const holding = tracking && Boolean(blockedTransitionLatchRef.current);
       const delay = docent.tick(pose,holding ? 0 : rawDelta,size.width/size.height,reducedMotion,definition,picturesReady);
+      docent.frame.continuousDraw = delay===0 && !holding;
       if (poseRef.current !== pose) return; // A skip or rejoin changed rooms.
       changed = docent.get().following || sideVisit !== docent.get().aside;
       if (previous && changed && (pose.x!==previous.x || pose.z!==previous.z)) {
@@ -857,13 +869,19 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
     }),
   ), [props.definition.id]);
   const focus = useStudyTarget(running && coherentProof, props.inputRef, activeContentHallId);
-  const studyBytes = focus ? studyDimensions(focus.asset, !props.shadowsEnabled)?.bytes ?? 0 : 0;
+  const tileRequest = useSyncExternalStore(docent?.subscribe ?? noTour, () =>
+    raphaelReservation(docent,!props.shadowsEnabled));
+  const cityRequest = useSyncExternalStore(docent?.subscribe ?? noTour, () =>
+    cityReservation(docent));
+  const studyBytes = tileRequest + cityRequest + (focus ? studyDimensions(focus.asset, !props.shadowsEnabled)?.bytes ?? 0 : 0);
   const retention = useMemo(() => coherentProof
     ? planMuseumContentRetention(retainedRegistrationRef.current, props.registrations,
         activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId, studyBytes)
     : undefined, [coherentProof, props.registrations, activeContentHallId, connectedEntranceByHallId, props.definition.id, props.approachedHall?.hallId, studyBytes]);
   const retainedRegistrations = retention?.registrations ?? [];
   const retentionCost = retention?.cost;
+  const city = cityRequest>0 && (retentionCost?.studyBytes ?? 0)>=cityBytes;
+  const raphael = raphaelLevel(Math.min(tileRequest,retentionCost?.studyBytes ?? 0));
   useLayoutEffect(() => {retainedRegistrationRef.current = retainedRegistrations;}, [retainedRegistrations]);
   const retainedHallIds = useMemo(() => new Set(retainedRegistrations.map(({definition}) => definition.id)), [retainedRegistrations]);
   const admittedHallIds = useMemo(() => new Set(props.registrations.map(({definition}) => definition.id)), [props.registrations]);
@@ -889,10 +907,11 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
       if (scene.userData.museumContentRetention === retentionCost) delete scene.userData.museumContentRetention;
     };
   }, [scene, retentionCost]);
-  return <>
+  return <CityDetailBudget.Provider value={city}>
     <MuseumPilotSceneBridge/>
-    <MuseumArtStudy focus={focus} compact={!props.shadowsEnabled} available={retentionCost?.studyBytes ?? 0}/>
+    <MuseumArtStudy focus={focus} compact={!props.shadowsEnabled} available={(retentionCost?.studyBytes ?? 0)-(raphael?.bytes ?? 0)-(city ? cityBytes : 0)}/>
     {museumPreparationEnabled() && <MuseumRenderPreparation
+      guided={docent?.frame}
       revision={`${props.definition.id}:${props.readyHallEntryKeys.join(',')}:${[...retainedHallIds].join(',')}`}
       inputRef={props.inputRef}
       onResolution={props.onMotionResolution}
@@ -947,7 +966,7 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
           running={running && !tourPaused} compact={!props.shadowsEnabled}
           reduced={props.reducedMotion} tour={docent?.frame}/>}
       <MuseumSound.Provider value={audio.output}>
-        <MuseumInstruments tour={docent?.frame} onSelectSupplementalExhibit={selectSupplemental} node={props.definition.id} hallIds={surfaceResidentHallIds}
+        <MuseumInstruments tour={docent?.frame} raphael={raphael} onSelectSupplementalExhibit={selectSupplemental} node={props.definition.id} hallIds={surfaceResidentHallIds}
           quiet={props.atmosphere === 'empty'} narrating={narrating} touring={Boolean(docent)}
           running={running && !tourPaused} reduced={props.reducedMotion} sound={sound} compact={!props.shadowsEnabled}/>
       </MuseumSound.Provider>
@@ -998,12 +1017,60 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
       onNodeTransitionBlocked={props.onNodeTransitionBlocked}
       onApproachHall={props.onApproachHall}
     />
-  </>;
+  </CityDetailBudget.Provider>;
+}
+
+// Canvas creation precedes the first draw. Keep the entrance still visible
+// until a frame with the correct camera and the complete company has painted.
+function EntranceFrame({docent, onPaint}: Pick<MuseumSceneRuntimeProps, 'docent'> & {onPaint: () => void}) {
+  const queued = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => () => {
+    if (queued.current !== undefined) cancelAnimationFrame(queued.current);
+    queued.current = undefined;
+  }, [docent]);
+  const prep=useRef(0)
+  const began=useRef<number | undefined>(undefined)
+  useLayoutEffect(()=>()=>{if(docent)docent.frame.preparing=false},[docent])
+  useFrame(({gl,scene,camera,invalidate}) => {
+    if (queued.current !== undefined) return;
+    if (docent && prep.current < (docent.frame.ready ? 2 : 1) && gl.extensions.has("KHR_parallel_shader_compile")) {
+      // Queue visible shader links together before asking for the first result.
+      // Group.children here is a temporary draw list. It owns no scene nodes.
+      scene.updateMatrixWorld()
+      camera.updateMatrixWorld()
+      const view=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      const list=new Group()
+      scene.traverseVisible(o=>{
+        if(o instanceof Mesh && o.layers.test(camera.layers) && (!o.frustumCulled || view.intersectsObject(o)))list.children.push(o)
+      })
+      if(list.children.length) {
+        began.current ??= performance.now()
+        gl.compile(list,camera,scene)
+        prep.current=docent.frame.ready ? 2 : 1
+      }
+    }
+    // On desktop the reception pass owns the first render. Poll only the
+    // nonblocking link status while the actual welcome photograph is up.
+    // A driver without this extension always takes the ordinary path.
+    if(docent && !docent.get().index && began.current!==undefined){
+      const gl2=gl.getContext(), ext=gl2.getExtension("KHR_parallel_shader_compile")
+      const linking=ext && performance.now()-began.current<4500 &&
+        (!docent.frame.ready || gl.info.programs?.some(p=>p.program && !gl2.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)))
+      docent.frame.preparing=!!linking
+      if(linking) {invalidate();return}
+    }
+    if (docent && !docent.frame.ready && docent.get().phase === 'meeting') return;
+    queued.current = requestAnimationFrame(onPaint);
+  });
+  return null;
 }
 
 /** Owns the one Museum Canvas. Exhibit and future hall route changes must not key this component. */
 export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [painted, setPainted] = useState<MuseumDocentFrame | null>();
+  const arrival = props.definition.kind === 'entrance'
+    && (painted === undefined || (props.docent && painted !== props.docent.frame));
   const contextCleanupRef = useRef<(() => void) | undefined>(undefined);
   const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
   const [inViewport, setInViewport] = useState(true);
@@ -1014,7 +1081,8 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
   const modestDevice = (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
     || (memory !== undefined && memory > 0 && memory <= 4);
   const lowPower = props.quality === 'low' || (props.quality === 'auto' && (compactDevice || modestDevice));
-  const adaptive = props.quality === 'auto' && !lowPower && !museumPilotDebugEnabled();
+  const guidedEntrance = props.definition.kind === 'entrance' && !!props.docent;
+  const adaptive = !guidedEntrance && props.quality === 'auto' && !lowPower && !museumPilotDebugEnabled();
   // Antialiasing and the GPU hint are creation-time options. Keep the same
   // WebGL context and all its resident rooms when changing quality in a visit.
   const [contextOptions] = useState(() => ({
@@ -1064,7 +1132,9 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
   const renderable = documentVisible && inViewport;
   const layout = props.definition.layout;
   const initialCameraPose = museumPoseToWorld(props.definition, props.poseRef.current);
-  return <div ref={hostRef} className="museum-scene-host" style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
+  return <div ref={hostRef} className="museum-scene-host"
+    data-arriving={arrival ? props.docent ? 'meeting' : 'opening' : undefined}
+    style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
     <WorldSceneErrorBoundary onError={props.onSceneError}>
       <Canvas
         className="museum-scene-canvas"
@@ -1078,6 +1148,9 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
       >
         <MuseumWorldContents {...props} shadowsEnabled={!lowPower}
           onMotionResolution={adaptive ? setMotionDpr : undefined}/>
+        {guidedEntrance && props.docent && !lowPower && !museumPilotDebugEnabled() &&
+          <ReceptionDetail docent={props.docent}/>}
+        {arrival && <EntranceFrame docent={props.docent} onPaint={() => setPainted(props.docent?.frame ?? null)}/>}
       </Canvas>
     </WorldSceneErrorBoundary>
   </div>;

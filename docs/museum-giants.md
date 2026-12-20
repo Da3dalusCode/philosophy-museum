@@ -1,625 +1,843 @@
 # The Giants of Philosophy
 
-A guided visit across the museum · About 41 minutes. The guide speaks the plain text. One visitor is marked. *Italics give directions and time to look.* [Route, timing and reading notes](./museum-giants-notes.md)
+A guided visit across the museum · About 50 minutes. Italics are directions. [Texts and choices](./museum-giants-notes.md)
 
 ## 00 · At reception
 
-*Gather by the easel. Face the group.*
+*Face the group at the easel.*
 
-Welcome. I’m going to take you to meet some of the people who changed the course of philosophy.
+Hi, everyone. I’m Anna. Welcome to the Philosophy Museum.
 
-We can do something here that I’ve always wanted to do in a museum. We can walk through a few rooms together, and when the next thing I want to show you is at the other end of the building, go straight there.
+Before we go in, I’d like you to think of somebody you’d trust with absolutely anything.
 
-*Look towards the model. Three seconds.*
+*Wait 3 seconds.*
 
-While we’re still together at the entrance, try a little experiment.
+Would you trust them with a ring that made them invisible? They could go anywhere in this building, take anything they liked, and nobody would ever know.
 
-Pick out one thing here you’re absolutely sure is real.
+*Wait 3 seconds.*
 
-*Five seconds.*
+Keep that person in mind.
 
-Hang on to it for René Descartes. I’ll give you fair warning. He’s going to have a go at your eyes.
+*Show the model as Anna turns to it.*
 
-We’ll start in China, with a teacher who had very good ears.
+Over the next fifty minutes we’ll meet some of the great philosophers. They’re spread right across the building, so we’ll go straight to the galleries we need. We’ll start in Athens.
 
-*Go to Gallery 06.*
+*Go to Gallery 01. Begin with Anna.*
 
-## 01 · Confucius joins in
+## 01 · Socrates, Plato and Aristotle · Athens
 
-Here in Gallery Six, follow the row from that great slab on the left to the smallest stones on the right.
+If I leave something with you for safekeeping, and I come back and ask for it, shouldn’t you give it back?
 
-*Four seconds.*
+*Wait 3 seconds.*
 
-See the holes? These are musical instruments. Imagine the stones hanging by cords, ready to be struck.
+What if I’ve had far too much to drink and I want my car keys?
 
-Confucius grew up in the small state of Lu, about twenty-five hundred years ago. The Zhou kings had lost much of their power. Rival states were fighting for supremacy. Govern by threats, he taught, and people learn to dodge punishment. He wanted rulers whose example would make people ashamed to behave badly.
+*Give them 3 seconds.*
 
-And he thought music could help.
+You’ve just had a little taste of what it was like to talk to Socrates.
 
-There’s a lovely detail in the Analects, a collection of sayings and stories about Confucius. When he heard somebody sing well, he’d ask them to sing it again. The second time he’d join in.
+He lived in Athens about twenty-four hundred years ago. He left us no books. One of his students, Plato, made him the main character in a whole series of conversations.
 
-To do that well I have to keep hearing your voice once I can hear my own.
+In one of those conversations an old man’s talking about the comfort of getting to the end of your life with a clear conscience. Socrates picks up on what he’s said about telling the truth and paying your debts.
 
-*Let the eye run back along the stones. Three seconds.*
+Is that what justice is? Then what do you do when giving somebody back what belongs to them could get somebody hurt?
 
-In a good performance, he says, the parts come together and you can still distinguish them. He looked to the music and ceremonies of the Zhou court to educate the feelings.
+The car keys are my way of bringing his example up to date.
 
-Think of a funeral. Bowing together can give grief a form you can share. It’s also possible to get every bow exactly right and leave out the grief.
+*Stay with Anna.*
 
-*Indicate the small stones. Three seconds.*
+Now you could say, well, of course there are exceptions. But how did you know this was one of them? What else did you know about justice that we left out of our answer?
 
-A later teacher, Mozi, had a question about the bill. His followers were quite willing to spend public money on a cart. A man who helped pay for it could get a load off his back. Send him to play in a court orchestra and who brings in the harvest?
+How much could it matter to spend your days asking people questions like that?
 
-For centuries, Chinese thinkers would debate how far a government ought to go in shaping the people’s tastes.
+In Plato’s account of his trial, Socrates imagines the jury offering to let him go on one condition. He has to stop doing this.
 
-*Walk · Follow the aisle to the row of bamboo slips.*
+He says he’d be straight back out in the street, asking people how they could take such good care of their money and so little care of the sort of person they were becoming.
 
-We’re going to see a very different proposal for governing. And one of the reasons historians have had to rethink who proposed it.
+He was on trial for his life.
 
-## 02 · Laozi and the bamboo slips
+*Give them 3 seconds.*
 
-*Let the eye follow a column of marks. Four seconds.*
+*Frame Justice and the open square together.*
 
-These narrow strips are bamboo. In 1993, archaeologists excavated a tomb at Guodian, in central China. Among the manuscripts they found were passages we know from a book called the Dao De Jing.
+That conversation about paying your debts opens Plato’s Republic. We’ve borrowed two pictures from the Renaissance for it. There’s Justice, and below her a whole city we can have to ourselves.
 
-Tradition gives us an author, Laozi, the Old Master. The pieces in that tomb come in a different order from the book we have today. Some familiar passages are missing. We may be listening to many voices, over generations.
+Imagine giving someone a ring that makes them invisible.
 
-*Three seconds.*
+A young man named Glaucon asks Socrates to imagine two rings that make you invisible. Give one to a thief and the other to the most honest person you know. They can walk into any house down there.
 
-In the book as it came down to us there’s a chapter you can try right here.
+Most people, Glaucon says, would bet they’d both steal. And suppose the honest one does hold out. Give the thief a wonderful reputation. Let the honest person take the blame for crimes they never committed.
 
-Imagine we’re building this gallery. We’ve paid for the walls. We’ve laid a beautiful floor. All the expensive parts are in place.
+What good has it done them to be just?
 
-Somebody’s forgotten to leave a hole for the door.
+*Stay with the houses for 3 seconds.*
 
-*Let the visitor find the opening on the right. Three seconds.*
+Socrates suggests reading the large print first. Justice might be easier to spot in a whole city. So they build one from scratch.
 
-The chapter also considers a pot. We work the clay. We use the space we leave inside it.
+We’ll need farmers, builders, somebody to protect the place. And once we’ve given a few people that much power, how do we keep the rest of us safe from them?
 
-Now try leaving that much room for other people. One of the finest rulers in this book does so little to advertise his own importance that when the work is finished, the people think they did it themselves.
+Plato won’t let his guardians own gold or silver. They live together and share their meals. He’s worried that the dogs you put in charge of the sheep might get a taste for sheep.
 
-That’s one sense of the Daoist ideal of effortless action. It can take considerable skill to know when your interference is the very thing making a job difficult.
+*Take in the square.*
 
-*Go to Gallery 01. Frame both images together.*
+Who gets the last word on running the city?
 
-## 03 · Socrates, Plato and Aristotle on justice
+Plato thinks a few people, after decades of study and practical experience, could actually come to know what’s good for the whole community. Those are his philosopher-kings. Women can qualify, too.
 
-In Gallery One we’re back in Athens. The woman above is Justice. Below her, an almost empty city square. We’ve put these two Renaissance pictures together for a book written nearly nineteen hundred years earlier. Plato’s Republic.
+He wants people who’d be happier getting back to their studies. Governing is a duty they owe the city that educated them.
 
-*Five seconds. Look into the square.*
+In his ideal city everybody agrees about who ought to rule. Suppose you live down there and you disagree. How much say would you want?
 
-Plato learned philosophy from Socrates, the Athenian who made a habit of asking people to explain what they thought they knew. Socrates wrote no philosophy books. We know him through other people, and they disagree about him. In this dialogue Plato gives his old teacher a very hard assignment.
+*Wait 4 seconds. Turn back to Anna.*
 
-A young man called Glaucon tells Socrates a story about a shepherd. He finds a ring. Turn it one way and you disappear. Turn it back and people can see you again.
+For Plato, justice in the city means each group doing its own work, with the wisest in charge. Now try reading the small print.
 
-You may remember that ring. It’s the second one I’d like you to think about.
+There’s a part of me that wants things. I’ve got a sense of pride that can make me furious, even with myself. And I can reason about what’s good for me as a whole.
 
-*Three seconds.*
+For Plato, I’m just when those parts work together, with reason in charge.
 
-Glaucon wants two rings. Give one to a just person and one to a crook. Let them loose in that square. Both can walk into any house, take anything they want, get away with absolutely anything.
+Our thief might spend a year planning the perfect robbery. Plenty of brains. But every clever thought goes into satisfying his greed.
 
-Glaucon suspects they’ll behave exactly alike.
+He could end up owning half this square and still be taking orders from an appetite that never has enough. Plato thinks that’s a miserable way to live.
 
-And he makes it worse. Give the crook a spotless reputation. Let the decent person be hated and punished. Now, Socrates, tell me what good justice does the person who has it.
+*Wait 3 seconds.*
 
-*Four seconds. Bring the two pictures together again.*
+Would you take the honest person’s deal, though? Even with that reputation?
 
-Socrates suggests we look for justice in a whole city first. It’s like trying to read small print and discovering the same words written large.
+*Leave the square. Let Anna speak to the group from the open floor.*
 
-In the city he imagines, people have different jobs. Someone has to think ahead for the whole community. Somebody has to defend it. Everybody has to eat.
+Aristotle spent about twenty years at Plato’s school in Athens. Here’s a question he asks about the things we work so hard for.
 
-Now look for those differences inside yourself. You’re desperately thirsty. You’ve heard the water’s bad. You want to drink and you’re holding yourself back. And there’s a part of you that can get quite angry at how badly you want that drink.
+Suppose you want a better job. What for? A little more money. What would you do with it? Well, I could afford to take Fridays off. And what would you do on Fridays?
 
-Reason, appetite and spirit. The just person, Plato argues, has got these parts working together, with reason in charge. The crook may own half the houses in the square and be at the mercy of every desire that comes along.
+*Wait 3 seconds.*
 
-Plato thinks that’s a kind of slavery. Glaucon wanted a cost that would survive being invisible. There it is.
+Somewhere along the line you might get to something like spending the day with your children. You’d be quite happy to do that for its own sake.
 
-*Return to Justice. Four seconds.*
+Aristotle wants to know what a whole life would look like if it were going well. The Greek word he uses is eudaimonia. You’ll often see it translated as happiness. It’s closer to what we mean when we say somebody’s flourishing.
 
-Aristotle spent nearly twenty years studying with Plato. He saw a lovely difficulty in teaching someone to be just. We learn by doing just things. Well, if I’m already doing them, how much learning have I got left?
+For Aristotle, the real test is what you do with your life. How well do you use your judgment? How often do you have the courage to act on it? And how early do you start learning to do that?
 
-Quite a lot. Perhaps I returned your money because my father was watching. With practice I can learn to recognize what’s fair, choose it for its own sake and take pleasure in doing it.
+Say I’m eight. You drop some money. I run after you and give it back because my father’s watching. What difference does it make why I did it?
 
-By then you could trust me with the ring.
+To you, probably very little. To the person I’m growing up to be, quite a lot.
 
-*Go to Gallery 05.*
+Aristotle thinks we learn to be fair by practicing. In time I can see for myself why the money belongs to you, choose to return it and be glad I caught you. If you want to know whether I’ve become a fair person, you’ll have to see what I do the next hundred times, especially when I could use the money.
 
-## 04 · The Buddha and a body that won’t obey
+*Go to Gallery 06. Begin with Anna.*
 
-We’ve crossed to the Buddhist galleries. About twenty-five hundred years ago in northern India, wandering teachers offered different paths to freedom from suffering. Tradition says that Gautama, the man we call the Buddha, left his family to study with several of them. Eventually he struck out on his own.
+## 02 · Confucius · A witness in the family
 
-*Follow the fall of the robe down to the hands in the lap. Six seconds.*
+Your father’s stolen a sheep. You saw him do it. Would you give evidence against him?
 
-This image from Gandhara was made centuries later. The body seems to be doing exactly as it’s told. Try sitting like that for a while and you’ll discover how much your knees have to say.
+*Wait 4 seconds.*
 
-In an early discourse the Buddha argues that if my body were my self, I ought to be able to tell it what to do.
+In one of the stories about Confucius, a local ruler tells him about a son who did just that. He’s proud to have such an honest man in his district.
 
-I can arrange my legs very carefully. I can’t simply order my body to be free of illness. Perhaps I’m the one inside who feels the ache. Well, try telling the unpleasant feeling to change into a pleasant one.
+Confucius had a very different idea of what it meant to be upright. Where he came from, he said, fathers would cover for their sons, and sons for their fathers. There was goodness in that, too.
 
-*Four seconds.*
+*Wait 3 seconds.*
 
-The teaching goes through the ways we recognize things, the impulses behind our actions, even consciousness itself. They all change. Cling to any of them as the secure, lasting thing that I am, and sooner or later it lets me down.
+Now put yourself in the neighbor’s place. It was your sheep.
 
-The Buddha asks us to practice letting go of that claim. The aim is release from suffering.
+*Give them 4 seconds.*
 
-*Walk · Turn towards the opening. Walk through, letting the room come into view.*
+That last bit’s mine. The story comes from a collection of sayings and conversations called the Analects.
 
-Centuries separate this early teaching from the verses we’ll come to through here. In that time, Buddhist scholars were arguing over what a person is made of.
+Confucius taught in China about twenty-five hundred years ago. Generations of people preparing for public life would study his ideas. One reason is that he thought a lot of the education you’d need to govern well began at home.
 
-*Finish the turn in silence. Face the pale relief.*
+Think of the person who got up in the middle of the night when you were sick. Years later, who’s going to get up for them?
 
-## 05 · Nāgārjuna and the author
+For Confucius, that special claim two people have on each other is one of the places a good life begins. And sometimes the very thing that makes you a good son can make you a dreadful witness.
 
-We’ve got a place in the audience. See the row of heads along the bottom?
+Elsewhere he says that when you think your parents are in the wrong, you ought to find a gentle way of telling them.
 
-*Look over them to the seated figure writing. Five seconds.*
+If you did keep quiet in public, what would you say to your father when you got home?
 
-This modern relief shows the Indian Buddhist philosopher Nāgārjuna composing verses. He lived around the second or third century of our era. His verses on the Middle Way would be studied from India to China and Tibet.
+*Wait 3 seconds.*
 
-Some Buddhist scholars held that if you analyzed experience carefully enough, you’d find basic elements, like a moment of feeling, each with a nature of its own. Nāgārjuna asks why we should stop there.
+Confucius warned rulers that if they relied on punishment, people would get very good at avoiding it. He thought a ruler’s own example could teach them to expect better of themselves.
 
-Take the author and the act of writing. Surely he comes first.
+*Walk · Toward the next room in Gallery 06. Wait for the next display to come into view.*
 
-*Stay on the seated man. Three seconds.*
+That photograph up ahead shows writing on strips of bamboo. They were found in a tomb in China. Some of the words on them are still being read today.
 
-The man was there before the poem. But the author of this poem? For that we need the act of composing it. Suppose he’s carefully copying somebody else’s verses. We could leave every detail of this carving exactly as it is and lose the author.
+## 03 · Laozi · A little room
 
-And it works both ways. You can’t have an act of composing with nobody doing it.
+Suppose I told you my family had called three meetings this week to talk about how much we all love each other.
 
-*Look again at the writer and the surface he’s working on. Four seconds.*
+How do you think we’re getting along?
 
-You might think we’ve found out something about the word “author” and left the man sitting there quite untouched.
+*Wait 3 seconds.*
 
-Try to pick him out apart from his body, his feelings, his thoughts.
+The Dao De Jing, the book traditionally attributed to Laozi, suggests devoted sons and daughters really stand out when harmony in the family has broken down. The meetings are my addition.
 
-Go right down to a single moment of experience. Imagine him looking at a word he’s just written. Even that moment of seeing depends on an eye and a line of marks in front of it.
+*Show the space between the listeners and the guide.*
 
-Nāgārjuna challenges us to find anything at all that could be what it is entirely on its own. That lack of an independent nature is what he means by emptiness.
+Look at the space between us. There’s a whole chapter in the book about rooms and pots and wheels. We build a room by putting up walls. Which part do we use? The part we leave empty.
 
-His critics see real trouble for Buddhism. If everything is empty, how could there be suffering, or a cure?
+*Give them 3 seconds.*
 
-He turns the objection round. If suffering had a fixed nature of its own, how could anything you did bring it to an end? It’s because suffering depends on conditions that changing them makes a difference.
+Dao is often translated as the Way. A great deal of the book is about learning to work with the way things unfold on their own. How much do you actually need to do?
 
-*Hold the writer in view. Change directly to the other seated writer in Gallery 08.*
+Think of teaching a child to ride a bike. You’re holding the seat. You can feel the moment when the child finds her balance. If you hang on much longer, you’ll be the one steering.
 
-## 06 · Avicenna’s floating person
+That’s one way to think about what this book calls wu wei, acting without forcing things.
 
-Another writer. We’re in the gallery of Arabic and Islamic philosophy. The man with the pen is usually identified as the physician Ibn Sīnā, known in Europe as Avicenna.
+How would you know you’d had a really good ruler? The book suggests that when the work was done, the people would be looking around at each other, delighted with what they’d managed to do for themselves.
 
-He grew up in Bukhara in Central Asia a thousand years ago. As a teenager, he tells us, he helped treat the ruler and won access to the palace library. There he could study Greek philosophy in Arabic.
+*Go to Gallery 02.*
 
-*Look down to the pen. Three seconds.*
+## 04 · Marcus Aurelius · What the emperor told himself
 
-In his book on the soul, Avicenna asks what you’d know about yourself before you’d ever done a thing.
+*Take in the whole portrait of Marcus. Let the visitor see the cloak.*
 
-Take away the feel of the pen. You come into existence this instant, fully grown, suspended in air. You can’t see.
+Imagine trying to keep your feet on the ground when you go to pay for something and there’s your face on the money.
 
-There’s no rush of wind against your skin. Your limbs are spread so that no part of you touches another. You’ve never seen a mirror.
+Marcus Aurelius was a philosopher who became emperor of Rome in the year 161. His reign included wars, a rebellion and a terrible epidemic. Some of our best evidence for how he tried to handle the job is a book of notes he wrote to himself in Greek. We call it the Meditations.
 
-*Leave six seconds for the thought.*
+Take the purple robes of office. What are they, he asks himself, when you really look at them? Sheep’s wool with a bit of dye from a shellfish.
 
-Would you still be aware of yourself?
+*Give them 3 seconds with the portrait.*
 
-*Give it three seconds.*
+Think how many people must have treated him differently just because he got to wear it.
 
-Avicenna thinks you would. You might even imagine a hand, he says, without including it in what you took yourself to be.
+Marcus was a Stoic. The school was nearly five hundred years old by then. For a Stoic, becoming emperor adds absolutely nothing to your worth as a person. What matters is the use you make of the job.
 
-Suppose I tried to tell you what a triangle is and missed the three sides. I’d have missed what makes it a triangle. Yet here I seem to have grasped what I am and missed my entire body.
+Here’s another exercise. Somebody’s been saying dreadful things about you. All right. You’ve heard a report. Have you heard that you’ve been harmed? Or did you add that part yourself?
 
-He thinks this points to a soul distinct from the body. You could object that I can be absolutely certain I exist and still be wrong about what I am.
+*Give them 3 seconds.*
 
-*Three seconds.*
+Think how much depends on that little interval between hearing the report and deciding what it means, when the man who hears it is the emperor.
 
-In the metaphysics of that same enormous book, Avicenna starts from something else about my existence. I might very well never have been born.
+Marcus reminds himself to be approachable, to stay fair, to watch how much of a Caesar he’s becoming.
 
-There’s nothing about being human that guarantees there’ll be a particular person sitting here with a pen. Something else has to account for his existence. Suppose you go on finding more things like that. Even if the series goes back forever, Avicenna thinks you still owe an explanation for the whole collection.
+*Turn back to the group.*
 
-He argues that ultimately something must exist by its very nature. He calls it the Necessary Existent. This is how he begins to argue his way to God.
+And the man who actually got to govern has some advice for himself about Plato’s ideal city. Don’t expect to get the Republic. Get on with the good you can do today, however small it looks.
 
-When his books were translated into Latin, Christian theologians took up that distinction between what a thing is and whether it exists.
+*Go to Gallery 12.*
 
-*Go to Gallery 13.*
+## 05 · Niccolò Machiavelli · The grain shipment
 
-## 07 · Descartes and the missing eyes
+Suppose you’re in charge of a city. You’ve made a promise.
 
-Look at those eyes, one above the other. Pick a point on the far right. Follow the lines back from it.
+You’ve agreed to sell your neighbors part of the autumn harvest. They’ve stopped looking for grain elsewhere. Then half your crop fails.
 
-*Indicate the top point, then give the eye four seconds to trace both lines.*
+If you send the grain, your people may go hungry this winter. If you keep it, theirs may.
 
-Two eyes take in an object. You see it once. Where do the two impressions come together? René Descartes thought they met at the pineal gland, deep in the brain. His physiology was mistaken.
+*Give them 4 seconds.*
 
-Working in the Netherlands in the seventeenth century, this French philosopher hoped to explain the whole physical world through matter in motion. He wanted a starting point for science that nobody could doubt.
+I’ve made the two cities up. The man here is Niccolò Machiavelli. He worked for the Florentine Republic and wrote a great deal about what made the Roman Republic work. He had rather less patience with people who dreamed up perfect republics nobody had ever seen.
 
-Think of something in this museum that seems unquestionably real. At the entrance I gave you a few seconds to find one.
+In The Prince he asks how you can afford to keep your word when other rulers will break theirs the minute it suits them.
 
-Now imagine that during the night someone took your brain out of your head and kept it alive in a vat. A computer is feeding it precisely the signals it would receive if you were here, following those lines with your eyes.
+If keeping a promise now works against you, and the reasons you made it no longer hold, he thinks you ought to be prepared to break it.
 
-Take a good look. It’s going to be hard to find a flaw in the picture. Going closer has been provided for.
+*Return to Anna.*
 
-*Hold the diagram still. 4 seconds.*
+I can imagine explaining that to the people in my city. The next bit of his advice I’d probably keep to myself.
 
-You might even be right about the picture. There could be a museum somewhere with that very diagram on the wall. You’d be mistaken about something much nearer home.
+He thinks it’s enormously useful to have a reputation for keeping your word. So you’ll want to look trustworthy even while you’re working out how to get out of the deal.
 
-You haven’t got any eyes.
+*Wait 3 seconds.*
 
-It’s easy to accept that this room is a simulation. You knew that coming in. It’s quite another thing to suspect the hand you’re using to move around it.
+Machiavelli thinks a great many people will judge you by what they can see. Very few will ever get close enough to know how you reached that decision.
 
-The computer is a modern way of putting Descartes’ problem. In his Meditations he imagines a powerful deceiver. And he finds a limit to what even that deceiver can do. To be fooled at this very moment, I have to exist.
+So let me put you across the border, waiting for the grain. What would it take to get you to trust that ruler a second time?
 
-That’s the thought behind the famous line in his Discourse on Method. “I think, therefore I am.”
+*Go to Gallery 05. Let the new room settle in silence.*
 
-*3 seconds.*
+## 06 · The Buddha · The second arrow
 
-With Avicenna we took sensation away. Here we kept every last sensation. Both times we seemed to find ourselves.
+*Start with the seated figure. Hold the view low enough to see the knees.*
 
-Have we proved that the mind can exist without a body? There’s still a perfectly good brain in that tank.
+How long do you think you could sit like that?
 
-Descartes needs a further argument. A body takes up space. He thinks he can clearly and distinctly conceive a complete thinking mind with no size at all. And he believes God can create separately what he can understand separately.
+*Wait 3 seconds.*
 
-*Indicate the hand. 3 seconds.*
+I can almost feel it in my knees.
 
-Princess Elisabeth of the Palatinate wrote to him in 1643. If a mind takes up no space, how on earth does it get that arm to move?
+Suppose you love to dance. One morning you wake up with a pain in your knee. And before you’ve even got your feet on the floor you’ve had a thought. What if I never get to dance again?
 
-*Walk · Through the opening to the two pages in the next room.*
+*Wait 3 seconds.*
 
-Descartes told Elisabeth we experience the union of mind and body whenever we act. She wrote back. She wanted to know how it worked.
+In an early Buddhist teaching, the Buddha compares what can happen when we’re in pain to being struck by two arrows. First there’s the pain itself. Then there’s all the distress that can come with it. In our case we’ve already seen a whole future without dancing.
 
-## 08 · Spinoza’s geometry
+The Buddha taught in northern India about twenty-five hundred years ago. He thought we could do something about that second arrow even on a morning when the first one was going to hurt.
 
-Look at the big headings in the middle of those columns. Axioms. Propositions. Proofs. You could mistake this for a geometry lesson. The book is called Ethics.
+*Return to Anna.*
 
-*4 seconds.*
+Try following the thought for a moment. I’ll never dance again. That’s a frightening possibility. How quickly does it start to feel like a fact?
 
-Baruch Spinoza grew up in Amsterdam’s Portuguese Jewish community. In 1656, at twenty-three, he was expelled from it. We don’t know exactly which of his views provoked the ban. The Ethics appeared only after he died.
+Part of the training the Buddha teaches is to notice an unpleasant feeling, and then notice the desperate urge to make it go away. You can attend to the knee. You can also learn to sit with that urge without letting it run away with you.
 
-Its first subject is God.
+He taught that craving keeps suffering going. A whole path of practice, from how we treat other people to how we train our attention, is concerned with loosening that grip.
 
-Descartes had distinguished two kinds of created substance, minds and bodies. Spinoza argues that anything truly independent would have to be understood entirely through itself. Follow that demanding idea through these proofs and he thinks you’ll find room for just one substance, infinite, which he calls God, or Nature.
+There’s a deeper question here, too. I call this body mine. I can’t tell it to stay well. My feelings change, my thoughts turn up uninvited. The Buddha asks us to examine each of these things we hold on to so tightly. Is any of them a permanent self I can count on to stay the way I want?
 
-You and I are particular ways that nature exists.
+*Walk · Through to the seated writer in Gallery 05.*
 
-*Return to the two columns. 3 seconds.*
+Look just above the row of heads in the carving up ahead. There’s a man writing. He’s the philosopher we’ve come to see.
 
-Take Elisabeth’s question. I decide to raise my hand. My hand goes up. Where did a thought reach across and push a piece of matter?
+## 07 · Nāgārjuna · What would it take to change?
 
-For Spinoza the decision and the bodily process are one event, understood in two ways. Under the aspect of thought we look for the reasons I decided to move. Under the aspect of extension we follow what happened in the body. Nothing had to cross over.
+*Begin with Anna, then find the writer.*
 
-And if even my decisions follow from causes, what becomes of freedom?
+If I told you that your suffering was empty, I imagine you’d have a few words for me.
 
-Spinoza thinks I’m a little freer when I understand why an insult upsets me, and can act on that understanding. It’s a striking ambition for a book of proofs. To change what happens the next time somebody makes you furious.
+This carving shows Nāgārjuna, an Indian Buddhist philosopher who lived about eighteen hundred years ago. He uses that word, empty, about everything. In one chapter of his great poem on the Middle Way, he gives his critics the first go.
 
-*Transfer to Gallery 14, at the long side of the billiard table.*
+If suffering is empty, how could it possibly hurt? What would be the point of spending your life trying to put an end to it?
 
-## 09 · David Hume at the table
+*Give them 3 seconds.*
 
-*Begin with the lamps, both balls and the painting in view. Set the balls moving on the first word.*
+Look at the man in the carving. He’s composing a poem. Now suppose I’ve got that wrong and he’s copying out somebody else’s poem.
+
+We haven’t changed a single mark on the stone. Where’s the author gone?
+
+*Wait 3 seconds.*
+
+We can call him the author only in relation to a poem he’s composed. And we can’t have an act of composing without somebody doing it.
+
+Nāgārjuna goes much further. Try finding even the man himself quite apart from a body, a history, all these thoughts and feelings. Empty means there’s no nature he has all by himself, independent of anything else.
+
+Now take something as ordinary as a pain in your knee. Suppose it had a nature all its own, quite independent of any conditions. How could an injury have brought it on? How could rest or treatment ever make a difference?
+
+That’s the middle way he’s after. We can be wrong about pain in two directions. We can think it’s nothing at all, when it’s real enough to keep us awake all night. Or we can treat it as something that exists entirely on its own. The fact that it depends on other things is what gives us a chance to change it.
+
+*Go to Gallery 08.*
+
+## 08 · Avicenna · The person in the air
+
+*Keep the writer and his pen in view. Give the visitor an unhurried beat to locate his hand.*
+
+Do you know where your hands are right now, without looking?
+
+*Wait 3 seconds.*
+
+Here’s an experiment a physician named Ibn Sīnā thought up about a thousand years ago. He grew up in Bukhara, in Central Asia, and wrote about the soul in Arabic. Readers of his work in Latin knew him as Avicenna.
+
+Imagine you’ve just come into existence, fully grown. You’re floating in the air. You can’t see. You can’t feel the air against your skin. Your arms and legs are spread apart so nothing touches. You’ve never felt anything before, so there’s nothing to remember.
+
+*Keep the room still for 6 seconds.*
+
+Would you know you were there?
+
+*Wait 4 seconds.*
+
+Avicenna thinks you would. You’d be aware of yourself without being aware of so much as a finger.
+
+When I asked you to imagine all that, did you quietly go one step further and imagine you didn’t have a body?
+
+*Let the hand come back into focus.*
+
+You’ve had one the whole time.
+
+Avicenna thinks this tells us something about the soul. On one reading of his argument, you grasp your own existence so directly that if a body were essential to what you are, it couldn’t have escaped your notice.
+
+There’s the step I’d want to ask him about. How much do I have to know about what I am to know that I exist?
+
+*Wait 3 seconds.*
+
+In his work on what it means to exist, Avicenna also asks the question the other way around. I could tell you everything that makes someone a human being. Would that tell you there was a single human being anywhere in the universe?
+
+Avicenna called what a thing is its essence. To explain why any particular one of us actually exists, he thought you’d have to look beyond that essence. Your parents might never even have met.
+
+*Go to Gallery 13. Come back to Anna.*
+
+## 09 · René Descartes · The missing eyes
+
+You know this museum’s a simulation. How sure are you about the hand you’re using to look around?
+
+*Wait 3 seconds.*
+
+Suppose last night somebody took your brain out of your head and put it in a tank. A computer’s been sending it exactly the signals you’re getting right now.
+
+You can look down at your hand. You can rub your eyes.
+
+In this version of the story you haven’t got any eyes.
+
+*Wait 4 seconds.*
+
+The computer’s our contribution. René Descartes, writing in the seventeenth century, imagined a deceiver clever enough to fool him even about arithmetic. He wanted to see if there was anything at all he could be certain of.
+
+Well, somebody’s being fooled.
+
+The moment I try to doubt that I exist, I’m doing some thinking. I think, therefore I am.
+
+*Give them 3 seconds.*
+
+Think how little that proves. Descartes can be sure he exists while he’s thinking. But could he think without a body?
+
+There’s still a brain in that tank.
+
+*Bring Anna’s hand into view.*
+
+Descartes had a separate argument for that. He thought he could understand a thinking mind completely without giving it any size or shape, and that God could create it apart from a body.
+
+In 1643, Princess Elisabeth of the Palatinate wrote to ask him how a mind that takes up no space at all could get an arm to move.
+
+Descartes told her we feel how closely mind and body are joined every time we move. Elisabeth wrote back. She knew they were joined. She wanted to know how.
+
+*Walk · To the next room in Gallery 13.*
+
+In here we’ve got a page from a book about how to live. At first glance, you could easily take it for a geometry textbook.
+
+## 10 · Baruch Spinoza · A hand in the air
+
+*Include Anna’s hand and face. Begin the movement on “raise” and lower it naturally.*
+
+I decide to raise my hand, and up it goes.
+
+How does a decision in my mind make my arm move?
+
+Baruch Spinoza studied Descartes very closely. In his book the Ethics he suggests we’ve made this terribly hard for ourselves by counting the same thing twice.
+
+There’s my decision, and there’s what’s happening in my body. I can tell you my reasons for doing it, or we can follow what’s going on in my nerves and muscles. For Spinoza those are two ways of understanding one event.
+
+Spinoza grew up in Amsterdam in the seventeenth century. He made a startling claim about God. Everything there is, right down to this hand, exists in God. He also called it Nature.
+
+Think of a storm that wrecks a ship. If you want to understand what happened, you investigate the wind and the water. For Spinoza there’s no further question about what lesson God intended to teach the sailors. Nature doesn’t have plans for us.
+
+The really unsettling part is that my decision to raise my hand follows from causes just as surely as the storm does.
+
+*Pause 3 seconds.*
+
+Say somebody makes a joke at my expense. Before anyone else has stopped laughing I’ve said something I’ll regret all afternoon.
+
+If you’d asked me then why I said it, I’d have told you I felt like it.
+
+It might take me a week to realize I didn’t mind the joke. I minded who was there to hear it.
+
+Suppose I can see how much I depend on that one person’s good opinion. Now I can ask whether I trust their judgment in the first place.
+
+For Spinoza that’s a little more freedom. What I do next can follow more from my own understanding, even though it still has a cause.
+
+*Go to Gallery 14. No speech over the move.*
+
+## 11 · David Hume · Make a prediction
+
+*Frame the table before the first word. Start the mechanism with the voice.*
 
 Watch the middle.
 
-*Two collisions in silence. As the brass screen comes up…*
+*At 6.26 seconds, as the brass screen rises.*
 
 Which ball will come out?
 
-*Leave the prediction, the hidden meeting and the whole return stroke in silence.*
+*Stay silent through the hidden collision, the red ball and the white ball’s return. Resume at 15.95 seconds.*
 
-We’ve borrowed a billiard room from the French painter Chardin to meet David Hume, the eighteenth-century Scottish philosopher. The brass screen is ours.
+The red one came out first. Then back came the white.
 
-Hume wanted to discover laws of the mind, much as Newton had found laws of motion. Think back to the first two collisions.
+If you picked red, when did you make up your mind?
 
-*Let the eye go back to the middle. Three seconds.*
+*Wait 3 seconds.*
 
-You saw one ball arrive and the other move off. Did you see anything that made it necessary for the second one to move?
+We’ve borrowed a billiard room from the French painter Chardin to meet David Hume, a Scottish philosopher. The brass screen is ours.
 
-You could watch a thousand of these collisions. On the thousandth, Hume says, you’d see just what you saw on the first.
+Hume asks you to imagine you’ve never seen a collision in your life. Just before those balls touch, can you picture them both stopping dead? Or the first one bouncing straight back?
 
-What’s changed is the spectator. Most of you probably expected the red ball. Once the first ball moves, your mind goes straight on to the second. By the time we put the screen up, you could almost see through the brass. Hume thinks that felt pull, born of habit, is where we get our idea of a necessary connection.
+Experience teaches you which to expect. But think back to the shots you saw in full. You saw one ball arrive and the other move off. Did you see anything that made it necessary for the second ball to move?
 
-*Three seconds with the balls at rest.*
+*Hold the table for 3 seconds.*
 
-There’s another experiment you can do while the balls are at rest. Look inside yourself for the spectator. Hume reports finding a sensation of heat, a feeling of pleasure, a perception of light or shade. He never catches himself without some particular experience.
+On the thousandth shot you’d see much the same thing as on the first. Something’s changed, though. You can hardly watch the first ball moving without expecting the second one to go.
 
-Remember the Buddha’s list? Quite different projects, and a remarkably similar difficulty finding a permanent owner of all those passing experiences. Hume even confessed he couldn’t give a satisfactory account of what ties the perceptions together.
+Hume thinks that pull you feel, from seeing one thing to expecting the next, is where we get our idea of a necessary connection. And you could feel it with half the table hidden.
 
-We’ll need the collision again in a few minutes.
+*Go to Gallery 15.*
 
-*Transfer to Gallery 15.*
+## 12 · Immanuel Kant · Which came first?
 
-## 10 · Rousseau out walking
+There’s a person in this painting. See if you can find him.
 
-There’s a little plant in his hand. Jean-Jacques Rousseau, born in Geneva, spent some of his happiest hours collecting specimens. In old age he could lose himself for hours in the study of plants.
+*Wait 5 seconds. Move close enough to distinguish the monk.*
 
-*Follow the stick down to the plants at his feet. 4 seconds.*
+Down there on the shore. He’s a monk. Caspar David Friedrich painted him a few years after the German philosopher Immanuel Kant died.
 
-This man who so prized being left alone wrote one of the most influential books in Europe on how to live together. The Social Contract.
+Kant credited David Hume with waking him up. Hume had explained how, after seeing one event follow another often enough, we come to expect it. Kant thinks we need the idea of cause and effect much earlier.
 
-Imagine the people who live around here sharing a spring. In a drought, each of us would like a little extra water for our own garden. Ask us to write a law for everybody, ourselves included, and we may well agree to ration it.
+Look from the monk up to the clouds.
 
-You can hear the difference between adding up private wishes and asking what’s good for us as a community. Rousseau calls the will directed at that common good the general will.
+*Wait 3 seconds.*
 
-*3 seconds.*
+Now come back down.
 
-Even a majority can get it wrong. Suppose most of the gardeners live uphill. They vote to divert the water before it reaches the families below.
+*Wait 3 seconds.*
 
-Rousseau hoped we could obey a law and still be free, if we were its authors together. His dangerous question is what to do with the citizen who refuses. He thought the community could compel that person in the name of freedom.
+We’ve reversed the order we saw them in. Nothing in the painting had to change.
 
-I’d want to know who drew up the map of the pipes.
+Now imagine a ship sailing along the coast. A minute ago it was right in front of him. Now it’s further along to his left.
 
-*Walk · Towards the seascape.*
+Reverse those two positions and you’ve got a ship going the other way.
 
-Rousseau had an extraordinary effect on a scholar in East Prussia. Kant said Rousseau taught him to respect people he’d looked down on for knowing less.
+*Give them 3 seconds with the shore.*
 
-## 11 · Kant looks out to sea
+How do I tell the difference between the order I happen to see things in and the order they actually happened in?
 
-There’s a person in this painting.
+Kant thinks that to experience the ship moving at all, I have to take one position to follow from the other according to some rule. Given the conditions a moment ago, this is where the ship had to go.
 
-*Let the visitor find him. 6 seconds.*
+I may have no idea which way the current runs. And I can be perfectly hopeless at predicting where a ship will end up. But even the first time I see a ship move, before I’ve had a chance to form a habit, Kant thinks I’m already counting on there being a cause.
 
-There he is on the shore. A monk. Caspar David Friedrich painted him a few years after Immanuel Kant died.
+*Bring Anna back into view. Give the room 3 seconds.*
 
-Kant spent much of his life in Königsberg, teaching everything from logic to physical geography. He traced one of his great discoveries back to David Hume.
+There’s another question Kant’s famous for, about the rules we make for ourselves.
 
-Think of our billiard table.
+Suppose I ask you to lend me some money. I promise I’ll pay you back next Friday. I already know I can’t. But I’m in a terrible spot, and just this once, I’m going to make an exception for myself.
 
-*3 seconds.*
+Kant calls his moral test the categorical imperative. Here’s one way of putting it. Could I want the rule I’m acting on to hold for everyone? Anybody in a tight spot could make a promise they knew they couldn’t keep.
 
-Hume had explained how we come to expect the second ball to move. Kant wanted to know how we ever recognize that one event actually followed another.
+Would you take my word for it then? Would a promise like mine get anybody a loan?
 
-Try looking from the monk to the clouds.
+I need you to trust a practice that my own rule would destroy.
 
-*3 seconds.*
+And there’s something I’ve done to you. I’ve kept the one fact from you that might have changed your mind. Kant thinks I’ve used you merely as a means to get what I want.
 
-Now from the clouds to the monk.
+*Walk · Toward Rousseau in Gallery 15.*
 
-*3 seconds.*
+Kant once admitted he’d looked down on people who knew less than he did. He gave Jean-Jacques Rousseau the credit for teaching him some respect.
 
-Each look took time. Nothing in the scene had to happen in that order.
+## 13 · Jean-Jacques Rousseau · A vote on water
 
-Now imagine watching a ship drift past him. First it’s alongside the monk. Then it’s further down the coast. Reverse those two positions and you’ve changed what happened to the ship.
+Here’s Jean-Jacques Rousseau, out collecting plants. He liked to go walking by himself.
 
-Kant argues that to experience an event, we have to take the order as settled by a rule. Given what came before, something had to follow. We can be a very long way from knowing which current carried that ship.
+Let’s give him a few neighbors.
 
-Here’s the size of his claim. We bring the principle of cause and effect to experience. It’s one of the conditions that make an experience of a world of events possible in the first place.
+*Let the group see the landscape for 3 seconds.*
 
-And that puts a limit on what we can prove. We can’t simply follow that rule right out beyond all possible experience to establish a first cause of the universe. Remember Avicenna. A great deal hangs on how far reason can reach.
+Suppose we all get our water from the same spring. There’s a drought. Most of us live uphill. We hold a vote and decide to take all the water we want before it gets down to the houses below.
 
-*Stay with the horizon. 5 seconds.*
+We’ve won by a comfortable majority. Is it a fair decision?
 
-Kant also wrote about the peculiar pleasure of contemplating the power of an ocean from a place of safety. You’re physically insignificant. Yet you can imagine holding to a principle even in the face of that power. He called that experience of our own capacity the sublime.
+*Wait 3 seconds.*
 
-*Go to Gallery 16, facing the lecturer and his audience.*
+In The Social Contract, Rousseau asks how you can live under laws and still be free. His answer depends on a distinction. Adding up what we each happen to want can give us a very different result from asking what would be good for us as a community. Rousseau has a name for the will we share as citizens when we aim at that common good. He calls it the general will. A majority can miss it completely.
 
-## 12 · Hegel’s students
+Now say we agree on a fair ration for everybody. That night you catch me out watering my garden.
 
-We’re in the German Idealism gallery. Here’s Hegel lecturing in Berlin. Look at the students crowded around his desk.
+Rousseau says that when you make me stick to the rule, you can actually be forcing me to be free.
 
-*4 seconds.*
+He means I’m living under a law I had a hand in making for our common good. The hard part is telling who really has that common good in mind.
 
-Imagine he wants a very particular thing from them. He wants them to think he’s a brilliant philosopher.
+Think how that phrase would sound to the families downhill if we’d gone ahead with the first vote.
 
-He has the power to make their lives quite difficult. Suppose he announces that anyone who disagrees with him will fail.
+*Go to Gallery 16.*
 
-*3 seconds.*
+## 14 · G. W. F. Hegel · A roomful of admirers
 
-He’s just ruined his chances of getting what he wanted. Even if they all tell him he’s brilliant.
+*Show the whole group around the desk.*
 
-That’s our little experiment on a picture of Hegel. In his Phenomenology of Spirit the stakes are much higher. Two people struggle to establish their independence. Each needs the other to acknowledge it. One wins. The other submits and goes to work for the victor.
+That’s the German philosopher Hegel teaching in Berlin. I’m going to make up a rather unfair story about him.
 
-The master gets his recognition from somebody whose independent judgment he’s just discounted.
+On the first day of class he tells his students that anyone who disagrees with him will fail. Come the end of term, he’d like to know if they think he’s a good teacher.
 
-And the servant? In shaping something lasting through his labor he can come to recognize a power of his own.
+How much can he learn from all those nodding heads?
 
-*Look back at the students. 3 seconds.*
+*Wait 3 seconds.*
 
-Hegel thought we could learn something about freedom by following the history of failures like this. You want to be acknowledged by somebody whose judgment counts. Then you need a world in which that other person is free too.
+In the Phenomenology of Spirit, Hegel describes a much more dangerous struggle. Two people each want the other to recognize them as independent. One becomes the master. The other gives in and goes to work for him.
 
-After Hegel died in 1831, readers would put that demand to work on everything from the organization of factories to colonial rule. First I’d like to show you a case where a reader in Denmark thought philosophy might have reached its limit.
+The master gets the acknowledgment he wanted. But it comes from the very person whose judgment he’s decided doesn’t count.
 
-*Transfer to Gallery 18.*
+And who does he depend on to get anything done?
 
-## 13 · Kierkegaard and Abraham
+*Give them 3 seconds.*
 
-Look at Isaac’s face.
+Meanwhile, the person doing the work has had to master his fear, put his own wishes on hold and learn a skill. He can look at something he’s made, something that lasts, and recognize his own power to change the world.
 
-*6 seconds.*
+Imagine having to order somebody to tell you how much they respect you.
 
-There’s a ram right beside him. His father’s head is turned the other way. Caravaggio has given us the instant when the angel intervenes.
-
-For the Danish writer Søren Kierkegaard, one of the terrible things about this story is how long it takes to get here.
-
-In Genesis, God commands Abraham to sacrifice his son. On the third day of the journey, Abraham sees the place in the distance.
-
-What did he say to Isaac on the way?
-
-*4 seconds.*
-
-In 1843 Kierkegaard published Fear and Trembling under the name Johannes de Silentio. This narrator admires Abraham. He can’t understand him.
-
-Imagine a leader who sacrifices one life to save a city. Even if we think the leader horribly wrong, we understand the appeal to a duty everyone can recognize.
-
-Abraham can’t make that appeal. His duty as a father is to protect the very boy he’s taking up the mountain. And somehow he still trusts that God will keep the promise of a future through Isaac.
-
-If you take faith seriously, says this extraordinary book, you have to face the possibility that an individual’s relation to God could come before a universal ethical demand.
-
-*Return to Isaac. 4 seconds.*
-
-How could anybody else distinguish that faith from a terrible delusion?
-
-That difficulty mattered to Kierkegaard in Copenhagen, where it was remarkably easy to count as a Christian. He spent much of his life asking what it would take to become one.
+Hegel thinks part of what it means to be free is to live among people who recognize one another as free. A school can give you the right to disagree with a teacher on paper. What has to happen in the classroom before that freedom is real?
 
 *Go to Gallery 17.*
 
-## 14 · Karl Marx and the orchestra
+## 15 · Karl Marx · Who owns the orchestra?
 
-*A full view of the mill. Five seconds.*
+*Open on the whole mill. Give the group 4 seconds.*
 
-Adolph Menzel’s iron mill, in nineteenth-century Germany. Start close to the glowing iron. Each man needs to know what his neighbor is about to do.
+See the men closest to the glowing iron? Pick one of them. How much of his job depends on knowing exactly what the man beside him is about to do?
 
-Remember the chimes? Confucius wanted the parts to come together. Mozi kept track of the bill. Karl Marx had read Hegel closely. He wanted to understand how the way people earn a living shapes the whole society they live in. Writing Capital in London, he finds himself needing a musical example.
+*Wait 3 seconds.*
 
-A violinist alone can conduct himself. An orchestra needs someone to bring everyone in together.
+Adolph Menzel painted this mill in nineteenth-century Germany. Around the same time, Karl Marx was writing about what happens when an employer brings people together to work.
 
-A mill needs coordination too. That leaves open who gives the orders and keeps what’s made.
+He compares it to an orchestra. If I’m playing the violin by myself, I can set my own pace. In an orchestra I have to come in at exactly the right moment.
 
-Suppose I’m the owner. I pay each of you for a day’s labor. Together you can do things none of you could do alone. I get that extra power of cooperation without paying a penny more.
+Now say I own this mill. I pay each of you for a day’s work. Together you can do things none of you could do alone. I get the benefit of that extra power of yours without paying a penny more in wages.
 
-*Start moving closer, down to the right, as the guide continues.*
+I can put it to work tomorrow or close the mill. That power you have together now looks as if it belongs to me.
 
-Your power to work together appears to belong to me. I set the pace. I can close the mill.
+*Anna turns toward the visitor as she speaks. Keep both faces visible.*
 
-Marx pointed to factories the workers had set up as cooperatives. Here was proof, he thought, that large-scale production could do without a separate class of owners.
+**Visitor** Somebody has to run it, though.
 
-*Allow four seconds for the eye to adjust to the darkness.*
+Yes, they do. An orchestra needs a conductor. Does the conductor have to own the orchestra?
 
-Down at the bottom right, a few men have stopped for a meal.
+*Give the visitor 3 seconds before leaving her.*
 
-**Visitor** Who brought them their dinner?
+Marx took quite an interest in factories the workers owned together. They could hire a manager and pay for that work.
 
-*Give everyone five seconds to search the corner.*
+*Show the workers on their break at the lower right. Hold for 4 seconds.*
 
-See the girl bending over the basket? She’s brought them bread.
+Down here some of the men have stopped to eat. Who’s going to decide when they get to go home?
 
-I’ve been telling you who makes this place run, and I’ve left her out.
+Say I’ve paid you a day’s wage. I’ll want as much work as I can get for it. You’ll want to have enough strength left to come back in the morning, and a few hours of your life to yourself.
 
-Keep her in mind. We’ll come back to the work that goes into a meal.
+How long is a day?
 
-*Go to Gallery 18, to the ancient theatrical mask.*
+Marx spends a whole chapter of Capital on the fight over that question. A single worker might have to accept the hours I set. A whole workforce organizing together could get the law changed. That’s the sort of struggle between classes he thought could change the course of history.
 
-## 15 · Nietzsche at the theater
+*Go to Gallery 18.*
 
-Take a good look at this Greek theater mask. There’s a great open mouth and a pair of empty eyes.
+## 16 · Arthur Schopenhauer · The best seats in the house
 
-*4 seconds.*
+*Let Anna tell the story to the visitors.*
 
-Put an actor behind a mask like that. Give him a voice, a name, a fate. Oedipus, say, a man determined to find out the truth about a crime.
+Think of the trouble you’d go to for tickets to hear somebody you love. You wait for the sale to open. You’re miles back in the queue. You get two seats.
 
-Gradually you realize what he’s going to discover about himself. You could get up and leave. Why do you stay? Why do people go back?
+How long before you’re checking whether you could have done a little better?
 
-Friedrich Nietzsche was a young professor of classical philology in Basel when he published The Birth of Tragedy in 1872. He thought the answer had a great deal to do with what we’d left out of the picture. The chorus. Dancing and singing together.
+*Wait 3 seconds.*
 
-*3 seconds.*
+Arthur Schopenhauer thought we spent an awful lot of our lives like that. Wanting something hurts. Get it, and the relief wears off. Then comes boredom, or something else to want. He thought this restless striving ran right through nature. He called it will.
 
-There’s the pleasure of seeing a clearly drawn individual in front of you. Nietzsche calls that the Apollonian side of art. And there’s the experience of being swept up in the music until you begin to lose the sense of where you end and the crowd begins. The Dionysian.
+His starting point was his own body. You could watch me reaching for a glass of water. I also know that movement from the inside. I’m thirsty, I want a drink, and there’s my hand going out for it.
 
-Greek tragedy, he thought, could do both at once. You could feel the horror of one person’s ruin and, at the same time, an extraordinary delight in being alive.
+He took a remarkable leap from there. Could the whole natural world, even a root pushing its way through a crack in the pavement, be an expression of that same blind striving?
 
-His later work asks what happens when faith in the Christian God loses its hold and people go on living by the values that faith sustained. Who gave those values their authority? What sort of life do they encourage?
+Now think about a moment at that concert when you might forget all about the seats. For as long as the music holds you, you’re completely absorbed in what you hear.
 
-He came to doubt much of that first book. The question of whether you could welcome life with the terrible parts left in stayed with him.
+Schopenhauer thought art could give us a little time off from wanting. The music ends, of course. Then you want to get out of the parking lot before everybody else.
 
-*Go to Gallery 20.*
+*Walk · Towards the Caravaggio in Gallery 18. Wait until the group is moving.*
 
-## 16 · Wittgenstein and the builders
+We’ll stop in front of a painting by Caravaggio in the next room. There’s a boy in the foreground I want you to see.
 
-A toolbox at the top. Chess pieces in the middle. Down at the bottom, people passing building materials.
+## 17 · Søren Kierkegaard · Three days
 
-*4 seconds.*
+*Settle on Isaac, close enough to see his expression.*
 
-Ludwig Wittgenstein came to England from Vienna to study engineering. He ended up in Cambridge, convinced at one point that he’d solved the problems of philosophy. He went off to teach primary school in Austria.
+Look at Isaac’s face.
 
-When he came back to philosophy he became one of the sharpest critics of his own early work.
+*Wait 5 seconds.*
 
-In that first book, the Tractatus, a sentence can picture a possible arrangement of things. A slab is lying on a beam. You can check whether the world is arranged that way.
+His father Abraham has turned his head. Caravaggio painted the moment the angel stops him.
 
-*Indicate one of the builders. 3 seconds.*
+In the book of Genesis, God commands Abraham to sacrifice his son. For the Danish writer Søren Kierkegaard, one of the most terrible things about the story is how long it takes to get here.
 
-Now one of these builders calls out, “Slab!”
+It’s the third day of the journey before Abraham sees the place in the distance. On the way up, Isaac asks his father a perfectly reasonable question. They’ve got the wood and the fire. Where’s the lamb?
 
-What would count as understanding him? His assistant brings one over.
+Abraham tells him God will provide it.
 
-In the Philosophical Investigations Wittgenstein asks us to study what people actually do with words. We give orders, report discoveries, make jokes, apologize. Learning a language involves learning how to take part.
+*Stay with Isaac for 4 seconds.*
 
-This gets interesting when you turn to a word for something only you can feel.
+Kierkegaard published Fear and Trembling under the name Johannes de Silentio. His narrator admires Abraham. He can’t understand him.
 
-Imagine a new sensation, so unfamiliar there’s no word for it. I write an S in my diary. I concentrate very hard on the feeling. Tomorrow I’ll write S if it comes back.
+Imagine a leader who gives up one life to save a city. You and I might be horrified and still understand the reason. There were all those other lives at stake.
 
-*4 seconds.*
+What could Abraham say to Isaac? His duty as a father is to protect this boy. He still trusts God’s promise of a future through this very son.
 
-Tomorrow comes. It seems the same. What have I got to check against? My memory of what I meant by S. And how do I check that?
+Can faith put a person’s duty to God ahead of a duty we all recognize?
 
-Wittgenstein’s worry is that I’ve left no difference between getting it right and having the impression I got it right.
+*Wait 4 seconds.*
 
-Keep the sensation as private as you like. Explaining how a word comes to mean it is another matter.
+And if it can, how could anyone else tell the difference between faith and a terrible delusion?
 
-*Go to the workshop in Gallery 21.*
+Kierkegaard lived in Copenhagen at a time when it was easy enough to count as a Christian. He spent much of his life asking what it would actually take to become one.
 
-## 17 · Heidegger in the workshop
+*Walk · Give the group the first few steps in silence. Continue to Nietzsche in Gallery 18.*
 
-From the builders to a workbench. Find the hammer, down on the left.
+When we get through here you’ll see a Greek theater mask. The philosopher in this room was teaching ancient Greek literature at a Swiss university by the time he was twenty-five.
 
-*4 seconds.*
+## 18 · Friedrich Nietzsche · Every last minute
 
-It’s particularly easy to see here, because nobody’s using it.
+In one of his books, Friedrich Nietzsche tells a story about a man who lights a lantern in broad daylight and runs into the marketplace. He’s looking for God.
 
-When did you last give this much thought to the thing you’re using to move around this museum?
+And the people standing around laughing at him are people who don’t believe in God.
 
-*3 seconds.*
+That’s the audience Nietzsche picked for the news that God is dead.
 
-Suppose it suddenly stops working.
+*Give them 3 seconds.*
 
-Now you’re very much aware of the device. And of what you were on your way to see, and how on earth you’re going to get there.
+It’s easy enough to give up a belief. What happens to a whole way of judging what’s good, what’s shameful, what gives a life its value, if the authority behind those judgments has gone?
 
-In Being and Time, published in Germany in 1927, Martin Heidegger uses the breakdown of equipment to bring a whole world of relationships to our attention. A hammer belongs with nails and timber, with the job you’ve promised to finish and the person who’s counting on you.
+Nietzsche thought a lot of Europeans had scarcely begun to reckon with that.
 
-Look past the bench to the trees outside.
+Later in the same book he tells a different story. Suppose a demon comes to you one night and tells you that you’re going to live your life all over again.
 
-*4 seconds.*
+*Wait 3 seconds.*
 
-Remember Descartes trying to establish what he could know from inside the thinking mind? Heidegger thought that picture left out something more basic. We find ourselves already involved in a world, with things to do and other people to answer to. He called this being in the world.
+Is there a day you’re already looking forward to?
 
-Heidegger’s own choices demand attention. In 1933 he joined the Nazi Party and helped bring the University of Freiburg into line with the regime as its rector. The relation of his politics to his philosophy remains fiercely disputed.
+*Wait 4 seconds.*
 
-Two French readers took up his account of our involvement in a world we didn’t choose. They wanted to know how much freedom that leaves us.
+There’s one I’d like another go at.
 
-*Go to the laundry photograph in Gallery 25.*
+Only I’ve cheated. I’m already thinking about what I’d do differently.
 
-## 18 · Beauvoir and Sartre on freedom
+You can’t change a thing. The same words come out of your mouth. The same person walks away. You stand in the same kitchen waiting for the same kettle to boil.
 
-In the gallery of feminist philosophy a laundry worker looks straight at us. Great wheels on either side. What we can’t see is whether she went home to more work.
+And when you get to the end, you do it all again. An endless number of times.
 
-*Hold her gaze. Five seconds.*
+*Wait 4 seconds. Stay with Anna.*
 
-Jean-Paul Sartre and Simone de Beauvoir met in Paris in 1929, preparing for a demanding philosophy examination. They spent the next half century reading each other’s work.
+Nietzsche imagines you cursing that demon. He also imagines you hearing it as the best news anyone ever brought you.
 
-Sartre put a startling claim at the heart of French existentialism. There’s no ready-made human nature that settles in advance what you’re going to be. You have to make something of the circumstances in which you find yourself. Even leaving the decision to somebody else is a choice.
+What would you have to feel about your life, down to the minutes you usually wish away, to welcome the whole of it back?
 
-Beauvoir asks us to look very closely at those circumstances.
+*Hold for 4 seconds. Go to Gallery 20.*
 
-In 1949 the French philosopher Simone de Beauvoir published The Second Sex. Early on she describes an infuriating moment in an argument. A man tells her she thinks as she does because she’s a woman.
+## 19 · Ludwig Wittgenstein · A private diary
 
-Why, she wonders, would it sound so odd to say the same thing to him? He gets to speak for humanity. She gets to speak for her sex. That’s one way of making her what Beauvoir calls the Other.
+*Allow a clear view of the two builders.*
 
-Listen to how she reads a survey of women at a Renault factory. According to the interviewer, they’d have preferred to stay at home.
+One of those builders calls out a single word. Slab!
 
-Beauvoir points out they’re doing the housework anyway.
+How do you know the other one understood him?
 
-*Three seconds.*
+*Wait 3 seconds.*
 
-Earning a wage can change your life. You may be able to leave a marriage. But how much freedom does a job give you?
+He brings one over.
 
-Say two people on the same shift are offered an evening course that leads to a better job. One goes home to a hot meal. The other has to make it, clear up and get the children to bed.
+Ludwig Wittgenstein, a philosopher from Vienna who taught at Cambridge, asked us to look at how words get used. If I bring the wrong stone, you can send me back. That’s one way I can learn what you meant.
 
-On the enrollment sheet, one of them declined.
+*Let Anna face the group.*
 
-Beauvoir wants a philosophy of freedom that can tell us what a choice like that was actually worth. I’d like to ask those women at Renault again, this time with somebody else doing half the housework.
+But what if I’m the only person who could ever know what the word means?
 
-*Keep the whole photograph in view. 4 seconds.*
+Suppose I get an odd sensation I’ve never had before. It goes away before I can describe it. So I make a little note in my diary. Today, at this time, I felt S.
 
-Somebody asked me who brought the men their dinner in the iron mill.
+*Wait 3 seconds.*
 
-That question changes this photograph for me. I want to know who cooked for her.
+That’s my private name for the feeling. If it comes back I’ll put another S in the diary.
 
-*5 seconds.*
+Now it’s tomorrow. I’m about to write it down again. How do I check that I’m using the letter the same way?
 
-I went back to Plato’s Republic to see what Socrates had done about dinner. Food is the very first thing his city needs. When he gets to the menu, Glaucon interrupts him. The man who gave us the two magic rings has noticed that Socrates forgot to give anybody anything to go with the bread.
+Wittgenstein made this diary very difficult to keep. The only test I’ve given myself is whether it seems to me I’ve got it right. What would it even mean for me to get it wrong?
 
-In go the olives, the cheese, the figs.
+*Give them 3 seconds.*
 
-*3 seconds.*
+Think how a child learns to say where it hurts. She falls, she cries, somebody comes over, and the adults around her give her words she can use next time.
 
-You could teach a whole course on the ideal city before it occurred to you to ask who had time to come to class.
+Nobody else has to feel her pain for her to learn those words with other people.
 
-Our visit ends here in Gallery Twenty-five. If you’d like to keep going, stay with Beauvoir. You can open the photograph and read more about her argument, or go on into the last gallery, where Frantz Fanon takes up Hegel’s question about recognition under colonial rule.
+*Go to Gallery 21.*
 
-Thank you for walking with me. I’ll leave you with the picture.
+## 20 · Martin Heidegger · A small breakdown
 
-*Hold the room for 5 seconds.*
+*Keep Anna in view. The controls work normally throughout.*
+
+How much thought have you given to the controls you’re using to get around this museum?
+
+*Wait 3 seconds.*
+
+Imagine you’re trying to turn back and get one more look at something. And now you can’t turn.
+
+I bet you’d be very interested in those controls. A second ago you were interested in the picture.
+
+*Include the workbench.*
+
+Martin Heidegger gives us a whole workshop to think about in his book Being and Time. When a hammer breaks, what comes to your attention? The hammer, certainly. Also the job you were going to finish today, the promise you made, the person waiting for you.
+
+If I gave you a perfect description of the wood and metal, you could still have no idea what a hammer was. To understand that you’d need to know something about building things, fixing things, living somewhere that needs a roof.
+
+Heidegger calls this being in the world. Long before we stop to think about the objects around us, we’re already involved in a world full of things to do and people we answer to.
+
+*Return to the group.*
+
+In 1933, Heidegger joined the Nazi Party. As rector of the University of Freiburg he helped bring the university into line with the regime. How far his politics went into his philosophy is still fiercely disputed. His own involvement is well documented.
+
+*Wait 4 seconds.*
+
+*Walk · Through Gallery 21 to Camus. Leave the preceding thought a few seconds. As the group approaches the photograph, name the writer.*
+
+We’re going to stop by a photograph of Albert Camus. It was taken in 1957, the year he won the Nobel Prize for Literature.
+
+## 21 · Albert Camus · The next patient
+
+*Settle with the group.*
+
+Albert Camus grew up in Algeria when it was under French rule. One of his best-known essays is about a punishment the Greek gods thought up for a man named Sisyphus.
+
+He has to push a rock up a mountain, watch it roll down and do the whole thing again forever.
+
+Camus is particularly interested in the walk back down. For a little while, Sisyphus has both hands free. He’s got time to think. He knows exactly what’s waiting for him.
+
+*Give them 4 seconds.*
+
+You can go to work every morning for years. And then one morning, halfway there, you find yourself wondering what the whole business is for.
+
+We want an answer. The world can be awfully quiet. That clash is what Camus calls the absurd.
+
+Then he asks us to imagine Sisyphus happy. There’s no promise that one day he’ll get a reward that makes sense of it all. And still, as he walks down, this life is his. That defiance, living with your eyes open even when the answer never comes, is part of what Camus means by revolt.
+
+Now take a different working day.
+
+In his novel The Plague, a doctor called Rieux is caring for people in a city cut off by an epidemic. A friend points out to him that his victories will only ever be temporary.
+
+He agrees. What sort of reason is that to stop?
+
+*Wait 3 seconds.*
+
+When he’s asked what ordinary decency means to him, the doctor says it means doing his job.
+
+Tomorrow there’ll be another patient. And to the person waiting in that room, it makes all the difference in the world whether he comes through the door.
+
+*Go to Gallery 25.*
+
+## 22 · Jean-Paul Sartre and Simone de Beauvoir · Freedom
+
+*Start with Anna. Leave the photograph for Beauvoir.*
+
+During the German occupation of France, a young man came to the philosopher Jean-Paul Sartre for advice. His older brother had been killed. He wanted to get to England to join the Free French.
+
+His mother had already lost one son. He was about all she had left.
+
+What would you tell him to do?
+
+*Give them 4 seconds.*
+
+Sartre tells this story in a lecture after the war. Even if I tell the young man to do his duty, which duty have I got in mind?
+
+And think about the decision he’s already made. Of all the people he could go to for advice, he picked Sartre. You often have a pretty good idea what somebody’s going to tell you when you ask.
+
+Sartre tells him he’s free and he has to choose. And in picking an adviser, he’s already started.
+
+This is one of the things Sartre means when he says existence comes before essence. There’s no ready-made description of the sort of person you are that can settle the matter in advance.
+
+The young man might spend months trying to work out whether he loves his mother enough to stay. Sartre thinks that by staying, or by leaving, he’s deciding what that love will amount to in his life.
+
+*Turn to the woman between the wheels. Give her 4 seconds.*
+
+This is a laundry worker. I’d like you to think about a part of her day we can’t see. What work was waiting for her when she got home?
+
+Simone de Beauvoir and Sartre spent much of their lives reading and arguing about each other’s work. In The Second Sex, Beauvoir describes something that happened to her in arguments. A man would tell her she thought the way she did because she was a woman.
+
+Imagine her telling him he thought the way he did because he was a man.
+
+*Wait 3 seconds.*
+
+Why does that sound so odd the other way around? He gets to speak for people in general. She’s supposed to be speaking for women. That’s part of what Beauvoir means when she calls woman the Other.
+
+Beauvoir is interested in how a girl grows up to be the person everyone expects a woman to be. Who gets asked to help with the baby? Whose plans are expected to change when somebody gets sick? Imagine being the answer to both of those questions for twenty years.
+
+Now suppose you’ve got a job and a wage of your own. How much does that change?
+
+Two women finish the same shift. Both are offered an evening course that could lead to a better job.
+
+One goes home to a hot meal. The other has to make it, clear up and get the children to bed.
+
+If you looked at the enrollment form, all you’d see is that the second woman turned the course down.
+
+*Give them 4 seconds.*
+
+She made a choice. How many other people had a hand in deciding what choices she had?
+
+*Let the question hang for 4 seconds. Return to Anna.*
+
+This is where I’ll leave you. You can stay with Beauvoir here, or go on into the last gallery, where Frantz Fanon asks what it means to be recognized as an equal under colonial rule.
+
+Thank you for walking with me.
+
+*Leave the photograph in view for 5 seconds.*

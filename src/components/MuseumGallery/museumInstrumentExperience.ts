@@ -29,7 +29,7 @@ export const guidedInstrumentTiming = {
 };
 
 // Pause before revealing the result. A solo visitor can take as long as
-// they like. On tour a timed release also follows Mira's narration.
+// they like. On tour a timed release also follows the guide's narration.
 // Maps and menus stop both clocks.
 export function createInstrumentPlayback({hold, duration, steps}: InstrumentTiming) {
   let elapsed = 0, previous = 0, step = 0, released = false, paused = false;
@@ -59,6 +59,17 @@ export function createInstrumentPlayback({hold, duration, steps}: InstrumentTimi
       const from = previous;
       previous = Math.max(0,elapsed);
       return from;
+    },
+    // Keep the guide's demonstrations on the recording clock. A slow
+    // frame must not move the final bell into the next spoken line.
+    follow(seconds:number, cue:{delay:number; wait:number}) {
+      const t=seconds-cue.delay;
+      const held=Math.max(0,Math.min(cue.wait,t-hold));
+      previous=Math.max(0,elapsed);
+      elapsed=Math.min(duration,t-held);
+      wait=cue.wait-held;
+      released=t>=hold+cue.wait;
+      last=undefined;
     },
     tick(now: number, reduced: boolean) {
       const delta = last === undefined ? 0 : Math.max(0,Math.min(.15,now-last));

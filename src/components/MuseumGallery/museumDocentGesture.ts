@@ -20,8 +20,8 @@ export function createDocentGesture(scene: Object3D, player: MuseumVisitorPlayer
   const normal = new Vector3(), tangent = new Vector3(), basis = new Matrix4();
   const rotation = new Quaternion(), first = new Quaternion(), second = new Quaternion(), third = new Quaternion();
   let limb = right;
-  return (target: Vector3, gesture: number, badge: number, exchange: number, answering: boolean, greeting = 0) => {
-    const wave = Math.min(1,Math.sin(Math.PI*greeting)*1.37);
+  return (target: Vector3, gesture: number, badge: number, exchange: number, answering: boolean, greeting = 0, greetingWeight = 1) => {
+    const wave = Math.min(1,Math.sin(Math.PI*greeting)*1.37)*greetingWeight;
     const weight = Math.max(gesture,badge,exchange,wave);
     if (weight < .001) return;
     chest.getWorldQuaternion(rotation);

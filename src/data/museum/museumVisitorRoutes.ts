@@ -147,11 +147,12 @@ const studies: Record<string, [model: string, first: Study, second: Study | Comp
 type Casting = [model: string, scale: number, lift: number, coat?: string];
 const galleryCast: Record<string, Casting> = {};
 const readers: MuseumVisitorRoute[] = [];
-const wardrobe = ['#722f3b', '#43654e', '#475886', '#8c522a', '#59436d', '#276a74'];
+const wardrobe = ['#743b46', '#455e50', '#485d76', '#86573b', '#644d65', '#34646a'];
 const appearances = new Map<string, number>();
 
 function register(id: string, model: string) {
-  const lift = model.startsWith('Male') ? -.0015
+  const lift = model === 'Male_Adult_18' ? .0015
+    : model.startsWith('Male') ? -.0015
     : model === 'Female_Adult_14' ? .008
     : model === 'Female_Adult_04' ? .0045
     : model === 'Female_Adult_01' ? .006
@@ -376,6 +377,13 @@ const besideTour: Record<string, [number,number][]> = {
   'skeptics-listener': [[22.76,-75.17]],
   'late-antiquity-inheritance-1': [[-14.05,-75.06],[-9.47,-73.8]],
 };
+// The longer visits take different aisles from Witness. Its path to
+// Aristotle goes straight through the reader's mark for a larger group.
+const besideVisit: Record<string, [number,number][]> = {
+  athens: [[79.36,-80.32],[80.48,-79.2]],
+  trial: [[49.14,-78.37],[49.14,-79.63]],
+  'late-antiquity-inheritance-1': [[-16.49,-72.17],[-15.65,-71.89]],
+};
 export const museumProcessionReaders = new Map<MuseumVisitorRoute,MuseumVisitorRoute>();
 for (const route of MUSEUM_VISITOR_ROUTES) {
   const positions = besideTour[route.id];
@@ -392,11 +400,19 @@ for (const route of MUSEUM_VISITOR_ROUTES) {
   }
 }
 
+export const museumVisitReaders = new Map(museumProcessionReaders);
+for (const [route,reader] of museumProcessionReaders) {
+  const positions = besideVisit[route.id];
+  if (!positions) continue;
+  const stops = reader.stops.map((stop,i) => ({...stop,x:positions[i][0],z:positions[i][1]}));
+  museumVisitReaders.set(route,{...reader,stops});
+}
+
 // Small differences in stature and measured sole clearance, in metres.
 export const MUSEUM_VISITOR_CAST: Record<string, Casting> = {
 
   guide: ['Business_Female_02', 1.012, .001, '#127d91'],
-  'tour-left': ['Male_Adult_12', 1.025, -.0015],
+  'tour-left': ['Male_Adult_12', 1.025, -.0015, '#435446'],
   'tour-center': ['Female_Adult_04', 1, .006, '#386e66'],
   'tour-right': ['Business_Male_04', 1.018, -.0015],
   maquette: ['Female_Adult_07', 1.01, .0015],
@@ -407,13 +423,13 @@ export const MUSEUM_VISITOR_CAST: Record<string, Casting> = {
   'stacks-west': ['Female_Adult_17', 1.018, .0015],
   'stacks-east': ['Male_Adult_05', 1.022, -.0015, '#2d4444'],
   reading: ['Male_Adult_14', 1, .008],
-  'crossing-east': ['Female_Adult_09', .99, .0015],
+  'crossing-east': ['Female_Adult_04', .977, .006, '#9e623b'],
   ...galleryCast,
   reception: ['Business_Female_01', 1, 0],
   'dome-speaker': ['Female_Adult_01', 1, .006],
   'dome-listener': ['Male_Adult_03', 1, -.0015],
   arrival: ['Female_Adult_08', 1.035, .0015],
-  introduction: ['Male_Adult_18', 1.025, -.0015],
+  introduction: ['Male_Adult_18', 1.025, .0015],
   athens: ['Male_Adult_02', 1, -.0015],
   elea: ['Female_Adult_06', .98, .003],
   trial: ['Male_Adult_04', 1.035, -.0015],

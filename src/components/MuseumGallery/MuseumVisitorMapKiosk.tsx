@@ -1,4 +1,4 @@
-import {useThree, type ThreeEvent} from '@react-three/fiber';
+import type {ThreeEvent} from '@react-three/fiber';
 import {useEffect, useMemo} from 'react';
 import {CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace} from 'three';
 import {MUSEUM_VISITOR_MAP_KIOSK} from '../../data/museum/museumVisitorMap';
@@ -373,7 +373,6 @@ export function MuseumVisitorMapKiosk({
   onActivate: () => void;
 }) {
   const kiosk = MUSEUM_VISITOR_MAP_KIOSK;
-  const parallelCompile = useThree(({gl}) => gl.extensions.has('KHR_parallel_shader_compile'));
   const activate = (event: ThreeEvent<MouseEvent>) => {
     if (event.delta > 7) return;
     event.stopPropagation();
@@ -429,9 +428,9 @@ export function MuseumVisitorMapKiosk({
       </mesh>)}
     </>}
     {screenResident && <MapScreens acrossDoor={atrium && !active}/>}
-    {/* With synchronous linking, keep the light count stable across the
-        first doorway. The kiosk emits no light outside the entrance. */}
-    {(active || !parallelCompile) && <pointLight
+    {/* The same animated cast crosses the door. Keep its shader light
+        count stable even when the driver supports parallel linking. */}
+    <pointLight
       position={[0, kiosk.height - .27, .65]}
       userData={{
         museumLightId: 'visitor-map-kiosk',
@@ -441,6 +440,6 @@ export function MuseumVisitorMapKiosk({
       intensity={active ? kiosk.light.intensity : 0}
       distance={kiosk.light.distance}
       decay={2}
-    />}
+    />
   </group>;
 }

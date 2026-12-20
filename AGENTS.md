@@ -27,6 +27,14 @@ The central visual metaphor is a dense interactive philosophy wall chart:
 * influence/development/reaction/overlap lines show relationships
 * clicking items opens useful detail drawers
 
+## Working project
+
+Work from this repository root. Run `npm ci` and `npm run dev` here. Start with the [documentation map](docs/README.md) and [current implementation](docs/development-history.md). Anna guides both tours. The working application uses the files in `src` and `public` directly.
+
+## Mandatory third-party review
+
+Before adopting any external asset or dependency or doing substantial integration work, follow the [third-party standard](docs/standards/third-party-materials.md). Establish the original source, permission, modification and redistribution rights, public web and GitHub use, attribution and notices, restrictions, costs, other obligations and compatibility with the intended public release. **STOP** if attribution or a notice is required, restrictions or obligations apply, costs arise, or permission is unclear. Explain the impact and practical alternatives in plain language and obtain the owner's explicit acknowledgment before proceeding. A public or free download gives no assurance of permission.
+
 ## Mandatory standards workflow
 
 Before planning or editing, read [`docs/standards/README.md`](./docs/standards/README.md), the linked standard relevant to the request, and any accepted decision it references.
@@ -43,6 +51,14 @@ Classify every task as one or more of:
 Use the matching level in [`docs/standards/validation-matrix.md`](./docs/standards/validation-matrix.md). For mixed work, use the union of the relevant focused checks or split the work when risks are independent.
 
 Repository standards and accepted decisions are authoritative unless the current owner prompt explicitly names the conflicting standard and intentionally overrides it. Without that explicit override, stop before implementation and report the requested action, conflict, why it matters, safest path, and approval needed. Never infer a standard from one suggestion or one-off instruction. Never change standards unless standards maintenance is explicitly in scope.
+
+## Ownership of substantial improvements
+
+* Start from the experience the user wants. Inspect the current build, relevant checkpoints and [development history](./docs/development-history.md). Treat earlier technical limits as hypotheses to retest when tools, models or evidence change. Preserve accepted decisions and the user's scope.
+* Check primary sources before relying on unfamiliar, changing or consequential behavior. Test a risky assumption on a small, representative case before expanding it. Record evidence that would change the decision.
+* Exercise the affected journey independently. For Museum visuals and performance, walk from far enough away to see detail appear, cross, turn back and revisit. Compare matched views and frame times on first entry and return. Check what should be visible, including content the renderer never requested. A passing counter can miss an empty gallery.
+* Before recommending a checkpoint, name the biggest remaining problem a visitor can see or feel. Pursue a credible fix within the authorized task and time budget, then verify it. If it must wait, explain the impact and the next decisive test. Keep reviews and proposals read-only unless changes are requested.
+* For substantial implementation milestones, update the history with the date, verified model or unknown, outcome, evidence, remaining uncertainty and local or published status. Base estimates on comparable elapsed sessions. Distinguish a working example from a full rollout and allow time for verification and missing assets.
 
 ## Commands
 
@@ -162,15 +178,7 @@ Before final response:
 
 ## Final response expectations
 
-Report:
-
-1. Diagnosis or plan.
-2. Commands run and results.
-3. Files changed.
-4. What changed.
-5. How to test locally.
-6. Known limitations.
-7. Suggested next prompt.
+Lead with the result. Include relevant changes, verification and limitations. Give local test steps when they help the owner check the outcome. Suggest a next prompt only for a useful separate task or a genuine handoff. Omit empty sections and routine command transcripts.
 
 ## Content depth expectations
 

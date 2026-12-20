@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useLayoutEffect, useMemo} from 'react';
 import {useFrame, useThree} from '@react-three/fiber';
-import {Vector3} from 'three';
+import {Float32BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Texture, Vector3} from 'three';
 import {MUSEUM_SCENE_IMAGE_PLANE_Z, museumPrintArea} from '../../data/museum/museumMediaPolicy';
 import type {MuseumSupplementalExhibitLayout} from '../../data/museum/museumWorldTypes';
 import {makeRaphaelReels} from './museumRaphaelReels';
@@ -8,17 +8,97 @@ import {registerMuseumInstrument, updateMuseumInstrument, type InstrumentAction}
 import {guidedReels, mountLongDisplay, raphaelTurn as duration} from './museumLongVisitDisplays';
 import type {MuseumDocentFrame} from './museumDocentFrame';
 import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
+import {raphaelTile} from './museumRaphaelStudy';
+import {ease} from './museumDocentPath';
+import detailUrl from '../../assets/museum/raphael-detail.webp?url';
 
 const id='greek-philosophy-reception';
 // Covers both knobs from the farthest portrait arrival.
 const reelRange=8;
 
-export default function MuseumRaphaelCase({running,reduced,anchor,tour}: {
+type DetailLevel = {width:number; height:number};
+
+// One registered tile from the original CC0 Wilfredor photo, between the
+// regular print and the actual moving threads. Keep the uninterrupted base
+// image in place for small texture budgets and failed/late requests.
+function RaphaelDetail({level,print}: {level:DetailLevel; print:ReturnType<typeof museumPrintArea>}) {
+  const {gl,invalidate}=useThree();
+  const tile=useMemo(()=>{
+    const {left,top,width,height}=raphaelTile;
+    const geometry=new PlaneGeometry(print.width*width/1280,print.height*height/870,24,24);
+    const uv=geometry.getAttribute('uv');
+    const colors=[];
+    // A rectangular patch is obvious partway through the push. Fade over
+    // a broad oval around the two faces and a second one over the steps.
+    for (let i=0; i<uv.count; i++) {
+      const u=uv.getX(i),v=uv.getY(i);
+      const pair=2*Math.hypot(u-.5,v-.5);
+      const steps=Math.hypot((left+width*u-733)/139,(top+height*(1-v)-687)/97);
+      colors.push(1,1,1,1-ease(Math.min(pair,steps),.47,1));
+    }
+    geometry.setAttribute('color',new Float32BufferAttribute(colors,4));
+    const mesh=new Mesh(geometry,new MeshBasicMaterial({
+      vertexColors:true,toneMapped:false,transparent:true,depthWrite:false,
+    }));
+    mesh.name='Raphael · Plato and Aristotle';
+    mesh.visible=false;
+    mesh.position.set(((left+width/2)/1280-.5)*print.width,
+      (.5-(top+height/2)/870)*print.height+print.offsetY,.0015);
+    mesh.raycast=()=>{};
+    return mesh;
+  },[print]);
+  useEffect(()=>()=>{tile.geometry.dispose();tile.material.dispose();},[tile]);
+  useLayoutEffect(()=>{
+    if (typeof createImageBitmap!=='function') return;
+    const abort=new AbortController();
+    const {signal}=abort;
+    let pixels:ImageBitmap|undefined;
+    async function load() {
+      const response=await fetch(detailUrl,{signal});
+      if (!response.ok) return;
+      const bitmap=await createImageBitmap(await response.blob(),{
+        imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none',
+        resizeWidth:level.width,resizeHeight:level.height,resizeQuality:'high',
+      });
+      if (signal.aborted || bitmap.width!==level.width || bitmap.height!==level.height) {
+        bitmap.close();
+        return;
+      }
+      pixels=bitmap;
+      const map=new Texture(bitmap);
+      map.colorSpace=SRGBColorSpace;
+      map.name=detailUrl;
+      map.needsUpdate=true;
+      // Queue the upload during the stationary wide shot, before the push.
+      gl.initTexture(map);
+      tile.material.map=map;
+      tile.material.needsUpdate=true;
+      invalidate();
+    }
+    void load().catch(()=>{ /* Ordinary print stays mounted. */ });
+    return ()=>{
+      abort.abort();
+      tile.visible=false;
+      tile.material.map?.dispose();
+      tile.material.map=null;
+      pixels?.close();
+    };
+  },[tile,level,gl,invalidate]);
+  useFrame(({camera})=>{
+    tile.material.opacity=ease(camera.zoom,1.1,2.8);
+    tile.visible=!!tile.material.map && tile.material.opacity>0;
+  });
+  return <primitive object={tile}/>;
+}
+
+export default function MuseumRaphaelCase({running,reduced,anchor,tour,level}: {
   running:boolean; reduced:boolean; anchor:MuseumSupplementalExhibitLayout; tour?:MuseumDocentFrame;
+  level?:DetailLevel;
 }) {
   const invalidate=useThree(state=>state.invalidate);
   const mount=anchor.mediaMount;
-  const model=useMemo(()=>makeRaphaelReels(museumPrintArea(mount,anchor.label)),[mount,anchor.label]);
+  const print=useMemo(()=>museumPrintArea(mount,anchor.label),[mount,anchor.label]);
+  const model=useMemo(()=>makeRaphaelReels(print),[print]);
   const stage=useMemo(()=>({from:0,to:0,time:duration,eye:new Vector3(),paused:true}),[]);
   useEffect(()=>()=>model.dispose(),[model]);
   const publish=useCallback(()=>{
@@ -57,7 +137,7 @@ export default function MuseumRaphaelCase({running,reduced,anchor,tour}: {
 
   useFrame(({camera},dt)=>{
     if (tour) {
-      if (running && tour.exhibit===id) model.sample(...guidedReels(tour.seconds ?? 0,reduced));
+      if (running && tour.exhibit===id) model.sample(...guidedReels(tour.seconds ?? 0,reduced),ease(camera.zoom,1.2,4));
       return;
     }
     if (!running || (stage.to===0 && stage.time===duration)) return;
@@ -80,6 +160,7 @@ export default function MuseumRaphaelCase({running,reduced,anchor,tour}: {
   const [x,y,z]=mount.position;
   return <group position={[x,y,z+MUSEUM_SCENE_IMAGE_PLANE_Z]}>
     <primitive object={model.root}/>
+    {tour && level && <RaphaelDetail level={level} print={print}/>}
     {!tour && [-1,1].map(side=><mesh key={side} userData={{instrumentHandle:id,handleRange:reelRange}} position={[side*1.465,-1.435,.17]} onClick={e=>{
       if (e.delta>7 || e.distance>reelRange || e.eventObject.worldToLocal(e.ray.origin.clone()).z<0) return;
       e.stopPropagation();

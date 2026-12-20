@@ -12,6 +12,7 @@ type Evidence = {
   articleTitle: string;
   invitation: string;
   visualReading: string;
+  objectInterpretation?: string;
   claim: string;
   boundary: string;
   guide: readonly [string, string];
@@ -50,7 +51,7 @@ const locks: Record<string, string> = {
   'feminist-bluestocking-intellectual-publics': 'fnv1a64:d38dff6946e4c41a',
   'feminist-education-domesticity': 'fnv1a64:bc6ffd216829e453',
   'feminist-abolition-convention-exclusion': 'fnv1a64:631590bc4e8d5790',
-  'beauvoir-labor-and-immanence': 'fnv1a64:2d254855d395f276',
+  'beauvoir-labor-and-immanence': 'fnv1a64:88020b843b4bd1d1',
   'beauvoir-situation-and-place': 'fnv1a64:63c74126868e7e69',
   'beauvoir-second-sex-movement': 'fnv1a64:f5d5a2bc5905d852',
   'beauvoir-aging-and-otherness': 'fnv1a64:7e91d559d92e11a6',
@@ -295,11 +296,13 @@ const evidence: Record<string, Evidence> = {
   },
   'beauvoir-labor-and-immanence': {
     plaqueTitle: 'Unidentified Laundry Worker, c. 1880–1914', plaqueType: 'historical-event-or-institutional-context', articleTitle: 'Simone de Beauvoir',
-    invitation: 'An unidentified laundry worker cannot illustrate Beauvoir directly; use the comparative photograph to test her contrast between future-opening projects and repetition while keeping paid work, housework, class, and agency distinct.',
-    visualReading: 'The photograph shows a worker beside a large basin and piled linens. The Commons record supplies only an approximate 1880–1914 range; photographer, place, sitter, holding, accession, work arrangement, and source-specific rights record are not identified.',
-    claim: 'Beauvoir analyzes immanence as confinement to repetitive maintenance and transcendence as projects that open possibilities, while insisting that freedom is situated. The distinction can expose gendered labor but does not classify every repeated task or worker in advance.',
-    boundary: 'Paid laundry, unpaid household work, care, exploitation, skill, survival, and chosen routine are not interchangeable. The subject’s perspective cannot be recovered from Beauvoir’s categories, and the image supplies comparative labor history rather than evidence of The Second Sex or a universal female condition.',
-    guide: ['State the sparse object record and describe visible work without inventing place, pay, biography, or feeling.', 'Compare immanence, transcendence, situation, paid labor, housework, class, maintenance, agency, and feminist criticism.'],
+    invitation: 'The laundry worker looks straight at us between two great wheels. When her shift ends, who takes care of the washing at home? For Simone de Beauvoir, that question matters for freedom.',
+    visualReading: 'Look at the woman’s hands. She holds a long handle across her apron. Behind her, other workers turn toward the machinery. She looks straight into the camera. The two large wheels at her sides frame her as neatly as a painted portrait might.',
+    objectInterpretation: 'Follow the line of her apron down to the wheels. Now look back up at her face. Which did you notice first, the work or the person doing it?',
+    claim: 'In The Second Sex, Beauvoir asks what happens when one person spends each day maintaining the conditions that let someone else plan a future. She calls the experience of being confined to that repeating present immanence. She uses transcendence for the freedom to take up projects that open new possibilities.',
+    boundary: 'Consider what it takes to attend an evening class. A wage might cover the fee. Someone still has to cook, wash up and look after anyone who needs care. How a household shares those hours can decide whose plans become possible.',
+    guide: ['The wheels tell us something about the equipment. What would a time sheet or a pay slip add to this portrait?', 'Imagine the same work with different hours, pay or help at home. What choices would each change put within reach?'],
+    resolution: 'Matched the wall text, caption, alternative text and interpretation to the installed photograph. Distinguished visible machinery from questions about the worker’s life outside the frame.',
   },
   'beauvoir-situation-and-place': {
     plaqueTitle: 'Rue Bonaparte, Paris, 20 July 1914', plaqueType: 'historical-event-or-institutional-context', articleTitle: 'Simone de Beauvoir',
@@ -774,7 +777,7 @@ const objectLedDevelopments: Record<string, string> = {
   'feminist-bluestocking-intellectual-publics': 'Arranging nine women as muses constructs a public genealogy of female intellect, even though the National Portrait Gallery warns that several likenesses are conventional or invented. The print therefore documents celebratory reception and intended identity more securely than an actual salon network or direct line of influence.',
   'feminist-education-domesticity': 'Rows of workstations turn cooking into a formal curriculum, making the institutional organization of domestic skill visible. The photograph cannot decide whether students experienced that training as opportunity, discipline, professional preparation, or gendered sorting, so feminist ethics must frame rather than be inferred from the room.',
   'feminist-abolition-convention-exclusion': 'Haydon’s arrangement places women in the gallery above the principal floor, a compositional choice tied by the National Portrait Gallery to their contested participation. Because the painting is a later construction of the convention, it records reception as well as exclusion and cannot serve as a transparent eyewitness view.',
-  'beauvoir-labor-and-immanence': 'The worker’s bent posture and repetitive task give maintenance labor a bodily weight that an abstract opposition between immanence and transcendence can hide. The photograph neither diagnoses her freedom nor turns her into Beauvoir’s example; the juxtaposition asks how material conditions constrain projects without erasing agency.',
+  'beauvoir-labor-and-immanence': 'Return to those wheels. The camera can show us where the worker stood for an instant. To understand how much say she had over her day, we would need to know who set the pace, who could stop the machines and who decided when she could leave.',
   'beauvoir-situation-and-place': 'The Paris streetscape is a later site of commemoration associated with Beauvoir and Sartre, not a picture of existential “situation.” Its named place reveals how intellectual memory attaches philosophy to urban geography, while Beauvoir’s text must establish how embodied freedom takes shape within conditions not freely chosen.',
   'beauvoir-second-sex-movement': 'The Petrograd demonstrators precede The Second Sex by decades and preserve collective action outside Beauvoir’s authorship. Their movement keeps feminist history from becoming one philosopher’s intellectual biography, while the body reference supports the separate analysis of how social meanings are attached to sexed embodiment.',
   'beauvoir-aging-and-otherness': 'An unidentified older woman meets the viewer without becoming an illustration of a universal aging experience. The absence of a name makes archival othering palpable, yet face, dress, and posture cannot disclose interior life; Beauvoir’s analysis addresses the social relations that make age into a diminished status.',
@@ -804,6 +807,15 @@ const objectLedDevelopments: Record<string, string> = {
 const reviewMethod = 'Independent supplemental remediation: exactly three concurrent GPT-5.6 Terra/High read-only scopes examined all 49 Gallery 24–26 records, isolated Gallery 04/16/21/22 findings, and replacement evidence plus generated-asset lineage. The Sol parent reconciled every judgment and edit, separated object, reproduction, bibliographic, primary, interview, scholarly, reception, and interpretive evidence, and retained accurate object-specific guidance while repairing only demonstrated source-role and claim-mapping failures.';
 
 const visualReview = (id: string): NonNullable<NonNullable<MuseumSupplementalExhibit['review']>['visualReview']> => {
+  if (id === 'beauvoir-labor-and-immanence') {
+    const reviewedOn = '2026-12-19';
+    const folder = 'docs/visual-validation/gallery-24-26-supplementals';
+    return {
+      desktop: {reviewedOn, viewport: '1440×900', evidence: `Inspected the photograph, caption, interpretation and guide on the direct exhibit route. Evidence: ${folder}/desktop/${id}.png`},
+      mobile: {reviewedOn, viewport: '390×844', evidence: `Checked the photograph, wrapping, controls and scrollable interpretation on the direct exhibit route. Evidence: ${folder}/mobile/${id}.png`},
+      threeDimensional: {reviewedOn, viewport: '1600×1000', evidence: `Checked the wall invitation and photograph together at the final stop of The Giants of Philosophy. Evidence: ${folder}/staged-3d/${id}.png`},
+    };
+  }
   const directReviewedOn = id === 'spivak-subaltern-representation' ? '2026-08-22' : '2026-08-21';
   return {
     desktop: {reviewedOn: directReviewedOn, viewport: '1440×900', evidence: `Direct route inspected with the full aspect-safe object preview, three untitled sourced paragraphs, subject-specific evidence guide, factual plaque relationship, exact article action, and no horizontal overflow. Evidence: docs/visual-validation/gallery-24-26-supplementals/desktop/${id}.png`},
@@ -858,7 +870,7 @@ const reviewSupplementalExhibit = (galleryNumber: 24 | 25 | 26, input: MuseumSup
     uniqueSourceIds([...visualObjectIds, ...resolveReferenceIds(evidencePlan.claim)]),
     uniqueSourceIds([...objectIds, ...resolveReferenceIds(evidencePlan.boundary)]),
   ] as const;
-  const objectInterpretation = `${asset.caption} ${asset.historicalNote}`;
+  const objectInterpretation = reviewed.objectInterpretation ?? `${asset.caption} ${asset.historicalNote}`;
   const dateLabel = `${asset.creator} · ${asset.objectDate} · ${asset.institution} · ${asset.license}`;
   return {
     ...input,
@@ -906,8 +918,10 @@ const reviewSupplementalExhibit = (galleryNumber: 24 | 25 | 26, input: MuseumSup
     },
     review: {
       status: 'standard-compliant',
-      reviewedOn: '2026-08-22',
-      method: reviewMethod,
+      reviewedOn: input.id === 'beauvoir-labor-and-immanence' ? '2026-12-19' : '2026-08-22',
+      method: input.id === 'beauvoir-labor-and-immanence'
+        ? 'Compared the installed scene and panel images with the Commons record, the Giants narration and the exhibit text. Checked the account of immanence and transcendence against the Stanford Encyclopedia of Philosophy entry on Beauvoir.'
+        : reviewMethod,
       resolution: `Resolved: ${reviewed.resolution ?? `reconciled ${reviewed.plaqueTitle} across object identity, attribution, date, institution, provenance, rights, caption, alt text, claim boundaries, natural ratio, plaque, guide, sources, route, and interaction evidence.`}`,
       lock: locks[input.id] ?? 'fnv1a64:0000000000000000',
       visualReview: visualReview(input.id),

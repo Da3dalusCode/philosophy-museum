@@ -4,6 +4,7 @@ import {getMuseumAsset, museumAssetUrl} from '../../data/museum/museumAssets';
 import {findMuseumSupplementalExhibit} from '../../data/museum/museumSupplementalExhibits';
 import {formatMuseumPublicGalleryNumber} from '../../data/museum/museumPublicRoute';
 import {museumDocentTours, type DocentTour} from '../../data/museum/museumDocentTours';
+import {isMuseumTourAvailable} from '../../data/museum/museumTourAvailability';
 import {museumDocentScript} from '../../data/museum/museumDocentScript';
 import {docentLeg} from './museumDocentPath';
 import {museumWitnessTour} from '../../data/museum/museumWitnessTour';
@@ -13,10 +14,10 @@ import {MuseumInstrumentControls} from './MuseumInstrumentControls';
 import './museumDocent.css';
 
 const LongVisits = lazy(()=>import('./MuseumLongVisitProgramme').catch(()=>({
-  default:()=> <p role="status">The two longer tours couldn’t load. Refresh to try again, or join one of these walks.</p>,
+  default:()=> <p role="status">The guided tours couldn’t load. Refresh to try again.</p>,
 })));
 
-const routes = museumDocentTours.map(tour => {
+const routes = museumDocentTours.filter(isMuseumTourAvailable).map(tour => {
   const subject = tour.stops[tour.id === 'sight' ? 1 : tour.id === 'dream' ? 2 : 0];
   const work = findMuseumSupplementalExhibit(tour.hallId,subject.id);
   const art = work ? getMuseumAsset(work.panelAssetId) : undefined;
@@ -43,13 +44,13 @@ export function MuseumTourList({quiet,reduced,onJoin}: {
           {sound ? 'Voice & captions' : 'Captions only'}
         </button>}
     </div>
-    <Suspense fallback={<p role="status">Opening the two longer tours…</p>}>
+    <Suspense fallback={<p role="status">Opening guided tours…</p>}>
       <LongVisits reduced={reduced} onStart={(tour,index)=>onJoin(tour,sound && !quiet,index)}/>
     </Suspense>
-    <MuseumWitnessProgramme reduced={reduced}
-      onStart={index=>onJoin(museumWitnessTour,sound && !quiet,index)}/>
-    <span className="witness-short">Short gallery walks</span>
-    <div className="museum-tour-list">
+    {isMuseumTourAvailable(museumWitnessTour) && <MuseumWitnessProgramme reduced={reduced}
+      onStart={index=>onJoin(museumWitnessTour,sound && !quiet,index)}/>}
+    {routes.length > 0 && <div className="museum-tour-list">
+      <span className="witness-short">Short gallery walks</span>
       {routes.map(({tour,art,speech,walk}) =>
         <button key={tour.id} className="museum-tour-choice" data-tour={tour.id}
           type="button" onClick={()=>onJoin(tour,sound && !quiet)}>
@@ -62,7 +63,7 @@ export function MuseumTourList({quiet,reduced,onJoin}: {
           </span>
           <span className="museum-tour-join">Join <Play size={15}/></span>
         </button>)}
-    </div>
+    </div>}
   </>;
 }
 
@@ -80,7 +81,7 @@ export function MuseumDocentControls({session, quiet, touch, onEnd, onTours, onR
   rejoin: () => void;
 }) {
   const {tour} = session;
-  const {index,phase,waiting,paused,following,muted,unavailable,caption,speaker,questionOpen,aside} = useSyncExternalStore(session.subscribe,session.get);
+  const {index,phase,relocating,waiting,paused,following,muted,unavailable,caption,speaker,questionOpen,aside} = useSyncExternalStore(session.subscribe,session.get);
   const stop = tour.stops[index-1];
   const walking = phase === 'walking';
   const finished = phase === 'finished';
@@ -92,10 +93,11 @@ export function MuseumDocentControls({session, quiet, touch, onEnd, onTours, onR
   const question = stop && tourQuestion(tour,index)?.question;
   const gallery = tour.longVisit && stop?.hallId ? formatMuseumPublicGalleryNumber(stop.hallId) : '';
   const [captions, setCaptions] = useState(true);
+  const welcomeTitle = touch && tour.longVisit ? (tour.id==='first' ? 'A First Walk' : 'The Giants') : tour.title;
   const heading = waiting ? 'The group is waiting for you' : questionOpen ? 'A question for the tour guide' :
     paused ? 'Tour paused' : otherWork ? otherWork.title : answering ? 'The tour guide answers' :
     phase === 'meeting' ? gallery ? stop.title : 'Meeting the group…' : finished ? 'Tour complete' :
-      walking ? (tour.longVisit ? 'Next · ' : 'Walking to ') + stop.title : stop?.title ?? tour.title;
+      walking ? (tour.longVisit ? 'Next · ' : 'Walking to ') + stop.title : stop?.title ?? welcomeTitle;
   const listen = unavailable ? 'Retry narration' : muted ? 'Hear the tour guide' : 'Mute narration';
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
@@ -120,6 +122,9 @@ export function MuseumDocentControls({session, quiet, touch, onEnd, onTours, onR
     return () => window.removeEventListener('keydown',keydown);
   }, [session,finished,reading,question,questionOpen,waiting,speaking,rejoin,onRoom,inRoom]);
   return <aside className="museum-docent" data-phase={phase} data-stop={index} data-following={following} aria-label="Your guided tour">
+    {gallery && <div className="museum-tour-arrival" data-active={phase === 'meeting' && relocating} aria-hidden="true">
+      <span>{gallery}</span>{stop.title}
+    </div>}
     <div className="museum-docent-dock">
       <div className="museum-docent-heading">
         <span>{aside ? (aside.playAll ? 'Playing · ' : 'Room · ')+(aside.position+1)+' / '+aside.room.works.length :

@@ -1,3 +1,5 @@
+import firstFrame from '../../assets/museum/grand-entrance.webp?url';
+import './museumReception.css';
 import {
   DoorOpen,
   Footprints,
@@ -100,6 +102,7 @@ import {
   MUSEUM_WELCOME_STOPS, bookshopPrompt, shelfForFurniture, savedShelf, type MuseumTrailStop,
   MUSEUM_MEANING_VISITS, MUSEUM_WORKING_VISITS,
 } from '../../data/museum/museumVisitGuide';
+import {isMuseumTourAvailable} from '../../data/museum/museumTourAvailability';
 import type {MuseumWalkingPace} from './museumMovement';
 import {
   loadMuseumLastVisit,
@@ -112,7 +115,7 @@ import {useMuseumExperienceMode} from './useMuseumExperienceMode';
 import {useMuseumControlScheme} from './museumControlScheme';
 import {resolveMuseumHallResidency} from './museumResidency';
 import {warmMuseumOpeningImages} from './museumOpeningImages';
-import {warmMuseumOpeningPeople} from './museumOpeningPeople';
+import {prepareGuide, warmMuseumOpeningPeople} from './museumOpeningPeople';
 import {getCommittedMuseumPoseOwner} from './museumRouteSync';
 import {museumRouteViewpoint} from './museumExhibitArrival';
 import {
@@ -558,7 +561,7 @@ function MuseumFallback({route, href, push, onRetry, onReload, immersive, fullsc
     <section className="museum-illustrated">
       <div>
         <p className="eyebrow">The Philosophy Museum · Galleries 01–04</p>
-        <h2 id="museum-fallback-title" tabIndex={-1}>What did you see?</h2>
+        <h2 id="museum-fallback-title" tabIndex={-1}>One bronze, two shadows</h2>
         <p>One bronze casts two shadows. From one side you see a horse, from the other a jar. Find the sculpture in Gallery 04.</p>
         {illustrated && <div className="museum-fallback-actions">
             <a href="./first-visit.html" className="btn">First visit</a>
@@ -768,12 +771,22 @@ export function MuseumPage({route, href, push, replace}: {
         ? 'active'
         : 'unentered'
   ));
-  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [overlay, setOverlay] = useState<Overlay>(() => new URLSearchParams(location.search).has('first-walk') ? 'tour' : null);
   const dismissOverlay = useCallback(() => {
     overlayReturnFocusPendingRef.current = true;
     setOverlay(null);
   }, []);
   const [sceneError, setSceneError] = useState<unknown>(() => hasWebGL() ? null : new Error('WebGL is unavailable.'));
+  // On a fresh tour menu, let the browser handle the visitor's first
+  // click before running any WebGL initialization. Never unmount an active visit.
+  const [mountScene,setMountScene]=useState(()=>!(atGrandEntrance && visitPhase==='unentered' &&
+    !docent && overlay==='tour' && !sceneError))
+  const inMenu=overlay==='tour' && !docent && atGrandEntrance && visitPhase==='unentered' && !sceneError
+  useEffect(()=>{
+    if(mountScene || inMenu)return
+    let id=requestAnimationFrame(()=>{id=requestAnimationFrame(()=>setMountScene(true))})
+    return ()=>cancelAnimationFrame(id)
+  },[mountScene,inMenu])
   const hadSceneErrorRef = useRef(Boolean(sceneError));
   const previousModalOpenRef = useRef(false);
   const [sceneEpoch, setSceneEpoch] = useState(0);
@@ -1746,10 +1759,12 @@ export function MuseumPage({route, href, push, replace}: {
   };
 
   const joinTour = (tour: DocentTour, narration: boolean, start = 0) => {
+    if (!isMuseumTourAvailable(tour)) return;
     const node = tourNode(tour,start);
     if (!node) return;
     const voice = narration && atmosphere !== 'empty';
     if (voice) unlockMuseumPeopleAudio();
+    if (!mountScene && !start && tour.continuous) prepareGuide();
     const session = createDocentSession(tour,node,voice,
       () => controlsRef.current?.inputRef.current.requestFrame?.(),start,handleNodeTransition);
     const view = session.view(start,window.innerWidth/window.innerHeight,0,reducedMotion);
@@ -2384,7 +2399,19 @@ export function MuseumPage({route, href, push, replace}: {
     >
       <p className="sr-only" id="museum-controls-description">A first-person museum. Activate the main visit control before {controlScheme === 'touch' ? 'touch controls' : 'keyboard and mouse controls'} affect the scene. The complete directory and guided visit are available without free movement.</p>
 
-      <div ref={backgroundRef} className="museum-stage-surface" data-museum-background>
+      <div ref={backgroundRef} className="museum-stage-surface" data-museum-background
+        data-atrium={atGrandEntrance && !sceneError
+          ? docent ? 'tour' : visitPhase === 'unentered' && overlay === 'tour' ? 'preview' : 'live'
+          : undefined}>
+        {atGrandEntrance && !sceneError && (inMenu || (docent?.tour.continuous && !docent.get().index)) &&
+          <div className="museum-reception" hidden={inMenu} aria-hidden="true">
+            <picture>
+              <img alt="" src={firstFrame} fetchPriority="high"/>
+            </picture>
+            <div className="museum-reception-caption">
+              <span>{docent?.tour.title}</span><i/>
+            </div>
+          </div>}
         {sceneError ? <MuseumFallback
           route={route}
           href={href}
@@ -2395,7 +2422,7 @@ export function MuseumPage({route, href, push, replace}: {
           fullscreen={experience.fullscreen}
           onToggleImmersive={experience.toggleImmersive}
           onToggleFullscreen={() => void experience.toggleFullscreen()}
-        /> : <MuseumSceneBoundary onError={handleSceneError} resetKey={sceneEpoch}>
+        /> : !mountScene ? null : <MuseumSceneBoundary onError={handleSceneError} resetKey={sceneEpoch}>
           <Suspense fallback={<div className="museum-load-chip" role="status">Preparing the walkable Museum…</div>}>
             <LazyMuseumWorldScene
               key={sceneEpoch}

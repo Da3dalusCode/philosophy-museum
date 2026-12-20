@@ -2,7 +2,7 @@ import {useEffect, useMemo, useRef} from 'react';
 import {useFrame, useThree} from '@react-three/fiber';
 import {
   BatchedMesh, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, InstancedBufferAttribute, InstancedMesh, Light,
-  Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Scene, SRGBColorSpace, Texture, type WebGLRenderer, type Camera, type Object3D,
+  Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type WebGLRenderer, type Camera, type Object3D,
 } from 'three';
 import {isMuseumCoherentPilotEnabled, museumOption} from '../../data/museum/museumCoherentPilot';
 import {configureMuseumCoherentDiffuseMaterial} from './museumCoherentLighting';
@@ -11,6 +11,8 @@ import {createMuseumPhysicalArtworkMaterial, museumPhysicalArtworkRequested} fro
 import {isMuseumExhibitBevelEnabled} from './museumExhibitBevel';
 import {MUSEUM_FAST_WALK_SPEED} from './museumMovement';
 import type {MuseumSceneRuntimeProps} from './museumRuntime';
+import type {MuseumDocentFrame} from './museumDocentFrame';
+import {needsMotionScaling} from './museumMotionPressure';
 
 export const museumPreparationEnabled = () => {
   const mode = museumOption('museumProof');
@@ -193,15 +195,13 @@ function createPreparation(gl: WebGLRenderer, scene: Scene, camera: Camera, movi
   }
 
   function lightingVariants(lights: Light[]) {
-    // Only parallel drivers switch the kiosk slot at the doorway. Touch
-    // devices still need a directional key when leaving the entrance.
-    const selected = stats.parallelCompile
-      ? lights.filter(light => light.userData.museumLightId !== 'visitor-map-kiosk') : lights;
+    // The kiosk stays in the light layout at zero intensity outside reception.
+    // A low-power device still gains a directional key on leaving the entrance.
+    const selected = lights;
     const hallKey = selected.some(light => light instanceof DirectionalLight) ? null : DirectionalLight;
-    const entranceKey = stats.parallelCompile ? PointLight : null;
-    return [...new Set([hallKey, entranceKey])].map(ExtraLight => {
+    return (hallKey ? [hallKey,null] : [null]).map(ExtraLight => {
       const signature = selected.map(light => [light.type, light.castShadow]);
-      if (ExtraLight) signature.push([ExtraLight === PointLight ? 'PointLight' : 'DirectionalLight', false]);
+      if (ExtraLight) signature.push(['DirectionalLight', false]);
       const lightKey = signatureId(JSON.stringify(signature.sort()));
       // Most admission events reuse every shader family. In that case avoid
       // cloning the light rig and its shadow cameras just to compute its key.
@@ -356,9 +356,9 @@ type MotionResolution = (dpr: number | undefined) => void;
 
 /** Only count consecutive camera frames. Idle visitor redraws are intentionally
  * slow, and should never lower resolution. Hold one scale until motion stops. */
-function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inputRef'], onResolution?: MotionResolution) {
+function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inputRef'], guided: MuseumDocentFrame|undefined, onResolution?: MotionResolution) {
   const state = useMemo(() => ({
-    view: camera.matrixWorld.clone(), until: 0, moving: false, samples: 0, late: 0, slow: 0,
+    view: camera.matrixWorld.clone(), until: 0, moving: false, guided: false, samples: 0, late: 0, slow: 0,
     timer: undefined as number | undefined,
   }), [camera]);
   useEffect(() => () => {
@@ -374,20 +374,14 @@ function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inpu
       return;
     }
     state.view.copy(camera.matrixWorld);
-    const now = performance.now();
-    const continuous = state.moving && now < state.until;
-    state.moving = true;
-    state.until = now + 500;
-    if (!onResolution || state.timer !== undefined) return;
-    if (!continuous || state.samples >= 12) state.samples = state.late = state.slow = 0;
-    if (!continuous) return;
-    state.samples++;
-    if (delta > .034) state.slow++;
-    if (delta <= .023 || ++state.late < 3) return;
+    // The tour deliberately sleeps between arrival, stationary and answering
+    // frames. Ignore the sleep itself, including the first frame after it.
+    const {walkingSpeed,forward,strafe}=inputRef.current;
+    const automatic=!!guided && !forward && !strafe;
+    if (!onResolution || !needsMotionScaling(state,performance.now(),delta,automatic,!!guided?.continuousDraw)) return;
     // Only a fast walk that actually missed frames on a large drawing buffer
     // warrants the lower tier. Keep detail for turns in place and guided visits.
     const pixels = size.width * size.height;
-    const {walkingSpeed, forward, strafe} = inputRef.current;
     const sprint = walkingSpeed >= MUSEUM_FAST_WALK_SPEED && (forward !== 0 || strafe !== 0)
       && pixels * viewport.dpr ** 2 > 2_000_000;
     // A school laptop can struggle even at 1366 × 768, below both pixel
@@ -420,14 +414,15 @@ function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inpu
 }
 
 /** Share compiled programs across transitions without changing displayed light or content. */
-export function MuseumRenderPreparation({revision, inputRef, onResolution}: {
+export function MuseumRenderPreparation({revision, inputRef, guided, onResolution}: {
   revision: string;
+  guided?: MuseumDocentFrame;
   inputRef: MuseumSceneRuntimeProps['inputRef'];
   onResolution?: MotionResolution;
 }) {
   const {gl, scene, camera} = useThree();
   const preparation = useRef<ReturnType<typeof createPreparation> | null>(null);
-  const motion = useCameraMotion(camera, inputRef, onResolution);
+  const motion = useCameraMotion(camera, inputRef, guided, onResolution);
   useEffect(() => {
     const instance = createPreparation(gl, scene, camera, () => performance.now() < motion.until);
     preparation.current = instance;

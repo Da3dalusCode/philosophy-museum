@@ -9,7 +9,7 @@ import {makeBilliards, makeMusicBox, makePerspective} from './museumInstrumentMe
 import {carillonKeyAt, carillonNotes} from './museumInstrumentCarillon';
 import {createInstrumentAudio} from './museumInstrumentAudio';
 import type {MuseumDocentFrame} from './museumDocentFrame';
-import {guidedBilliards, mountLongDisplay} from './museumLongVisitDisplays';
+import {giantsBilliardsKey, guidedBilliards, mountLongDisplay} from './museumLongVisitDisplays';
 import {
   createInstrumentPlayback, guidedInstrumentTiming, registerMuseumInstrument, updateMuseumInstrument,
   type InstrumentAction,
@@ -28,6 +28,7 @@ import {
 import type {MuseumSupplementalExhibitRef} from '../../data/museum/museumWorldTypes';
 
 type InstrumentProps = {
+  raphael?: {width:number;height:number};
   node: string;
   hallIds: readonly string[];
   running: boolean;
@@ -97,7 +98,7 @@ function ButterflyDream({open}: {open: () => void}) {
   </group>;
 }
 
-function Demonstration({create, active, running, reduced, compact, touring}:
+function Demonstration({create, active, running, reduced, compact, touring, tour}:
   InstrumentProps & {active: boolean; create: typeof makeSisyphus | typeof makeVeil}) {
   const invalidate = useThree(state => state.invalidate);
   const clock = useAtriumMotion();
@@ -142,7 +143,8 @@ function Demonstration({create, active, running, reduced, compact, touring}:
     if (state.previous >= model.duration) return;
     const delta = state.last < 0 ? 0 : Math.max(0,now - state.last);
     state.last = now;
-    state.previous = Math.min(state.previous+delta,model.duration);
+    const guided=create===makeSisyphus && tour?.exhibit===MUSEUM_CAMUS_VISIT.id;
+    state.previous = Math.min(guided ? tour.seconds ?? 0 : state.previous+delta,model.duration);
     model.sample(state.previous);
     if (state.previous < model.duration) clock.request(compact ? 57 : distance < 4 ? 32 : 46);
   });
@@ -168,7 +170,7 @@ function WorkingInstrument({id, active, sound, running, reduced, compact, quiet 
   const playback = useMemo(() => createInstrumentPlayback(model),[model]);
   const mix = useMemo(createInstrumentAudio,[]);
   const state = useMemo(() => ({
-    local: new Vector3(), projected: new Vector3(), visible: false, cued: false,
+    local: new Vector3(), projected: new Vector3(), visible: false, cued: false, guided: false,
     chimes: undefined as boolean | undefined,
     manual: Array<number>(6).fill(-Infinity), age: Array<number>(6).fill(Infinity),
     lastSample: -1,
@@ -177,6 +179,7 @@ function WorkingInstrument({id, active, sound, running, reduced, compact, quiet 
     [state, sound, quiet, music, optics, narrating]);
   const restart = useCallback((tour = false) => {
     const cue = tour && !reduced ? guidedInstrumentTiming[id] : undefined;
+    state.guided = !!cue;
     playback.restart(cue?.delay,cue?.wait);
     state.lastSample = -1;
     state.manual.fill(-Infinity);
@@ -195,6 +198,7 @@ function WorkingInstrument({id, active, sound, running, reduced, compact, quiet 
           restart();
         } else mix.play(false);
       } else if (action === 'play') {
+        state.guided = false;
         if (playback.phase()==='finished') restart();
         else playback.act(reduced);
       } else if (typeof action === 'number' && music && carillonNotes[action] && playback.phase()==='finished') {
@@ -222,7 +226,7 @@ function WorkingInstrument({id, active, sound, running, reduced, compact, quiet 
   }, [active,touring,state,restart,giants,model]);
   useLayoutEffect(() => {
     if (!active) return;
-    if (giants) return mountLongDisplay('giants-09');
+    if (giants) return mountLongDisplay(giantsBilliardsKey);
     return registerMuseumInstrument(id,command);
   }, [id,active,command,giants]);
   useEffect(() => () => {
@@ -235,7 +239,10 @@ function WorkingInstrument({id, active, sound, running, reduced, compact, quiet 
     // The guide starts by the photograph, turning to Berkeley's model a
     // few seconds later. Her clock continues while a visitor looks around.
     const now = clock.time.value;
-    if (touring && !giants) playback.tick(now,reduced);
+    if (touring && !giants) {
+      if (state.guided && tour?.exhibit===id) playback.follow(tour.seconds ?? 0,guidedInstrumentTiming[id]);
+      else playback.tick(now,reduced);
+    }
     const {local,projected} = state;
     model.group.worldToLocal(local.copy(camera.position));
     model.group.localToWorld(projected.set(0,mount.centre,0)).project(camera);
@@ -325,7 +332,7 @@ export const MuseumInstruments = memo(function MuseumInstruments(props: Instrume
         rotation={[0,anchor.rotationY,0]}>
         {exhibit === 'greek-philosophy-reception' ?
           active && (!props.touring || props.tour?.tourId==='first') && <Suspense fallback={null}>
-            <RaphaelCase anchor={anchor} running={props.running} reduced={props.reduced} tour={props.tour}/>
+            <RaphaelCase anchor={anchor} running={props.running} reduced={props.reduced} tour={props.tour} level={props.raphael}/>
           </Suspense> :
          exhibit === MUSEUM_NYAYA_VISIT.id ?
           <Suspense fallback={null}><RidgeCase anchor={anchor.position} open={open} active={active} {...props}/></Suspense> :

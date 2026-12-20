@@ -2,7 +2,7 @@
 
 [Read the continuous script](./museum-first-visit.md) · [Positions, path checks and shared production dependencies](./museum-tour-production.md)
 
-**About 44 minutes.** One continuous walk from reception to the threshold of Gallery 05. Twenty-eight encounters in all sixteen rooms of Galleries 01–04. The only other speaking part is a visitor's objection at 14. The guide gives it enough time to matter. The earlier recorded tour, *What did you see?*, remains available separately.
+**About 43 minutes.** One continuous walk from reception to the threshold of Gallery 05. Twenty-eight encounters in all sixteen rooms of Galleries 01–04. The only other speaking part is a visitor's objection at 14. The guide gives it enough time to matter.
 
 ## A first course on foot
 
@@ -15,7 +15,7 @@ One test for the guide is whether a visitor could make a good case for each side
 - **03** puts a visitor in the position of a student trying to get hold of two particular books. The room order takes us back from medieval readers to Plotinus. Give dates at the turns. Keep the earlier author, the date of an image and the time of a reader separate. The Arabic argument about creation and the Christian argument about time need more than a mention. Later Platonist disputes over ritual would need a separate comparison.
 - **04** resets the calendar. The first lesson predates many of the people in 01. The teachers interpreting it are centuries later. Give the Vedas, the dispute within Vedānta and the rival ways of understanding knowledge and liberation room of their own. The order follows the building. Yoga, Nyāya, Vaiśeṣika and Jain philosophy have their own histories. The comparison between Greek and Indian atomism proposes no route of transmission. Akbar’s court deliberately crosses the period in the gallery title. Buddhist arguments get their own gallery next door.
 
-A visitor can take [Giants](./museum-giants.md) in either order. No principal exhibit is shared. The soldiers in this walk introduce the difficulty of telling a virtue from its outward signs. In the discussion of Plato’s city in Giants, visitors get to consider why doing the right thing for the wrong reason might be a stage in learning to do it for the right one.
+You can take this walk and [Giants](./museum-giants.md) in either order. Both visit Marcus Aurelius, at stop 09 here and stop 04 in Giants. The soldiers in this walk introduce the difficulty of telling a virtue from its outward signs. In the discussion of Plato’s city in Giants, visitors get to consider why doing the right thing for the wrong reason might be a stage in learning to do it for the right one.
 
 ## The floor in walking order
 
@@ -43,41 +43,41 @@ Read left and right while advancing along the inlay from reception, then relativ
 
 ## Timing and entry points
 
-The full route takes an estimated **43:44**. The numbered recordings occupy 33:26, including 5:27 in marked holds. Add 9:10 of actual path time in the movement model and 1:08 of minimum arrival and release time. The 4:44 of approach recordings play inside the walks. With reduced motion those lines play from a stationary position and the estimate is 39:29. Figures are rounded independently. Loading, pauses, direct-entry introductions and optional answers are outside these estimates.
+The full route takes an estimated **43:34**. The numbered recordings occupy 33:16, including 5:26 in marked holds. Add 9:10 on foot and 1:08 for arrivals and departures. The 4:45 of approach recordings play inside the walks. With reduced motion those lines play from a stationary position and the estimate is 39:23. Figures are rounded independently. Loading, pauses, direct-entry introductions and optional answers are outside these estimates.
 
 Start is the elapsed minute and second when the numbered recording begins. All other numeric times are seconds. Approach belongs to the stop reached. The gold line is the main route. Follow the party into each side bay.
 
 | Stop | Gallery | Installed ID | Start | Main audio | Approach | Speech on approach |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| 00 | Entrance | Reception | 0:00 | 34.5 | — | — |
-| 01 | 01 | `anaximander` | 1:09 | 59.0 | 31.8 | 17.8 |
-| 02 | 01 | `greek-philosophy-reception` | 2:28 | 69.6 | 17.8 | 9.1 |
-| 03 | 01 | `parmenides` | 4:03 | 52.9 | 22.9 | 12.1 |
-| 04 | 01 | `zeno-elea` | 5:06 | 47.3 | 7.2 | — |
-| 05 | 01 | `democritus` | 6:15 | 52.9 | 19.6 | 9.1 |
-| 06 | 01 | `socrates-trial-death` | 7:33 | 88.2 | 23.1 | 13.1 |
-| 07 | 01 | `plato-cave-book-vii` | 9:29 | 88.0 | 25.9 | 15.5 |
-| 08 | 01 | `aristotle` | 11:20 | 111.8 | 20.3 | 12.4 |
-| 09 | 02 | `marcus-aurelius` | 13:43 | 65.1 | 28.7 | 22.1 |
-| 10 | 02 | `epictetus` | 15:08 | 50.1 | 17.4 | 8.8 |
-| 11 | 02 | `cynic-hipparchia-crates` | 16:26 | 37.4 | 25.7 | 14.2 |
-| 12 | 02 | `cynicism` | 17:13 | 27.9 | 7.6 | — |
-| 13 | 02 | `epicurus` | 18:06 | 74.4 | 22.7 | 10.3 |
-| 14 | 02 | `lucretius` | 19:30 | 75.4 | 7.6 | — |
-| 15 | 02 | `skeptical-arguments-preserved` | 21:06 | 77.5 | 18.1 | 8.5 |
-| 16 | 03 | `boethius-philosophy-in-prison` | 22:51 | 73.1 | 25.3 | 18.0 |
-| 17 | 03 | `aristotle-across-languages` | 24:15 | 99.7 | 8.4 | — |
-| 18 | 03 | `augustine-confessions-memory-time` | 26:18 | 81.4 | 20.5 | 11.3 |
-| 19 | 03 | `porphyrian-tree-classification` | 28:08 | 114.3 | 26.5 | 13.7 |
-| 20 | 03 | `plotinus` | 30:16 | 64.6 | 11.9 | 6.1 |
-| 21 | 04 | `shankara` | 31:47 | 90.4 | 23.4 | 14.2 |
-| 22 | 04 | `ramanuja` | 33:36 | 53.2 | 16.2 | 9.1 |
-| 23 | 04 | `patanjali-yogasutra-manuscript` | 34:51 | 57.8 | 19.5 | 11.8 |
-| 24 | 04 | `nyaya-smoke-fire-inference` | 36:13 | 99.8 | 22.2 | 10.4 |
-| 25 | 04 | `kanada-atomism-dyads` | 38:14 | 43.9 | 18.5 | 7.0 |
-| 26 | 04 | `jainism` | 39:23 | 60.2 | 23.4 | 12.3 |
-| 27 | 04 | `jain-samavasarana-open-assembly` | 40:44 | 52.6 | 18.2 | 8.3 |
-| 28 | 04 | `south-ibadat-khana-plurality` | 41:59 | 103.1 | 20.0 | 9.1 |
+| 00 | Entrance | Reception | 0:00 | 35.6 | — | — |
+| 01 | 01 | `anaximander` | 1:10 | 60.0 | 31.8 | 18.8 |
+| 02 | 01 | `greek-philosophy-reception` | 2:30 | 71.2 | 17.8 | 8.4 |
+| 03 | 01 | `parmenides` | 4:07 | 53.7 | 22.9 | 14.0 |
+| 04 | 01 | `zeno-elea` | 5:10 | 47.9 | 7.2 | — |
+| 05 | 01 | `democritus` | 6:20 | 56.5 | 19.6 | 8.9 |
+| 06 | 01 | `socrates-trial-death` | 7:42 | 85.9 | 23.1 | 11.4 |
+| 07 | 01 | `plato-cave-book-vii` | 9:36 | 86.3 | 25.9 | 14.4 |
+| 08 | 01 | `aristotle` | 11:25 | 111.5 | 20.3 | 13.2 |
+| 09 | 02 | `marcus-aurelius` | 13:47 | 61.1 | 28.7 | 22.1 |
+| 10 | 02 | `epictetus` | 15:08 | 51.1 | 17.4 | 7.9 |
+| 11 | 02 | `cynic-hipparchia-crates` | 16:27 | 36.1 | 25.7 | 12.9 |
+| 12 | 02 | `cynicism` | 17:13 | 27.2 | 7.6 | — |
+| 13 | 02 | `epicurus` | 18:05 | 74.9 | 22.7 | 9.9 |
+| 14 | 02 | `lucretius` | 19:30 | 76.2 | 7.6 | — |
+| 15 | 02 | `skeptical-arguments-preserved` | 21:07 | 71.6 | 18.1 | 7.8 |
+| 16 | 03 | `boethius-philosophy-in-prison` | 22:46 | 70.5 | 25.3 | 17.6 |
+| 17 | 03 | `aristotle-across-languages` | 24:07 | 99.2 | 8.4 | — |
+| 18 | 03 | `augustine-confessions-memory-time` | 26:09 | 76.9 | 20.5 | 10.9 |
+| 19 | 03 | `porphyrian-tree-classification` | 27:55 | 110.8 | 26.5 | 14.5 |
+| 20 | 03 | `plotinus` | 30:00 | 65.2 | 11.9 | 6.2 |
+| 21 | 04 | `shankara` | 31:31 | 92.5 | 23.4 | 15.7 |
+| 22 | 04 | `ramanuja` | 33:22 | 57.6 | 16.2 | 10.9 |
+| 23 | 04 | `patanjali-yogasutra-manuscript` | 34:41 | 59.1 | 19.5 | 12.3 |
+| 24 | 04 | `nyaya-smoke-fire-inference` | 36:05 | 98.1 | 22.2 | 11.3 |
+| 25 | 04 | `kanada-atomism-dyads` | 38:04 | 43.1 | 18.5 | 6.9 |
+| 26 | 04 | `jainism` | 39:13 | 61.1 | 23.4 | 10.3 |
+| 27 | 04 | `jain-samavasarana-open-assembly` | 40:35 | 53.7 | 18.2 | 9.1 |
+| 28 | 04 | `south-ibadat-khana-plurality` | 41:51 | 101.6 | 20.0 | 9.7 |
 
 ## Calling the demonstrations
 
@@ -85,16 +85,16 @@ Times below are seconds from the numbered recording. They include the opening si
 
 | Stop | Action |
 | --- | --- |
-| 02 | Give the unmarked fresco five seconds. The [perspective instrument](../src/components/MuseumGallery/MuseumRaphaelCase.tsx) draws the lines at 23.46, picks out the hands at 33.73 and the books at 46.02 and winds back at 59.14. Each change takes about 1.42 seconds. Give the titles aloud. |
-| 04 | Release [the runner](../src/components/MuseumGallery/museumZenoMechanism.ts) at 10.37. Hold for twelve seconds. The moving figure decelerates. The eight-second even run is imagined. |
+| 02 | Give the unmarked fresco five seconds. The [perspective instrument](../src/components/MuseumGallery/MuseumRaphaelCase.tsx) draws the lines at 25.59, picks out the hands at 35.75 and the books at 47.46 and winds back at 62.12. Each change takes about 1.42 seconds. Give the titles aloud. |
+| 04 | Release [the runner](../src/components/MuseumGallery/museumZenoMechanism.ts) at 10.67. Hold for twelve seconds. The moving figure decelerates. The eight-second even run is imagined. |
 | 05, 14 | In the first room hold the word EARTH in mind while the visitor moves the H. At the manuscript undo that change. The possible loss of future dinners is a visitor’s objection about deprivation. It is left open. |
-| 07 | On [the little stage](../src/components/MuseumGallery/museumCaveMechanism.ts), hold the figures still. Shift only the lamp at 4.14 for three seconds and leave the result to 9.14. Move right towards the prisoners as soon as the comparison is made. Stay with the print through the ascent and the difficult return. |
-| 08, 09 | The small papyrus matters near the end, at 85.76. On entering 02 look left at the porch before settling on the face of Marcus. This is a view of a stoa, distinct from identifying the Painted Stoa where the school began. |
-| 17, 18 | In the Arabic book follow the two hands to the book on the left page. Let the visitor recall the earlier stage at 74.59 without a cutaway. With Augustine allow two seconds after the whole phrase and four for the word that never arrives. |
-| 19 | Begin on the black and white tree. Return to the gold case. Sort at 27.42, wake the lion at 31.72, wake the dog at 45.54, run the paths at 55.46, choose instinct at 66.99. Restore the view of the print for the university timetable. |
+| 07 | On [the little stage](../src/components/MuseumGallery/museumCaveMechanism.ts), hold the figures still. Shift only the lamp at 4.67 for three seconds and leave the result to 9.67. Move right towards the prisoners as soon as the comparison is made. Stay with the print through the ascent and the difficult return. |
+| 08, 09 | The small papyrus matters near the end, at 85.46. On entering 02 look left at the porch before settling on the face of Marcus. This is a view of a stoa, distinct from identifying the Painted Stoa where the school began. |
+| 17, 18 | In the Arabic book follow the two hands to the book on the left page. Let the visitor recall the earlier stage at 73.95 without a cutaway. With Augustine allow two seconds after the whole phrase and four for the word that never arrives. |
+| 19 | Begin on the black and white tree. Return to the gold case. Sort at 25.86, wake the lion at 30.22, wake the dog at 44.60, run the paths at 54.67, choose instinct at 67.78. Restore the view of the print for the university timetable. |
 | 23 | Fix on the dividing line. Give the visitor six seconds, then four to recall the hands. |
-| 24 | Hold both plumes first. Lower the left ridge at 9.10, the right at 15.19. Give the potter’s report at 21.53. Leave the door shut for the whole question. Open at 42.58. Show the satellite picture at 65.60 before returning to the ridge at 76.78. |
-| 26 | Begin with the horse. Switch lamps at 7.81, light both at 17.01, then give eight uninterrupted seconds at 37.57. Tilt at 46.86. These shadows are an analogy for qualification. The mechanism cannot establish a Jain theory of reality. |
+| 24 | Hold both plumes first. Lower the left ridge at 8.53, the right at 14.45. Give the potter’s report at 22.62. Leave the door shut for the whole question. Open at 42.71. Show the satellite picture at 65.69 before returning to the ridge at 76.18. |
+| 26 | Begin with the horse. Switch lamps at 9.12, light both at 17.84, then give eight uninterrupted seconds at 38.11. Tilt at 46.89. These shadows are an analogy for qualification. The mechanism cannot establish a Jain theory of reality. |
 | 27, 28 | Allow the animals in the yellow ring to be found. At the court begin with the black robes and the canopy. Only then look low for the horse. At the invitation to go on, show the passage to 05. |
 
 ## Chapters, questions and further looking

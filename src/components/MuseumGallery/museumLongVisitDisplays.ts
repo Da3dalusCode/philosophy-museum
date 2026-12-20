@@ -8,6 +8,9 @@ import type {RidgeMotion} from './museumRidgeMotion';
 function starts(key:string,...directions:number[]) {
   return directions.map(i=>longVisitDirections[key]?.[i]?.at ?? Infinity);
 }
+// The playback clock is tied to Hume's installed table. Guard its place
+// in the route in validateMuseumLongVisits whenever a tour is reordered.
+export const giantsBilliardsKey = 'giants-11';
 const cues = {
   'first-02': starts('first-02',2,3,4,5), // threads, hands, books, rewind
   'first-04': starts('first-04',1),       // release the runner
@@ -15,7 +18,7 @@ const cues = {
   'first-19': starts('first-19',2,3,4,5,6), // sleep, lion, dog, paths, instinct
   'first-24': starts('first-24',1,2,3,5), // spray, kiln, report, door
   'first-26': starts('first-26',1,2,4),   // change lamps, both, tilt
-  'giants-09': [],                       // starts with the track
+  [giantsBilliardsKey]: [],                       // starts with the track
 };
 
 // A gallery can be resident before its lazy or incrementally built case is

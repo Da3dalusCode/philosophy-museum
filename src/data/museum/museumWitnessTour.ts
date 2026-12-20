@@ -1,4 +1,4 @@
-import type {DocentTour} from './museumDocentTours';
+import {stageGalleryTour} from './museumDocentTours';
 import {MUSEUM_PUBLIC_ROUTE_HALL_IDS} from './museumPublicRoute';
 
 const [athens, roman, late, south] = MUSEUM_PUBLIC_ROUTE_HALL_IDS;
@@ -12,15 +12,15 @@ export const witnessChapters = [
   {first:12, name:'What did you miss?', hallId:south},
 ];
 
-export const museumWitnessTour: DocentTour = {
+export const museumWitnessTour = stageGalleryTour({
   id:'witness', continuous:true, hallId:athens, title:'What did you see?',
   invitation:'Follow a horse from the wall of Plato’s cave to a bronze that divides the room. Along the way, watch a race, read a branching diagram and look for signs of fire.',
   gathering:[[108.6,-66.55],[106.45,-67.75],[107.8,-67.95],[108.66,-70.65]],
   stops:[
     {
       hallId:athens, id:'greek-philosophy-reception', title:'Raphael · The impossible meeting',
-      object:[76.22,2,-75.88], indicate:[[.55,3.25],[12.74,16.48]],
-      detail:{object:[76.22,1.68,-75.88],from:6.4,until:21.4,at:[78.17,-75.83]},
+      object:[76.22,2,-75.88], indicate:[[.55,3.25],'Plato points up'],
+      detail:{object:[76.22,1.68,-75.88],from:6.4,until:'You saw the hands',at:[78.17,-75.83]},
       via:[
         [[104.11,-66.7],[102,-68.68],[105.6,-70.15],[104.6,-71.67]],
         [[94.5,-70.02],[94.5,-68.85],[94.5,-71.18],[94.5,-70.11]],
@@ -41,8 +41,8 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:athens, id:'socrates-trial-death', title:'Socrates · The cup',
-      object:[48.24,2,-75.88], indicate:[[.34,3.13],[12.85,15.52]],
-      detail:{object:[48.24,1.68,-75.88],from:0,until:17.4,at:[50.32,-75.82]},
+      object:[48.24,2,-75.88], indicate:[[.34,3.13],'A painter can do that'],
+      detail:{object:[48.24,1.68,-75.88],from:0,until:'Plato begins one account',at:[50.32,-75.82]},
       via:[[[63.25,-69.9],[63.35,-69.05],[63.25,-71.1],[62.95,-69.65]],
         [[58.15,-69.9],[57.95,-68.65],[58.15,-71.35],[59.05,-71.45]]],
       delay:[1.5,4.7,2.3,2.25],
@@ -51,7 +51,7 @@ export const museumWitnessTour: DocentTour = {
     {
       hallId:athens, id:'plato-cave-book-vii', title:'Plato · Shadows on a wall',
       object:[34.25,1.99,-64.58], indicate:[[.24,2.4],[4.74,7.33],[12.62,15.64]],
-      detail:{object:[33.4,1.81,-60.56],from:1.05,until:28.9,at:[36.82,-62.17]},
+      detail:{object:[33.4,1.81,-60.56],from:1.05,until:'What would persuade you',at:[36.82,-62.17]},
       via:[[[49.9,-69.9],[49.75,-68.9],[49.85,-71.25],[49.75,-69.95]],
         [[44.35,-69.85],[44.35,-68.9],[44.25,-71.6],[44.45,-69.8]]],
       delay:[1.55,2.05,3.4,2.25],
@@ -59,7 +59,7 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:roman, id:'seneca', title:'Seneca · A first impression',
-      object:[30,2.12,-72.8], indicate:[[.36,2.97],[11.5,14.2]],
+      object:[30,2.12,-72.8], indicate:[[.36,2.97],'This face used to pass'],
       via:[
         [[35.2,-70.02],[35.2,-68.85],[35.2,-71.2],[35.19,-70.12]],
         [[32.25,-70.02],[32.25,-68.85],[32.25,-71.23],[32.25,-69.91]],
@@ -69,7 +69,7 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:roman, id:'cynic-frank-speech-in-public', title:'Cynics · Speaking in public',
-      object:[21.89,2.15,-59], indicate:[[.9,3.4],[10.3,13.1]],
+      object:[21.89,2.15,-59], indicate:[[.9,3.4],'he lights it in broad daylight'],
       via:[
         [[24,-69.25],[24.35,-66.4],[24.3,-70.94],[24.19,-68.5]],
         [[21,-64.3],[18.6,-63.15],[21.69,-65.03],[19.58,-64.71]],
@@ -79,13 +79,13 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:roman, id:'epicurean-fourfold-remedy', title:'Epicureans · A letter in stone',
-      object:[16.11,2.15,-59], indicate:[[2.1,4.1],[10.8,13.8]],
+      object:[16.11,2.15,-59], indicate:[[2.1,4.1],'He wanted strangers'],
       delay:[2.19,1.4,1.15,1.6],
       places:[[19.25,-61.25],[17.21,-57.13],[17.8,-61.23],[20.07,-59.33]],
     },
     {
       hallId:roman, id:'skeptical-arguments-preserved', title:'Skeptics · Holding back',
-      object:[8,2.15,-72.89], indicate:[[.8,3.1],[7.8,10.9]],
+      object:[8,2.15,-72.89], indicate:[[.8,3.1],'Pyrrho is said'],
       via:[
         [[17.7,-64.67],[17.43,-62.9],[15.55,-65.15],[18.46,-64.15]],
         [[12.1,-70.3],[12.45,-68.37],[12.69,-71.47],[12.3,-69.93]],
@@ -95,8 +95,8 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:late, id:'aristotle-across-languages', title:'Aristotle · Across languages',
-      object:[-22.43,2.12,-75.55], indicate:[[.94,3.8],[10.7,13.57]],
-      detail:{object:[-22.43,1.94,-75.55],from:0,until:16.3,at:[-19.99,-75.48]},
+      object:[-22.43,2.12,-75.55], indicate:[[.94,3.8],'Let’s try translating'],
+      detail:{object:[-22.43,1.94,-75.55],from:0,until:'If I asked how many animals',at:[-19.99,-75.48]},
       via:[
         [[3.75,-70.02],[3.75,-68.85],[3.75,-71.18],[3.75,-70.12]],
         [[-7.6,-70.02],[-7.6,-68.85],[-7.6,-71.18],[-7.6,-70.13]],
@@ -118,8 +118,8 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:late, id:'porphyrian-tree-classification', title:'Porphyry · A fork in the tree',
-      object:[-43.57,2.12,-75.55], indicate:[[.52,3.4],[4.9,7.9],[12.1,15.1]],
-      detail:{object:[-43.57,1.98,-75.55],from:0,until:24.6,at:[-46.2,-75.58]},
+      object:[-43.57,2.12,-75.55], indicate:[[.52,3.4],'The fourth says animal','A broad kind'],
+      detail:{object:[-43.57,1.98,-75.55],from:0,until:'This later tree',at:[-46.2,-75.58]},
       via:[
         [[-34.98,-70.09],[-34.99,-69.25],[-35.09,-70.74],[-34.57,-70.15]],
         [[-44.85,-69.58],[-44.91,-68.36],[-44.81,-71.2],[-44.06,-71.08]],
@@ -129,7 +129,7 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:south, id:'vedanta', title:'Vedānta · Reading together',
-      object:[-66.6,2.05,-59.21], indicate:[[1.25,4.1],[9.3,12.15]],
+      object:[-66.6,2.05,-59.21], indicate:[[1.25,4.1],'You work your thumb'],
       via:[
         [[-52.5,-70.02],[-52.78,-68.67],[-52.47,-71.17],[-52.48,-70.09]],
         [[-63.35,-70.02],[-62.76,-68.73],[-63.35,-71.18],[-63.38,-70.55]],
@@ -139,8 +139,8 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:south, id:'patanjali-yogasutra-manuscript', title:'Patañjali · How the mind moves',
-      detail:{object:[-73.44,1.88,-64.45],from:0,until:14.4,at:[-76.1,-64.45]},
-      object:[-73.44,2.12,-64.45], indicate:[[.8,3.9],[13.2,16.4]],
+      detail:{object:[-73.44,1.88,-64.45],from:0,until:'These pages come',at:[-76.1,-64.45]},
+      object:[-73.44,2.12,-64.45], indicate:[[.8,3.9],'These pages come'],
       via:[
         [[-69.47,-70.07],[-69.5,-68.85],[-69.5,-71.36],[-69.56,-69.79]],
         [[-75.1,-69.94],[-75.15,-68.85],[-75.16,-71.21],[-75.21,-70.43]],
@@ -150,7 +150,7 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:south, id:'nyaya-smoke-fire-inference', title:'Nyāya · Is that smoke?',
-      object:[-84.64,2.12,-75.55], indicate:[[.75,3.8],[11.9,15.1]],
+      object:[-84.64,2.12,-75.55], indicate:[[.75,3.8],'NASA describes winter haze'],
       via:[
         [[-81.01,-70],[-81.03,-68.77],[-81.08,-71.15],[-80.89,-70.36]],
         [[-86.35,-70.02],[-87.19,-68.94],[-86.36,-71.18],[-86.71,-70.05]],
@@ -173,7 +173,7 @@ export const museumWitnessTour: DocentTour = {
     },
     {
       hallId:south, id:'south-ashoka-public-dhamma', title:'Ashoka · The lions of Sarnath',
-      object:[-107.04,2.12,-75.55], indicate:[[.6,3.3],[7.2,9.8]],
+      object:[-107.04,2.12,-75.55], indicate:[[.6,3.3],'There’s a fourth looking away'],
       via:[
         [[-102.89,-65.23],[-103.26,-63.51],[-103.11,-63.18],[-102.31,-64.48]],
         [[-103.03,-69.13],[-102.99,-69.16],[-101.72,-72.68],[-103.68,-69.08]],
@@ -183,4 +183,4 @@ export const museumWitnessTour: DocentTour = {
       places:[[-109,-73.25],[-110.78,-77.6],[-112.24,-73.63],[-111.71,-75.55]],
     },
   ],
-};
+});

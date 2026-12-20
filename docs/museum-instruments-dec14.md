@@ -1,8 +1,8 @@
 # Three working exhibits
 
-December 14, 2026 · Local development · Galleries 14 and 21
+Galleries 14 and 21
 
-Open **Tours → Working exhibits** to visit independently. Use **X** or the visible button to pause, resume, reveal the result or replay. **E** opens the associated catalogue entry. Reduced motion offers a sequence of deliberate stills. A solo visit holds indefinitely at the question. Mira’s tours also have automatic cues.
+Open **Tours → Working exhibits** to visit independently. Use **X** or the visible button to pause, resume, reveal the result or replay. **E** opens the associated catalogue entry. Reduced motion offers a sequence of deliberate stills. A solo visit holds indefinitely at the question. Guided visits use automatic cues.
 
 ## What to watch
 
@@ -17,7 +17,3 @@ The first tour moves toward the projection at 4.65 seconds. The door mechanism s
 The models use vertex colours and the museum’s existing surface shader. Contact shadows, the woven rug and the painted backcloth need no image downloads. Hume’s frame and table share a single obstacle. The other two fit inside the wall clearance. The cabinet geometry is split by moving assembly. Only the carillon’s lamp and collar colours change on each strike.
 
 Run `node scripts/validateMuseumInstruments.mjs` after changing poses, dimensions or timing. It checks the projected endpoints in seven viewport shapes, swept clearances, sight-line ratios, shutter cover and reveal, all twelve attacks, pause and release. A cloth ray caught a wood layer protruding five millimetres above the baize despite passing collision checks. Keep the visual test as well.
-
-The local production preview passed those checks plus the welcome, visitor route and atrium validations. Muted Chrome recorded the final guide bell at about 12.74 seconds. Native Firefox 162 covered Shift movement away and back, turning out and back, replay controls, six bell clicks and reading. Audio verification counted scheduled oscillator starts under output mute. The audible balance with speech remains a listening check.
-
-In short Firefox captures, the first direct Berkeley arrival included a 167 ms browser frame interval on repeat testing and 317 ms with local checks running concurrently. The matched turn back peaked at 33 ms. These are browser animation-frame samples during loading, with no attribution to a specific draw. Chrome’s simulated iPhone 13 registered all six separate taps after the twelve-note performance.

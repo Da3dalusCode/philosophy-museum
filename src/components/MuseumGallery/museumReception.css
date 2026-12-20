@@ -1,0 +1,43 @@
+/* The site's reduced-motion duration gives transition:all a one-frame
+   layout tween. Exit the menu at the final camera height on the first paint. */
+.museum-page[data-guided="true"],
+.museum-page[data-guided="true"] .museum-stage-surface {transition-property:none}
+/* Keep the actual dock and its exit control available. */
+.museum-stage-surface[data-atrium="tour"]:has(.museum-reception) {
+  background: #172324;
+}
+.museum-stage-surface[data-atrium="tour"]:has(.museum-reception)::before {content:none}
+.museum-stage-surface[data-atrium="tour"]:has(.museum-reception) .museum-scene-host {transition:none}
+.museum-reception {
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:#19282a;overflow:hidden;
+}
+.museum-reception picture {display:block;position:absolute;inset:0}
+.museum-reception img {
+  width:100%;height:100%;object-fit:cover;object-position:center;display:block;
+}
+.museum-reception-caption {
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:flex-end;align-items:center;text-align:center;
+  padding:0 1.5rem max(7vh,22px);background:linear-gradient(0deg,#061116f5,transparent 33%);
+  font:normal clamp(1.28rem,2.1vw,2.5rem)/1.2 Georgia,serif;color:#fff5dc;
+  text-shadow:0 1px 10px #0a1314;
+}
+.museum-reception-caption i{
+  display:block;width:min(17rem,61vw);height:4px;margin-top:1rem;
+  background:#f6d39642;overflow:hidden;
+}
+.museum-reception-caption i::after {
+  content:"";display:block;height:100%;width:45%;background:linear-gradient(90deg,transparent,#ffdfa3,transparent);
+  animation:museum-gather 1.55s ease-in-out infinite;will-change:transform;
+}
+@keyframes museum-gather{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
+.museum-stage-surface:has(.museum-scene-host:not([data-arriving])) .museum-reception {
+  opacity:0;visibility:hidden;transition:opacity .42s ease-out,visibility 0s .42s;
+}
+.museum-stage-surface:has(.museum-scene-host:not([data-arriving])) .museum-reception-caption i::after {animation:none;will-change:auto}
+.museum-stage-surface[data-atrium="tour"]:has(.museum-reception):not(:has(.museum-scene-host:not([data-arriving]))) .witness-keys {visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .museum-stage-surface .museum-reception-caption i::after{animation:none;width:100%;will-change:auto}
+  .museum-stage-surface:has(.museum-scene-host:not([data-arriving])) .museum-reception{transition:none}
+}

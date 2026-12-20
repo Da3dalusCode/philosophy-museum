@@ -4,7 +4,7 @@
 
 **Worlds with a Questions Forum — Expanded and Culturally Safeguarded** is the approved long-term intellectual program. It combines one comparative Core Questions Forum with nine historically or culturally situated wings. The Forum helps visitors ask across traditions; it does not claim that modern academic branches are the source, destination, or universal vocabulary of every tradition.
 
-This is the approved planning program and the intellectual authority for every gallery release. Its machine-readable sources are [hall-program.json](./hall-program.json), [branch-assignments.csv](./branch-assignments.csv), and [philosopher-assignments.csv](./philosopher-assignments.csv). Exact physical placement, visit sequence, stable public numbering, and the 105-room shell migration are governed by the [Continuous Enfilade architectural plan](./single-level-building-plan.md). Gallery numbers identify release history; the separate visit sequence identifies physical walking order.
+This is the approved planning program and the intellectual authority for every gallery release. Its machine-readable sources are [hall-program.json](./hall-program.json), [branch-assignments.csv](./branch-assignments.csv), and [philosopher-assignments.csv](./philosopher-assignments.csv). Exact physical placement, visit sequence, stable public numbering, and the 105-room shell migration are governed by the [Continuous Enfilade architectural plan](./single-level-building-plan.md). Public gallery numbers follow the physical visitor route.
 
 | Program measure | Exact total |
 | --- | ---: |
@@ -227,7 +227,7 @@ Rooms: Law and comparative institutions (1); Inequality, civic freedom, and educ
 
 The wing makes three simultaneous transformations legible: post-Kantian system building; arguments about utility, liberty, history, labor, and capital; and challenges organized around faith, suffering, life, and value. It avoids treating all nineteenth-century thought as a single march toward one twentieth-century school.
 
-The current production state includes all Galleries 01–26 as curated/open in their approved visit positions. This changes no hall identity or route geometry. Stable public numbers remain release identities, while the Continuous Enfilade manifest continues to own visit order, center, rotation, entry/exit portals, and handedness.
+The current production state includes all Galleries 01–26 as curated/open in their approved visit positions. This changes no hall identity or route geometry. The Continuous Enfilade manifest governs public numbering through visit order, as well as center, rotation, entry/exit portals and handedness.
 
 #### German Idealism & Romantic Afterlives
 

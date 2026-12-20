@@ -5,6 +5,40 @@ import {Group, Vector3} from 'three';
 import {readRig, surface} from './museumPersonTestRig.mjs';
 import {MUSEUM_VISITOR_ROUTES as routes, MUSEUM_VISITOR_CAST as cast, museumProcessionReaders} from '../src/data/museum/museumVisitorRoutes.ts';
 import {createVisitorMotion} from '../src/components/MuseumGallery/museumVisitorMotion.ts';
+import {museumGarmentMask} from '../src/components/MuseumGallery/museumGarments.ts';
+
+const shortSleeves = new Set(['Female_Adult_01','Female_Adult_08','Female_Adult_13','Female_Adult_17','Male_Adult_16']);
+const staff = new Set(['reception','clerk','guide'].map(id => cast[id][0]));
+const checked = new Set();
+function checkGarment(scene, name) {
+  let body;
+  scene.traverse(mesh => {
+    if (mesh.isSkinnedMesh && mesh.material.name.endsWith('_body')) body = mesh;
+  });
+  assert(body, name + ' missing body material');
+  const mask = museumGarmentMask(name, body.geometry);
+  assert(mask?.some(Boolean), name + ' missing fabric mask');
+  const {skinIndex, skinWeight} = body.geometry.attributes;
+  assert.equal(mask.length, skinIndex.count);
+  // No interpolation across a seam. All three corners must agree.
+  const indices = body.geometry.index.array;
+  for (let i = 0; i < indices.length; i += 3) {
+    assert.equal(mask[indices[i]], mask[indices[i+1]], name + ' partial dye');
+    assert.equal(mask[indices[i]], mask[indices[i+2]], name + ' partial dye');
+  }
+  if (!shortSleeves.has(name)) return;
+  let bare = 0;
+  for (let i = 0; i < mask.length; i++) {
+    for (let k = 0; k < 4; k++) {
+      if (skinWeight.getComponent(i,k) < .2) continue;
+      const bone = body.skeleton.bones[skinIndex.getComponent(i,k)].name;
+      if (!/Forearm|Hand|Finger/.test(bone)) continue;
+      assert.equal(mask[i], 0, name + ' fabric dye on bare skin at ' + bone);
+      bare++;
+    }
+  }
+  assert(bare > 0, name + ' missing arm samples');
+}
 
 const male = await readRig('motion/male');
 const female = await readRig('motion/female');
@@ -17,8 +51,15 @@ let readerCount = 0, readerError = 0;
 const alternatives = [...museumProcessionReaders.values()].filter(r=>!routes.includes(r));
 for (const route of [...routes,...alternatives]) {
   const index = routes.findIndex(r=>r.id === route.id);
-  const [name, scale, lift] = cast[route.id];
+  const [name, scale, lift, dye] = cast[route.id];
   const {scene} = await readRig('models/' + name);
+  if (!['reception','clerk','docent'].includes(route.role)) {
+    assert(!staff.has(name), route.id + ' reuses a staff member');
+    if (dye && !checked.has(name)) {
+      checkGarment(scene, name);
+      checked.add(name);
+    }
+  }
   const seated = route.role === 'reader' ? reader : route.role === 'rest' ? bench : null;
   const {animations} = seated ?? (name.includes('Female') ? female : male);
   const root = new Group();

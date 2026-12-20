@@ -1,50 +1,24 @@
-# Philosophy Atlas documentation map
+# Maintaining Philosophy Atlas
 
-This index separates durable standards, current production authority, and historical design evidence. The deployed state is determined by `main` and the GitHub Pages workflow. Accepted [standards](./standards/README.md) and [decisions](./decisions/README.md) govern product direction; generated data, canonical registries, and executable audits remain authoritative for what the application currently ships.
+Use the repository root containing `package.json`, `src` and `public`. The [implementation history](development-history.md) describes the current version. The [project guide](../AGENTS.md), [standards](standards/README.md), [accepted decisions](decisions/README.md) and [validation matrix](standards/validation-matrix.md) govern changes. Review [third-party materials](standards/third-party-materials.md) before adoption or substantial integration.
 
-## Current project documentation
+## Build and check
 
-- [`standards/README.md`](./standards/README.md) — mandatory product, editorial, conflict, and validation standards.
-- [`decisions/README.md`](./decisions/README.md) — accepted owner decisions and reopening conditions.
-- [`../README.md`](../README.md) — public product overview, local setup, routes, and release status.
-- [Guided visits](./museum-guided-visits.md) covers all eight tours, the controls, optional questions and returns to the group.
-- Read [A First Walk Through Philosophy](./museum-first-visit.md) and [The Giants of Philosophy](./museum-giants.md). The [production guide](./museum-tour-production.md) links both routes, their sources and the [recording notes](./museum-long-voice.md).
-- Visit [the ship of Theseus](./museum-shipyard.md), [one bronze and its shadows](./museum-one-bronze.md), [the kiln beyond the ridge](./museum-over-the-ridge.md) and [the billiards and bells](./museum-instruments-dec15.md).
-- [Walkable Museum release and handoff](./museum-rendering-checkpoint.md) — December 12, 2026 deployment, browser evidence, open performance and placement work, and the auditorium concept.
-- [`museum-masterplan/README.md`](./museum-masterplan/README.md) — entry point for the approved intellectual program and Continuous Enfilade building plan.
-- [`museum-masterplan/recommended-program.md`](./museum-masterplan/recommended-program.md) — current 10-wing, 26-gallery, 105-room curatorial program.
-- [`museum-masterplan/single-level-building-plan.md`](./museum-masterplan/single-level-building-plan.md) — implemented single-level physical plan, circulation, reserves, and release contract.
-- [`museum-masterplan/exhibit-wall-standard.md`](./museum-masterplan/exhibit-wall-standard.md) — current installation, clearance, hierarchy, and wall-use rules.
-- [`museum-structural-residency.md`](./museum-structural-residency.md) — current permanent-structure and content-residency contract.
-- [`museum-asset-provenance.md`](./museum-asset-provenance.md) — current media inventory, rights policy, lock pipeline, and preserved provenance history.
-- [`editorial/exhibit-review-ledger.md`](./editorial/exhibit-review-ledger.md) — generated canonical exhibit-to-article inventory and separate exhibit-review baseline.
-- [`editorial/flagship-program.json`](./editorial/flagship-program.json) — owner-approved flagship roster and targets; live progress is reported by `npm run report:flagships`.
-- [`content-roadmap.md`](./content-roadmap.md) — current editorial coverage and remaining claim, exhibit, and flagship work.
+Use Node.js 22 and npm. Run `npm ci`, then `npm run dev`. Open the printed `/philosophy-museum/` URL. Use `#/museum` for the museum and `?first-walk&tours#/museum` for the tour menu. Run `npm run build` and `npm run preview` to test `dist`. The app loads from local files. Previous builds, recordings in progress and browser test profiles are unnecessary.
 
-## Executable production authorities
+The [root README](../README.md) lists the checks in the [Pages workflow](../.github/workflows/deploy.yml). For tours, run `npm run test:museum-visits` or `npm run test:museum-visits -- --decode --timings` with FFmpeg. Check the cast with `node scripts/validateMuseumPeople.mjs` and `node scripts/validateMuseumEscortCast.mjs`. Use the [tour rehearsal guide](museum-tour-production.md) for visual and playback checks.
 
-These files and checks define what the application actually ships:
+## Source map
 
-- [`../src/data/museum/museumContinuousEnfiladeManifest.json`](../src/data/museum/museumContinuousEnfiladeManifest.json) — generated physical placement and circulation manifest for the live building.
-- [`../src/data/generated/routeManifest.json`](../src/data/generated/routeManifest.json) — generated lightweight route and search manifest.
-- [`../src/data/museum/museumAssets.ts`](../src/data/museum/museumAssets.ts) — assembled Museum asset registry.
-- [`../.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) — production validation and GitHub Pages deployment gate.
-- `npm run check:museum-building` and `npm run check:route-manifest` — prove generated manifests match their checked-in sources.
-- `npm run validate:museum-masterplan`, `npm run validate:museum-building-plan`, and the `audit:*` commands — enforce program, geometry, routes, content, media, accuracy, and referential-integrity contracts.
+| Area | Start here |
+| --- | --- |
+| Atlas | [Components](../src/components), [collection and routes](../src/data), [shared types](../src/types), [styles](../src/styles/global.css) |
+| Museum | [Visitor controls and scene](../src/components/MuseumGallery/MuseumPage.tsx), [masterplan](museum-masterplan/README.md), [public route](../src/data/museum/museumPublicRoute.ts), [rendering](museum-rendering-field-guide.md), [resident geometry](museum-structural-residency.md) |
+| Tours | [Anna and the group](museum-guided-visits.md), [scripts and timing](museum-long-voice.md), [recording maintenance](museum-voice-production.md), [listening room](museum-docent-voice.md) |
+| Working exhibits | [Zeno](museum-zeno-mechanism.md), [ship of Theseus](museum-shipyard.md), [bronze](museum-one-bronze.md), [Nyāya](museum-over-the-ridge.md), [mechanisms](museum-instruments-dec14.md), [Hume and Husserl](museum-instruments-dec15.md) |
+| Media | [Exhibit registry](../src/data/museum/museumAssets.ts), [images](../public/assets/museum), [local figures, motion and audio](../src/assets/museum), [asset records](museum-asset-provenance.md) |
+| Editorial | [Roadmap](content-roadmap.md), [data model](editorial/editorial-model.md), [depth](editorial/article-depth-inventory.md), [review coverage](editorial/editorial-coverage-report.md), [primary](editorial/exhibit-review-ledger.md) and [supplemental](editorial/supplemental-exhibit-review-ledger.md) ledgers |
 
-The current validated Museum contains 26 curated/open galleries, 105 rooms, 192 primary exhibits, **411/411 supplemental exhibits reviewed with zero backlog**, and **603/603 current Museum stops interpreted**. These are internal, AI-assisted editorial review states, not independent academic or peer review. Counts in archived documents describe their own checkpoints, not the current release.
+The lighting validator reads `artifacts/museum-lighting-rollout/phase-1/installation-manifest.json`. Review images in `visual-validation` support the editorial ledgers.
 
-## Historical and superseded evidence
-
-The following records remain useful for understanding earlier decisions, regressions, and migrations, but they are not current runtime specifications:
-
-- [`build-week-visitor-map.md`](./build-week-visitor-map.md) — visitor-map checkpoint handoff.
-- [`museum-ring-pilot.md`](./museum-ring-pilot.md) — six-shell Ring pilot implementation record.
-- [`museum-world-architecture.md`](./museum-world-architecture.md) — Phase 2 world-architecture record.
-- [`screenshots/museum-canonical-six/`](./screenshots/museum-canonical-six/) — canonical-six visual checkpoint, predating the complete 26-gallery building.
-- [`screenshots/ring-pilot-review/`](./screenshots/ring-pilot-review/) — Ring-pilot review captures.
-- `src/data/museum/museumBuildingManifest.json` — rollback-era Ring artifact retained outside this documentation tree.
-
-Alternative diagrams and migration records under [`museum-masterplan/`](./museum-masterplan/) explain how the approved design was selected and implemented. [Decision 0001](./decisions/0001-museum-structure.md) locks the Continuous Enfilade as the permanent physical architecture; Ring, campus, and braided-promenade materials are superseded design history, not future targets.
-
-Existing screenshots are checkpoint evidence, not proof of the current deployed appearance. Use the live site or a fresh production build for current visual review.
+The Museum contains 26 galleries, 105 rooms and 192 primary exhibits, with **411/411 supplemental exhibits reviewed with zero backlog** and **603/603 current Museum stops interpreted**. These internal, AI-assisted editorial review states do not constitute independent academic or peer review.

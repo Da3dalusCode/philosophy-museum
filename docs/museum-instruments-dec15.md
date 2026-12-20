@@ -1,6 +1,6 @@
 # Two experiments to try from across the room
 
-Galleries 14 and 21 · Local development · December 14 in Chicago, December 15 UTC
+Galleries 14 and 21
 
 Choose **The hidden collision** or **The missing note** under **Working exhibits**. Back away along the central aisle and look again. The [original experiments and reading notes](./museum-instruments-dec14.md) describe the argument, sources and controls. Both experiments keep their original audio and timings.
 
@@ -32,11 +32,3 @@ Both use the existing vertex finish. The new colour changes share the original s
 | Celestial carillon | 29,732 | 28,150 | 14 |
 
 The first portrait test clipped the two projecting lamps. After moving the portrait viewpoint back and looking slightly higher, the 390 × 844 touch view shows the full width of the table, the lights and Chardin’s title below the controls. A separate projection check across 200 screen shapes from 0.425 to 2.415 in width-to-height ratio found every lamp vertex inside 93% of the half width. The 4∶3 and 16∶9 positions stay unchanged.
-
-## Local observations
-
-Open `artifacts/dec15-bronze/review.html` for the original and revised approaches and details. The `*-dpath` runs walk from the aisle, pause for each mechanism, turn away, walk back and return. The `*-oldpath` runs repeat that route on the original build. The `*-strikes.json` files contain oscillator starts from the muted checks. These local records may be absent from a fresh checkout.
-
-In Chrome and Firefox, both full performances produced four billiard impacts and two matching phrases of six notes. The six individual keys and six physical bell targets also emitted the expected low-to-high sequence. The quiet portrait run produced no note events. Automated output remained muted. These checks verify timing and note choice. Listening quality still needs a human ear.
-
-At the viewing positions, the first 1.55 seconds of watching each mechanism had median frame intervals near 18 ms in Chrome and 16.5 ms in Firefox on this machine. Turning away and walking were less consistent, especially in Firefox. A long interval of 539 ms occurred as the camera swung away from the table toward Gallery 15. Chrome recorded 467 ms while walking away from the bells. Keep the reverse leg and a pause in future checks, even when the whole performance runs smoothly.

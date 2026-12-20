@@ -246,6 +246,11 @@ assert.match(fanonViolenceAsset.license, /before July 1984.*original publication
 
 assert.equal(asset('feminist-act-up-assembly').objectPageUrl, 'https://www.nlm.nih.gov/exhibition/surviving-and-thriving/index.html');
 assert.match(asset('feminist-trans-visibility-march').objectDate, /^28 September 2019/u);
+const laundry = scopedSupplementals.find(({id}) => id === 'beauvoir-labor-and-immanence');
+const laundryPhoto = asset(laundry.assetId);
+assert.match(laundryPhoto.alt, /wheels/iu);
+assert.doesNotMatch(JSON.stringify([laundryPhoto, laundry]), /\bbasin\b|piled linens|bent posture/iu);
+assert.ok(!laundry.objectInterpretation.includes(laundryPhoto.caption), 'The panel already prints the laundry photograph caption.');
 
 const generatedAssetIds = [
   'political-authority-interpretive',

@@ -1,4 +1,5 @@
 import type {RoomVisit} from './museumWitnessRooms';
+import {visitFocus} from './museumVisitFocus';
 import type {DocentTour} from '../../data/museum/museumDocentTours';
 import {museumDocentQuestions, museumDocentScript, type MuseumDocentRecording} from '../../data/museum/museumDocentScript';
 import type {MuseumPose, MuseumRuntimeNodeDefinition} from '../../data/museum/museumWorldTypes';
@@ -7,6 +8,8 @@ import {longDisplayReady} from './museumLongVisitDisplays';
 import {createDocentMotion, speakerAt} from './museumDocentMotion';
 import {findTourArrival, localTourView, saveTourBookmark, tourRecordingKey, type TourArrival} from './museumDocentRoute';
 import {DocentVoice} from './museumDocentVoice';
+import {walkingSpeechPlan} from './museumWalkingSpeech';
+import {bridgePickup, visitTiming, walkingBridge} from './museumVisitTiming';
 import {arc, ease} from './museumDocentPath';
 import {museumPointFromWorld, museumPoseToWorld} from './museumWorldTransform';
 import {normalizeYaw} from './museumMovement';
@@ -25,6 +28,7 @@ export function tourQuestion(tour:DocentTour,index:number) {
 type Phase = 'meeting' | 'introducing' | 'walking' | 'speaking' | 'answering' | 'finished' | 'aside';
 type Visit = {
   phase: Phase;
+  relocating: boolean;
   index: number;
   caption: string;
   speaker: number;
@@ -50,17 +54,21 @@ export function createDocentSession(
   if (narration) voice.enable();
   const listeners = new Set<() => void>();
   let state: Visit = {
-    phase: 'meeting', index: start, caption: '', speaker: 0, muted: voice.muted,
+    phase: 'meeting', relocating: start > 0, index: start, caption: '', speaker: 0, muted: voice.muted,
     unavailable: false, paused: false, following: true, waiting: false, questionOpen: false,
   };
   const keys = Array.from({length:tour.stops.length+1},(_,i)=>tourRecordingKey(tour,i));
   const library = tour.longVisit?.recordings ?? museumDocentScript;
   const tracks = keys.map(id=>library[id]);
-  const interludes = keys.map(id=>library['walk-'+id]);
-  // Only the initial join can need an abbreviated account of an earlier
-  // encounter. An ordinary walk or a deliberate skip never repeats it.
+  const timings=keys.map((key,i)=>visitTiming(tour,i,key));
+  let bridge: MuseumDocentRecording|undefined;
+  let bridgePlan: ReturnType<typeof walkingSpeechPlan>|undefined;
+  // Chapter openers play in place. An abbreviated bridge plays once,
+  // during the walk, if Next skipped its context.
   let pickup = start && tour.longVisit ? library['pickup-'+keys[start]] : undefined;
   let walkingSpeech = 0;
+  let bridgeStart = 0;
+  let leftAt = 0;
   let currentNode = node;
   // React may commit the new hall after the next canvas frame. The
   // arrival is already expressed in that hall's local coordinate system.
@@ -71,6 +79,7 @@ export function createDocentSession(
   const seen = new Set<string>();
   let wasPaused = false;
   let elapsed = 0, glide = 1, freeLook = 0;
+  let welcomeReadyAt: number | undefined;
   let cut = true, triggered = false, disposed = false;
   voice.prepare(pickup ?? tracks[start]);
   if (start) motion.rest(start,0,motion.view(start,1));
@@ -83,10 +92,14 @@ export function createDocentSession(
     if (seconds > 0 && seconds < track.duration) {
       for (const cue of track.cues) {
         if (cue.at > seconds) break;
+        if (state.phase==='walking' && cue.at<bridgeStart) continue;
         caption = cue.text;
       }
-      if (tour.longVisit && state.phase === 'speaking') {
-        const holds = tour.longVisit.directions[keys[state.index]] ?? [];
+      if (tour.longVisit && (state.phase === 'speaking' || state.phase === 'walking')) {
+        const prefix=state.phase!=='walking' ? '' :
+          track===library['pickup-'+keys[state.index]] ? 'pickup-' : 'walk-';
+        const key = prefix+keys[state.index];
+        const holds = tour.longVisit.directions[key] ?? [];
         if (holds.some(({at,end})=>seconds>=(at ? at+.45 : 0) && seconds<end)) caption='';
       }
     }
@@ -96,14 +109,15 @@ export function createDocentSession(
   }
 
   function arrive(index: number, instant = false, ready = false) {
-    elapsed = 0;
+    elapsed = ready && !pickup ? timings[index].offset : 0;
     triggered = false;
     cut = instant;
     if (index !== start) pickup = undefined;
     voice.prepare(pickup ?? tracks[index]);
     if (index) saveTourBookmark(tour,index);
     const settling = tour.longVisit && index && !ready;
-    publish({phase:settling ? 'meeting' : pickup ? 'introducing' : 'speaking',index,caption:'',speaker:0,waiting:false,paused:false,unavailable:false,questionOpen:false});
+    publish({phase:settling ? 'meeting' : pickup ? 'introducing' : 'speaking',relocating:Boolean(settling && instant),
+      index,caption:'',speaker:0,waiting:false,paused:false,unavailable:false,questionOpen:false});
     wake();
   }
   function toggleQuestion() {
@@ -187,10 +201,21 @@ export function createDocentSession(
       publish({following:true});
       arrive(index+1,true);
     } else {
+      const key=keys[index+1];
+      bridge=tour.longVisit && phase==='speaking' ? walkingBridge(key,tracks[index],elapsed,library) : library['walk-'+key];
+      bridgePlan=bridge && walkingSpeechPlan(key,bridge,motion.legs[index].duration);
+      // The alternate introduction welcomes us to the next gallery in
+      // its first sentence. Wait until we have crossed the threshold.
+      if (key==='first-16' && bridge && bridgePlan && bridge===library['pickup-'+key]) {
+        bridgePlan.start=Math.max(0,motion.legs[index].duration-bridge.duration-1.5);
+      }
+      leftAt=elapsed;
+      bridgeStart=bridge && phase==='speaking' && elapsed<tracks[index].duration-.6
+        ? bridgePickup(keys[index+1],bridge) : 0;
       elapsed = 0;
       glide = 1;
       walkingSpeech = 0;
-      voice.prepare(interludes[index+1] ?? tracks[index+1]);
+      voice.prepare(bridge ?? tracks[index+1]);
       publish({phase:'walking',index:index+1,caption:'',paused:false,waiting:false,unavailable:false});
     }
     wake();
@@ -270,7 +295,11 @@ export function createDocentSession(
     if (disposed || document.hidden) return Infinity;
     const dt = Math.max(0,Math.min(.1,seconds));
     const {index,phase,following,waiting,paused} = state;
-    if (paused && !cut) return Infinity;
+    motion.frame.holding = paused || waiting || phase === 'aside' || phase === 'finished';
+    if (paused && !cut) {
+      if (phase === 'walking') glide = 0;
+      return Infinity;
+    }
     const stop = tour.stops[index-1];
     motion.frame.exhibit = phase === 'speaking' || phase === 'answering' ||
       (tour.longVisit && (phase === 'meeting' || phase === 'introducing' || phase === 'aside' || phase === 'finished')) ? stop?.id : undefined;
@@ -304,20 +333,29 @@ export function createDocentSession(
       publish({waiting:stay});
     }
     const running = !stay && !paused;
+    motion.frame.holding = !running || phase === 'finished';
     const time = running ? dt : 0;
     freeLook = Math.max(0,freeLook-time);
     motion.frame.time += reduced ? 0 : time;
     if (phase === 'meeting') {
       motion.frame.seconds = 0;
       elapsed += time;
-      if (following) camera(pose,motion.view(index,aspect),dt,reduced);
+      if (following) camera(pose,motion.view(index,aspect,0,reduced),dt,reduced);
       motion.rest(index,0,viewer(),undefined,reduced);
       if (destinationId) {
         elapsed = 0;
         return 0;
       }
+      // Let the reception fade finish before the first spoken syllable.
+      if (!index && motion.frame.preparing && elapsed<8) return 30;
+      if (!index && motion.frame.ready && !reduced) {
+        welcomeReadyAt ??= elapsed;
+        if (elapsed - welcomeReadyAt < .38) return 30;
+      }
       if (!running || elapsed < (stop?.transfer ? 1.65 : .48)) return 40;
-      if (!motion.frame.ready && elapsed < 6) return 40;
+      // Cold reception downloads can outlast an ordinary gallery change.
+      // Settled failures count as ready. Keep a way out for a stalled load.
+      if (!motion.frame.ready && elapsed < (index ? 6 : 20)) return 40;
       if (tour.longVisit && index && elapsed < 12 &&
         (!longDisplayReady(keys[index]) || !picturesReady(stop.studyAssets ?? []))) return 60;
       arrive(index,false,true);
@@ -330,33 +368,58 @@ export function createDocentSession(
         elapsed = voice.advance(elapsed,dt);
         captions(pickup,elapsed);
       }
-      if (following) camera(pose,motion.view(index,aspect),dt,reduced);
+      if (following) camera(pose,motion.view(index,aspect,0,reduced),dt,reduced);
       motion.rest(index,elapsed,viewer(),running ? pickup : undefined,reduced);
       if (elapsed >= pickup.duration+.55) next();
       return running ? 36 : Infinity;
     }
     if (phase === 'walking') {
-      const aside = interludes[index];
+      const aside = bridge;
+      const approach = bridgePlan;
+      if (tour.longVisit && aside && running && walkingSpeech<aside.duration)
+        voice.anticipate(tracks[index]);
       // In reduced motion, listen to the bridge from a stationary position.
       // A visitor can still use Next to skip this part of the conversation.
       if (reduced && (!tour.longVisit || !aside || walkingSpeech >= aside.duration)) {
         rejoin();
         arrive(index,true);
-        camera(pose,motion.view(index,aspect),dt,true);
+        camera(pose,motion.view(index,aspect,0,true),dt,true);
         motion.rest(index,0,viewer(),undefined,true);
         return 90;
       }
+      // Keep a still view of the destination during Giants' seven spoken
+      // approaches. The opening composition can face the guide instead.
+      if (reduced && (approach?.split || tour.id==='giants') && !elapsed && following) {
+        cut = true;
+        const target=tour.id==='giants' ? motion.exhibitView(index,aspect) : motion.view(index,aspect,0,true);
+        camera(pose,target,dt,true);
+        motion.rest(index,0,viewer(),undefined,true);
+        if (destinationId) return 0;
+      }
       glide = Math.min(1,Math.max(0,glide+(running ? 1 : -1)*dt*2.25));
       elapsed += dt*glide;
-      if (aside && running && time > 0 && elapsed >= (reduced ? .45 : 2.6) && walkingSpeech < aside.duration) {
-        walkingSpeech = voice.advance(walkingSpeech,dt);
-        captions(aside,walkingSpeech);
-        if (walkingSpeech >= aside.duration) voice.prepare(tracks[index]);
+      if (aside && approach && running && time > 0 && walkingSpeech < aside.duration &&
+          (walkingSpeech>0 || elapsed >= (reduced ? .45 : approach.start))) {
+        const split=approach.split;
+        const waitingAtTurn=split && !reduced && walkingSpeech===split.at && elapsed<split.resume;
+        if (!waitingAtTurn) {
+          const until=split && walkingSpeech<split.at ? split.at : undefined;
+          walkingSpeech=voice.advance(walkingSpeech || bridgeStart,dt,until);
+          if (until!==undefined && walkingSpeech>=until) {
+            walkingSpeech=until;
+            voice.stop();
+            publish({caption:''});
+          } else if (!split || walkingSpeech<split.at || walkingSpeech>=split.caption) {
+            captions(aside,walkingSpeech);
+          }
+          if (walkingSpeech >= aside.duration) voice.prepare(tracks[index]);
+        }
       }
       if (reduced) return 65;
-      const goal = motion.walk(index,elapsed,aspect,glide,running && walkingSpeech ? aside : undefined,walkingSpeech);
+      const talking=running && walkingSpeech>0 && walkingSpeech!==approach?.split?.at;
+      const goal = motion.walk(index,elapsed,aspect,glide,talking ? aside : undefined,walkingSpeech,leftAt);
       if (following) camera(pose,goal,dt,false);
-      if (elapsed >= motion.legs[index-1].duration && (!tour.longVisit || !aside || walkingSpeech >= aside.duration)) arrive(index);
+      if (elapsed >= motion.legs[index-1].duration && (!aside || walkingSpeech >= aside.duration)) arrive(index);
       return glide ? 0 : Infinity;
     }
 
@@ -365,6 +428,8 @@ export function createDocentSession(
     const finished = phase === 'finished';
     if (!finished && running) {
       elapsed = voice.advance(elapsed,dt);
+      if (tour.longVisit && !answering && index+1<tracks.length && elapsed>track.duration-18)
+        voice.anticipate(library['walk-'+keys[index+1]] ?? tracks[index+1]);
       if (!triggered && elapsed > 0) {
         triggered = true;
         if (index && !answering && !tour.longVisit) playMuseumInstrument(tour.stops[index-1].id);
@@ -376,12 +441,11 @@ export function createDocentSession(
     const view = motion.view(index,aspect,interruption?.time ?? elapsed,reduced,attention);
     if (following) camera(pose,view,dt,reduced);
     motion.rest(index,elapsed,viewer(),finished || stay || paused ? undefined : track,reduced,answering);
-    if (!finished && elapsed > track.duration+(answering ? .65 : 1.85)) next();
+    if (!finished && elapsed > track.duration+(answering ? .65 : timings[index].linger)) next();
     if (stay || finished || paused) return Infinity;
     if (reduced) return 90;
     const {id,detail,looks} = stop ?? {};
-    const moving = !answering && ((id === 'china-zhuangzi-butterfly-dream' && elapsed < 15) ||
-      (id === 'sartre-bad-faith' && elapsed >= 15 && elapsed < 25) ||
+    const moving = !answering && (motion.movingDetail(id,elapsed) || visitFocus(tour,index,elapsed,reduced)?.moving ||
       looks?.some(({from,until,transition})=>elapsed>=from && elapsed<until &&
         (elapsed<from+transition+.25 || elapsed>until-transition-.25)) ||
       (detail && elapsed >= detail.from && elapsed < detail.until &&
@@ -393,6 +457,7 @@ export function createDocentSession(
     tour, seen, stepAside, awaitingRoom, frame:motion.frame, view:motion.view, tick, manual, next, rejoin, replay, togglePause, mute, toggleQuestion, ask,
     suspend: () => voice.stop(),
     get: () => state,
+    get freeLook() { return freeLook > 0; },
     subscribe(callback: () => void) {
       listeners.add(callback);
       return () => { listeners.delete(callback); };

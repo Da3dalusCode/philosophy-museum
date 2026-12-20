@@ -172,57 +172,6 @@ Two 56 × 28 m structural/site reserves sit north of the final band, one on each
 
 They begin as solid construction walls and do not appear as open map destinations. If either is commissioned, it opens from the crosscut extension rather than taking an exhibit wall from an existing gallery. No current room must be re-curated merely to activate a reserve.
 
-## Migration and setup record
-
-### Phase A — lock and compile the plan
-
-1. Retain the former runtime manifest and production files as the one-release rollback artifact.
-2. Add a versioned continuous-building manifest beside it.
-3. Compile the 26 placements, 105 room IDs, five turn courts, five ordinary crossing bays, Forum crossing, entrance, final threshold, and two reserves from the control JSON.
-4. Make the plan validator and runtime manifest validator compare the architectural coordinates through the declared plan-to-runtime handedness adapter, including the left/right sense of both bends in every turn court.
-
-**Gate:** no geometry is hand-positioned outside the manifest and the plan validator passes.
-
-### Phase B — architecture-only preview
-
-1. Build the entrance, six shared-wall bands, crosscut, Forum bay, turn courts, final threshold, and both closed reserves.
-2. Generate all future room shells with honest planned status; the architecture cutover left eight planned, the Gallery 20–21 promotions left six, the Gallery 19/22 promotions left four, the Gallery 23–24 promotions left two, the Gallery 26 promotion left one, and the Gallery 25 promotion completed the 26-gallery roster.
-3. Add collision, thresholds, safe arrivals, generic local lighting, facing-aware map geometry, and browser-visible development diagnostics.
-4. Keep the preview private until the complete manifest passes; production cut over only after that gate.
-
-**Gate:** every room and connection is walkable, no wall/ceiling gap is visible, no sign floats, no collider traps the visitor, the map exactly matches the shell, and no future media is loaded.
-
-### Phase C — preserve the populated halls
-
-1. Mount each existing hall definition under a manifest-controlled world transform.
-2. Rotate the complete local root; do not rewrite exhibit coordinates individually.
-3. Remap only end thresholds required by the new route and close every obsolete optional portal as a full wall.
-4. Preserve stable hall, room, exhibit, asset, article, direct URL, guided-order, and interpretation IDs.
-5. Recalculate world safe arrivals, guided camera poses, audio/light bounds, and map footprints from the root transform.
-6. Check the Forum’s east/west chronological doors and north/south crosscut doors independently.
-
-**Gate:** each populated hall passes its current audits and a two-direction visitor-eye visual review in its new world position.
-
-### Phase D — atomic building integration
-
-1. Replace old corridor/spoke nodes with the through route, crosscut, and turn courts.
-2. Update directory and map states from the route-derived public numbering contract while retaining stable hall IDs.
-3. Preserve Gallery 25’s curated records, room viewpoints, exhibit controls, and fast-travel destination.
-4. Migrate sessions by stable location IDs.
-5. Verify direct URLs, walking connections, guided visits, fast travel, reset, resume, and all adjacent-room transitions.
-6. Keep the old manifest selectable until local and production verification succeeds.
-
-**Gate:** there is no mixed old/new map, stranded open gallery, fictional route, eager media load, or stale saved-coordinate spawn.
-
-### Phase E — release
-
-1. Run the production build and the deterministic audits whose contracts changed; rely on CI for unchanged broad suites unless risk justifies a wider local pass.
-2. Inspect the changed galleries, affected seams, visitor map, and one representative route in the browser at visitor eye level; widen the pass only when the changed contract justifies it.
-3. Stage only intended files, commit, and push the production branch.
-4. Wait for deployment success and repeat representative live walks, interactions, imagery checks, map checks, room counts, and console checks.
-
-**Gate:** production, not the local branch, is the source of completion.
-
 ## Risks and resolved problems
 
 | Risk | Resolution |
@@ -251,6 +200,6 @@ For runtime maintenance, substantial gallery refits, and any separately approved
 2. [hall-program.json](./hall-program.json) — 26 gallery identities and all 105 room identities;
 3. [exhibit-wall-standard.md](./exhibit-wall-standard.md) — physical curation and wall-slot rules;
 4. the current runtime hall definitions and audits — exact populated Gallery 01–26 content and local architecture;
-5. [migration-plan.md](./migration-plan.md) — historical cutover record and the change-control lessons that remain applicable.
+5. [migration-plan.md](./migration-plan.md) — change control and migration invariants.
 
 Do not improvise a new gallery position, orientation, shortcut, side doorway, corridor, entrance, or reserve during implementation. If a measured conflict appears, stop and amend this control plan before changing runtime geometry.

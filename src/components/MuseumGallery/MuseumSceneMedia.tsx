@@ -1,3 +1,4 @@
+import {cityAsset, MuseumCityDetail} from './MuseumCityDetail';
 import {useThree} from '@react-three/fiber';
 import {memo, useEffect, useMemo, useState} from 'react';
 import {
@@ -177,6 +178,8 @@ export const MuseumSceneMedia = memo(function MuseumSceneMedia({mount, label, ne
               ? <primitive key="scene-loading" attach="material" object={preparedImageLoadingMaterial}/>
               : <meshBasicMaterial key="scene-loading" color={MUSEUM_SCENE_MEDIA_LOADING_COLOR} toneMapped={false}/>
         }
+        {asset.id===cityAsset && !physicalArtwork && textureState.status==='ready' &&
+          <MuseumCityDetail mountId={mount.id} width={print.width} height={print.height} lit={coherentLight}/>}
       </mesh>
     </group>
   </group>;

@@ -7,6 +7,13 @@ import type {MuseumDocentRecording} from '../../data/museum/museumDocentScript';
 export class DocentVoice {
   private context?: AudioContext;
   private source?: AudioBufferSourceNode;
+  // Keep at most one upcoming MP3 compressed. Decoding the entire six
+  // minutes in Athens early would hold a second full-size PCM buffer.
+  private upcoming?: {
+    clip: MuseumDocentRecording;
+    load: AbortController;
+    bytes: Promise<ArrayBuffer | undefined>;
+  };
   private loading?: AbortController;
   private recording?: MuseumDocentRecording;
   private buffer?: AudioBuffer;
@@ -34,13 +41,29 @@ export class DocentVoice {
     }
   }
 
+  anticipate(clip?: MuseumDocentRecording) {
+    if (!clip?.src || this.muted || this.failed || !this.context ||
+        this.upcoming?.clip===clip || this.recording===clip) return;
+    this.upcoming?.load.abort();
+    const load = new AbortController();
+    const bytes = fetch(clip.src, {signal:load.signal,priority:'low'})
+      .then(r=>r.ok ? r.arrayBuffer() : undefined)
+      .catch(()=>undefined);
+    this.upcoming = {clip,load,bytes};
+  }
+
   private load(recording: MuseumDocentRecording) {
     const context = this.context;
     if (!context || !recording.src) return;
     this.loading?.abort();
-    const load = this.loading = new AbortController();
-    void fetch(recording.src, {signal: load.signal})
-      .then(response => {
+    const next = this.upcoming?.clip===recording ? this.upcoming : undefined;
+    if (next) this.upcoming = undefined;
+    const load = this.loading = next?.load ?? new AbortController();
+    // A failed speculative fetch still gets a normal attempt on arrival.
+    void Promise.resolve(next?.bytes)
+      .then(async bytes => {
+        if (bytes) return bytes;
+        const response = await fetch(recording.src,{signal:load.signal});
         if (!response.ok) throw new Error('Narration unavailable');
         return response.arrayBuffer();
       })
@@ -69,12 +92,12 @@ export class DocentVoice {
 
   // Use the audio clock for captions and the face. If a browser denies
   // playback or a file is missing, never hold the group there indefinitely.
-  advance(seconds: number, dt: number) {
+  advance(seconds: number, dt: number, until?: number) {
     const context = this.context;
     if (this.muted || this.failed || !context) return seconds+dt;
     if (!this.buffer || context.state !== 'running') {
       this.wait += dt;
-      if (this.wait >= 2.5) {
+      if (this.wait >= (context.state==='running' && this.recording && this.recording.duration>180 ? 8 : 2.5)) {
         this.stop();
         this.failed = true;
       }
@@ -89,7 +112,10 @@ export class DocentVoice {
       gain.gain.linearRampToValueAtTime(.76, context.currentTime+.012);
       source.connect(gain).connect(context.destination);
       this.startTime = context.currentTime-seconds;
-      source.start(0,seconds);
+      // A walking line may wait for the visitor to round a corner. Stop
+      // on the audio clock even if the next animation frame arrives late.
+      if (until===undefined) source.start(0,seconds);
+      else source.start(0,seconds,until-seconds);
       this.source = source;
     }
     return Math.max(seconds, context.currentTime-this.startTime);
@@ -105,6 +131,8 @@ export class DocentVoice {
     this.muted = true;
     this.stop();
     this.loading?.abort();
+    this.upcoming?.load.abort();
+    this.upcoming = undefined;
   }
 
   dispose() {

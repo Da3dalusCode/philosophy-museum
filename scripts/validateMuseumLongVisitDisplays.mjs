@@ -22,8 +22,8 @@ try {
   const {MUSEUM_HUME_VISIT}=await data('museumInstrumentGeometry');
   const wait=guidedInstrumentTiming[MUSEUM_HUME_VISIT.id].wait;
   const cave=makeCave(),table=makeBilliards();
-  near(d['giants-09'][1].end,6.26);
-  assert(d['giants-09'][2].end>=15.93,'speech covers the hidden collision or the return');
+  near(d['giants-11'][1].end,6.26);
+  assert(d['giants-11'][2].end>=15.93,'speech covers the hidden collision or the return');
   const branches=makeGoldenTree(),still=createTreeMotion();
   const dog=t=>{
     guidedSequence('first-19',still,t,true);
@@ -37,7 +37,7 @@ try {
   branches.dispose();
 
   assert(longDisplayReady('first-03'));
-  for (const key of ['first-02','first-04','first-07','first-19','first-24','first-26','giants-09']) {
+  for (const key of ['first-02','first-04','first-07','first-19','first-24','first-26','giants-11']) {
     assert(!longDisplayReady(key));
     let prepared=false;
     const first=mountLongDisplay(key,()=>prepared);

@@ -12,8 +12,7 @@
       "deploymentId": 5897064925,
       "url": "https://da3daluscode.github.io/philosophy-museum/"
     },
-    "trackedWorktreeClean": true,
-    "note": "Pre-existing untracked .codex/config.toml, artifacts/, and tmp/ did not overlap tracked production source or this new artifact path."
+    "trackedWorktreeClean": true
   },
   "authority": {
     "publicOrder": "MUSEUM_PUBLIC_ROUTE_HALL_IDS sourced from museumContinuousEnfiladeManifest.json through museumBuildingManifest.ts",

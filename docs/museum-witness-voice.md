@@ -1,5 +1,7 @@
 # What did you see?
 
+Technical reference for an earlier recorded visit. See [guided visits](museum-guided-visits.md) for the two active tours.
+
 **The tour guide asks for one sentence on a postcard.** Jon thinks this will be easy. Kit has seen his handwriting. By the time the group reaches the bronze, both have reasons to value a good correction.
 
 The [route](../src/data/museum/museumWitnessTour.ts) has one conversation in each of sixteen rooms. The [main script](../src/data/museum/museumWitnessRecordings.ts) includes a greeting, four short exchanges during walks and a separate answer at each stop. The [room guide](../src/data/museum/museumWitnessAsides.ts) gives each of the other 84 works an individual invitation to look. None of the dialogue is historical testimony. The guests, their relationship to the people at home and the postcard are inventions.
@@ -21,7 +23,7 @@ The figures below are seconds from the beginning of that stop’s recording. A s
 | Cave | Give the eye time to follow the shadows before Jon speaks at 7.46. Kit spots the fire. Shift attention to the little objects at 12.26. |
 | Augustine | Begin the three objects at 16.24. Omit the last on the second pass. Kit supplies the postcard at 23.88. |
 | Tree | Let the visitor count down the middle and then look one row lower to the right. The question about a horse needs the labels in sight. |
-| Bronze | Start on the horse, change to the jar at 8–11, then show both at 19–22. The voices rest from 18.34 to 22.52. Jon and Kit trade a look as they count. Keep 45.77–51 clear for them to trade places. Invite a tilt at 51 and leave a second pause from 54.53 to 57.13 for the visitor. |
+| Bronze | Start on the horse, change to the jar at 8–11, then show both at 19–22. The voices rest from 18.60 to 22.52. Jon and Kit trade a look as they count. Keep 46–51 clear for them to trade places. Invite a tilt at 51 and leave a second pause from 54.75 to 57.13 for the visitor. |
 
 ## Reading notes for the sixteen conversations
 
@@ -65,31 +67,6 @@ The order connects questions from room to room. It makes no claim of historical 
 
 ## Recording and checking
 
-See [the local studio](./museum-docent-voice.md#local-studio) for the recording format and voice credits. Each room observation starts from a visible detail or an explicitly imagined situation. Use the book button or **E** to find the image’s record, qualifications, sources and historical interpretation.
+See [recording maintenance](museum-voice-production.md). Each room observation starts from a visible detail or an explicitly imagined situation. Use the book button or **E** to find the image’s record, qualifications, sources and historical interpretation.
 
-The greeting and conversations run for 10 minutes 10 seconds. Four exchanges totaling 27 seconds take place during walks. The sixteen optional answers add 4 minutes 17 seconds. Hearing every other work in the sixteen rooms adds 9 minutes 59 seconds. Taken together the 121 recordings last 24 minutes 52 seconds. The visitor’s actual time includes walking, looking around and using the controls. Some speech overlaps the walk.
-
-The optional recordings use the image on the wall. This matters at *Plato’s Republic*, where the visitor can compare Justice and an ideal city. Its catalogue entry also has a manuscript. The room check compares every thumbnail against its installation, including supplemental displays.
-
-Run both checks from the repository root. Omit `--decode` for a faster pass without FFmpeg. Neither command plays sound.
-
-```sh
-node scripts/validateMuseumDocentAudio.mjs --decode
-node scripts/validateMuseumWitnessAsides.mjs --decode
-```
-
-### The local reading copy
-
-Open `artifacts/dec15-voices/reading-copy.html` directly. Everything needed to read the dialogue, expand a question, enlarge an image or compare lamps is in that file. The links to the original sources go online only if followed. For a text transcript with speaker labels and stage directions, use `reading-copy.txt` in the same folder. Both are local companions, outside the site build.
-
-Try going straight to room 15 and choosing **Left**, **Right** and **Both** while following Jon’s correction. These are three views captured from the installation itself. For a printout with the optional material, use **Show all replies and works** before **Print this view**. In the museum itself the bronze also moves when the visitor tilts it.
-
-### Local production record, December 15
-
-The selected takes live in `artifacts/dec15-voices/selected-takes.json` and `aside-takes.json`. These working files preserve phrase breaks, pace, pauses and the cast of each line. The TypeScript indexes and matching MP3s are the versions used in the museum. This session’s local scripts and captures are outside version control.
-
-To recreate the reading copy on the original workstation, first run `node artifacts/dec15-voices/companion-sources.mjs` at the repository root. It verifies the dialogue against the selected cues and reads each room’s installed art. In `artifacts/dec15-voices`, run `& ../dec14-voice/.venv/Scripts/python.exe -B -X utf8 companion.py --bronze ../dec15-bronze/chrome-print-pair-24.jpg` in PowerShell. Keep the complementary horse and jar images beside that photograph.
-
-Firefox 162 and Chrome 159 both decoded every recording. A separate test ran the museum’s voice player into a disconnected, zero-gain output with the browsers muted. It covered all 84 detours, a return to each conversation, fast changes of recording, denied audio and recovery from a missing clip. The reading copy passed a separate check for layout from 320 to 1,680 pixels, offline images, navigation, lamp controls and keyboard focus. The detailed logs in the working folder are `validation-final.log`, `decode-final.log`, `live-final.log` and `book-final-check.log`.
-
-Offline recognition compared 3,731 words across all 121 new recordings and five replacement greetings. The final comparison flagged 26 differences, including names, diacritics, contractions and “this” heard as “the.” Isolating the exchange when the horse vanishes resolved the disputed “switched” in Jon’s accusation. The fastest caption was 17.22 characters per second. See `review-summary.json`, `asr-selected-final.log` and `asr-bronze-isolated.txt`. These checks cannot judge a performance. Listen for the pronunciation of Phaedo, the rhythm of the interruption and how the voices sit against the room.
+The 121 recordings occupy 24:24 including optional answers and room observations. Speech during walks overlaps the movement. A complete listening check includes Jon and Kit trading places at the bronze and the missing word in Augustine’s room.

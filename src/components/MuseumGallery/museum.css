@@ -7,6 +7,21 @@ body.museum-immersive .app-header{display:none}
 body.museum-immersive .museum-page{position:fixed;z-index:70;inset:0}
 .museum-stage{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:#090d11;isolation:isolate}
 .museum-stage-surface{position:absolute;inset:0;overflow:hidden}
+/* The starting view is a still of this same room, bundled with the menu.
+   Keep the canvas drawable underneath it, including while WebGL warms up. */
+.museum-stage-surface[data-atrium] {
+  background: #64523e url('../../assets/museum/grand-entrance.webp?inline') center / cover no-repeat;
+}
+.museum-stage-surface[data-atrium="tour"]::before {
+  content:"";position:absolute;inset:0;pointer-events:none;background:#080d12aa;
+}
+.museum-stage-surface[data-atrium] .museum-scene-host {transition:opacity .32s ease-out}
+.museum-stage-surface[data-atrium] .museum-scene-host[data-arriving],
+.museum-stage-surface[data-atrium="preview"] .museum-scene-host {opacity:0;transition:none}
+.museum-stage-surface:is([data-atrium="preview"],[data-atrium="tour"]) .museum-load-chip {display:none}
+@media (prefers-reduced-motion:reduce) {
+  .museum-stage-surface[data-atrium] .museum-scene-host {transition:none}
+}
 .museum-scene-host,.museum-scene-host canvas{width:100%!important;height:100%!important;max-width:none}
 .museum-scene-canvas{display:block}
 /* Leave captions, focused controls and the resume overlay intact. */

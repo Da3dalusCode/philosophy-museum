@@ -22,6 +22,7 @@ try {
   const {longVisits}=await data('museumLongVisits');
   const {MUSEUM_RUNTIME_NODES:nodes,MUSEUM_DIRECTED_CONNECTIONS:connections}=await data('museumBuildingRuntime');
   const {createDocentMotion}=await scene('museumDocentMotion');
+  const {walkingSpeechPlan}=await scene('museumWalkingSpeech');
   const {arc}=await scene('museumDocentPath');
   const {isValidMuseumPosition:valid}=await scene('museumMovement');
   const {museumPoseFromWorld:local}=await scene('museumWorldTransform');
@@ -35,9 +36,15 @@ try {
   const failures=new Map();
   const check=(pass,key,message)=>{if(!pass&&!failures.has(key))failures.set(key,message);};
   for(const tour of longVisits) {
+    if (tour.id === 'giants') {
+      assert.deepEqual(tour.stops.filter(s=>!s.transfer).map(s=>s.id),[
+        'china-guodian-laozi','nagarjuna-root-verses-middle-way','spinoza-ethics-geometrical-order',
+        'enlightenment-rousseau-botany','kierkegaard-fear-trembling','nietzsche-birth-tragedy','camus',
+      ],'preserve the seven authored approaches');
+    }
     const motion=createDocentMotion(tour,entrance);
     const actors=motion.frame.actors;
-    assert.equal(actors.length,3);
+    assert.equal(actors.length,9,'the guide, two speaking guests and six listeners');
     let previous=entrance;
     for (const [i,stop] of tour.stops.entries()) {
       const index=i+1,key=tour.id+'-'+String(index).padStart(2,'0');
@@ -65,6 +72,19 @@ try {
         assert(duration>0&&paths[3].length>0,key+' missing path');
         const departure=tour.longVisit.recordings[tour.id+'-'+String(i).padStart(2,'0')];
         assert(departure?.duration,key+' previous recording unavailable');
+        // These words refer to the next object while the party is still
+        // walking. A pass here cannot prove the wall or a guest is clear.
+        const cue = {'giants-03':2, 'giants-07':1.65, 'giants-10':1.8, 'giants-21':2.7}[key];
+        if(cue) {
+          const clip=tour.longVisit.recordings['walk-'+key];
+          const {start}=walkingSpeechPlan(key,clip,duration);
+          for (const width of widths){
+            const pose=motion.walk(index,start+cue,width,1,clip,cue);
+            const [x,,z]=stop.object;
+            const error=Math.abs(arc(pose.yaw,Math.atan2(pose.x-x,pose.z-z)));
+            assert(error<.15,key+' look towards the work at the spoken cue, '+error.toFixed(3)+' rad');
+          }
+        }
         for (const aspect of widths) {
           // The greeting ends facing the doorway. Measure continuity from
           // the last frame of each actual stop, including reception.
@@ -125,10 +145,11 @@ try {
   assert(worst.pair.value>.8,'two actors intersect');
   assert(worst.step.value<.085,'viewer jumps');
   assert(worst.turn.value<.1,'camera snaps during a walk');
-  assert.equal(report.stations,46);
-  assert.equal(report.legs,32);
+  assert.equal(report.stations,50);
+  assert.equal(report.cuts,15);
+  assert.equal(report.legs,35);
   assert.equal(report.crossings,5);
-  console.log('Long visits passed: two tours, three actors, five camera widths.');
+  console.log('Long visits passed: two tours, nine actors, five camera widths.');
 } finally {
   await server.close();
 }

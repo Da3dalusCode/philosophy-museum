@@ -1,6 +1,6 @@
 # Museum rendering field guide
 
-Working notes for visual changes. The [standards](./standards/README.md), [building decision](./decisions/0001-museum-structure.md) and executable checks govern releases. See the [December 12 checkpoint](./museum-rendering-checkpoint.md) for the earlier rendering work.
+Working notes for visual changes. The [standards](./standards/README.md), [building decision](./decisions/0001-museum-structure.md) and executable checks govern releases.
 
 ## Start from a reproducible walk
 
@@ -27,7 +27,7 @@ Working notes for visual changes. The [standards](./standards/README.md), [build
 - Furnishings use local metres and a collision footprint. Walking characters use world coordinates. Convert through the owning node. Check approach paths to tables and exhibits from all sides, including visitors off the brass route. Inspect eye line, hand contact and shoe height in motion.
 - A cache or visibility assumption can depend on this exact building. [Entrance visibility](../src/data/museum/museumEntranceVisibility.ts) ties the sightline proof to the plan hash and falls back to keeping the entrance when the proof is no longer valid.
 
-## What changed the December 13 build
+## Visual regression checks
 
 | Visitor experience | Implementation and a useful regression check |
 | --- | --- |
@@ -42,6 +42,24 @@ Working notes for visual changes. The [standards](./standards/README.md), [build
 
 Run the relevant [validation matrix](./standards/validation-matrix.md) and the [full Pages gate](../.github/workflows/deploy.yml) for release. Focused diagnostics include `node scripts/auditMuseumResidency.mjs`, its `--ordinary` control, `node scripts/auditMuseumVisibility.mjs`, `node scripts/validateMuseumAtrium.mjs`, `node scripts/validateMuseumVisitorRoutes.mjs` and `node scripts/validateMuseumPeople.mjs`. These check deterministic contracts. Use browser walks to verify the resulting experience.
 
-Local December recordings under `artifacts/inhabited/review/` and test runners in its parent directory may be absent from a fresh checkout. Never compare the audio level of a recording to a later revision without checking the mix version.
+Run `node scripts/validateMuseumWelcome.mjs` for arrival framing, book links and interactions. Run `node scripts/validateMuseumInstruments.mjs` for the working exhibits. Verify that a visitor can see the object at the instant the guide names it.
 
-Run `node scripts/validateMuseumWelcome.mjs` for the 603 arrivals, book links, model labels and interaction points. Run `node scripts/validateMuseumInstruments.mjs` for the mechanism states, seating of the objects on their mounts, collision paths, changing optical faces and musical timing. Use Node 22 with native type stripping for the motion tests. A green test still needs an actual walk. During the December pass, the full guided route already ended at the correct node while a person following the brass line saw a blank wall.
+## Rebuilding baked lighting
+
+Keep all three indexes, the binary files and `sharedWalls.json` together under `src/data/museum/lighting`. The selected collection uses 17 collection files, two Gallery 02 study files including the Gallery 01 wall owner, and seven base files. Only resident owners request their files. The earlier three-gallery vertex data loads only on its dedicated comparison route.
+
+The following commands regenerate assets when the underlying lighting or geometry changes. They replace the corresponding checked-in packs. Run from the project root and review the resulting diff.
+
+```sh
+node scripts/bakeMuseumWallContact.mjs --museum --out artifacts/bake/base.json --evidence artifacts/bake/base
+node scripts/packMuseumLighting.mjs artifacts/bake/base.json
+node scripts/bakeMuseumWallContact.mjs --museum --study track --hall hellenistic-roman-ways --out artifacts/bake/track.json --evidence artifacts/bake/track
+node scripts/bakeMuseumWallContact.mjs --museum --study daylight --hall hellenistic-roman-ways --out artifacts/bake/daylight.json --evidence artifacts/bake/daylight
+node scripts/bakeMuseumWallContact.mjs --museum --study track --hall mediterranean-beginnings-classical --out artifacts/bake/adjacent-track.json --evidence artifacts/bake/adjacent-track
+node scripts/bakeMuseumWallContact.mjs --museum --study daylight --hall mediterranean-beginnings-classical --out artifacts/bake/adjacent-daylight.json --evidence artifacts/bake/adjacent-daylight
+node scripts/packMuseumLighting.mjs --studies artifacts/bake/track.json artifacts/bake/daylight.json artifacts/bake/adjacent-track.json artifacts/bake/adjacent-daylight.json
+node scripts/bakeMuseumWallContact.mjs --museum --collection --out artifacts/bake/collection.json --evidence artifacts/bake/collection
+node scripts/packMuseumLighting.mjs --collection artifacts/bake/collection.json
+```
+
+For each generated archive, run `node scripts/auditMuseumBakedLighting.mjs --input artifacts/bake/base.json --packed src/data/museum/lighting` with the matching input path, then run the focused checks above.

@@ -1,5 +1,5 @@
 {
-  "dataAsOf": "2026-12-16",
+  "dataAsOf": "2026-12-19",
   "museumProgramContext": {
     "primaryExhibits": 192,
     "museumStops": 603
@@ -150824,16 +150824,16 @@
       "exhibitReview": {
         "authoredStatus": "standard-compliant",
         "effectiveStatus": "standard-compliant",
-        "reviewedOn": "2026-08-22",
-        "method": "Independent supplemental remediation: exactly three concurrent GPT-5.6 Terra/High read-only scopes examined all 49 Gallery 24–26 records, isolated Gallery 04/16/21/22 findings, and replacement evidence plus generated-asset lineage. The Sol parent reconciled every judgment and edit, separated object, reproduction, bibliographic, primary, interview, scholarly, reception, and interpretive evidence, and retained accurate object-specific guidance while repairing only demonstrated source-role and claim-mapping failures.",
-        "resolution": "Resolved: reconciled Unidentified Laundry Worker, c. 1880–1914 across object identity, attribution, date, institution, provenance, rights, caption, alt text, claim boundaries, natural ratio, plaque, guide, sources, route, and interaction evidence.",
+        "reviewedOn": "2026-12-19",
+        "method": "Compared the installed scene and panel images with the Commons record, the Giants narration and the exhibit text. Checked the account of immanence and transcendence against the Stanford Encyclopedia of Philosophy entry on Beauvoir.",
+        "resolution": "Resolved: Matched the wall text, caption, alternative text and interpretation to the installed photograph. Distinguished visible machinery from questions about the worker’s life outside the frame.",
         "lockPresent": true,
         "lockCurrent": true
       },
       "interpretation": {
         "objectLed": true,
-        "objectInterpretation": "An unidentified laundry worker beside a basin and linens, circa 1880–1914 according to the Commons record; original collection and place are unknown. The photograph is comparative context, not an image of Beauvoir or The Second Sex. The worker’s life cannot be recovered through Beauvoir’s categories, and paid laundry work is not identical to unpaid household work.",
-        "mainWordCount": 353,
+        "objectInterpretation": "Follow the line of her apron down to the wheels. Now look back up at her face. Which did you notice first, the work or the person doing it?",
+        "mainWordCount": 369,
         "paragraphCount": 3,
         "untitledParagraphs": true,
         "sidebarSectionCount": 2,
@@ -150863,7 +150863,7 @@
             "items": [
               {
                 "label": "Establish first",
-                "description": "State the sparse object record and describe visible work without inventing place, pay, biography, or feeling.",
+                "description": "The wheels tell us something about the equipment. What would a time sheet or a pay slip add to this portrait?",
                 "sourceIds": [
                   "object",
                   "claim-1"
@@ -150871,7 +150871,7 @@
               },
               {
                 "label": "Carry forward",
-                "description": "Compare immanence, transcendence, situation, paid labor, housework, class, maintenance, agency, and feminist criticism.",
+                "description": "Imagine the same work with different hours, pay or help at home. What choices would each change put within reach?",
                 "sourceIds": [
                   "object",
                   "claim-1"
@@ -150899,7 +150899,7 @@
         "paragraphMappings": [
           {
             "paragraph": 1,
-            "wordCount": 93,
+            "wordCount": 110,
             "sourceIds": [
               "object"
             ],
@@ -150907,7 +150907,7 @@
           },
           {
             "paragraph": 2,
-            "wordCount": 122,
+            "wordCount": 127,
             "sourceIds": [
               "object",
               "claim-1"
@@ -150916,7 +150916,7 @@
           },
           {
             "paragraph": 3,
-            "wordCount": 138,
+            "wordCount": 132,
             "sourceIds": [
               "object",
               "claim-1"
@@ -150949,7 +150949,7 @@
             "row": 3,
             "heading": "Simone de Beauvoir: claims and limits",
             "label": "Establish first",
-            "descriptionWordCount": 16,
+            "descriptionWordCount": 21,
             "sourceIds": [
               "object",
               "claim-1"
@@ -150960,7 +150960,7 @@
             "row": 4,
             "heading": "Simone de Beauvoir: claims and limits",
             "label": "Carry forward",
-            "descriptionWordCount": 13,
+            "descriptionWordCount": 20,
             "sourceIds": [
               "object",
               "claim-1"
@@ -150988,7 +150988,7 @@
           "provenance": {
             "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:A_washer_woman_-_laundry_worker.jpg",
             "objectPageUrl": null,
-            "historicalNote": "The photograph is comparative context, not an image of Beauvoir or The Second Sex. The worker’s life cannot be recovered through Beauvoir’s categories, and paid laundry work is not identical to unpaid household work.",
+            "historicalNote": "The photograph predates Simone de Beauvoir’s The Second Sex. It gives us a place to begin asking her questions about work and freedom. It cannot tell us what this woman earned, how she spent her time at home, or what she wanted for herself.",
             "derivativeNotice": "Original source image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumGallery25AssetManifest.json"
@@ -150999,11 +150999,11 @@
             "license": "Public-domain assertion on the Commons file; original holding and source-specific rights record not identified",
             "licenseUrl": "https://commons.wikimedia.org/wiki/File:A_washer_woman_-_laundry_worker.jpg",
             "rightsKind": "rights-status",
-            "attribution": "Anonymous photographer, unidentified laundry worker, circa 1880–1914 according to the Commons record. Original holding, accession, place, and direct rights record not identified."
+            "attribution": "Wikimedia Commons dates this photograph of an unnamed laundry worker to between 1880 and 1914. The photographer, location and original collection are unknown."
           },
           "accessibility": {
-            "caption": "An unidentified laundry worker beside a basin and linens, circa 1880–1914 according to the Commons record; original collection and place are unknown.",
-            "alt": "A laundry worker stands beside a large basin and piled linens."
+            "caption": "An unidentified laundry worker stands between two machines, c. 1880–1914. The photographer and location are unknown.",
+            "alt": "A woman in an apron looks into the camera. Two large wheels flank her skirt, with other workers and machinery behind her."
           },
           "dimensions": {
             "scene": {
@@ -151049,7 +151049,7 @@
           "provenance": {
             "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:A_washer_woman_-_laundry_worker.jpg",
             "objectPageUrl": null,
-            "historicalNote": "The photograph is comparative context, not an image of Beauvoir or The Second Sex. The worker’s life cannot be recovered through Beauvoir’s categories, and paid laundry work is not identical to unpaid household work.",
+            "historicalNote": "The photograph predates Simone de Beauvoir’s The Second Sex. It gives us a place to begin asking her questions about work and freedom. It cannot tell us what this woman earned, how she spent her time at home, or what she wanted for herself.",
             "derivativeNotice": "Original source image retained uncropped; resized and converted to WebP by Philosophy Atlas.",
             "manifestFiles": [
               "museumGallery25AssetManifest.json"
@@ -151060,11 +151060,11 @@
             "license": "Public-domain assertion on the Commons file; original holding and source-specific rights record not identified",
             "licenseUrl": "https://commons.wikimedia.org/wiki/File:A_washer_woman_-_laundry_worker.jpg",
             "rightsKind": "rights-status",
-            "attribution": "Anonymous photographer, unidentified laundry worker, circa 1880–1914 according to the Commons record. Original holding, accession, place, and direct rights record not identified."
+            "attribution": "Wikimedia Commons dates this photograph of an unnamed laundry worker to between 1880 and 1914. The photographer, location and original collection are unknown."
           },
           "accessibility": {
-            "caption": "An unidentified laundry worker beside a basin and linens, circa 1880–1914 according to the Commons record; original collection and place are unknown.",
-            "alt": "A laundry worker stands beside a large basin and piled linens."
+            "caption": "An unidentified laundry worker stands between two machines, c. 1880–1914. The photographer and location are unknown.",
+            "alt": "A woman in an apron looks into the camera. Two large wheels flank her skirt, with other workers and machinery behind her."
           },
           "dimensions": {
             "scene": {
@@ -151131,25 +151131,25 @@
         "desktop": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-21",
+            "reviewedOn": "2026-12-19",
             "viewport": "1440×900",
-            "evidence": "Direct route inspected with the full aspect-safe object preview, three untitled sourced paragraphs, subject-specific evidence guide, factual plaque relationship, exact article action, and no horizontal overflow. Evidence: docs/visual-validation/gallery-24-26-supplementals/desktop/beauvoir-labor-and-immanence.png"
+            "evidence": "Inspected the photograph, caption, interpretation and guide on the direct exhibit route. Evidence: docs/visual-validation/gallery-24-26-supplementals/desktop/beauvoir-labor-and-immanence.png"
           }
         },
         "mobile": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-21",
+            "reviewedOn": "2026-12-19",
             "viewport": "390×844",
-            "evidence": "Direct route inspected with a wrapped factual title, aspect-safe object preview, scrollable interpretation, complete controls, and no horizontal overflow. Evidence: docs/visual-validation/gallery-24-26-supplementals/mobile/beauvoir-labor-and-immanence.png"
+            "evidence": "Checked the photograph, wrapping, controls and scrollable interpretation on the direct exhibit route. Evidence: docs/visual-validation/gallery-24-26-supplementals/mobile/beauvoir-labor-and-immanence.png"
           }
         },
         "threeDimensional": {
           "status": "recorded",
           "evidence": {
-            "reviewedOn": "2026-08-21",
-            "viewport": "1280×720 retained staged-3D evidence",
-            "evidence": "The prior direct-route capture remains applicable because this remediation changed editorial evidence and provenance without changing geometry or interaction handlers. It records target activation, close/resume, the intended proximity card, and exact routed-target reopening. Evidence: docs/visual-validation/gallery-24-26-supplementals/staged-3d/beauvoir-labor-and-immanence.png"
+            "reviewedOn": "2026-12-19",
+            "viewport": "1600×1000",
+            "evidence": "Checked the wall invitation and photograph together at the final stop of The Giants of Philosophy. Evidence: docs/visual-validation/gallery-24-26-supplementals/staged-3d/beauvoir-labor-and-immanence.png"
           }
         }
       },

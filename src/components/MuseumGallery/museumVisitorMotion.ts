@@ -140,10 +140,11 @@ export function createEyeMotion(head: Object3D, player: MuseumVisitorPlayer) {
 }
 
 export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisitorRoute, clips: AnimationClip[], seed: number,
-  besideTour?: MuseumVisitorRoute) {
+  besideTour?: MuseumVisitorRoute, besideVisit?: MuseumVisitorRoute) {
   const {root, scene, head, expression} = model;
   const ordinary = itinerary(route);
   const passing = besideTour && besideTour !== route ? itinerary(besideTour) : ordinary;
+  const visiting = besideVisit && besideVisit !== besideTour ? itinerary(besideVisit) : passing;
   const staff = route.role === 'reception' || route.role === 'clerk';
   const social = route.role === 'speaker' || route.role === 'listener';
   const guide = route.role === 'docent', guest = route.role === 'guest';
@@ -190,9 +191,9 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
     aim = turn * .59;
   }
 
-  function sample(time: number, eye: Vector3, leader?: {x: number; z: number}, procession = false) {
+  function sample(time: number, eye: Vector3, leader?: {x: number; z: number}, procession: boolean | 'visit' = false) {
     clock = time;
-    const {legs,period} = procession ? passing : ordinary;
+    const {legs,period} = procession==='visit' ? visiting : procession ? passing : ordinary;
     const t = (time + route.offset) % period;
     const leg = legs.find(l => t < l.end)!;
     const {stop, next, start, arrival, exit, duration, distance} = leg;

@@ -100,7 +100,7 @@ function createMix(context: AudioContext) {
     const gain = context.createGain();
     const stereo = context.createStereoPanner();
     stereo.pan.value = direction;
-    gain.gain.value = level;
+    gain.gain.value = level * (10 ** (-27/20));
     hit.buffer = steps;
     // The player hears one dry contact underfoot. Distant shoes have their
     // own room reflections. Keep their variations independent of the player.

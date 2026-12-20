@@ -73,13 +73,16 @@ function dial(){
   return s.geometry();
 }
 
-function finder() {
+function finder(fine=false) {
   const s=new Relief();
-  s.ring(0,0,.003,.048,.024,0,tau,dark);
-  s.ring(0,0,.004,.052,.014,0,tau,ivory);
+  // A thin brass sight leaves the fingers and book spines unobstructed
+  // when the guided lens fills the screen with the centre of the fresco.
+  s.ring(0,0,.003,.048,fine ? .005 : .024,0,tau,dark);
+  s.ring(0,0,.004,fine ? .049 : .052,fine ? .0027 : .014,0,tau,ivory);
   for(let k=0;k<4;k++){
     const a=tau*k/4;
-    s.star(.066*Math.cos(a),.066*Math.sin(a),.007,.013,k%2 ? red : gold);
+    const r=fine ? .051 : .066;
+    s.star(r*Math.cos(a),r*Math.sin(a),.007,fine ? .004 : .013,k%2 ? red : gold);
   }
   return s.geometry();
 }
@@ -88,8 +91,8 @@ export function makeRaphaelReels(print:{width:number; height:number; offsetY:num
   const xy = (x:number, y:number) =>
     [(x/1280-.5)*print.width, (.5-y/870)*print.height+print.offsetY] as const;
   const meeting = xy(646,539);
-  const hands = [xy(598,506), xy(656,540)];
-  const books = [xy(638,565), xy(696,577)];
+  const hands = [xy(592,510), xy(657,539)];
+  const books = [xy(634,564), xy(698,573)];
   const root = new Group();
   root.name = 'Raphael · The vanishing point';
   const material = new MeshBasicMaterial({side:DoubleSide, vertexColors:true, toneMapped:false});
@@ -114,22 +117,26 @@ export function makeRaphaelReels(print:{width:number; height:number; offsetY:num
     s.title(text,0,titleY,.085,.105);
     return attach(s.geometry(),text);
   });
-  const ring=finder();
-  const sights=[0,1].map(()=>attach(ring,'Sight'));
+  const normal=finder(),fine=finder(true);
+  shapes.add(fine);
+  const sights=[0,1].map(()=>attach(normal,'Sight'));
   const line=new Relief();
   // An ink-coloured core keeps the brass visible on the pale stone.
   line.box(.5,0,0,1,.018,.004,dark);
   line.box(.5,0,.003,1,.008,.004,ivory);
   const thread=line.geometry();
   const strands=anchors.map(()=>attach(thread,'Silk thread'));
-  function sample(from:number,to:number,t:number) {
+  function sample(from:number,to:number,t:number,detail=0) {
     const p=smooth(t);
     const step=t<.5 ? from : to;
-    const reach=from===to ? 1 : t<.5 ? 1-smooth(2*t) : smooth(2*t-1);
+    const travel=from===to ? 1 : t<.5 ? 1-smooth(2*t) : smooth(2*t-1);
+    // Once the perspective lines have led the eye to the pair, wind them
+    // back before they obscure the faces in the close view.
+    const reach=step===1 ? travel*(1-detail) : travel;
     for (let k=0;k<inscriptions.length;k++) {
       const m=inscriptions[k];
       m.visible=k===step;
-      m.scale.y=Math.max(.001,Math.sqrt(reach));
+      m.scale.y=Math.max(.001,Math.sqrt(travel));
       m.position.y=titleY*(1-m.scale.y);
     }
     winding.forEach((wheel,k)=>{wheel.rotation.z=(k ? -1 : 1)*p*tau;});
@@ -141,18 +148,22 @@ export function makeRaphaelReels(print:{width:number; height:number; offsetY:num
       // A single meeting point splits into two sighting rings. A very
       // short standoff keeps their targets accurate even from the side.
       const [x,y]=step===1 ? meeting : anchors[k+2];
+      ring.geometry=step>1 && detail>.5 ? fine : normal;
       ring.position.set(mix(x,point[0],reach),mix(y,point[1],reach),.018);
       ring.scale.setScalar((step===1 ? 1.18 : step===2 ? .86 : 1.05)*reach);
     }
     for(let k=0;k<strands.length;k++) {
       const cord=strands[k];
-      cord.visible=(step===1 || (step>1 && k>=2)) && reach>.01;
+      // Retract the leads at close range. In the fresco Aristotle's hand
+      // lies directly above his book, so a diagonal lead crosses the title.
+      cord.visible=(step===1 || (step>1 && k>=2)) && reach>.01 && detail<1;
       if(!cord.visible)continue;
       const [x,y]=anchors[k];
       const [tx,ty]=step===1 ? meeting : points[k-2];
       const dx=tx-x,dy=ty-y;
       cord.position.set(x,y,.013);
       cord.rotation.z=Math.atan2(dy,dx);
+      cord.scale.y=1-detail;
       cord.scale.x=(Math.hypot(dx,dy)-(step===1 ? .071 : .055))*reach;
     }
   }

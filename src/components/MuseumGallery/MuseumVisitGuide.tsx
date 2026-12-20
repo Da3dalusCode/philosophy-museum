@@ -1,5 +1,5 @@
 import {useId, useState} from 'react';
-import {ArrowRight, X} from 'lucide-react';
+import {ArrowRight, Landmark, Map, Route, X} from 'lucide-react';
 import type {MuseumPublicHallId, MuseumExhibitId} from '../../data/museumCatalog';
 import {shipyard} from '../../data/museum/museumShipyard';
 import {MuseumReadingRoom} from './MuseumReadingRoom';
@@ -33,21 +33,23 @@ export function MuseumVisitGuide({panel, initialShelf, href, onClose, onMap, onG
   const [tab, setTab] = useState<'docent' | 'meaning' | 'experiments'>(panel === 'experiments' ? 'experiments' : 'docent');
   const experiments = tab === 'experiments';
   const stops = experiments ? MUSEUM_WORKING_VISITS : MUSEUM_MEANING_VISITS;
-  return <MuseumModal labelledBy={titleId} returnFocus={returnFocus} onClose={onClose} panelClassName="museum-visit-guide">
+  return <MuseumModal labelledBy={titleId} returnFocus={returnFocus} onClose={onClose}
+    panelClassName={books ? 'museum-visit-guide' : 'museum-visit-guide museum-experiences'}>
     <div className="museum-overlay-head">
       <div>
-        <p className="eyebrow">{books ? 'Museum bookshop' : panel === 'reception' ? 'Reception' : 'Philosophy Museum'}</p>
+        <p className="eyebrow">{!books && <Landmark size={15} aria-hidden="true"/>}
+          {books ? 'Museum bookshop' : panel === 'reception' ? 'Reception' : 'Philosophy Museum'}</p>
         <h2 id={titleId}>{books ? 'Books & reading lounge' : 'Tours & experiences'}</h2>
       </div>
-      <button className="museum-icon-button" type="button" onClick={onClose} aria-label="Close guide"><X/></button>
-    </div>
-    {books ? <MuseumReadingRoom initial={initialShelf} href={href} onBook={onBook}/> : <>
-      <nav className="museum-guide-tabs" aria-label="Visit options">
+      {!books && <nav className="museum-guide-tabs" aria-label="Visit options">
         <button type="button" aria-pressed={tab === 'docent'} onClick={() => setTab('docent')}>Guided tours</button>
         <button type="button" aria-pressed={experiments} onClick={() => setTab('experiments')}>Working exhibits</button>
         <button type="button" aria-pressed={tab === 'meaning'} onClick={() => setTab('meaning')}>Existentialism &amp; meaning</button>
         <button type="button" onClick={onListen}>Audio plays <ArrowRight size={14}/></button>
-      </nav>
+      </nav>}
+      <button className="museum-icon-button" type="button" onClick={onClose} aria-label="Close guide"><X/></button>
+    </div>
+    {books ? <MuseumReadingRoom initial={initialShelf} href={href} onBook={onBook}/> : <>
       {tab === 'docent' ? <MuseumTourList quiet={quiet} reduced={reduced} onJoin={onJoin}/> : <>
       <h3>{experiments ? 'What do you expect to happen?' : 'Would you live this life again?'}</h3>
       <p>{experiments ? 'Cast two shadows from one bronze, ring a bell or cross the room with Zeno. Each work puts a question in your hands.' :
@@ -65,12 +67,12 @@ export function MuseumVisitGuide({panel, initialShelf, href, onClose, onMap, onG
       </>}
       <div className="museum-visit-intro">
         <div>
-          <h3>All 26 galleries</h3>
-          <p>Browse the collection one exhibit at a time, starting in Gallery 01.</p>
+          <h3>Explore at your own pace</h3>
+          <p>Start in Gallery 01 or find your way through all 26 galleries.</p>
         </div>
         <div>
-          <button className="btn btn-primary" type="button" onClick={onGuide}>Self-guided route</button>
-          <button className="btn" type="button" onClick={onMap}>View museum map</button>
+          <button className="btn" type="button" onClick={onGuide}><Route size={17} aria-hidden="true"/> Self-guided route</button>
+          <button className="btn" type="button" onClick={onMap}><Map size={17} aria-hidden="true"/> View museum map</button>
         </div>
       </div>
     </>}

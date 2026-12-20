@@ -17,7 +17,7 @@ export const MUSEUM_WELCOME_STOPS = {
   model: {title: 'The museum in miniature', action: 'Open map', prompt: 'Follow the brass route across the model, then choose a gallery on the visitor map.'},
   bookshop: {title: 'The reading table', action: 'Browse books', prompt: 'Choose a reading, save it for later or meet the author in the galleries.'},
   reception: {title: 'Visitor information', action: 'Plan a visit', prompt: 'Explore existentialism and meaning with Dostoevsky, Nietzsche and Camus, or plan a visit of your own.'},
-  tour: {title: 'Guided tours', action: 'Meet the tour guide', prompt: 'The group is leaving for the Cave. Follow the guide through four galleries or choose a shorter walk.'},
+  tour: {title: 'Guided tours', action: 'Meet the tour guide', prompt: 'Meet the group at reception or start at a gallery, chapter or work of your choice.'},
 } as const satisfies Record<MuseumEntranceStop | 'kiosk', {title: string; action: string; prompt: string}>;
 
 const classicShelves = [

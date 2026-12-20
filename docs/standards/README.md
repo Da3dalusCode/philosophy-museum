@@ -26,6 +26,7 @@ An owner override is task-local unless it explicitly makes standards maintenance
 
 ## Standards set
 
+- [Third-party assets and dependencies](./third-party-materials.md) — mandatory before adoption or substantial integration. Stop for owner acknowledgment under the conditions in that standard.
 - [`product-principles.md`](./product-principles.md) — permanent product and Museum principles.
 - [`editorial-program.md`](./editorial-program.md) — depth, flagship, research, and review rules.
 - [`entity-complete-editorial-migration.md`](./entity-complete-editorial-migration.md) — canonical entity-complete migration scope and reconciliation rules.

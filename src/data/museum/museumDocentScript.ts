@@ -45,380 +45,377 @@ export type {MuseumDocentRecording};
 export const museumDocentScript: Record<string, MuseumDocentRecording> = {
   ...witnessScript,
   'intro-sight': {
-    src: introSight, duration: 6.91,
+    src: introSight, duration: 6.93,
     cues: [
       {at: 0, text: 'Think of the last door you opened.'},
-      {at: 2.816, text: 'How did your hand know just when to reach for the handle?'},
+      {at: 3.145, text: 'How did your hand know just when to reach for the handle?'},
     ],
     mouth: envelope(
-      '0000005fc8b7ddceec9886aa998996ad72554444300000000000000000027dfdaa8c85ab99972017eee938dd9824a9876777' +
-      '8942743977315cdec6743200000000000000000'
+      '0002afe8123aa33bcbccb8661017fedcba966ab868a83145432100000000000017ccab5cea679bcefc9dffeedb97328c9652' +
+      '1136ccced88b8cb535389769bcb664200000000'
     ),
   },
   'berkeley-vision-learned-distance': {
-    src: berkeleyVisionLearnedDistance, duration: 25.052,
+    src: berkeleyVisionLearnedDistance, duration: 23.5,
     cues: [
       {at: 0, text: 'Follow that long brass arm. See the little curl underneath?'},
-      {at: 4.467, text: 'This tool helped artists put depth on a flat surface.'},
-      {at: 7.912, text: 'George Berkeley wondered how we manage the trick in reverse.'},
-      {at: 12.064, text: 'How can a patch of color tell me how far to reach?'},
-      {at: 16.022, text: 'His answer starts with touch. We reach, we miss, we try again.'},
-      {at: 20.795, text: 'Think how many doors have given you a lesson in distance.'},
+      {at: 4.825, text: 'This tool helped artists put depth on a flat surface.'},
+      {at: 8.665, text: 'George Berkeley wondered how we manage the trick in reverse.'},
+      {at: 11.905, text: 'How can a patch of color tell me how far to reach?'},
+      {at: 14.975, text: 'His answer starts with touch. We reach, we miss, we try again.'},
+      {at: 19.64, text: 'Think how many doors have given you a lesson in distance.'},
     ],
     mouth: envelope(
-      '0000005edddd85da548bcceefd88a877975433341000000028cdbdbec7135bcb77ca99bc94100000000000000002afd74aff' +
-      'ffc7ae8134cccbb633249438eb50004ba639cb6268bb6263234200000000158effb5529fc504a9758ced764410000004bfff' +
-      'fecbced97537355a5137a9864ab6214872000000000135bfffa5dfa134897369921225ca76531255ceec98bdea35cb75765a' +
-      'b84127630000000000000003beaabffc79c977dc84437116bc601541000000016fdaced8355204cfffd96549a56aedcc9597' +
-      '544310000000000000029fd72138efffeb69dbba87655614cbbedca969ea6766543029c97b76565322552000000000000000' +
-      '00'
+      '00003aabb8b968ccaa848cb9643489876542000000000000028ffdab8b4349ffebaa75aefeb73000000000000000000004eb' +
+      '437dd86da137cb64554245039405fe701497427c8259fd62663232100000000000017fe933afd824bcabdca8c933699abbbb' +
+      'b84247468c449cbcb58fedb84232100000000003a939e85e9387127bffc55aedeb7cc614cfc62778aa612651000000000000' +
+      '3abffe959a75afd62371269b711353100000017b75afc6026421004bbcfea466410000003aa7bffb6dfd851000000004cfe8' +
+      '35aeffeed76fec9864326924c97efeedccb66789886216984375764775236520000000'
     ),
   },
   'hume-causation-billiard-table': {
-    src: humeCausationBilliardTable, duration: 29.294,
+    src: humeCausationBilliardTable, duration: 29.35,
     cues: [
       {at: 0, text: 'Watch the red ball.'},
-      {at: 2.332, text: 'Now watch where your eyes go.'},
-      {at: 7.492, text: 'Even with the shutter closed, I can almost see the next move.'},
-      {at: 11.602, text: 'David Hume asks us to look for something much harder.'},
-      {at: 15.21, text: 'We see one ball strike another. We see the second move.'},
-      {at: 18.988, text: 'Can you see anything that makes the second movement inevitable?'},
-      {at: 23.594, text: 'Every repetition trains the spectator. We learn to expect what happens next.'},
+      {at: 2.32, text: 'Now watch where your eyes go.'},
+      {at: 7.48, text: 'Even with the shutter closed, I can almost see the next move.'},
+      {at: 11.59, text: 'David Hume asks us to look for something much harder.'},
+      {at: 15.445, text: 'We see one ball strike another. We see the second move.'},
+      {at: 19.305, text: 'Can you see anything that makes the second movement inevitable?'},
+      {at: 23.695, text: 'Every repetition trains the spectator.'},
+      {at: 26.625, text: 'We learn to expect what happens next.'},
     ],
     mouth: envelope(
-      '00015ceb9997caddb65b754430000000000000000000000005ffeec9c985575a887889a974a7422100000000000000000000' +
-      '000000000000000000000000000000000000000000000000000003bfdbcedd827887adba7127a75544421000003a95dbdfff' +
-      'd9788a8aaa6245b953210000000000000016bfeb9c4239fec98740004cdb74599658a9a8113878b856a9a95354ac95421000' +
-      '00000028fd878cdbaeeebaedc96769c8448897553200000029ea78caaa68b4476bc84220000000000017fffd988aa73beec6' +
-      '288778cb98400000017fc68538879c34969974797337cbda597354210000000000000000004dd9bdcec68758b777776447bb' +
-      'cb7585383136985443000000003afffffeb8cc64744da4015c86bd74a977bda51013431000000000000000'
+      '016dc526724dcaed9114dda9752000000000000000000004dfeeb9988cd71345cfeec75abbcc942149876300000000000000' +
+      '0000000000000000000000000000000000000000000000000029dccedca14978b726625bfdba95211000003a65a44dfffeda' +
+      '578889ca8645baa42459dd931000000027bba86237ba863389621036324aa94002558a4277889b6275224898746642000000' +
+      '00000000016dbabbc88fedcbdecb968549a6149ab8377420004a856786556630265678765310000000000017ffedc958cded' +
+      'db639baa96227a58ddc627843687ac327bbcbca4389748cea552126553000000000000000005fe84affedfa28759c767a764' +
+      '57cb998524734b5159a5135321000000028ffefffda59d738845fd51349d848615b858cca51000210000000'
     ),
   },
   'hume-self-theatre-without-spectator': {
-    src: humeSelfTheatreWithoutSpectator, duration: 31.224,
+    src: humeSelfTheatreWithoutSpectator, duration: 37.53,
     cues: [
-      {at: 0, text: 'Choose a seat under those chandeliers. Let’s put our walk on stage.'},
-      {at: 4.745, text: 'The door handle. That curl of brass. A flash of red.'},
-      {at: 8.763, text: 'Hume compares the mind to a theater. Even he worries about that image.'},
-      {at: 13.621, text: 'See what I’ve done? I’ve smuggled in a spectator.'},
-      {at: 17.294, text: 'Look inward. There’s a memory, a sound, perhaps an itch.'},
-      {at: 21.402, text: 'Can you catch the person having them, apart from the experiences themselves?'},
-      {at: 26.684, text: 'Hume couldn’t. Yet here you are, remembering how we began.'},
+      {at: 0, text: 'Choose a seat under those chandeliers.'},
+      {at: 2.745, text: 'Let’s put our walk on stage. The door handle. That curl of brass.'},
+      {at: 9.525, text: 'A flash of red. Hume compares the mind to a theater.'},
+      {at: 15.595, text: 'Even he worries about that image. See what I’ve done?'},
+      {at: 20.305, text: 'I’ve smuggled in a spectator. Look inward.'},
+      {at: 24.585, text: 'There’s a memory, a sound, perhaps an itch.'},
+      {at: 28.09, text: 'Can you catch the person having them,'},
+      {at: 30.075, text: 'apart from the experiences themselves? Hume couldn’t.'},
+      {at: 34.515, text: 'Yet here you are, remembering how we began.'},
     ],
     mouth: envelope(
-      '0000279fd9b9769ca66cba86ccc9678998775643333310000003afa2515defdcfe924998645a97433232000000000000029c' +
-      'affec54bded96443000002ac4259eedc327a8654598404a525ddb99a749ca6321000000000000126dfec97db58ccb96bcbbb' +
-      'bbba8767500399644320000000003aeb9e98e98edb999aa9a933ba66cb63225630000000000169cdceddda34c86555300000' +
-      '03cd889aefebaea69ca65771145aa76421000000000000003ad749ffeb8664000000003bdcffffeed8654202689abb9abb82' +
-      '2676ac64788883026530000000000017fffb348cb6663704a9679865aec796544353000000028a025cfe9104dedca54633bc' +
-      'bcdb879966998679b9642144200000000000148fed937ec97478000000029e946adbadc999864103bdeeffdbca8647ba7975' +
-      '6498532100000000000000000'
+      '00136acb779668a73026998664997546986567776421000000000003ab425ecffd8bbb6124ba856cdb963121000000000000' +
+      '0000000000000003a78fffb68a9757765200000000000025410249cdccba51029cccb974112332100000000000013116ea57' +
+      'ab46cda851100000000000000000000025afffeca64ab89ffc76fffffeba9875557db34dfe72566420000000000000000000' +
+      '00000000000015cfc9fe96cffdabfeca96563aa943985589877313420000000000000000000000148edfefc45feb98620000' +
+      '00000003cb69aefb5997ddb8645d6317cb6135752000000000004bc513aeecaaa7321000000000000000000000003ab7abcd' +
+      'c99a998300000156679a987666410000000002789c636acd94013420000000015bdd738b61422415a9559869a79a66753211' +
+      '2315cb603abcea4223abbb953466236657bbcc9410100000000000000000149efc75866786000000000000000003ad658abc' +
+      'a9effeb8400000002affffdbdb86ab9895375caa96300000000'
     ),
   },
   'intro-time': {
-    src: introTime, duration: 9.833,
+    src: introTime, duration: 8.24,
     cues: [
       {at: 0, text: 'Before we begin, let’s leave a little silence.'},
-      {at: 5.443, text: 'How long did that take?'},
-      {at: 7.51, text: 'Remember how it felt.'},
+      {at: 5.07, text: 'How long did that take? Remember how it felt.'},
     ],
     mouth: envelope(
-      '00004eb4aeddba66ca8765000017ee9577cdbab988668bbb7532254200000000000000000000000000000000000000000000' +
-      '00000000000136bfebcdeffea54b844a7753011000000000000027bfffdccab7459998411497420383000000000000000'
+      '003955effda976eb966413ab535efecc87a679eb855531354100000000000000000000000000000000000000000000000000' +
+      '0016cdeffdaa64940036852110000000018efffeb77add9325cd9520100000000'
     ),
   },
   'camus-absurd-revolt': {
-    src: camusAbsurdRevolt, duration: 29.041,
+    src: camusAbsurdRevolt, duration: 32.12,
     cues: [
       {at: 0, text: 'Sisyphus has one job. Get that stone to the top.'},
-      {at: 3.987, text: 'Keep an eye on his hands.'},
-      {at: 7.632, text: 'For a moment, they’re empty.'},
-      {at: 10.001, text: 'It’s this walk down the mountain that fascinates Albert Camus.'},
-      {at: 14.112, text: 'We want all that effort to mean something.'},
-      {at: 16.586, text: 'The mountain gives no answer. Camus calls that clash the absurd.'},
-      {at: 21.371, text: 'Sisyphus knows exactly what awaits him, yet he goes on.'},
-      {at: 25.735, text: 'Can you imagine him happy on the way down?'},
+      {at: 4.685, text: 'Keep an eye on his hands.'},
+      {at: 7.62, text: 'For a moment, they’re empty.'},
+      {at: 10.535, text: 'It’s this walk down the mountain that fascinates Albert Camus.'},
+      {at: 15.305, text: 'We want all that effort to mean something.'},
+      {at: 18.685, text: 'The mountain gives no answer. Camus calls that clash the absurd.'},
+      {at: 24.605, text: 'Sisyphus knows exactly what awaits him, yet he goes on.'},
+      {at: 29.295, text: 'Can you imagine him happy on the way down?'},
     ],
     mouth: envelope(
-      '0000158dd8993ac964389679cefebab765442000000004ca4cea4768eddb8768449b9640000000000016d95fb7bdddcaa975' +
-      '38a96335651000000000000000000000000000000000000000000001249fffffedea62139866aa6148432100000000000000' +
-      '005d9868d9749de803acbbbbaadeb665444100004c9015eba79bdb96454aa9982149bb8422100000000028fdbfeb504bcb8d' +
-      'a649537539aa999aaa95135221000000004dffeddb87bca7b947accb7698656543200000000016dfffc536dca766b31228cb' +
-      '967459954788974210000000000000259d8893bb67becbaa964485558ee9228ca9ba86ba6343444300000004ec7a87fdc9ad' +
-      'a743210000000000017fffeffdcc8aa97963359831331003abb88a987975321100000000000000000'
+      '002789d89925da55884346dfffea7ca73012100000000000029d7029b43887ada9875200267542799410220000000016eb5d' +
+      'feeedbb87cedb8666861000000000000000000000000000000000005fffffffffd986212100027a973399730234431000000' +
+      '000000000003cc6669d9a748defc41129eeffffffedba862588775002797677aa9733635ba96693125777665543000000000' +
+      '00000005ffd9effc8eeb9bc8017ed726e7269cdeffffea79a731398752000000000000000038abbbee96aed96d83448999a9' +
+      '85343432000000000000000268cfffd627c945a82014ac944653000289734768ca97653100000000000000000000038cdaa6' +
+      '7c8769accddc8487347983015868a887664245464310000016dfc7b84aedb767765321000000000000000004cdcccbcc959d' +
+      'eedc89a5026754101578889ba648876543100000000'
     ),
   },
   'sartre-bad-faith': {
-    src: sartreBadFaith, duration: 24.683,
+    src: sartreBadFaith, duration: 24.67,
     cues: [
       {at: 0, text: 'Find the waiter’s white apron. Now look for him in the mirror.'},
-      {at: 4.458, text: 'Sartre describes a man playing the waiter a little too perfectly.'},
-      {at: 8.914, text: 'There’s a tray to balance. The job makes real demands.'},
-      {at: 12.93, text: 'Bad faith creeps in when I pretend my role decides everything for me.'},
-      {at: 17.956, text: 'Look at my badge. It tells you what I do.'},
-      {at: 20.972, text: 'Could it tell you what I’ll choose to do next?'},
+      {at: 4.995, text: 'Sartre describes a man playing the waiter a little too perfectly.'},
+      {at: 8.945, text: 'There’s a tray to balance. The job makes real demands.'},
+      {at: 13.055, text: 'Bad faith creeps in when I pretend my role decides everything for me.'},
+      {at: 17.94, text: 'Look at my badge. It tells you what I do.'},
+      {at: 21.04, text: 'Could it tell you what I’ll choose to do next?'},
     ],
     mouth: envelope(
-      '0000016eeecddaccb9aa9ab436cd9316860134232000000004cfffdab524797b969cabbcb863210000000000000158bfd87b' +
-      'b6a965edb78bbb999985139bceeda9bca75420000003cccec83789c821497255012432000000000017eeb982555bcb957899' +
-      '76443355200000029b5afeefb5dc735445bdedb76ccb963345410000000003aeed715dec8210137b53876bb86540000004df' +
-      'e849676dfeefeb7bcba84899abaa8664dc6a934754257642110000000000004ce97cafea8c87654463000005a377cdc9acab' +
-      'aba76a9532200000000000038ffc3256bffc987535bccdc72667cba752798a9acb7300354110000000000000000000'
+      '00016ceeec64b8bc83364128a940375101542100000000000038ccbbdc432452333100000000017fedeeeca8420000000000' +
+      '0027ffd65a98864dfe927bccffedb9328a988776dc9314775598672495257a8339fd613301554200000000002764325ab942' +
+      '33996653012100000002537fd64ab9413229cc94378bc9743211110000000000003bffc404dfe910015dc7136afec987aecc' +
+      '62516cecb75afffffdcffec944547fec7259b447125530265444320000017db27c8dfe86fec97344200000000157017efda4' +
+      '6a99549b639ba64100000137ffe8268ffdcbaa9862000137cfc338204dd8598dc8544886cbbcc95112320000000000'
     ),
   },
   'husserl-time-consciousness': {
-    src: husserlTimeConsciousness, duration: 32.545,
+    src: husserlTimeConsciousness, duration: 32.47,
     cues: [
       {at: 0, text: 'Follow the bells.'},
-      {at: 8.852, text: 'Did that silence feel different from the one we started with?'},
-      {at: 13.114, text: 'Husserl asks how a whole melody can fit into a moment.'},
-      {at: 17.554, text: 'Each note carries a trace of the one just gone.'},
-      {at: 21.062, text: 'And it opens a space for the next.'},
-      {at: 24.204, text: 'Think of those empty hands on the way down the mountain.'},
-      {at: 28.578, text: 'How much of the next climb could you already feel?'},
+      {at: 8.84, text: 'Did that silence feel different from the one we started with?'},
+      {at: 13.1, text: 'Husserl asks how a whole melody can fit into a moment.'},
+      {at: 17.285, text: 'Each note carries a trace of the one just gone.'},
+      {at: 21.195, text: 'And it opens a space for the next.'},
+      {at: 24.635, text: 'Think of those empty hands on the way down the mountain.'},
+      {at: 28.705, text: 'How much of the next climb could you already feel?'},
     ],
     mouth: envelope(
-      '0000016feefc9a6ca86445763000000000000000000000000000000000000000000000000000000000000000000000000000' +
-      '000000000000000000000000000000000000000000000000000000000000000000000000000000028c9fec83889baccbbb75' +
-      '6303aa86530028e915ea315cdca9baaa8678ba98a62363100000000000000000029ea9bdeec726987656635410003bffc305' +
-      'fedefecba97454214884004c8aa7699abcca632124000000000004df93988ffffd830038a9abb7752448ba877576a99cbb86' +
-      'a85313bcb9532210000000016efd9ceb74efa3acb9787634b8655404b86aacb620123211000000000000000029fb8d94afdd' +
-      'b8517db7027753488654568830000028ffffd89cccb99b988888aca864321100000000000027cfffff93ab66dcbb62387413' +
-      'a97777633898c85cbbb99521389964320000000000000000000'
+      '003aeec876dba753210000000000000000000000000000000000000000000000000000000000000000000000000000000000' +
+      '000000000000000000000000000000000000000000000000000000000000000000000000000000595ea47afeeed942424cff' +
+      'dcb72017b413984004befffebcd845aca54736dc60000000000000000000000398aaefedc857876455233237bdd71103aeec' +
+      'cdcaa83587503773027b72358635a89a965531121000000000000000000003bfa38bfffda731330149cdd9773658fc635763' +
+      '398aa9757654b8753200000000000000016eebcfd65fdbc7845ea6325773000000000038aefe920147621000000000000000' +
+      '0004dfd993affc414ca537867bca6202541000000169a977cb998528aaabbbccba9643334200000000016beffffb558835ff' +
+      'fe837514aa9776303776cded97cfb573114acc852100000000'
     ),
   },
   'intro-dream': {
-    src: introDream, duration: 8.593,
+    src: introDream, duration: 8.12,
     cues: [
-      {at: 0, text: 'Picture an animal for me.'},
-      {at: 2.178, text: 'Any animal.'},
-      {at: 4.369, text: 'How many decisions did you just make without noticing?'},
+      {at: 0, text: 'Picture an animal for me. Any animal.'},
+      {at: 4.17, text: 'How many decisions did you just make without noticing?'},
     ],
     mouth: envelope(
-      '000016b47aaefc54bdefeb9547985322000000000000015befe949cddb7544000000000000000000000000000039efffeda9' +
-      '9779ea78666653000029c8d94ad944bdc82277aeb68abba9555532210000000000000000'
+      '000495279eddcbb975212555410000000000000000000004efffd975543200000000000000000000000028effffffa5957dc' +
+      '77987634672447bc74bd8545ba9840110003addec65aed84667753200000000'
     ),
   },
   'china-gongsun-long-white-horse': {
-    src: chinaGongsunLongWhiteHorse, duration: 22.592,
+    src: chinaGongsunLongWhiteHorse, duration: 23.05,
     cues: [
       {at: 0, text: 'Look at that horse straining against the post.'},
-      {at: 3.035, text: 'Here’s an old puzzle associated with Gongsun Long.'},
-      {at: 6.736, text: 'A white horse, the argument goes, isn’t a horse.'},
-      {at: 10.652, text: 'If I ask for a horse,'},
-      {at: 12.182, text: 'you could bring me a black one.'},
-      {at: 14.322, text: 'If I ask for a white horse, that black one won’t do.'},
-      {at: 18.396, text: 'What did that one word change? The animal, or the task?'},
+      {at: 3.255, text: 'Here’s an old puzzle associated with Gongsun Long.'},
+      {at: 6.895, text: 'A white horse, the argument goes, isn’t a horse.'},
+      {at: 11.095, text: 'If I ask for a horse, you could bring me a black one.'},
+      {at: 14.255, text: 'If I ask for a white horse, that black one won’t do.'},
+      {at: 18.02, text: 'What did that one word change? The animal, or the task?'},
     ],
     mouth: envelope(
-      '00015dc8c9bfc549b975413546defffec86aa8645239a73134310000000000014cfebafc9dc9115986775300003aa8afd967' +
-      'bc98a547316dba865abaacca62220000000018fdaeeb5139b965564116a9eea6ceb526a987775300005ecffd64bb73366410' +
-      '0000000000000004dc58dda79bba7327a835b9666984000005ea7d65defffb58bb94025533200000000000003bd75ddb9bcb' +
-      '9614ab97aca413985469950000029d728ddb605eedcdc8339b953210000000000000002aea499dea8ddbab95476764555410' +
-      '000003a95dfffffdda57b97365a9743785000000000000000000'
+      '0029c89aad7234adca7588758bcbcca985ab853225149a8647721000000000000029fdacfffe90136c97bcba53668cb58dd9' +
+      '55438218edc989dcbcfdc9862000000000000029a879ecb41415eeeda6366410003beec6588649bab7310000029eabffc7c8' +
+      '15ffec7367520000000000376efffd74149fb305ffea559635ba414603a88aaa739fc30138864100000001696eefeb7214df' +
+      'd958cda4233a98978a60000279204dd920389887203bc745bdca6200000003a829b14ced920000015adfedddeecb8238cdb9' +
+      '874342100000005e95cffda997510000004dffe83637fd831110000000000'
     ),
   },
   'china-zhuangzi-cook-ding': {
-    src: chinaZhuangziCookDing, duration: 28.373,
+    src: chinaZhuangziCookDing, duration: 29.07,
     cues: [
       {at: 0, text: 'See the figure on the right? What can the cook see that we can’t?'},
-      {at: 4.27, text: 'At first, Cook Ding could see only the whole ox.'},
-      {at: 7.686, text: 'Years of practice taught him to notice the spaces between the joints.'},
-      {at: 12.414, text: 'In the Zhuangzi, his work has the rhythm of a dance.'},
-      {at: 16.175, text: 'My favorite moment comes when that rhythm changes.'},
-      {at: 19.851, text: 'At a difficult spot, even this master slows down.'},
-      {at: 23.951, text: 'Think of something you’re good at. What tells you when to pause?'},
+      {at: 5.135, text: 'At first, Cook Ding could see only the whole ox.'},
+      {at: 9.175, text: 'Years of practice taught him to notice the spaces between the joints.'},
+      {at: 13.655, text: 'In the Zhuangzi, his work has the rhythm of a dance.'},
+      {at: 16.355, text: 'My favorite moment comes when that rhythm changes.'},
+      {at: 20.9, text: 'At a difficult spot, even this master slows down.'},
+      {at: 25.135, text: 'Think of something you’re good at. What tells you when to pause?'},
     ],
     mouth: envelope(
-      '000027abedab215ebaedbabaa97aa87533100000016cb37efa17b7378accba77248ca6424300000000000003ae813afec974' +
-      '100017d505db98658599b74efffda74aba87986301563000000000003bdfffea9b204bd71268644325bfb577762000017fff' +
-      'fedc6339643aba7568742466aba856bc9632143100000000004dfffa59bdeeeeb65565300000005d969eb4259964966ca6ec' +
-      '875747985312763000000000018fe9128ec86eb6aba97752200014bfdbba64bcca45a9a97577acc855325850000000000004' +
-      'dfeb8c6869b5653a97653120000003bfdafffc88cca855787868baa9635b997432310000000000000004deed98adfc54deca' +
-      '835dc9a7651000000016dc537aeda9dcaba864027ba8534652000000000000000000'
+      '000369dc924ca6eb78887799862121000000000000003afa15dfb24bc302589cfeb97755cb414ada85322200000000000000' +
+      '00025304eed9575205da017eb86522328988a988758ecbddda639525cec986457630136530000000000147aefffd9a9015b7' +
+      '01497445435de97a8559bca5584356855eca56ab6325234aaa965bda752365200000000003bffc69feda7bffd857a637ffd7' +
+      '148a55988fb5eed97b894bdb9621477400000000003ac81214dfffc79ec7bdcaaa842379aaa867526b98a8437da4aba7468b' +
+      'cca67a85465200000027a6576c6475bc527615fea30110016ffebdfffdaea678cdb854376567ccb9635bba97530000000000' +
+      '0003a838b79da42afeeeffd64b837652010000000004c627de947ffdcdd9523016b975446200000000'
     ),
   },
   'china-zhuangzi-butterfly-dream': {
-    src: chinaZhuangziButterflyDream, duration: 26.236,
+    src: chinaZhuangziButterflyDream, duration: 27.65,
     cues: [
       {at: 0, text: 'Find the sleeper on the folds of bronze.'},
-      {at: 3.018, text: 'In the Zhuangzi, he dreams he’s a butterfly.'},
-      {at: 8.132, text: 'While he’s flying, he knows nothing of being a man.'},
-      {at: 11.548, text: 'Then he wakes. Which way did the dream go?'},
-      {at: 14.799, text: 'Did the man dream those wings?'},
-      {at: 16.94, text: 'Or is a butterfly dreaming the man?'},
-      {at: 20.041, text: 'Remember the animal I asked you to picture?'},
-      {at: 23.01, text: 'For a moment, let it picture you.'},
+      {at: 3.055, text: 'In the Zhuangzi, he dreams he’s a butterfly.'},
+      {at: 8.12, text: 'While he’s flying, he knows nothing of being a man.'},
+      {at: 11.56, text: 'Then he wakes. Which way did the dream go?'},
+      {at: 15.945, text: 'Did the man dream those wings? Or is a butterfly dreaming the man?'},
+      {at: 21.835, text: 'Remember the animal I asked you to picture?'},
+      {at: 24.655, text: 'For a moment, let it picture you.'},
     ],
     mouth: envelope(
-      '0000017fefddb977b5278635ba8205eccb77823aba743345520000000000003cffd779bddedea66764200000028b69dddca7' +
-      '58a9948b9973147653210000000000000000000000000000000000000000000004dd77da639ccc9654430000005fffedaacc' +
-      'cb33a986259788897432100000000000015bfecdbeda512686100004cc765ccca9959457abba87cb8653200000000000004c' +
-      'acffdbbdc93599a988a87439a732225630000000006ffea7ceb43aa9a84337854310268deedcaaa974212100000000000000' +
-      '0003cfffecbeca725aaba97652003a97ba98758950253266553100000000000136effffffeec8755400029eb712551477897' +
-      '5542220000000000000000000'
+      '0003beffffb79865ab9338abba9503aba72574029a88888644100000000003affd8afffea7dfec83377216addcba965327a8' +
+      '5672884441158775310000000000000000000000000000000000000000000002afffeb57d8524aaab97667641003cfffc8de' +
+      'd828daa715feb9989a9866664000000027ccedaab978aa93000121000000000000000000004bb446dec95963855aedeea8dc' +
+      'a95210000000000000017a24b9999878a95469a9889aa734898789534300000000000000004dffc9b429c437426766652039' +
+      'ecbbaaabdca755310000000000000000000003bfffebbdffffda978abbde83268424b7014533200000000000000000000006' +
+      'ffffffedb7543120000000017fb7723a9017b97ab853200000000'
     ),
   },
   'intro-athens': {
-    src: introAthens, duration: 6.564,
+    src: introAthens, duration: 6.44,
     cues: [
       {at: 0, text: 'Today you get the best view in the house.'},
-      {at: 3.084, text: 'I want you to notice who chose it for you.'},
+      {at: 3.375, text: 'I want you to notice who chose it for you.'},
     ],
     mouth: envelope(
-      '000159daffda53ac8d83844cea6438cca9856a86335640000000000000000003affdacfe84bdcdcba85645762299587cddb9' +
-      '93137769953210000000000000000000'
+      '001478effec6027a85da3168204cb7653559cdca539bbb99954348601111110000017ffeb67939dfedc737a865425cc73a9b' +
+      'cb86860015ffec968643200000000'
     ),
   },
   'greek-philosophy-reception': {
-    src: greekPhilosophyReception, duration: 26.929,
+    src: greekPhilosophyReception, duration: 26.36,
     cues: [
       {at: 0, text: 'Follow those arches, one inside another, all the way back.'},
-      {at: 4.626, text: 'Who’s walking right toward us? Plato, with one finger raised.'},
-      {at: 9.058, text: 'Beside him, Aristotle holds his hand out flat.'},
-      {at: 12.805, text: 'Nobody ever saw this gathering.'},
-      {at: 15.135, text: 'Raphael brought centuries of thinkers together on a wall in the Vatican.'},
-      {at: 20.397, text: 'Before we’ve heard a word of the argument,'},
-      {at: 23.067, text: 'a painter has told us who belongs at the center.'},
+      {at: 4.345, text: 'Who’s walking right toward us? Plato, with one finger raised.'},
+      {at: 9.485, text: 'Beside him, Aristotle holds his hand out flat.'},
+      {at: 13.325, text: 'Nobody ever saw this gathering.'},
+      {at: 14.855, text: 'Raphael brought centuries of thinkers together on a wall in the Vatican.'},
+      {at: 19.29, text: 'Before we’ve heard a word of the argument,'},
+      {at: 22.935, text: 'a painter has told us who belongs at the center.'},
     ],
     mouth: envelope(
-      '0000005eddcda8ddb769952765445740000028cffffeb9aaa98987555530005ddcadaaa977a6410000000000000000005fd9' +
-      'aefb27dbabc8455888655368500000003aeb879b98740039747bffd74cdaaa79aa7433442200000000005ebacccd95866630' +
-      '0004cffd88cc96a834cca58b625baaa87aa50128a631121000000000004efffdabdab82003bd99b9a9a99968875597645333' +
-      '221000000000002affb438cec64bb8479bdc979ba8713ada368766778a87985139bba66befda8643adb75b99861232210000' +
-      '00000000004db24bffcaec624adcab759bbdca73888b9624666633000000003a9148edb79b86786457b97a657514a6bb9cef' +
-      'eded87602788abb864321000000000000000000'
+      '0003aacd97c847a95136a96210015ceddee938da546bcb8bcb75876129baabaca669500000000000000000004de85ec54bda' +
+      '648eeb50015774afd845422453000000000000003beb5156642100396359dcb824aaa9979b97543231000000002688bbb847' +
+      '999940003a976878c5359a8304cffb5458549dddbfd920139deb6101101100000005ffedfeda6b89ca7547a743453221003a' +
+      'd74dfffd75cffb3138aacfea667bdb75504dd83874567ad85a979987deba987668977ea2331232100000002534bfeccd727c' +
+      'ddb637ca77bfffeb976753adccb6145443213100000000000000000003839fffc79b9b9316cfea9b7434203bdddc99ecbcba' +
+      '987546733757aa86366200000000'
     ),
   },
   'zeno-elea': {
-    src: zenoElea, duration: 24.112,
+    src: zenoElea, duration: 21.17,
     cues: [
       {at: 0, text: 'A much later artist imagined Zeno looking down.'},
-      {at: 3.813, text: 'I like to think he’s watching our feet.'},
-      {at: 6.745, text: 'Try a version of his puzzle, passed down by Aristotle.'},
-      {at: 10.752, text: 'To get here, we first had to go halfway.'},
-      {at: 13.644, text: 'Then half the distance left. Then half again.'},
-      {at: 17.639, text: 'Our list of stages has no last item.'},
-      {at: 20.873, text: 'So how did we manage to finish the walk?'},
+      {at: 3.735, text: 'I like to think he’s watching our feet.'},
+      {at: 6.285, text: 'Try a version of his puzzle, passed down by Aristotle.'},
+      {at: 9.545, text: 'To get here, we first had to go halfway.'},
+      {at: 12.455, text: 'Then half the distance left. Then half again.'},
+      {at: 15.725, text: 'Our list of stages has no last item.'},
+      {at: 18.26, text: 'So how did we manage to finish the walk?'},
     ],
     mouth: envelope(
-      '00017fffa5879ccbc84a853346520004cfdbba59ec768adda874476169768743211000000000002affeee914a803a8520002' +
-      'afda9cfd84acba85137963024000000000000257eddcbc88febaeb878514aa87544000000026cca744eddfeba9639baa7658' +
-      '543322000000000004deb9fa25ca86400018fb24cfc97589576c956cd7137643210000000003bffd758cb6105c6bb864a988' +
-      '857bc94101220000014affc758ed72796ab9544300000000000000029fedba668655b973666655200005c9efffeccca63359' +
-      'a975332100000000000038bfd757dfdac8dca99abb654554ba8754857ba730000000000000000000000'
+      '003cffb426aed8477bdd70486237abca56cba66bcccaa988a70378865cb87653200000000005fffffd525428841376476135' +
+      '77785129c95212100000000000145cffb5dfe97cd96b6228d85863028ffd834bdca88bbbbbb854486113430000015a9de827' +
+      'ffda521028616ffc46d9255bd957cc7028c9510000000000005efc56efd70398b6336425ba5100000000005eb77aa5276aed' +
+      '9530000000000003bfedc4346359ed844863376368aaaaa8448aa6023210000000000004bee969de94ce84bddca9a9534351' +
+      '7d87434a79a9851100000000'
     ),
   },
   'socrates-trial-death': {
-    src: socratesTrialDeath, duration: 26.833,
+    src: socratesTrialDeath, duration: 23.99,
     cues: [
       {at: 0, text: 'Find the figure in red, on the floor. That face is hidden.'},
-      {at: 4.245, text: 'The painter gives us a clear view of Socrates, holding the cup.'},
-      {at: 8.711, text: 'Here’s the moment I wish we could see instead.'},
-      {at: 12.06, text: 'In Plato’s account, Socrates imagines the jury offering him a bargain.'},
-      {at: 17.465, text: 'His freedom, if he stops questioning people. He says he’d refuse.'},
-      {at: 22.669, text: 'What does a citizen owe a city that wants him quiet?'},
+      {at: 3.955, text: 'The painter gives us a clear view of Socrates, holding the cup.'},
+      {at: 7.895, text: 'Here’s the moment I wish we could see instead.'},
+      {at: 10.575, text: 'In Plato’s account, Socrates imagines the jury offering him a bargain.'},
+      {at: 15.415, text: 'His freedom, if he stops questioning people. He says he’d refuse.'},
+      {at: 20.5, text: 'What does a citizen owe a city that wants him quiet?'},
     ],
     mouth: envelope(
-      '0000015ffffc54dc6ac97bb9accb966bb9424a9764420000000028fc415dca988954c9642210000000000002ab49fed89ba7' +
-      '5bb69b8751214cbdd96acba7479ec7047354544346300000005ffddfd9539c60000000000000015cffda65efedca87642000' +
-      '03bcabd965955947799887645ca63210000000000005ffb14ce827bc97741347665212000000038cfd629948bcb8adbabb69' +
-      'eec64a46898887429da526a988aa8756baa535321000000000003cd96239ddceb9962684a857eeda24315d7427ba97449726' +
-      '54300000000016fc9efe955ca699216cca53354100000000000000027cc799a977acac9655555400003afffd9678babbbca4' +
-      '69b85798403bca74311200000000000000000'
+      '0039deffd84ac79b87ba8ab8631100015bb9549db86420000005fb314ced97785129a4776430000156148ca955963a958a45' +
+      '741239ded87dffd9665889b514636876434cea9886248b50000000110005efc57ffffec9aeeb9bfd877737658aaa8657aeb8' +
+      '5220001211005ffd66dffc69db65236864433231014ae96b979db636effe95adb648a39ffedca9a725ddcbdb96613afedb53' +
+      '6443310004b7626ffb6b98657539b7856d6146359c5557888612652037520001000000003ab9a9afeb8544a8497214cd9653' +
+      '354100000003aea304b98a69d96989dd74beec967ab47987876bb779bd8487cccb96212400000000'
     ),
   },
   'plato-cave-book-vii': {
-    src: platoCaveBookVii, duration: 26.541,
+    src: platoCaveBookVii, duration: 32.4,
     cues: [
       {at: 0, text: 'There’s a little horse above the wall. Find its shadow.'},
-      {at: 4.005, text: 'The prisoners can see the shadow. You can see who makes it.'},
-      {at: 7.959, text: 'In Plato’s story, one prisoner makes a painful climb into daylight.'},
-      {at: 12.959, text: 'Then comes the difficult part. Going back down to help govern.'},
-      {at: 17.366, text: 'Remember that splendid view I promised you?'},
-      {at: 20.327, text: 'If you’d spent your life facing that wall,'},
-      {at: 22.777, text: 'why would you trust someone who claimed to see more?'},
+      {at: 5.795, text: 'The prisoners can see the shadow. You can see who makes it.'},
+      {at: 11.425, text: 'In Plato’s story, one prisoner makes a painful climb into daylight.'},
+      {at: 17.735, text: 'Then comes the difficult part. Going back down to help govern.'},
+      {at: 23.575, text: 'Remember that splendid view I promised you?'},
+      {at: 26.15, text: 'If you’d spent your life facing that wall,'},
+      {at: 29.395, text: 'why would you trust someone who claimed to see more?'},
     ],
     mouth: envelope(
-      '00015afdbcbabc9204eea878665b814a88875444000000005fefe96998a9a67432100000000000000018b328ebafecb9526a' +
-      '867a97878cb95655410000003bb5bfc879aadeccc714564111000000000005ffb14dd838ba899788654443000000026bffd7' +
-      '5cdbdcbbbb85774123aee84b7148cb998876766aa9776321210000000000028bffd935beeeea4a7a65469403774225400000' +
-      '0017ffffeceb614abaa9775598303bc85633310000000000018fffeda9d96a7499428bcca9327aa7686214bba86553210000' +
-      '000000003ae84cea687dd65ba9cdc950004dd9789a9898647aba75430000000027ceeecac8c8456c96667a98887669149cbb' +
-      '867879bcb6432100000000000000000'
+      '0015ccaddb8596214deb9631222110002755fc40388bfeb8543000000000000005ddcccdc833861477569753543100000000' +
+      '000000000000000015414aeb8ca85313542001479867779eda755455434421000000000000000126cffd713787768986339b' +
+      'a99bed6024433100100000000000000000000004cc54dfb6decbc86efeb864200149ffffb26fc7799867a841432631225bde' +
+      'da25c7159ca998877623874465aa96654201210000000000000000014afffeb8ccdd86a89b5968c514885312630000000000' +
+      '00000000016efffec9e9303bdcb9776645768a83016a84542210000000000000000000018edfeddece93a63cecbab34affeb' +
+      '8779939dcb546cc830000000584afc895bda639cccbbb961104b8567667896126ba86555300000000000000000003adecbc6' +
+      'a828cb69bcbabca88b645bba847aaacbbcdc984200000000'
     ),
   },
   'intro-meaning': {
-    src: introMeaning, duration: 8.61,
+    src: introMeaning, duration: 9.61,
     cues: [
       {at: 0, text: 'What moment in your life would you love to live again?'},
-      {at: 5.579, text: 'Have you got one? Keep it with you.'},
+      {at: 6.36, text: 'Have you got one? Keep it with you.'},
     ],
     mouth: envelope(
-      '00014afb4afffffc87698769975311003ab69cb857cdb5388789775474311100000000000000000000000000000000000000' +
-      '00000000000000159dc9ec8dedc76987773000038db6c8871486532000000000000000000'
+      '0026a9505ffeeedcb848bbbcccbaa8520000000000029a49effebcefc8621223699a6484dda6210000000000000000000000' +
+      '00000000000000000000000000004aafb7fc58ba8674000000000000000000000006e805b603bfa14aa4100000000'
     ),
   },
   'dostoevsky-brothers-karamazov': {
-    src: dostoevskyBrothersKaramazov, duration: 27.466,
+    src: dostoevskyBrothersKaramazov, duration: 24.47,
     cues: [
       {at: 0, text: 'See that narrow strip of snow at his feet?'},
-      {at: 2.943, text: 'Dostoevsky describes this painting in The Brothers Karamazov.'},
-      {at: 7.855, text: 'Later in the novel, Ivan asks his brother to imagine a bargain.'},
-      {at: 12.528, text: 'You could build a world where everyone would finally be happy.'},
-      {at: 16.703, text: 'The price of admission is one child’s suffering.'},
-      {at: 20.557, text: 'Ivan would give his ticket back.'},
-      {at: 23.419, text: 'Who could possibly agree to pay on that child’s behalf?'},
+      {at: 3.395, text: 'Dostoevsky describes this painting in The Brothers Karamazov.'},
+      {at: 7.185, text: 'Later in the novel, Ivan asks his brother to imagine a bargain.'},
+      {at: 10.945, text: 'You could build a world where everyone would finally be happy.'},
+      {at: 15.045, text: 'The price of admission is one child’s suffering.'},
+      {at: 18.795, text: 'Ivan would give his ticket back.'},
+      {at: 20.88, text: 'Who could possibly agree to pay on that child’s behalf?'},
     ],
     mouth: envelope(
-      '0000148ddcfc6bdcbcdda65587254667bcceeb7753277420110000000000018feb66adfd743157531598756ccdb554963139' +
-      'dc95554430000002affc7afb7eca6327baaba9a8685331000000000000028dfecadcdecaa988525431000000029fc8edee96' +
-      '999897579604b96a7489a9988859bb739996242110000000000003bd88ea36edbcc66a98754565000004cc44eb6cdbcba985' +
-      '435baceda99636558a72142100000000000016a15ceb79cd8acdb876655300003cd888cefd966bbaa86789b8126532210000' +
-      '000000000000014cfea9feeec96217b44bc78a98757288329a7520000000000000000005fb7fb20224adcaba589853a64aee' +
-      'c826bbbbbb83488bbb96627646a74100000000000000000000'
+      '001468deefd88b73799aba85773474145389879aa9875556624a631010000000000029c669ffe9476339977864bec8568a51' +
+      '2576546788753cc787424aa89cb86a9730000000000018fea37cd899cfa39a98403ab9cedbb869ed853459713bfb38986335' +
+      'a98abc946a8614ddca83565410000003995cb5bffd8aa7efedb9833a923cfb46bcbddbbba21139bdeedcaa74a73466227a97' +
+      '3000000000005a23afffd98897a99ed9776888538eea865acb7257779603785310000000000017dc9cedc989828b669438a7' +
+      '25328b74200000000028fb38b2268b8aa55dfc64beeb6264149cdcba9aabb7238bec733865aba6310000000000'
     ),
   },
   'nietzsche-writing-machine': {
-    src: nietzscheWritingMachine, duration: 23.423,
+    src: nietzscheWritingMachine, duration: 24.45,
     cues: [
       {at: 0, text: 'Imagine typing the word yes on this.'},
-      {at: 3.052, text: 'Those little stems are keys on Nietzsche’s writing ball.'},
-      {at: 6.999, text: 'His eyesight was poor. He hoped to type by touch.'},
-      {at: 10.697, text: 'He kept having to correct mistakes by hand.'},
-      {at: 13.777, text: 'After six weeks and nearly sixty pages, he set it aside.'},
-      {at: 18.302, text: 'I keep thinking how comforting it is'},
-      {at: 20.582, text: 'to be able to cross a word out.'},
+      {at: 3.255, text: 'Those little stems are keys on Nietzsche’s writing ball.'},
+      {at: 6.865, text: 'His eyesight was poor. He hoped to type by touch.'},
+      {at: 11.505, text: 'He kept having to correct mistakes by hand.'},
+      {at: 14.565, text: 'After six weeks and nearly sixty pages, he set it aside.'},
+      {at: 18.53, text: 'I keep thinking how comforting it is to be able to cross a word out.'},
     ],
     mouth: envelope(
-      '00029fffebcc5799752349967cdb87a8626ca6767654323662000000000000028ffeb79dba767caaa9678213499754455100' +
-      '004deeefc559ba658ccbaaa967654210000000000005febcdeda89dba7587303aa744310000005fedfa16a658cb528b8545b' +
-      '731463000000000005d67db325bc9ec87515bcd8126ca987aeb5443aa857dc8532310000000003bfd54dd967c82459b72235' +
-      'cedcba96479234a737a9556665310000005fb59fedba47eba74320000000000000003cfd637da104dd75a976ab5137fd6497' +
-      '6567510000004ee96a9dbdc9b68426fda799979a99a86420230000000000000000000'
+      '003bfffd78fe957ca56cdbabccb847dea5359a6103acbb85337500000000000005ffd88c5597968eb9986545cb414adbaa85' +
+      '514bbabb7346846ed855686464553100000000000005d989ffda9afe73983139da73100000000000003ceeffc427b26ab515' +
+      '9515ab5014420000000000000000002887b257cbcd8664aeeb227756adb72123bb77cc9742100000000000000004dc45b89c' +
+      'a268fd9414533bceedbb889aa255a74acb759b85553027657873545655887763000000026748fa05ffc56cb9873000000000' +
+      '0028d70278bfc315949da87a99866ab5000000125afee96d826203878bb45add9cccb97a98752014310000000'
     ),
   },
   'nietzsche-eternal-recurrence': {
-    src: nietzscheEternalRecurrence, duration: 32.215,
+    src: nietzscheEternalRecurrence, duration: 33.57,
     cues: [
-      {at: 0, text: 'Take the moment you chose when we met.'},
-      {at: 2.85, text: 'Now listen to the fine print.'},
-      {at: 5.23, text: 'In The Gay Science, Nietzsche invites you to imagine a demon.'},
-      {at: 9.403, text: 'It tells you that everything will return.'},
-      {at: 12.324, text: 'Every joy. Every mistake. Even this patch of shadow on the stone.'},
-      {at: 17.398, text: 'Over and over, in exactly this order. No corrections.'},
-      {at: 21.901, text: 'Could you welcome the whole of your life?'},
-      {at: 24.73, text: 'Then I think of the child in that bargain.'},
-      {at: 28.214, text: 'Whose pain do I get to include in my yes?'},
+      {at: 0, text: 'Take the moment you chose when we met. Now listen to the fine print.'},
+      {at: 5.495, text: 'In The Gay Science, Nietzsche invites you to imagine a demon.'},
+      {at: 10.045, text: 'It tells you that everything will return. Every joy.'},
+      {at: 14.335, text: 'Every mistake. Even this patch of shadow on the stone.'},
+      {at: 18.225, text: 'Over and over, in exactly this order. No corrections.'},
+      {at: 24.14, text: 'Could you welcome the whole of your life?'},
+      {at: 27.415, text: 'Then I think of the child in that bargain.'},
+      {at: 30.175, text: 'Whose pain do I get to include in my yes?'},
     ],
     mouth: envelope(
-      '000147cc624efffffee9337667997667627888ab95113100000000000004cffefdadb99987766315c9aba614963144000000' +
-      '00000018ffd73cdc9889b9655435630000003cfe9379dabd76fe9458846a9aaaa669a8469ba6422100000000005e8388deda' +
-      '99cb87d7005ec6ca34bbaab8685374aa743320000000000016fb6db68ccba87740016eb7dffc9865853200000000003cfdbf' +
-      'fea515aa6576679baa9bbb89a87765cca632210000000000005ffc6abaec8ce95875205ed857afd7128b9797757644320000' +
-      '00003bfffc46acc639864335751000000000000017ecdfd8afe924798874017dccb86977a8632121000000000000000015af' +
-      'fffc63bb7117da973876b97a99864444bcba9515a9b9444222000000000000000004efc60138dfffda9977a849c6479a7214' +
-      'bcb9758ba998645cd9424762000000000000000000000'
+      '00147de81114eedcb9888523696276799a98658988888763026200000000000000027bbaabda99fc569a33aeb96249852110' +
+      '00000000004effa5dfea9aaedb98743850000028ffc55bffb8eea6fe848aa7369baa99635775237127aaa988852000000000' +
+      '0286267aa8547a739940000000003bdc844893127999999a977745389876554000003bb7ba438bfedca87625e95aba99deb8' +
+      'cfc50110111004dffdcffffd740159a515bc8abfc9aba98766979ca8641000000000000039dfffdaadcb824eeb523bddb54a' +
+      'a5216aa612777ae920028d85bb65239a99667532000000000000003aeffb47efd51674332222000000002787cfdefeb338cc' +
+      'cb8235cfedcba627dcceed9410000000000000000000000005fffe75eea664a557dffedb7677872279852344320000000000' +
+      '0000000004efc63149ddccc96bbb85971359ba735ceb9779777778cd9302686300000000'
     ),
   },
 };
@@ -428,102 +425,100 @@ export const museumDocentQuestions: Record<string, {question: string; answer: Mu
   'berkeley-vision-learned-distance': {
     question: 'What if someone could see for the first time?',
     answer: {
-      src: answerBerkeleyVisionLearnedDistance, duration: 14.814,
+      src: answerBerkeleyVisionLearnedDistance, duration: 13.29,
       cues: [
         {at: 0, text: 'Imagine someone born blind who knows a cube and a sphere by touch.'},
-        {at: 5.313, text: 'Give them sight. Could they pick out the cube before touching either?'},
-        {at: 10.378, text: 'Berkeley thought they’d have to learn which look went with which feel.'},
+        {at: 5.235, text: 'Give them sight. Could they pick out the cube before touching either?'},
+        {at: 9.105, text: 'Berkeley thought they’d have to learn which look went with which feel.'},
       ],
       mouth: envelope(
-        '00018fffeec69eea9baaaa639bccc958ba965445200000004efffeb8941348bb9830016b9898329bba7895345a6202542000' +
-        '00000000278cfc65afeccbadb97522400000000016fc8fd715a75ec555247dcb9415936b6446b6278ba74afea87542000000' +
-        '000000000149ffb14cb504dca82004ca7a927ba9cedb9752495979d9027dd935614948538974310000000000000000000'
+        '003cfffb6bfebcfffeed85cdcba74adcb988874103abcca8697135bfffd889ba9b64cfdba63000003aa4158fc31474000000' +
+        '000004eb4aecbcd940130000000000002545b72664ad835247cc9313428b625635799a989c820000000000000004cca40473' +
+        '16a84287244215adeffeb9767ca4457dfc4126ea426932892334ada73100000000'
       ),
     },
   },
   'hume-causation-billiard-table': {
     question: 'Can’t physics prove what happens next?',
     answer: {
-      src: answerHumeCausationBilliardTable, duration: 16.002,
+      src: answerHumeCausationBilliardTable, duration: 13.97,
       cues: [
         {at: 0, text: 'An equation tells us what follows if the law holds.'},
-        {at: 3.945, text: 'How do we know it’ll hold tomorrow? Because it always has?'},
-        {at: 8.202, text: 'There we go, using the past to predict the future.'},
-        {at: 11.951, text: 'That’s the very step Hume wants us to explain.'},
+        {at: 4.065, text: 'How do we know it’ll hold tomorrow? Because it always has?'},
+        {at: 7.955, text: 'There we go, using the past to predict the future.'},
+        {at: 10.975, text: 'That’s the very step Hume wants us to explain.'},
       ],
       mouth: envelope(
-        '0002affa015dddbaca854877666554117b303beddbba96449129a8abcc739a6332263000000000000149feccbeffec77b995' +
-        '14ba8467ca9975444540000000386ecc5adddddb7369864236751000000000000029efecb7dffea863000003bffdcffe8358' +
-        'bb96664583596a7002514a837664310000000000029ffc6655d88decccb8766ab500039caaaa76cfc67767995364049cb843' +
-        '320000000000000000000'
+        '0028b7348fd978987437a974785774114c9103adcbb96313bc62114cbceca64adc96312541000000002aeddeffeeed849955' +
+        'ac8359ffffda652000002776bcadccbc8459bb9553000000000000000003adb98934dfffda62128cb9bab7138cb84355474b' +
+        '92025027a723579741005fe9553656eeda6768d70139effedc967887445b93644efd974200000000'
       ),
     },
   },
   'hume-self-theatre-without-spectator': {
     question: 'Then who remembers opening the door?',
     answer: {
-      src: answerHumeSelfTheatreWithoutSpectator, duration: 15.245,
+      src: answerHumeSelfTheatreWithoutSpectator, duration: 13.64,
       cues: [
         {at: 0, text: 'Let me turn that around. Could memory help make you one person?'},
-        {at: 4.856, text: 'For Hume, remembering lets you trace connections between experiences.'},
-        {at: 9.932, text: 'Later, he admitted he still couldn’t quite explain what held them together.'},
+        {at: 4.385, text: 'For Hume, remembering lets you trace connections between experiences.'},
+        {at: 9.435, text: 'Later, he admitted he still couldn’t'},
+        {at: 11.245, text: 'quite explain what held them together.'},
       ],
       mouth: envelope(
-        '000029eea8ca878deeca76768864334430000000015dedfffffeca757da33bb615a969bbb513798bb7433200000000000000' +
-        '16c635bfeea7750000003cfffffedfecbabe8389746a975359995366877632659a8526428a99875564433442000000000000' +
-        '15cffeeeb74000003bfebdfdab82003aba76ddb65aa82015eb96399527aa9877678448c95898655b83521100000000000000' +
-        '00000'
+        '00377a837beed869aaa976541000000000000015ba29eddfdba8aa65a95139edc86bffda6bda56ac720000000000003bb36f' +
+        'ffea874005dfffffdbdb889d936659aa842547fc75438dc52668622448984234cba853455311000000000000028fe839ecbf' +
+        'fc8c7268226645559fd725dc7235fd9542339da875435cb348db4675334a7375200000000'
       ),
     },
   },
   'camus-absurd-revolt': {
     question: 'Isn’t it cruel to ask him to be happy?',
     answer: {
-      src: answerCamusAbsurdRevolt, duration: 14.824,
+      src: answerCamusAbsurdRevolt, duration: 14.67,
       cues: [
         {at: 0, text: 'I wouldn’t tell anyone carrying that stone to cheer up.'},
-        {at: 4.217, text: 'For Camus, the gods can decide where the stone goes.'},
-        {at: 7.899, text: 'They can’t decide what Sisyphus thinks of them.'},
-        {at: 11.219, text: 'On that walk down, he can scorn them.'},
+        {at: 4.465, text: 'For Camus, the gods can decide where the stone goes.'},
+        {at: 7.885, text: 'They can’t decide what Sisyphus thinks of them.'},
+        {at: 11.265, text: 'On that walk down, he can scorn them.'},
       ],
       mouth: envelope(
-        '00004dfc9dcc7659cb86adca887531238aaabcddca9853aa78c98775446768987784100000000000000000005b26befffea6' +
-        '4000004b8fecdc6636c8878aaab94774667abba86ab9532354100000000029fc547fec638a658ecaaa83118c5469c7882785' +
-        '423be95982363331000000000003afffedb85ac94226c977777500003867edda53addddc7542310000000000000000000'
+        '0028dffec658bcbbbcdba9753489987667755864998764448a8400004aa8addcabcb97520000000000000004b849cdfffc88' +
+        '63cfe98c639b857999cdca626cb845653897652028cba84114401222104db326cfec525878adddb629ea568ac77427957621' +
+        '8e9347771265310000000000004effffc68efe7015baabcc930000000000005c65a9668733bfeca766543100000000'
       ),
     },
   },
   'sartre-bad-faith': {
     question: 'Should he drop the tray, then?',
     answer: {
-      src: answerSartreBadFaith, duration: 14.79,
+      src: answerSartreBadFaith, duration: 11.74,
       cues: [
         {at: 0, text: 'I hope he won’t. I’ve just ordered coffee.'},
-        {at: 3.543, text: 'Suppose a guest insults his colleague. Speaking up might cost him a shift.'},
-        {at: 8.927, text: 'Pretending the apron has already chosen his response is the trap.'},
+        {at: 2.935, text: 'Suppose a guest insults his colleague.'},
+        {at: 5.125, text: 'Speaking up might cost him a shift.'},
+        {at: 7.505, text: 'Pretending the apron has already chosen his response is the trap.'},
       ],
       mouth: envelope(
-        '00003bfea6cd75cc9b974462000003afa7dea45bdcc7237da51465431000000000000000015ac58ffdadaadb854215efd99e' +
-        'b73696338b975555310000000001354ae85dfecd729cee9226dc646aa8679ca4100110000000000004da479fffeffdb63ada' +
-        '403665662000005ebbcfeeeb84779cdc9798767b64587635cb9753463002ac7777435b96310000000000000000000000'
+        '002787bc438dacba730000004c65ba66bc85424a914b8300000000000001686feca66fd62369647ea3468326db8531100000' +
+        '0001447fa6effc53ade9216a845998779fc30001000000000016a48ffffffea43afd7016c98887cdca75437bc84675654477' +
+        '5ac853551027a9724826affb30010000000'
       ),
     },
   },
   'husserl-time-consciousness': {
     question: 'Isn’t that just memory?',
     answer: {
-      src: answerHusserlTimeConsciousness, duration: 15.288,
+      src: answerHusserlTimeConsciousness, duration: 15.28,
       cues: [
-        {at: 0, text: 'Try this with me.'},
-        {at: 1.896, text: 'One, two, three.'},
-        {at: 3.845, text: 'As I said three, two was still fading.'},
-        {at: 7.135, text: 'Husserl calls that retention.'},
-        {at: 9.668, text: 'Going back now to recall how I said two is a different act.'},
+        {at: 0, text: 'Try this with me. One, two, three.'},
+        {at: 4.935, text: 'As I said three, two was still fading. Husserl calls that retention.'},
+        {at: 10.925, text: 'Going back now to recall how I said two is a different act.'},
       ],
       mouth: envelope(
-        '0000267cfffc9d9754954b96542000000000000016bddffedb54b8aa741256898532100000000003cfecbcdc878bb820038b' +
-        'b965420000377fdcb76bc8413aabba85332000000000005dd989deda425acb87bc7376247dea6543320000000000000258ff' +
-        'ffffecdb832697655575000028cbc7126deea57ccaa9999852586aa9642000004decd64c914b957974100242000000000000' +
+        '00135bca8aa42266014432000000000000000159cbbc92000000000000000026448aaa9887530000000003adca7431000003' +
+        '88ab8989e8011127deb544420000000267beecbaba6659c72129dccb89642100000000017c67bffb237fe946ea401462159d' +
+        '93354542100000000017ffebae959cdeffffec9632466236b954658effedd745684147aec888767755c416967bb610011200' +
         '000000'
       ),
     },
@@ -531,175 +526,168 @@ export const museumDocentQuestions: Record<string, {question: string; answer: Mu
   'china-gongsun-long-white-horse': {
     question: 'But wouldn’t a white horse get me home?',
     answer: {
-      src: answerChinaGongsunLongWhiteHorse, duration: 15.422,
+      src: answerChinaGongsunLongWhiteHorse, duration: 12.64,
       cues: [
-        {at: 0, text: 'Absolutely. Imagine a stable with six horses. Two are white.'},
-        {at: 5.381, text: 'How many stalls do we need? Six, of course.'},
-        {at: 8.806, text: 'The same animal can go on two different lists,'},
-        {at: 11.866, text: 'and still need only one place to sleep.'},
+        {at: 0, text: 'Absolutely. Imagine a stable with six horses.'},
+        {at: 3.675, text: 'Two are white. How many stalls do we need? Six, of course.'},
+        {at: 7.335, text: 'The same animal can go on two different lists,'},
+        {at: 9.695, text: 'and still need only one place to sleep.'},
       ],
       mouth: envelope(
-        '00029efb479dcdd944645400000004dfffed8affc656cb96b989535771434ba855444453100000268fedcb979ca742120000' +
-        '000000000026affffc758fddc847c8999975532000000148eb2579215cfc74454200000000000018eb9aeddd739aaa976652' +
-        '0005ecaffeda7655c97a43846b942430132000027dfd869ecdda8741003bfeeeda7cdb823875455677557520000000000000' +
-        '000000000'
+        '0027857cbabcca54786304cfea6aca9a87bca5997754989a326327743444355200000000014aeffc78962011000000017daa' +
+        'ba666ffb5356777653000003ae815751049a944420000004bacffffffda998624a99ffc96368effc9a14a67deb6354135339' +
+        '877657ffdbbbca69da99965cda8626c9534567646641000000000'
       ),
     },
   },
   'china-zhuangzi-cook-ding': {
     question: 'What good is this outside a kitchen?',
     answer: {
-      src: answerChinaZhuangziCookDing, duration: 13.603,
+      src: answerChinaZhuangziCookDing, duration: 14.58,
       cues: [
         {at: 0, text: 'The listener in the story hears a lesson in caring for life.'},
-        {at: 4.477, text: 'I think of a difficult conversation.'},
-        {at: 7.126, text: 'There’s a point when pushing harder just closes it.'},
-        {at: 10.851, text: 'Can you hear that point coming?'},
+        {at: 4.995, text: 'I think of a difficult conversation.'},
+        {at: 8.505, text: 'There’s a point when pushing harder just closes it.'},
+        {at: 12.435, text: 'Can you hear that point coming?'},
       ],
       mouth: envelope(
-        '000027eccfc89dfea7ab87768866444300000006fdbdabea677776428b7226aabb72676aa8310000000000000003bfe904db' +
-        '69a9b404eb5859c525a9798aaa86644331000000000026afdbd8114cfea73120004dd715cb89cc969eb9b846974127bb9777' +
-        '5543111000000000000268fffd946ceb9da4004ba72126ca7433200000000000000000000'
+        '003998666dcbbba96447cccba986349aaa857a8863569998752238aaa9976512689a96411100000000000000000000000000' +
+        '28fe83bd95756ceb51004c84637937a96668dd9667754100000000000000000000000027b9c59ffe96cfc85ad88bca7afffc' +
+        '8dd937964215bfeda5874653012100000000000000000000016efffe946bffd9993026ca72159b97321100000000'
       ),
     },
   },
   'china-zhuangzi-butterfly-dream': {
     question: 'Is he saying nothing’s real?',
     answer: {
-      src: answerChinaZhuangziButterflyDream, duration: 14.948,
+      src: answerChinaZhuangziButterflyDream, duration: 12.31,
       cues: [
         {at: 0, text: 'The story insists there’s a difference between man and butterfly.'},
-        {at: 4.669, text: 'It ends by naming a transformation.'},
-        {at: 7.839, text: 'So here’s a stranger question.'},
-        {at: 10.109, text: 'Could both lives feel entirely real from the inside?'},
+        {at: 4.125, text: 'It ends by naming a transformation. So here’s a stranger question.'},
+        {at: 8.155, text: 'Could both lives feel entirely real from the inside?'},
       ],
       mouth: envelope(
-        '00005eb88fefffc88b9778c7441121004ebab7c82796432635baaabbbaaaa83004cdadcab831477542100000000000028fd5' +
-        '3adddb877762004ccdccdeedb645a77739a99986643110000000000000026afd65bec99a9746ccdeb89415a4424433320000' +
-        '000000017d66fea417dfddca5648db87cb634349cbbcb9ba9547deec975139a98898888a875322100000000000000000000'
+        '0015545deedb76a85589553134685443a714a7333253389879dfdb963676794321364310000000000004aaffd859cabcba98' +
+        '75347633589a878653100000000000000014aeeffc7b976cca7538868556431000000000015cc405fe914cfecba759514dee' +
+        'da69a647ddbba8affda7436baadefeb8785443000000000'
       ),
     },
   },
   'greek-philosophy-reception': {
     question: 'Did Plato and Aristotle ever meet?',
     answer: {
-      src: answerGreekPhilosophyReception, duration: 15.472,
+      src: answerGreekPhilosophyReception, duration: 14.21,
       cues: [
         {at: 0, text: 'They did. Aristotle spent about twenty years at Plato’s Academy.'},
-        {at: 4.864, text: 'But Socrates died before Aristotle was born.'},
-        {at: 8.88, text: 'You can put all three in the same tradition.'},
-        {at: 11.878, text: 'To put them in one room, you need a painter.'},
+        {at: 4.975, text: 'But Socrates died before Aristotle was born.'},
+        {at: 7.965, text: 'You can put all three in the same tradition.'},
+        {at: 11.255, text: 'To put them in one room, you need a painter.'},
       ],
       mouth: envelope(
-        '000139fd96cdc84200000004dffd98be9689864cbaaab71244dedbacca98774027966a8774236aa774322000000000000001' +
-        '6fc9abe934c9277bb854ac99866521000005c59e93cdcc768b866998a623cdc743320000000000016eb6dd66e805fec40158' +
-        'ba742028ca999aabc935859a77542210000000029c727c44edcba9aedc9876554000002affed9136aaa9a774100000000000' +
-        '0000000000'
+        '002885cb9500000000003bca73497246323a851243aba500017cd93488ceca966405c934c84526a756544100000000000000' +
+        '37569836a346875439b9655322314ba6885336227766215996311000000000000015754cd718b49c8303acb9862366522467' +
+        '44443200000000000000000001365016c65fedaacb878effffd920005ffffdab4dffe99fc620000000000'
       ),
     },
   },
   'zeno-elea': {
     question: 'Don’t all those halves just add up?',
     answer: {
-      src: answerZenoElea, duration: 16.105,
+      src: answerZenoElea, duration: 13.24,
       cues: [
-        {at: 0, text: 'Yes. Try timing one step.'},
-        {at: 2.604, text: 'Half a second. Then a quarter. Then an eighth.'},
-        {at: 6.289, text: 'The whole infinite series adds up to one second.'},
-        {at: 10.631, text: 'An endless list of intervals can fit inside a single tick.'},
+        {at: 0, text: 'Yes. Try timing one step. Half a second. Then a quarter.'},
+        {at: 4.895, text: 'Then an eighth. The whole infinite series adds up to one second.'},
+        {at: 9.435, text: 'An endless list of intervals can fit inside a single tick.'},
       ],
       mouth: envelope(
-        '000038affda65630026dda378cdecba9aaa76863000000000000001468ce939dbbac6237765303beb414cfc975530000003a' +
-        'fffd74dfc730000000000000000029d725dfffe948fe827ca7337789765556540000004ddee97ca027a77bccd97788325422' +
-        '1200000000000018ffb23cfffd9bc8655a955796ab7775365554410000005ed7105fb34dfd978ccbb977677bcb8a74133894' +
-        '10000000000000000000000'
+        '003ac637730000000000028dfc68fffffdafda7446b93011000002afc549aa514642110028973126aa6258ba998427765328' +
+        'cc94000000001004b55bfea513ad9404ca848aecaa97630278965bd71579547acddb8ba9614986520000000005fa5ffffed9' +
+        '8bfc799ceea457b95448615da324dc8769a83279aabefdbea455cb40010000000'
       ),
     },
   },
   'socrates-trial-death': {
     question: 'Couldn’t he have asked to go into exile?',
     answer: {
-      src: answerSocratesTrialDeath, duration: 13.092,
+      src: answerSocratesTrialDeath, duration: 12.61,
       cues: [
         {at: 0, text: 'He considers it in Plato’s account.'},
-        {at: 2.864, text: 'If Athens won’t put up with his questions, why would another city?'},
-        {at: 7.485, text: 'He pictures himself an old man, forever packing up and moving on.'},
+        {at: 2.405, text: 'If Athens won’t put up with his questions, why would another city?'},
+        {at: 7.515, text: 'He pictures himself an old man, forever packing up and moving on.'},
       ],
       mouth: envelope(
-        '000005d77fea9cdbeb86665204ca538a76ba775135a97411300000000004dd743acc704cbb968ea304abb6266387415c7645' +
-        '655676300000015adefecedffdba97889a76321000000000000016ea1378279bcaacbbbaca714a77a964a975334400000000' +
-        '06fdcfddb3358c614cea7a83028ddeeb6cb99b853221000000000000000000'
+        '002885ceddbdbdacb78823aa54ab8514aa8642320000000000002865dfb45ffedba932aea315aec500278495157787278434' +
+        '68400000000039cffdbdafeeb8abaa9343432100000000000003b97c43cc8ab89ac924aaaaa964aba98887524addc88ec700' +
+        '0000014ad927cbba830049887410039dffc9cabba986300000000'
       ),
     },
   },
   'plato-cave-book-vii': {
     question: 'Why go back if nobody will believe you?',
     answer: {
-      src: answerPlatoCaveBookVii, duration: 15.119,
+      src: answerPlatoCaveBookVii, duration: 14.19,
       cues: [
         {at: 0, text: 'Who made your climb possible?'},
-        {at: 2.516, text: 'In Plato’s imagined city, the community gave you your education.'},
-        {at: 7.336, text: 'Now you owe your neighbors a turn at governing.'},
-        {at: 10.533, text: 'How much of your life can a city fairly ask in return?'},
+        {at: 2.725, text: 'In Plato’s imagined city, the community gave you your education.'},
+        {at: 6.925, text: 'Now you owe your neighbors a turn at governing.'},
+        {at: 10.055, text: 'How much of your life can a city fairly ask in return?'},
       ],
       mouth: envelope(
-        '000005ffffeb7b81239baaa984249a88a84553210000000000003bfd639ea668cba778baabde969a98a98743320000000038' +
-        '5affffecbb823acd939baaaa65642576664311100000000005ffedee99b87eeb8ba98744446a6253834bcca6316c94853211' +
-        '000000000000016cffffd99a8bb8aa75200003bda98ac9a74104cbbbaab85898767527b97525399632210000000000000000' +
-        '000'
+        '0004dfedfeed749efd7137bbba985136454338630000000000000003a943bfb49ea7bcd946876775359b940027728efffffd' +
+        '825798525bca53a98bba844149a75555310000039ffec868efedb9ca9adee9378644223126888733bc889854210000000000' +
+        '0017efefc438a66ffddffea400039976abac635987520004effedd75bbcb6548a8a836bc963100000000'
       ),
     },
   },
   'dostoevsky-brothers-karamazov': {
     question: 'What does his brother say?',
     answer: {
-      src: answerDostoevskyBrothersKaramazov, duration: 15.79,
+      src: answerDostoevskyBrothersKaramazov, duration: 12.81,
       cues: [
         {at: 0, text: 'I’m always struck by how quietly he answers.'},
-        {at: 3.516, text: 'His brother, Alyosha, says he wouldn’t agree to the bargain.'},
-        {at: 7.62, text: 'Then he speaks up for his faith in Christ.'},
-        {at: 10.452, text: 'The brothers can share that refusal and still be worlds apart.'},
+        {at: 3.125, text: 'His brother, Alyosha, says he wouldn’t agree to the bargain.'},
+        {at: 6.385, text: 'Then he speaks up for his faith in Christ.'},
+        {at: 8.825, text: 'The brothers can share that refusal and still be worlds apart.'},
       ],
       mouth: envelope(
-        '00005ffc9efdceb8758a6200039867a82003abcc85886866aca765422354100000000000005ea605eeddb85128a9acdc9876' +
-        '654200000015bfd99caecfd737c967786abca5453220000000000028ffffd734c836be7016a97524ca85015a844bd9532332' +
-        '1000000000029e84bfb7edb8644a9889aaaa9ab62751029dda77654300000005feca65ddb88dc96aba974751249742021000' +
-        '0000000000000000'
+        '0027ceffffeb64437a73013876785124abba6489668888743566443000000004dc63cffc9ebbbddefe957776678736bab986' +
+        '5dea3343486413321000000000004cebb834cb528fa02777533bc7226874389642343100000005c8fecd8439cabefeb8da33' +
+        '823aeea556420000028b989febaca8cffec726529ca73001200000000'
       ),
     },
   },
   'nietzsche-writing-machine': {
     question: 'What did he actually type?',
     answer: {
-      src: answerNietzscheWritingMachine, duration: 14.882,
+      src: answerNietzscheWritingMachine, duration: 13.75,
       cues: [
         {at: 0, text: 'A little poem comparing himself to the machine.'},
-        {at: 3.484, text: 'In the poem they’re both made of iron.'},
-        {at: 6.154, text: 'They travel badly. Both need patient handling.'},
-        {at: 10.004, text: 'I think it’s one of the most endearing self-portraits in this museum.'},
+        {at: 3.515, text: 'In the poem they’re both made of iron.'},
+        {at: 5.975, text: 'They travel badly. Both need patient handling.'},
+        {at: 9.475, text: 'I think it’s one of the most endearing self-portraits in this museum.'},
       ],
       mouth: envelope(
-        '00018ecdffb314beca76530003bc635bcedddbabbc722579987889a732110000000000005ffe927ffec98538a833bca5359a' +
-        '887379799643210000000000028fd998dec8da6baa9524443000000027ffb539ed8124abaaa8425bdeb65422100000000000' +
-        '004efb328da5575545dc96ccca6414effb5acbbcba878bea4004a6244412535cca866ba779963221000000000000000000'
+        '0029dc57814ac9765315b938eedba9a7667763001588a9879deb63320001110000000029ffd739ffda87513b924dfc4139aa' +
+        '97626bcba7653330000038568bd9ca5efb45aba830000005ee8238b95147b97874479a988887620000000000005fb4cfc7b7' +
+        '46efd74dfffffb766eea5afdcca9878ab6004a9425b951366accc9679ba68bba85310000000'
       ),
     },
   },
   'nietzsche-eternal-recurrence': {
     question: 'Did he think it would really happen?',
     answer: {
-      src: answerNietzscheEternalRecurrence, duration: 15.191,
+      src: answerNietzscheEternalRecurrence, duration: 15.21,
       cues: [
         {at: 0, text: 'Readers still disagree. Listen to the way he poses it.'},
-        {at: 4.5, text: 'Would you curse the demon, or would you welcome the news?'},
-        {at: 8.488, text: 'You could spend a lifetime on that question.'},
-        {at: 11.527, text: 'Or just see what it does to the rest of today.'},
+        {at: 4.175, text: 'Would you curse the demon, or would you welcome the news?'},
+        {at: 8.675, text: 'You could spend a lifetime on that question.'},
+        {at: 12.555, text: 'Or just see what it does to the rest of today.'},
       ],
       mouth: envelope(
-        '000049bffdbfec977659eca799667335764331000000003cfc78dfc89bcbda88426aba757645641110000000000029fdbd83' +
-        '7cb8968638aca7544530000004effdaca7bb9dfb535a8889bc96322574000000000000004dea6ec8b67fedc89bdc92124488' +
-        '9a87bcb83039a663454332000000000005fffd75bc7777ccbcb825b9874326ab9cc745641575ab9532100000000000000000' +
-        '0000'
+        '0017cedaea9759ffea5a8885aeda851000000000005dcab77bedfeee838936efd8567a940100000000003bc8bc5147fffc55' +
+        '69749bbbba776239bbcbb958848a8cfc569babccdc963452000000000000000000000000015dfa27b674adb9886114679bb9' +
+        '51137765431000266775125522245420000000000000000000017a698628bcdcceefc416eda75279aad944582477ca742000' +
+        '00000'
       ),
     },
   },

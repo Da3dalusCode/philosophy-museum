@@ -373,6 +373,10 @@ export function MuseumBuildingArchitecture({
       entranceResident={entranceResident && node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId}
       shadowed={shadowsEnabled && activeNodeId === node.id}
     />)}
+    {/* Compact devices omit the entrance shadow light. Keep the unshadowed
+        gallery key's slot so animated visitors cross without a new shader. */}
+    {!shadowsEnabled && activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId &&
+      <directionalLight position={[0,24,4]} intensity={0} userData={{museumLightId:'entrance:compact-key'}}/>}
     <MuseumPermanentHallStructure
       activeHallId={activeHallId}
       surfaceResidentHallIds={surfaceResidentHallIds}

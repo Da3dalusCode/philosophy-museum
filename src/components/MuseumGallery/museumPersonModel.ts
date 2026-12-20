@@ -9,7 +9,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {museumPersonMapSize, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
 import {fitDocentPortrait, portraitLight} from './museumDocentPortrait';
 import {makeDocentBadge} from './museumDocentBadge';
-import {takeMuseumOpeningPerson} from './museumOpeningPeople';
+import {takeGuide, takeMuseumOpeningPerson} from './museumOpeningPeople';
+import {museumGarmentMask} from './museumGarments';
 
 const urls = import.meta.glob<string>('../../assets/museum/people/*/*.glb', {
   query: '?url', import: 'default', eager: true,
@@ -192,10 +193,12 @@ class PersonRoot extends Group {
   }
 }
 
-// Give repeat appearances different outerwear without duplicating a texture.
-// Use the existing skin weights, so the dye follows even a rolling shoulder
-// and never changes the face, hair or fingers.
-function markCoat(mesh: SkinnedMesh, docent: boolean) {
+function markCoat(mesh: SkinnedMesh, model: string, docent: boolean) {
+  if (!docent) {
+    const panel = museumGarmentMask(model, mesh.geometry);
+    if (panel) mesh.geometry.setAttribute('coatWeight', new Uint8BufferAttribute(panel, 1, true));
+    return;
+  }
   const covered = mesh.skeleton.bones.map(bone => /Spine|Clavicle|UpperArm|Forearm/.test(bone.name));
   const {skinIndex, skinWeight, uv} = mesh.geometry.attributes;
   const mask = new Uint8Array(skinIndex.count);
@@ -203,16 +206,14 @@ function markCoat(mesh: SkinnedMesh, docent: boolean) {
     // Keep the guide's double-breasted coat one color below the waist.
     // This part of her garment shares pelvis weights with the trousers
     // but has a separate island in the packed body material.
-    if (docent) {
-      const u = uv.getX(i), v = uv.getY(i);
-      // The blouse has two separate islands, the V between the lapels
-      // and the rolled collar. Keep both the original ivory.
-      if ((v > .475 && v < .625 && Math.abs(u-.5) < .043-.21*(v-.48)) ||
-          (v > .797 && v < .844 && Math.abs(u-.5) < .108)) continue;
-      if ((u > .297 && u < .699 && v < .82) || (v > .265 && v < .512)) {
-        mask[i] = 255;
-        continue;
-      }
+    const u = uv.getX(i), v = uv.getY(i);
+    // The blouse has two separate islands, the V between the lapels
+    // and the rolled collar. Keep both the original ivory.
+    if ((v > .475 && v < .625 && Math.abs(u-.5) < .043-.21*(v-.48)) ||
+        (v > .797 && v < .844 && Math.abs(u-.5) < .108)) continue;
+    if ((u > .297 && u < .699 && v < .82) || (v > .265 && v < .512)) {
+      mask[i] = 255;
+      continue;
     }
     let weight = 0;
     for (let k = 0; k < 4; k++) {
@@ -235,7 +236,13 @@ function fitFringe(mesh: SkinnedMesh) {
 }
 
 export async function loadMuseumPerson(model: string, lobby: boolean, role: string, coat?: string) {
-  const {scene} = await load('models/' + model);
+  const [{scene}, avatar] = await Promise.all([
+    load('models/' + model),
+    role === 'docent' ? Promise.all([
+      takeGuide().then(bytes => loader.parseAsync(bytes, '')),
+      import('./guide/guide.js'),
+    ]) : undefined,
+  ]);
   const root = new PersonRoot(), contact = floorContact();
   const expression = new Vector3(), coverage = {value: 1};
   const light = {value: lobby};
@@ -246,9 +253,14 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
   scene.traverse(mesh => {
     if (!(mesh instanceof SkinnedMesh)) return;
     const source = mesh.material as MeshStandardMaterial;
+    // Retain the recorded motion skeleton. Only the fitted model is drawn.
+    if (avatar) {
+      mesh.visible = false;
+      return;
+    }
     const full = source.map!;
     const small = smallMap(full, museumPersonMapSize('far',docent,source.name));
-    if (coat && source.name.endsWith('_body')) markCoat(mesh,docent);
+    if (coat && source.name.endsWith('_body')) markCoat(mesh,model,docent);
     if (docent && source.name.endsWith('_opacity')) fitFringe(mesh);
     // Give the speaker a clear eye line. Keep the original frames in
     // the packed model, with no draw or texture upload for that layer.
@@ -282,15 +294,20 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
   }
   const bone = (name: string) => scene.getObjectByName('Bip01_' + name)!;
   const head = bone('Head');
-  const badge = docent ? makeDocentBadge() : undefined;
-  if (badge) bone('Spine2').add(badge);
+  const badge = avatar ? makeDocentBadge() : undefined;
+  if (avatar && badge) {
+    const jacket = avatar[0].scene;
+    jacket.add(badge);
+    jacket.getObjectByName('Spine2')!.attach(badge);
+  }
+  const guide = avatar?.[1].fitGuide(scene, avatar[0].scene, expression, coverage);
   const feet = ['L', 'R'].map((side, i) => ({
     heel: bone(side + '_Foot'), toe: bone(side + '_Toe0'),
     anchor: contact.material.uniforms[i ? 'right' : 'left'].value as Vector3,
   }));
   const tmp = new Vector3();
   return {
-    root, scene, head, expression, light,
+    root, scene, head, expression, light, guide,
     detail(level: MuseumPersonDetail) {
       for (const surface of surfaces) {
         const {material, small, full, name} = surface;
@@ -319,6 +336,7 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
       }
     },
     dispose() {
+      guide?.dispose();
       root.removeFromParent();
       for (const {mesh, material, small, full, pair, group, speaker, listener} of surfaces) {
         mesh.geometry.dispose();

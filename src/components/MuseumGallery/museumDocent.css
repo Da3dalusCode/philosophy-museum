@@ -30,6 +30,15 @@
   outline:2px solid #f0cd93;outline-offset:2px;
 }
 .museum-docent {position:absolute;z-index:10;inset:0;pointer-events:none;isolation:isolate}
+.museum-tour-arrival {
+  position:absolute;inset:0;z-index:-1;display:grid;place-content:center;gap:12px;padding:7vw;
+  background:radial-gradient(ellipse at 50% 36%, #293337, #10161a 75%);
+  color:#f6ebdb;text-align:center;text-wrap:balance;font:normal clamp(24px,3.5vw,50px)/1.2 'Playfair Display',Georgia,serif;
+  opacity:0;transition:opacity .3s ease-out;
+}
+.museum-tour-arrival span {font:600 12px/1.4 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#e3c290}
+.museum-tour-arrival[data-active=true] {opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce) {.museum-tour-arrival {transition:none}}
 .museum-docent-dock,.museum-docent-lower {
   position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);
 }

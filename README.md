@@ -51,12 +51,12 @@ Visitors can walk freely, follow guided travel between safe viewpoints, or use t
 
 ### Take a guided tour
 
-Choose **Guided tours** at the entrance, or press **T** during a visit. The [eight tours](docs/museum-guided-visits.md) include two longer introductions. You can start at reception, pick a chapter or return to a saved stop.
+Choose **Guided tours** at the entrance or press **T** during a visit. [Anna leads two tours](docs/museum-guided-visits.md) with eight guests. Start at reception, choose a chapter or return to a saved stop.
 
-- [**A First Walk Through Philosophy**](docs/museum-first-visit.md) takes about 44 minutes. Follow the group through all sixteen rooms of Galleries 01–04. Watch Zeno’s runner, compare two shadows and decide when you know there’s a fire behind a ridge.
-- [**The Giants of Philosophy**](docs/museum-giants.md) takes about 41 minutes. Meet 21 thinkers in 18 encounters across thirteen galleries. Try a second ring of invisibility, imagine life without your senses and take Hume’s billiard balls to the seashore with Kant.
+- [**A First Walk Through Philosophy**](docs/museum-first-visit.md) takes about 43 minutes. Follow the group to 28 stops in all sixteen rooms of Galleries 01–04.
+- [**The Giants of Philosophy**](docs/museum-giants.md) takes about 49 minutes. Meet 25 thinkers at 22 stops in fifteen galleries, with seven narrated walks.
 
-Each visit offers recorded voices with captions or captions alone. On either long tour use **Q** to ask the guide a question, **B** to explore the room and **G** to rejoin the group.
+Use **P** to pause or resume, **N** to advance, **Q** for a question, **B** to explore the room and **G** to rejoin the group. Both tours offer narration with captions or captions alone.
 
 ## Controls
 
@@ -75,7 +75,7 @@ Guided travel and the complete directory remain available without keyboard-and-m
 
 ## Running locally
 
-Use Node.js 22 and npm, matching the production workflow:
+Run from the repository root with Node.js 22 and npm. The [maintenance guide](docs/README.md) identifies the active source, tour files and validation requirements.
 
 ```bash
 npm ci
@@ -84,7 +84,7 @@ npm run dev
 
 Open the URL printed by Vite, normally `http://localhost:5173/philosophy-museum/`.
 
-Create and inspect a production build with:
+Append `?first-walk&tours#/museum` to the base URL to open the tour menu. To test the static build locally, run
 
 ```bash
 npm run build
@@ -95,7 +95,7 @@ npm run preview
 
 The production site is deployed through [GitHub Pages](https://da3daluscode.github.io/philosophy-museum/) when `main` is updated. The [deployment workflow](.github/workflows/deploy.yml) installs the locked dependencies with Node.js 22, verifies generated manifests, runs the full content and Museum gate, builds the site, enforces bundle budgets, and deploys only after every check passes.
 
-The current release gate includes:
+The workflow runs these checks after `npm ci`.
 
 ```bash
 npm run check:museum-building
@@ -106,6 +106,7 @@ npm run validate:museum-building-plan
 npm run audit:routing
 npm run audit:learning-experiences
 node scripts/auditMuseum.mjs
+npm run validate:museum-lighting
 npm run audit:museum-plaques
 npm run audit:exhibits
 npm run audit:museum-mobile-controls
@@ -123,11 +124,7 @@ npm run report:bundle
 
 The universal article-depth audit is a blocking release gate. It currently passes all 192 canonical full articles; it is not an advisory check and no longer represents a migration backlog.
 
-## Project status
-
-**Philosophy Atlas v1.0.2 is the current published release.** The long-form Atlas, timelines, maps, comparisons, learning paths, search, and complete 26-gallery Museum are published and usable without an account.
-
-The editorial program remains active even though the current canonical article, primary exhibit, and supplemental exhibit review passes record zero backlog. Ongoing work includes stale-lock maintenance, corrections, relationship enrichment, future-evidence review, and targeted accessibility and visual refinement. The Philosophy Map remains intentionally selective for readability, and the static local-first application does not provide accounts or durable cross-device progress.
+See the [current implementation](docs/development-history.md) for local milestones and [content roadmap](docs/content-roadmap.md) for editorial priorities. Use the [validation matrix](docs/standards/validation-matrix.md) to choose focused checks.
 
 ## License and media rights
 

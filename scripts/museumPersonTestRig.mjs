@@ -33,12 +33,10 @@ export function readRigMaps(name) {
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export async function readRig(path) {
   const {bytes, end, doc} = packed(path);
-  // Node has no image decoder. Keep the binary, skin and animation buffers
-  // intact, replacing the material declarations with JSON padding.
-  delete doc.materials;
+  // Keep material names for wardrobe checks without decoding any images.
+  if (doc.materials) doc.materials = doc.materials.map(({name}) => ({name}));
   delete doc.images;
   delete doc.textures;
-  for (const mesh of doc.meshes ?? []) for (const primitive of mesh.primitives) delete primitive.material;
   bytes.fill(32, 20, end);
   assert(Buffer.byteLength(JSON.stringify(doc)) <= end - 20);
   bytes.write(JSON.stringify(doc), 20);

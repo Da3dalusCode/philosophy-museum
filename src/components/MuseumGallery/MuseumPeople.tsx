@@ -1,7 +1,7 @@
 import {useFrame, useThree} from '@react-three/fiber';
 import {useLayoutEffect, useMemo} from 'react';
 import {Box3, Frustum, Group, MathUtils, Matrix4, PerspectiveCamera, Vector3} from 'three';
-import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, museumProcessionReaders, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
+import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, museumProcessionReaders, museumVisitReaders, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
 import {museumEscortDetail, museumEscortParty, museumPeopleVisit, museumProcessionParty, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
 import {MuseumWallOcclusion} from './museumVisibility';
 import {useAtriumMotion} from './museumAtriumMotion';
@@ -13,10 +13,12 @@ import {loadMuseumMotion, loadMuseumPerson} from './museumPersonModel';
 
 // Bounds also drive prefetch. The curved passage stays inside its control
 // polygon's padded box, including both walkers' arms and the stride.
+const longVisitParty=[...museumProcessionParty,...['skeptics-speaker','skeptics-listener'].map(id=>MUSEUM_VISITOR_ROUTES.find(r=>r.id===id)!)];
 const paths = new Map(MUSEUM_VISITOR_ROUTES.map(route => {
   const path = new Box3();
   for (const stop of route.stops) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
   for (const stop of museumProcessionReaders.get(route)?.stops ?? []) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
+  for (const stop of museumVisitReaders.get(route)?.stops ?? []) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
   for (const [x,z] of route.crossing?.via ?? []) path.expandByPoint(new Vector3(x, 1, z));
   path.expandByVector(new Vector3(.66, 1.05, .66));
   return [route, path];
@@ -25,7 +27,7 @@ const paths = new Map(MUSEUM_VISITOR_ROUTES.map(route => {
 async function prepare(route: MuseumVisitorRoute, clips: ReturnType<typeof loadMuseumMotion>) {
   const [name, scale, lift, coat] = cast[route.id];
   const [animations, model] = await Promise.all([
-    clips, loadMuseumPerson(name, route.nodeId.startsWith('place:'), route.role, coat),
+    clips, loadMuseumPerson(name, route.nodeId.startsWith('place:'), route.role, route.id==='skeptics-speaker' ? '#455975' : coat),
   ]);
   model.root.name = 'Museum visitor · ' + route.id;
   model.root.userData.museumVisitor = route.id;
@@ -33,8 +35,8 @@ async function prepare(route: MuseumVisitorRoute, clips: ReturnType<typeof loadM
   model.root.position.y = lift;
   model.root.visible = false;
   const motion = createVisitorMotion(model, route, animations, MUSEUM_VISITOR_ROUTES.indexOf(route),
-    museumProcessionReaders.get(route));
-  const slot = museumProcessionParty.indexOf(route);
+    museumProcessionReaders.get(route),museumVisitReaders.get(route));
+  const slot = longVisitParty.indexOf(route);
   return {model, motion, route, slot, escortMotion: undefined as ReturnType<typeof createEscortMotion> | undefined,
     path: paths.get(route)!, distance: Infinity, resident: false, detail: 'far' as MuseumPersonDetail, nextPose: 0};
 }
@@ -57,6 +59,7 @@ function collection(group: Group, invalidate: () => void) {
   let active = '';
   let tour: MuseumDocentFrame | undefined;
   let party = museumEscortParty;
+  let openingParty = party;
   let routes: MuseumVisitorRoute[] = [];
   let next: number | undefined;
   let eye: Vector3 | undefined;
@@ -66,7 +69,7 @@ function collection(group: Group, invalidate: () => void) {
   function ready() {
     // A missing optional character must not strand a visitor before the
     // first line of the tour. Allow a later visit to retry the download.
-    if (tour) tour.ready = party.every(r => people.has(r.id) || failed.has(r.id));
+    if (tour) tour.ready = openingParty.every(r => people.has(r.id) || failed.has(r.id));
   }
 
   function start(route: MuseumVisitorRoute) {
@@ -141,7 +144,17 @@ function collection(group: Group, invalidate: () => void) {
       const procession = escort?.actors.length === museumProcessionParty.length && visit.procession.length > 0;
       party = procession ? museumProcessionParty : museumEscortParty;
       routes = escort ? (escortOnly ? party : procession ? visit.procession : visit.touring) : visit.routes;
-      clearTimeout(next);
+      if(escort?.actors.length===longVisitParty.length){
+        party=longVisitParty;
+        const castNames=new Set(longVisitParty.map(r=>cast[r.id][0]));
+        routes=[...longVisitParty,...(escortOnly?[]:visit.procession.filter(r=>!castNames.has(cast[r.id][0])))];
+     }
+     clearTimeout(next);
+      // At reception the bench is in the shot too. Load everyone in view
+      // together, leaving distant gallery visitors on the staggered queue.
+      const reception = tour && node.startsWith('place:');
+      const seated = reception && routes.find(route => route.id === 'bench');
+      openingParty = seated ? [...party,seated] : party;
       waiting = false;
       for (const id of failed) pending.delete(id);
       failed.clear();
@@ -170,7 +183,9 @@ function collection(group: Group, invalidate: () => void) {
       const welcome = entering && routes[0]?.role === 'reception';
       if (welcome && !pending.size) routes.slice(0, 3).forEach(start);
       if (tour) {
-        for (const member of museumEscortParty) if (!pending.has(member.id)) start(member);
+        for (const member of reception ? openingParty : museumEscortParty) {
+          if (!pending.has(member.id)) start(member);
+        }
         ready();
       }
       const gathering = tour && party.some(r=>!pending.has(r.id));
@@ -205,7 +220,8 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
     audible.length = nearby.length = 0;
     const time = reduced ? 0 : clock.time.value;
     const guide = escort ? undefined : company.people.get('guide');
-    const procession = escort?.actors.length === museumProcessionParty.length;
+    const procession = escort?.actors.length === museumProcessionParty.length || escort?.actors.length===longVisitParty.length;
+    const alongside = procession && (escort?.tourId==='first' || escort?.tourId==='giants') ? 'visit' : procession;
     const leader = guide && guide.path.distanceToPoint(eye) < 40 ? guide.motion.sample(time, eye) : undefined;
     let retired = false;
     for (const person of company.people.values()) {
@@ -225,9 +241,10 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
         continue;
       }
       const companyMotion = member ? (person.escortMotion ??= createEscortMotion(model,motion.player,slot)) : undefined;
-      const state = escort && member && companyMotion
-        ? companyMotion.sample(member,escort.time,reduced)
-        : person === guide && leader ? leader : motion.sample(time, eye, leader,procession);
+      const escortState = escort && member && companyMotion
+        ? companyMotion.sample(member,escort.time,reduced,escort.holding,time) : undefined;
+      const state = escortState ? escortState
+        : person === guide && leader ? leader : motion.sample(time, eye, leader,alongside);
       const {x, z} = state;
       const distance = person.distance = Math.hypot(x - eye.x, z - eye.z);
       if (sound && distance < 22) {
@@ -249,7 +266,10 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
       }
       person.resident = true;
       if (!member && route.role !== 'reception' && distance < 16) nearby.push(person);
-      // The tour schedules its own frames, including complete stops on pause.
+      // A held tour no longer schedules camera frames. Let the room finish
+      // each visible guest's step, then sample at the quiet listening rate.
+      if (escortState && escort?.holding && running && !reduced)
+        clock.request(escortState.settling ? 20 : compact ? 65 : 48);
       if (!member && running && !reduced) {
         const animated = state.moving || route.role !== 'visitor';
         clock.request(distance > 20 ? 110 : compact ? 60 : animated && distance < 12 ? 29 : 48);
@@ -257,7 +277,9 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
       // Sample positions and sound at the input frame rate. A distant reader
       // can hold a pose for several frames while the camera moves past.
       if (member || distance < 9 || !running || reduced || time >= person.nextPose) {
-        (companyMotion ?? motion).animate(MathUtils.smoothstep(distance,.44,.94) * (1 - MathUtils.smoothstep(distance,32,39)));
+        // Keep the guide solid during close conversations. Fade only at the camera.
+        const solidAt = model.guide ? .64 : .94;
+        (companyMotion ?? motion).animate(MathUtils.smoothstep(distance,.44,solidAt) * (1 - MathUtils.smoothstep(distance,32,39)));
         person.nextPose = time + (distance > 20 ? state.moving ? .045 : .095 : state.moving ? .025 : .038);
       }
     }
@@ -268,7 +290,7 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
     for (const person of company.people.values()) {
       const {route, model, slot} = person;
       const detail = escort && slot >= 0 && slot < escort.actors.length
-        ? museumEscortDetail(slot,limit,procession)
+        ? escort?.actors.length===longVisitParty.length ? 'near' : museumEscortDetail(slot,limit,procession)
         : nearby.includes(person) || (route.role === 'reception' && route.nodeId === node) ? 'near' : 'far';
       if (person.detail !== detail) {
         person.detail = detail;
