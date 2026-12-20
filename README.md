@@ -1,33 +1,69 @@
 # Philosophy Atlas
 
-**A free, walkable museum and interactive atlas of philosophy as a connected history of ideas.**
+**[Enter the Philosophy Museum](https://da3daluscode.github.io/philosophy-museum/) · [Take a guided tour](https://da3daluscode.github.io/philosophy-museum/?first-walk&tours#/museum) · [Explore Big History](https://da3daluscode.github.io/philosophy-museum/#/history)**
 
-[Enter the live Museum](https://da3daluscode.github.io/philosophy-museum/) · [Open Big History](https://da3daluscode.github.io/philosophy-museum/#/history) · [About & editorial method](https://da3daluscode.github.io/philosophy-museum/#/methodology)
+Walk through 26 galleries of philosophy, free in your browser. Follow the brass line from one room to the next, join Anna on a narrated tour, or step out of the museum and trace an idea across centuries in the Atlas.
 
-Latest tagged release · **[v1.0.2](https://github.com/Da3dalusCode/philosophy-museum/releases/tag/v1.0.2)**. The [live Museum](https://da3daluscode.github.io/philosophy-museum/#/museum) follows `main`.
+[![Gallery 01. The central aisle leads between the Allegory of the Cave on the left and Plato’s Republic on the right.](docs/screenshots/gallery-01.webp)](https://da3daluscode.github.io/philosophy-museum/#/museum/mediterranean-beginnings-classical)
 
-![The walkable Philosophy Atlas Museum in Gallery 01, looking down the central aisle between the Republic and Allegory of the Cave exhibits.](public/assets/share/philosophy-atlas-classical-athens.png)
+[![The Grand Entrance. Visitors gather on the mosaic beneath a glass dome and a suspended armillary sphere, with reception on the right.](docs/screenshots/grand-entrance.webp)](https://da3daluscode.github.io/philosophy-museum/)
 
-## What Philosophy Atlas is
+## Walk with Anna
 
-Philosophy Atlas is a browser-based educational project that welcomes visitors through a walkable Museum, then opens into timelines, maps, articles, comparisons, and learning paths showing how philosophical questions, schools, thinkers, works, and disagreements develop across time and cultures. It presents philosophy as an evolving conversation rather than a list of isolated biographies.
+In Gallery 01, a horse and a jar cast shadows on the wall of Plato’s cave. Three galleries later, Anna switches on two lamps. The same silhouettes appear. This time, both come from a single bronze.
 
-The Museum is the default public entrance; every other Atlas tool remains directly available. The project is static and local-first: there is no account, backend, advertising, subscription, or paid service requirement.
+[![Anna demonstrates One bronze, two shadows beside the Jainism exhibit in Gallery 04.](docs/screenshots/anna-two-shadows.webp)](https://da3daluscode.github.io/philosophy-museum/?first-walk&tours#/museum)
 
-## Highlights
+[Choose a fully narrated tour](https://da3daluscode.github.io/philosophy-museum/?first-walk&tours#/museum), then select **Meet at reception** to join Anna and eight guests. You can also start at a chapter or a single stop, then return to your saved place in the same browser.
 
-- **192 canonical full articles:** 147 philosopher profiles and 45 records covering philosophies, branches, schools, traditions, movements, methods, and frameworks.
-- **Walkable Museum:** the default visitor entrance, with 26 curated/open galleries and 105 rooms on one connected public level, guided travel, and a complete directory for visitors who prefer not to use free movement.
-- **[Big History](https://da3daluscode.github.io/philosophy-museum/#/history):** a filterable chronology connecting thinkers, traditions, works, and major historical developments.
-- **[Branch Explorer](https://da3daluscode.github.io/philosophy-museum/#/branches) and [Philosophy Map](https://da3daluscode.github.io/philosophy-museum/#/map):** complementary ways to follow concepts, disagreements, inheritance, opposition, and transformation.
-- **[Philosopher profiles](https://da3daluscode.github.io/philosophy-museum/#/philosophers), [Compare](https://da3daluscode.github.io/philosophy-museum/#/compare), and [Learning Paths](https://da3daluscode.github.io/philosophy-museum/#/paths):** focused reading, side-by-side study, and guided routes through major questions and periods.
-- **Global search:** coverage across philosophers, traditions, Museum galleries, and individual exhibits.
+| Tour | What you’ll encounter | Time |
+| --- | --- | --- |
+| [A First Walk Through Philosophy](docs/museum-first-visit.md) | Follow Zeno’s runner, watch Plato’s shadows and work out how to infer a hidden fire from smoke. Visit 28 stops in all 16 rooms of Galleries 01–04. | About 43 min |
+| [The Giants of Philosophy](docs/museum-giants.md) | Meet 25 thinkers at 22 stops across 15 galleries. Would you testify against your father if he stole a sheep? Start with Confucius’s dilemma or join Hume at the billiard table. | About 49 min |
 
-## Editorial depth and sourcing
+You follow the group automatically. Choose voice with captions or captions alone. At each stop, **Ask** opens a question with a recorded answer. **Room** lets you explore nearby works while the group waits.
 
-Every one of the 192 canonical full articles meets the universal minimum of 2,000 substantive words. The release gate enforces that floor for all 147 philosopher articles and all 45 philosophy, branch, school, tradition, movement, method, and framework articles. The [generated depth inventory](docs/editorial/article-depth-inventory.md) records the method and per-article results.
+## Visit at your own pace
 
-Depth is not the same as evidence or completed editorial review. The [generated editorial coverage report](docs/editorial/editorial-coverage-report.md), [primary exhibit-review ledger](docs/editorial/exhibit-review-ledger.md), and [supplemental exhibit-review ledger](docs/editorial/supplemental-exhibit-review-ledger.md) record the current states.
+The museum connects **105 rooms and 603 exhibits** on one level. Visitors pause at paintings and talk in pairs. Choose **Visitors + sound** for the sounds of the galleries or **Empty & quiet** for a solitary visit with captions only.
+
+- **Try one of 13 working exhibits.** Replace the ship of Theseus piece by piece. When a second ship takes shape from the old parts, which one gets the nameplate?
+- **Take a detour.** Use the museum map to travel to any gallery. The crosscuts lead through the [Core Questions Forum](https://da3daluscode.github.io/philosophy-museum/#/museum/core-questions-forum), where exhibits on knowledge, reality, mind and ethics meet.
+- **Stay for a play.** In the auditorium, choose a question at the interval to change the ending of *Erase the tape* or *Two violins*. In the bookshop, save titles to a personal reading list.
+
+[![The Knowledge and Reality & Being sections of the Core Questions Forum, with illuminated exhibits on ontology and metaphysics.](docs/screenshots/core-questions-forum.webp)](https://da3daluscode.github.io/philosophy-museum/#/museum/core-questions-forum)
+
+<details>
+<summary><strong>Movement, map and tour controls</strong></summary>
+
+Choose **Begin Museum Visit** to walk. On touchscreens, use the left circle to move and the right to look. Tap **Interact** when prompted. If your browser can’t open the 3D galleries, you can still read every exhibit in the directory.
+
+| On desktop | Controls |
+| --- | --- |
+| Walk and look | Move with `W A S D` or the arrow keys. Turn with the mouse or `,` and `.`. Hold `Shift` to move faster or `Z` to zoom. |
+| Jump and slide | `Space` jumps. Press `C` or `Ctrl` while moving to slide. |
+| Use a free cursor | Press `L` to switch modes. Drag to turn, click the floor to walk, or select an exhibit. |
+| Read or operate | `E` or `Enter` interacts with a nearby exhibit. `X` operates a working exhibit when prompted. |
+| Find your way | `M` opens the map, `/` finds a gallery or exhibit, and `R` returns to the Grand Entrance. |
+| Take a tour | `T` opens tours and chapters. `P` pauses or resumes, `N` advances, `B` explores the room and `G` rejoins the group. Press `Q` to preview a question and again to ask it. |
+| Change the view | `Esc` frees the cursor. With the cursor free, press `Esc` for the menu, including **Immersive mode** and **Controls & sound**. `F` toggles fullscreen where supported. |
+
+</details>
+
+## Follow a question into the Atlas
+
+**Do we owe more to the people closest to us?** Compare [Confucius and Mozi](https://da3daluscode.github.io/philosophy-museum/#/compare/philosophers/confucius/mozi), visit the [Mohism exhibit](https://da3daluscode.github.io/philosophy-museum/#/museum/classical-chinese-traditions/exhibits/mohism), or follow the [Chinese traditions learning path](https://da3daluscode.github.io/philosophy-museum/#/paths/chinese-traditions/1) into the texts.
+
+[Big History](https://da3daluscode.github.io/philosophy-museum/#/history) places people, schools and works on a timeline. The [Philosophy Map](https://da3daluscode.github.io/philosophy-museum/#/map) traces influence and opposition. [Branch Explorer](https://da3daluscode.github.io/philosophy-museum/#/branches) and [Philosophers](https://da3daluscode.github.io/philosophy-museum/#/philosophers) open into **192 long-form articles**, including 147 profiles and 45 articles on fields, schools, traditions and methods.
+
+[Compare](https://da3daluscode.github.io/philosophy-museum/#/compare) offers 63 pairings with arguments, objections and readings. The 26 [Learning Paths](https://da3daluscode.github.io/philosophy-museum/#/paths) guide you from a first question through related articles, exhibits and texts.
+
+### Sources and editorial method
+
+Numbered citations identify evidence for specific claims. Further reading offers a way to continue studying. AI assists with research and writing for articles and exhibits. The [editorial method](https://da3daluscode.github.io/philosophy-museum/#/methodology) explains how sources, disagreements and uncertainty are handled.
+
+<details>
+<summary>Collection counts and review records</summary>
 
 <!-- public-collection-counts:start -->
 The current generated reports record **192 of 192 canonical articles as currently claim-reviewed**—147 philosopher profiles and 45 articles on philosophies, branches, schools, traditions, movements, methods, and frameworks—and **192 of 192 primary Museum exhibits as standard-compliant**. Article depth, claim review, and primary exhibit review remain separate milestones; completing one does not confer another.
@@ -35,99 +71,27 @@ The current generated reports record **192 of 192 canonical articles as currentl
 The Museum also contains **411/411 supplemental/context exhibits reviewed**, with **zero backlog**. Together, the 192 primary and 411 supplemental exhibits make **603/603 current Museum stops interpreted**.
 <!-- public-collection-counts:end -->
 
-The supplemental accuracy-and-depth program currently covers Galleries 01–26: 411/411 supplementals reviewed, with zero backlog. This is an internal review state, not an independent closeout judgment.
+These internal, AI-assisted editorial review states do not constitute independent fact-checking or independent academic or peer review.
 
-These are internal, AI-assisted editorial review states; they are not independent fact-checking or independent academic or peer review. The in-app [About & editorial method](https://da3daluscode.github.io/philosophy-museum/#/methodology) and repository [editorial model](docs/editorial/editorial-model.md) explain these states and their limits.
+[Article depth](docs/editorial/article-depth-inventory.md) · [Editorial coverage](docs/editorial/editorial-coverage-report.md) · [Primary exhibits](docs/editorial/exhibit-review-ledger.md) · [Supplemental exhibits](docs/editorial/supplemental-exhibit-review-ledger.md)
 
-## Walkable Museum
+</details>
 
-The Museum turns the Atlas into a physical journey through 26 curated/open galleries and 105 named rooms or zones. Its 192 primary and 411 supplemental/context exhibits form the 603 interpreted stops inventoried above.
+## Run locally
 
-![The Core Questions Forum, where visitors encounter exhibits on knowledge, reality, ontology, and metaphysics.](public/assets/share/philosophy-atlas-core-questions-forum.png)
+Use Node.js 22 and npm from the repository root. The site serves its collection, images and narration from local files. No account or backend is required.
 
-Public Gallery 01–26 numbering follows the chronological visitor route. A continuous flush route inlay runs from the Grand Entrance through every gallery to the Final Return and exit; quieter branches mark the central crosscut and shortcuts. The Museum Map is generated from the same compiled building manifest, tracks the visitor's position and facing, and supports fast travel across the complete public route.
-
-Visitors can walk freely, follow guided travel between safe viewpoints, or use the accessible directory to open every exhibit and its related Atlas article. Stable direct exhibit routes make individual installations linkable without requiring a full Museum traversal. The [Museum masterplan](docs/museum-masterplan/README.md), [building plan](docs/museum-masterplan/single-level-building-plan.md), and [media provenance record](docs/museum-asset-provenance.md) document the current program, route, and rights metadata.
-
-### Take a guided tour
-
-Choose **Guided tours** at the entrance or press **T** during a visit. [Anna leads two tours](docs/museum-guided-visits.md) with eight guests. Start at reception, choose a chapter or return to a saved stop.
-
-- [**A First Walk Through Philosophy**](docs/museum-first-visit.md) takes about 43 minutes. Follow the group to 28 stops in all sixteen rooms of Galleries 01–04.
-- [**The Giants of Philosophy**](docs/museum-giants.md) takes about 49 minutes. Meet 25 thinkers at 22 stops in fifteen galleries, with seven narrated walks.
-
-Use **P** to pause or resume, **N** to advance, **Q** for a question, **B** to explore the room and **G** to rejoin the group. Both tours offer narration with captions or captions alone.
-
-## Controls
-
-- Choose **Begin Museum Visit**, then use **W A S D** or the arrow keys to move.
-- Press **L** on desktop to switch to a free cursor. Drag to turn, select a work or click a spot on the floor to walk there.
-- Choose **Standard** or **Fast** as the preferred pace; hold **Shift** for temporary Fast movement on desktop.
-- Press **Space** to jump.
-- Press **Ctrl** or **C** while moving to slide. Jump during a slide to cancel it into a brief airborne momentum boost.
-- Press **E** or **Enter** near an exhibit or the Museum Map to interact.
-- Press **M** for the Museum Map and **R** to reset to the Grand Entrance.
-- Press **Escape** to release mouse capture; in drag-look mode it pauses the visit.
-- Press **F** for browser fullscreen when no panel is open and fullscreen is available.
-- On touch devices, use the separate movement and look controls plus Standard/Fast, Jump, Slide, and contextual Interact actions.
-
-Guided travel and the complete directory remain available without keyboard-and-mouse free movement or WebGL navigation.
-
-## Running locally
-
-Run from the repository root with Node.js 22 and npm. The [maintenance guide](docs/README.md) identifies the active source, tour files and validation requirements.
-
-```bash
+```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, normally `http://localhost:5173/philosophy-museum/`.
+Open the URL printed by Vite, usually `http://localhost:5173/philosophy-museum/`. For the tour menu, append `?first-walk&tours#/museum`. To test the production build, run `npm run build` followed by `npm run preview`.
 
-Append `?first-walk&tours#/museum` to the base URL to open the tour menu. To test the static build locally, run
+The [Pages workflow](.github/workflows/deploy.yml) checks and deploys `main`. See the [maintenance guide](docs/README.md) for project documentation and tour checks.
 
-```bash
-npm run build
-npm run preview
-```
+[Latest release](https://github.com/Da3dalusCode/philosophy-museum/releases/latest) · [Visit the live museum](https://da3daluscode.github.io/philosophy-museum/)
 
-## Validation and deployment
+### Rights
 
-The production site is deployed through [GitHub Pages](https://da3daluscode.github.io/philosophy-museum/) when `main` is updated. The [deployment workflow](.github/workflows/deploy.yml) installs the locked dependencies with Node.js 22, verifies generated manifests, runs the full content and Museum gate, builds the site, enforces bundle budgets, and deploys only after every check passes.
-
-The workflow runs these checks after `npm ci`.
-
-```bash
-npm run check:museum-building
-npm run check:route-manifest
-npm run test:release-gates
-npm run validate:museum-masterplan
-npm run validate:museum-building-plan
-npm run audit:routing
-npm run audit:learning-experiences
-node scripts/auditMuseum.mjs
-npm run validate:museum-lighting
-npm run audit:museum-plaques
-npm run audit:exhibits
-npm run audit:museum-mobile-controls
-npm run audit:museum-assets
-npm run audit:articles
-npm run audit:articles:reviewed
-npm run audit:editorial
-npm run test:editorial
-npm run check:public-counts
-npm run audit:accuracy
-npm run audit:integrity
-npm run build
-npm run report:bundle
-```
-
-The universal article-depth audit is a blocking release gate. It currently passes all 192 canonical full articles; it is not an advisory check and no longer represents a migration backlog.
-
-See the [current implementation](docs/development-history.md) for local milestones and [content roadmap](docs/content-roadmap.md) for editorial priorities. Use the [validation matrix](docs/standards/validation-matrix.md) to choose focused checks.
-
-## License and media rights
-
-The site is free to visit. This repository currently has no repository-wide `LICENSE` file and no repository-wide software license, so it should not be described as open-source software.
-
-Museum media retains item-specific source, credit, license, likeness, derivative, and rights metadata. See the [Museum asset provenance record](docs/museum-asset-provenance.md) for the current policy and inventory.
+The museum is free to visit. There is no repository-wide software license. Individual works retain their own credits and terms, documented in the [museum media records](docs/museum-asset-provenance.md).

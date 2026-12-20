@@ -1,6 +1,6 @@
 # The Giants of Philosophy
 
-A guided visit across the museum · About 50 minutes. Italics are directions. [Texts and choices](./museum-giants-notes.md)
+A guided visit across the museum · About 49 minutes. Italics are directions. [Texts and choices](./museum-giants-notes.md)
 
 ## 00 · At reception
 

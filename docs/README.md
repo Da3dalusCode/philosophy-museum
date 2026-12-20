@@ -6,7 +6,7 @@ Use the repository root containing `package.json`, `src` and `public`. The [impl
 
 Use Node.js 22 and npm. Run `npm ci`, then `npm run dev`. Open the printed `/philosophy-museum/` URL. Use `#/museum` for the museum and `?first-walk&tours#/museum` for the tour menu. Run `npm run build` and `npm run preview` to test `dist`. The app loads from local files. Previous builds, recordings in progress and browser test profiles are unnecessary.
 
-The [root README](../README.md) lists the checks in the [Pages workflow](../.github/workflows/deploy.yml). For tours, run `npm run test:museum-visits` or `npm run test:museum-visits -- --decode --timings` with FFmpeg. Check the cast with `node scripts/validateMuseumPeople.mjs` and `node scripts/validateMuseumEscortCast.mjs`. Use the [tour rehearsal guide](museum-tour-production.md) for visual and playback checks.
+The [Pages workflow](../.github/workflows/deploy.yml) lists the release checks in execution order. For tours, run `npm run test:museum-visits` or `npm run test:museum-visits -- --decode --timings` with FFmpeg. Check the cast with `node scripts/validateMuseumPeople.mjs` and `node scripts/validateMuseumEscortCast.mjs`. Use the [tour rehearsal guide](museum-tour-production.md) for visual and playback checks.
 
 ## Source map
 

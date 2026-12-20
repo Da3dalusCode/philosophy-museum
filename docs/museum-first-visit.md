@@ -1,6 +1,6 @@
 # A First Walk Through Philosophy
 
-Recorded visit · Galleries 01–04 · About 44 minutes. The guide speaks the plain text. One visitor is marked. *Italics give directions and time to look.* [Route, timing and reading notes](./museum-first-visit-notes.md)
+Recorded visit · Galleries 01–04 · About 43 minutes. The guide speaks the plain text. One visitor is marked. *Italics give directions and time to look.* [Route, timing and reading notes](./museum-first-visit-notes.md)
 
 ## 00 · At reception
 
