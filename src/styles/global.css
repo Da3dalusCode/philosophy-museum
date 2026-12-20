@@ -372,6 +372,7 @@ main{min-height:calc(100dvh - 120px)}
 .methodology-grid p{margin:0;font-size:.86rem}
 .methodology-section{max-width:880px;margin:0 0 48px}
 .methodology-section>h2{margin:0 0 16px;font-size:1.55rem}
+.methodology-section a{color:var(--accent,#d2ad6f);text-decoration:underline;text-underline-offset:3px}
 .methodology-status-list{display:grid;gap:10px}
 .methodology-status-list article{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px}
 .methodology-status-list svg{margin-top:3px;color:#62b99d}

@@ -49,5 +49,11 @@ export function EditorialMethodology() {
       <h2>Phased review</h2>
       <p>The atlas contains a large local corpus. The universal depth migration and the current canonical claim-review pass are complete, but neither is a claim of permanent correctness or external academic validation. The current supplemental state is {supplementalExhibits.reviewed}/{supplementalExhibits.total} reviewed with {supplementalExhibits.backlog === 0 ? 'zero backlog' : `${supplementalExhibits.backlog} in backlog`}. Review continues through stale-lock maintenance, corrections, and evidence checks for future changes, with high-risk biography, quotation, chronology, influence, origin, and cross-cultural claims prioritized. The public status on each page—not the presence of polished or lengthy prose—indicates the recorded review state.</p>
     </section>
+
+    <section className="methodology-section prose-stack">
+      <h2>Licensing &amp; credits</h2>
+      <p>The museum is free to visit and share by link. The <a href={`${import.meta.env.BASE_URL}credits/terms.txt`}>project license</a> covers personal study, private modifications and noncommercial teaching.</p>
+      <p>The tours and audio plays use AI-generated voices. Individual works and software retain their own terms. See the <a href={`${import.meta.env.BASE_URL}credits/artwork.txt`}>artwork credits</a> for image sources and rights, and the <a href={`${import.meta.env.BASE_URL}credits/notices.txt`}>third-party notices</a> for software and other media.</p>
+    </section>
   </div>;
 }

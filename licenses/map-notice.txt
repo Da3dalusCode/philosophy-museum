@@ -1,0 +1,38 @@
+Europe in orthographic projection for the Continental Philosophy exhibit
+
+Original map by Ssolbergj, with a boundary revision by Bosonic dressing.
+WebP versions prepared and published by Philosophy Atlas, 2026.
+
+Permission is granted to copy, distribute and/or modify this map under
+the terms of the GNU Free Documentation License, Version 1.2 or any later
+version published by the Free Software Foundation, with no Invariant
+Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the
+license accompanies this notice (gfdl-1.2.txt in the source repository).
+
+GNU Free Documentation License
+https://www.gnu.org/licenses/old-licenses/fdl-1.2.txt
+
+History
+
+2009  Ssolbergj published "Europe (orthographic projection)" on Wikimedia
+      Commons on 7 January. Bosonic dressing adjusted the continental
+      boundary in the Caucasus on 20 June.
+2016  On 31 January, Christina1969 restored the 20 June 2009 map.
+2024  On 10 November, ReneeWrites restored the 31 January 2016 revision.
+2026  Philosophy Atlas resized the uncropped map for the gallery scene
+      (640 x 640) and exhibit panel (1280 x 1280), converted both to
+      WebP and included a 20 x 20 preview in the distant gallery views.
+
+Editable source and credits
+
+Wikimedia Commons file, contributors and full revision history
+https://commons.wikimedia.org/wiki/File:Europe_(orthographic_projection).svg#filehistory
+
+Archived SVG, 20 June 2009, identical to the 10 November 2024 revision
+https://upload.wikimedia.org/wikipedia/commons/archive/c/c6/20090705135014%21Europe_%28orthographic_projection%29.svg
+
+Museum files
+
+public/assets/museum/critique-power-deconstruction/critique-continental-europe-orthographic-scene.webp
+public/assets/museum/critique-power-deconstruction/critique-continental-europe-orthographic-panel.webp
+src/data/museum/distantArt.webp (map tile only)

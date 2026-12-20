@@ -8,6 +8,12 @@ Use Node.js 22 and npm. Run `npm ci`, then `npm run dev`. Open the printed `/phi
 
 The [Pages workflow](../.github/workflows/deploy.yml) lists the release checks in execution order. For tours, run `npm run test:museum-visits` or `npm run test:museum-visits -- --decode --timings` with FFmpeg. Check the cast with `node scripts/validateMuseumPeople.mjs` and `node scripts/validateMuseumEscortCast.mjs`. Use the [tour rehearsal guide](museum-tour-production.md) for visual and playback checks.
 
+## Publishing credits
+
+The [project license](../LICENSE), [supplementary notices](../licenses/), local media records and licenses from Vite’s production bundle supply the [published credits](../public/credits/). After a change to those sources, run `npm run compile:credits`, review the diff and commit the updated text files. The production build checks the copies in `dist/credits/` against the bundle and source records.
+
+Review embedded software in [bundled-code.txt](../licenses/bundled-code.txt) when upgrading Three.js, React Three Fiber, Vite or Rolldown. The [Fiber license](../licenses/react-three-fiber-9.6.1.txt) comes from the [matching source tag](https://github.com/pmndrs/react-three-fiber/blob/v9.6.1/LICENSE). Check [media notices](../licenses/media.txt) when changing icons, sounds, models or detail views. Generating credits does not establish permission to use a work.
+
 ## Source map
 
 | Area | Start here |

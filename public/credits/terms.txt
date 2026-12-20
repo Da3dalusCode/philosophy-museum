@@ -1,0 +1,48 @@
+Philosophy Atlas and Philosophy Museum
+Personal and educational use license
+
+The museum is free to visit. You are welcome to share links to the museum,
+its exhibits and the Atlas.
+
+Scope
+
+This license applies to the project's original code, writing, design and
+media, only to the extent that the project's rights holders can grant
+these permissions. It applies to versions distributed with this license.
+
+What you may do
+
+The rights holders grant you a worldwide, nonexclusive, royalty-free
+license to do the following for personal or noncommercial educational use.
+
+  - Download, build and run a local copy.
+  - Study the project and modify your copy privately.
+  - Show the museum and use excerpts in lessons, presentations and
+    course materials shared privately with your students.
+
+Keep this license and the existing credits with your copies. Credit
+Philosophy Atlas and link to the museum when sharing excerpts in class.
+Identify any changes you make to those excerpts.
+
+https://da3daluscode.github.io/philosophy-museum/
+
+Other uses
+
+Except as permitted above, redistribution, publication of modified versions,
+hosting a separate public copy and commercial use require prior permission
+from the relevant rights holders. All rights not granted are reserved.
+
+Third-party material and existing rights
+
+Third-party software, works and media remain subject to their own terms.
+This license neither grants rights in those materials nor limits rights
+under their separate licenses. This also applies to material reproduced
+in screenshots, composites and other files. See public/credits/notices.txt
+and public/credits/artwork.txt for notices and sources.
+
+Nothing here restricts public domain material, uses allowed by law
+(including fair use), or rights already granted under GitHub's Terms
+of Service, including the right to fork a public repository on GitHub.
+
+The project is provided as is, without warranty of any kind, to the
+extent permitted by law.

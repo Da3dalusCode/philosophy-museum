@@ -1,0 +1,46 @@
+Museum media
+============
+
+Exhibit images
+
+See artwork.txt for individual works, their sources and terms, including
+the works shown in gallery previews and screenshots. The full license
+for the map of Europe appears later in these notices.
+
+Two additional detail views use the following sources.
+
+The School of Athens by Raphael, photograph by Wilfredor. Detail cropped
+and resized for the gallery. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:The_School_of_Athens_by_Raffaello_Sanzio_da_Urbino,_Vatican.jpg
+
+The Ideal City, Florentine, about 1480–84. The Walters Art Museum,
+Baltimore, 37.677. Public domain. Resized and converted for display.
+https://art.thewalters.org/object/37.677/
+https://commons.wikimedia.org/wiki/File:Fra_Carnevale_-_The_Ideal_City_-_Walters_37677.jpg
+
+Ambient sound
+
+The conversation and footfall loops use edited excerpts from these
+Freesound recordings, all dedicated under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+TRP, 130518 Crowd, large interior lobby voices ambience, Metropolitan Museum, NYC
+https://freesound.org/people/TRP/sounds/715670/
+
+IENBA, Footsteps On Tile
+https://freesound.org/people/IENBA/sounds/834027/
+
+Sadiquecat, Footsteps on tiles 3m away – faint steps
+https://freesound.org/people/Sadiquecat/sounds/707247/
+
+Icons
+
+The site icon adapts Lucide's Landmark icon. See lucide-react below for
+the copyright and permission notices for the icons used throughout the site.
+
+Models and motion
+
+The museum uses adapted Microsoft Rocketbox models and animations,
+including conversions from rocketbox-threejs v0.1.3 by bassem chagra.
+https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9
+https://github.com/ch-bas/rocketbox-threejs/releases/tag/v0.1.3

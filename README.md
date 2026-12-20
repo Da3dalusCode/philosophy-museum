@@ -94,4 +94,6 @@ The [Pages workflow](.github/workflows/deploy.yml) checks and deploys `main`. Se
 
 ### Rights
 
-The museum is free to visit. There is no repository-wide software license. Individual works retain their own credits and terms, documented in the [museum media records](docs/museum-asset-provenance.md).
+The museum is free to visit and share by link. The [project license](LICENSE) allows personal study, private modifications and noncommercial teaching. Please ask before redistributing the project, hosting a public copy or using it commercially.
+
+Individual works and software retain their own terms. See the [artwork credits](public/credits/artwork.txt) and [third-party notices](public/credits/notices.txt).
