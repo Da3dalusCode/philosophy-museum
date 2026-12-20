@@ -4,7 +4,7 @@ dist/
 .vite/
 .DS_Store
 .codex-remote-attachments/
-.codex/config.toml
+.codex/
 __pycache__/
 *.pyc
 /artifacts/*
