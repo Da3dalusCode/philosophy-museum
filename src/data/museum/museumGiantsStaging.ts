@@ -26,7 +26,7 @@ const scenes: Record<string,Scene> = {
     frames:[[0,'group'],
       ['There’s Justice',[33.831,1.88,-75.425,2.74,3.85],7.1],
       ['They can walk into any house',square],['Who gets the last word','group']],
-    hands:[['What if I’ve had',1.85,'group'],['There’s Justice',2.35,justice],
+    hands:[['What if giving it back',1.85,'group'],['There’s Justice',2.35,justice],
       ['And what would you do on Fridays',1.8,'group']],
   },
   'china-confucian-ritual-music':{
@@ -187,7 +187,7 @@ export function stageGiant(stop:DocentStop, track:MuseumDocentRecording,
       const from=at(phrase);
       if (from!==undefined) listenerLooks.push({from,until:from+seconds,target,listeners});
     }
-    look('Is that what justice is',3.6,justice,[2,6,7]);
+    look('Is that what justice is',2.55,justice,[2,6,7]);
     look('We’ve borrowed two pictures',5.3,justice);
     look('below her a whole city',5.5,city);
     look('They can walk into any house',5.8,city,[1,3,5,8]);

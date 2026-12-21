@@ -6,7 +6,7 @@ Twenty-five thinkers, twenty-two stops and fifteen galleries. Allow about 49 min
 
 ## Why begin with Socrates?
 
-Someone has left their car keys with you. Is it always right to give people back what belongs to them? By the time Socrates gets a name, the group has already tried out his way of testing a definition. Plato changes the scale. Build a city, choose its rulers and ask what makes it just. Aristotle has his own question about what is worth doing for its own sake.
+Someone has left something with you for safekeeping. Should you give it back if someone could get hurt? By the time Socrates gets a name, the group has already tried out his way of testing a definition. Plato changes the scale. Build a city, choose its rulers and ask what makes it just. Aristotle has his own question about what is worth doing for its own sake.
 
 Some conversations continue across galleries. Others begin again. Give people time to work through a particular example before telling them what a name or a tradition means.
 
@@ -17,31 +17,31 @@ These approximate starts use the recording and walking clocks from reception, wi
 | Stop | Gallery | Start | Philosopher | Question to take away |
 | --- | --- | --- | --- | --- |
 | 00 | – | 0:00 | Reception | Who would you still trust if nobody could see what they did? |
-| 01 | 01 | 0:41 | Socrates | What did you already know about justice when you refused to give the keys back? Why risk your life asking? |
-| 01 | 01 | 2:19 | Plato | Build a city. Give power to people who know the good and would rather study. Who checks them? What if greed governs an intelligent person just as completely as a tyrant governs a city? |
-| 01 | 01 | 5:00 | Aristotle | Follow a better job to something worth doing for itself. What would it take to get good at living that way? |
-| 02 | 06 | 6:42 | Confucius | How can an admirable son make a dreadful witness? What do families teach future rulers? |
-| 03 | 06 | 8:58 | Laozi | When does steadying the bike become steering it? Can people govern with that kind of restraint? |
-| 04 | 02 | 10:22 | Marcus Aurelius | An emperor hears someone has insulted him. What does he add to the report before he acts? |
-| 05 | 12 | 12:06 | Machiavelli | A ruler might have good reason to break a promise and every reason to keep a reputation for honesty. |
-| 06 | 05 | 13:40 | The Buddha | How much suffering arrives with a sore knee? What can I truly control about this body I call mine? |
-| 07 | 05 | 15:58 | Nāgārjuna | If pain really were independent of everything else, how could anything relieve it? |
-| 08 | 08 | 17:52 | Avicenna | Could I know I exist while overlooking something essential to what I am? |
-| 09 | 13 | 19:57 | Descartes | Doubt proves a thinker exists. What further argument could put that thinker outside a body? Elisabeth asks how it could move an arm. |
-| 10 | 13 | 22:06 | Spinoza | One raised hand, two ways of understanding it. Can understanding what causes an angry reply make us freer? |
-| 11 | 14 | 23:57 | Hume | You can feel certain about the next ball. Where did the certainty come from? |
-| 12 | 15 | 25:30 | Kant | How can you tell the ship really moved? Separately, a false promise depends on the very trust your rule would destroy. |
-| 13 | 15 | 28:28 | Rousseau | A majority can take all the water. How can obedience to a law still count as freedom? |
-| 14 | 16 | 29:57 | Hegel | What’s a master’s victory worth if the only person recognizing him is someone whose judgment he dismisses? |
-| 15 | 17 | 31:30 | Marx | A conductor coordinates an orchestra. Who owns its collective power? Who gets to decide how long a day’s work lasts? |
-| 16 | 18 | 33:35 | Schopenhauer | Can the wanting I feel from the inside explain a root growing through pavement? Why does it fall quiet during music? |
-| 17 | 18 | 35:31 | Kierkegaard | Abraham has three days. What could he possibly say to Isaac to justify himself? |
-| 18 | 18 | 37:31 | Nietzsche | What happens to values after belief goes? Could you welcome back even the minutes you usually wish away? |
-| 19 | 20 | 39:23 | Wittgenstein | In a diary only I could ever understand, what could count as getting a word wrong? |
-| 20 | 21 | 41:00 | Heidegger | A broken tool brings a whole world of obligations into view. Hear the historical record of his political choices too. |
-| 21 | 21 | 42:54 | Camus | What if no final answer comes? The doctor can still show up for a patient whose relief may be temporary. |
-| 22 | 25 | 44:41 | Sartre | A student has to choose. How much has he already chosen by deciding whom to ask? |
-| 22 | 25 | 46:12 | Beauvoir | Who gets to speak for everybody? How many people helped decide what looks on paper like one woman’s choice? |
+| 01 | 01 | 0:41 | Socrates | How did you know when to make an exception? What does that tell you about justice? |
+| 01 | 01 | 2:10 | Plato | Build a city. Give power to people who know the good and would rather study. Who checks them? What if greed governs an intelligent person just as completely as a tyrant governs a city? |
+| 01 | 01 | 4:51 | Aristotle | Follow a better job to something worth doing for itself. What would it take to get good at living that way? |
+| 02 | 06 | 6:33 | Confucius | How can an admirable son make a dreadful witness? What do families teach future rulers? |
+| 03 | 06 | 8:48 | Laozi | When does steadying the bike become steering it? Can people govern with that kind of restraint? |
+| 04 | 02 | 10:13 | Marcus Aurelius | An emperor hears someone has insulted him. What does he add to the report before he acts? |
+| 05 | 12 | 11:57 | Machiavelli | A ruler might have good reason to break a promise and every reason to keep a reputation for honesty. |
+| 06 | 05 | 13:31 | The Buddha | How much suffering arrives with a sore knee? What can I truly control about this body I call mine? |
+| 07 | 05 | 15:48 | Nāgārjuna | If pain really were independent of everything else, how could anything relieve it? |
+| 08 | 08 | 17:43 | Avicenna | Could I know I exist while overlooking something essential to what I am? |
+| 09 | 13 | 19:47 | Descartes | Doubt proves a thinker exists. What further argument could put that thinker outside a body? Elisabeth asks how it could move an arm. |
+| 10 | 13 | 21:56 | Spinoza | One raised hand, two ways of understanding it. Can understanding what causes an angry reply make us freer? |
+| 11 | 14 | 23:48 | Hume | You can feel certain about the next ball. Where did the certainty come from? |
+| 12 | 15 | 25:20 | Kant | How can you tell the ship really moved? Separately, a false promise depends on the very trust your rule would destroy. |
+| 13 | 15 | 28:19 | Rousseau | A majority can take all the water. How can obedience to a law still count as freedom? |
+| 14 | 16 | 29:47 | Hegel | What’s a master’s victory worth if the only person recognizing him is someone whose judgment he dismisses? |
+| 15 | 17 | 31:21 | Marx | A conductor coordinates an orchestra. Who owns its collective power? Who gets to decide how long a day’s work lasts? |
+| 16 | 18 | 33:25 | Schopenhauer | Can the wanting I feel from the inside explain a root growing through pavement? Why does it fall quiet during music? |
+| 17 | 18 | 35:21 | Kierkegaard | Abraham has three days. What could he possibly say to Isaac to justify himself? |
+| 18 | 18 | 37:21 | Nietzsche | What happens to values after belief goes? Could you welcome back even the minutes you usually wish away? |
+| 19 | 20 | 39:14 | Wittgenstein | In a diary only I could ever understand, what could count as getting a word wrong? |
+| 20 | 21 | 40:50 | Heidegger | A broken tool brings a whole world of obligations into view. Hear the historical record of his political choices too. |
+| 21 | 21 | 42:44 | Camus | What if no final answer comes? The doctor can still show up for a patient whose relief may be temporary. |
+| 22 | 25 | 44:32 | Sartre | A student has to choose. How much has he already chosen by deciding whom to ask? |
+| 22 | 25 | 46:02 | Beauvoir | Who gets to speak for everybody? How many people helped decide what looks on paper like one woman’s choice? |
 
 ## Texts and interpretive choices
 
@@ -49,7 +49,7 @@ The guide’s examples are paraphrases or contemporary illustrations. Her questi
 
 ### Athens
 
-- **Socrates.** [Republic I](https://classics.mit.edu/Plato/republic.2.i.html), 331b–d and the inconclusive ending at 354. The keys update the counterexample. In [Apology](https://classics.mit.edu/Plato/apology.html) 29c–30b the offer to stop questioning is hypothetical. Both scenes come through Plato.
+- **Socrates.** [Republic I](https://classics.mit.edu/Plato/republic.2.i.html), 331b–d and the inconclusive ending at 354. Anna leaves the object in the safekeeping example unspecified. In [Apology](https://classics.mit.edu/Plato/apology.html) 29c–30b the offer to stop questioning is hypothetical. Both scenes come through Plato.
 - **Plato.** [Republic II](https://classics.mit.edu/Plato/republic.3.ii.html), 359–362 and 368–369. Glaucon tests a position he wants Socrates to overcome. The two rings and reversed reputations are successive tests. See [III, 415d–417b](https://www.gutenberg.org/files/1497/1497-h/1497-h.htm) on restraining the guardians, [IV, 431–444](https://classics.mit.edu/Plato/republic.5.iv.html) on agreement about rule, justice and the soul, [V, 451–457 and 473](https://classics.mit.edu/Plato/republic.6.v.html) on women and philosophical rule, [VII, 519–521 and 539–540](https://classics.mit.edu/Plato/republic.8.vii.html) on education and reluctant rulers, and [IX, 571–580](https://classics.mit.edu/Plato/republic.10.ix.html) on enslavement to desire. The clever thief illustrates that account. The optional question leaves open whether inner order guarantees fair treatment of others. Plato’s claim about knowledge of the good goes well beyond giving academics a larger advisory role.
 - **Aristotle.** [Life at the Academy](https://plato.stanford.edu/entries/aristotle/) and *Nicomachean Ethics* [I.1–7](https://classics.mit.edu/Aristotle/nicomachaen.1.i.html), [II.1–4](https://classics.mit.edu/Aristotle/nicomachaen.2.ii.html). Fridays illustrate ends. Flourishing involves sustained excellent activity. The child illustrates the difference between doing something fair and acting from a settled character.
 

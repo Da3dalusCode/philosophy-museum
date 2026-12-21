@@ -2047,182 +2047,178 @@ export const longVisitRecordings: Record<string, MuseumDocentRecording> = {
     ),
   },
   'giants-01': {
-    src: giants_01, duration: 358.295,
+    src: giants_01, duration: 348.695,
     cues: [
       {at: 0, text: "If I leave something with you for safekeeping,"},
       {at: 2.895, text: "and I come back and ask for it, shouldn’t you give it back?"},
-      {at: 10.545, text: "What if I’ve had far too much to drink and I want my car keys?"},
-      {at: 17.85, text: "You’ve just had a little taste of what it was like to talk to Socrates."},
-      {at: 21.935, text: "He lived in Athens about twenty-four hundred years ago."},
-      {at: 25.755, text: "He left us no books. One of his students, Plato,"},
-      {at: 30.275, text: "made him the main character in a whole series of conversations."},
-      {at: 34.05, text: "In one of those conversations an old man’s talking about the comfort"},
-      {at: 37.905, text: "of getting to the end of your life with a clear conscience."},
-      {at: 41.495, text: "Socrates picks up on what he’s said about"},
-      {at: 43.773, text: "telling the truth and paying your debts."},
-      {at: 46.48, text: "Is that what justice is? Then what do you do"},
-      {at: 49.075, text: "when giving somebody back what belongs to them could get somebody hurt?"},
-      {at: 54.535, text: "The car keys are my way of bringing his example up to date."},
-      {at: 58.935, text: "Now you could say, well, of course there are exceptions."},
-      {at: 62.046, text: "But how did you know this was one of them?"},
-      {at: 64.82, text: "What else did you know about justice that we left out of our answer?"},
-      {at: 69.69, text: "How much could it matter"},
-      {at: 71.023, text: "to spend your days asking people questions like that?"},
-      {at: 73.968, text: "In Plato’s account of his trial, Socrates imagines the jury offering"},
-      {at: 77.8, text: "to let him go on one condition. He has to stop doing this."},
-      {at: 82.783, text: "He says he’d be straight back out in the street,"},
-      {at: 85.45, text: "asking people how they could take such good care of their money"},
-      {at: 88.95, text: "and so little care of the sort of person they were becoming."},
-      {at: 92.465, text: "He was on trial for his life."},
-      {at: 98.32, text: "That conversation about paying your debts opens Plato’s Republic."},
-      {at: 102.245, text: "We’ve borrowed two pictures from the Renaissance for it."},
-      {at: 105.065, text: "There’s Justice, and below her a whole city we can have to ourselves."},
-      {at: 109.205, text: "Imagine giving someone a ring that makes them invisible."},
-      {at: 112.83, text: "A young man named Glaucon asks Socrates"},
-      {at: 115.635, text: "to imagine two rings that make you invisible."},
-      {at: 118.525, text: "Give one to a thief and the other to the most honest person you know."},
-      {at: 123.215, text: "They can walk into any house down there."},
-      {at: 125.437, text: "Most people, Glaucon says, would bet they’d both steal."},
-      {at: 129.045, text: "And suppose the honest one does hold out."},
-      {at: 131.475, text: "Give the thief a wonderful reputation."},
-      {at: 134.135, text: "Let the honest person take the blame for crimes they never committed."},
-      {at: 138.685, text: "What good has it done them to be just?"},
-      {at: 143.815, text: "Socrates suggests reading the large print first."},
-      {at: 147.03, text: "Justice might be easier to spot in a whole city."},
-      {at: 150.05, text: "So they build one from scratch."},
-      {at: 151.99, text: "We’ll need farmers, builders, somebody to protect the place."},
-      {at: 155.91, text: "And once we’ve given a few people that much power,"},
-      {at: 158.688, text: "how do we keep the rest of us safe from them?"},
-      {at: 161.188, text: "Plato won’t let his guardians own gold or silver."},
-      {at: 164.11, text: "They live together and share their meals."},
-      {at: 166.84, text: "He’s worried that the dogs you put in charge"},
-      {at: 169.29, text: "of the sheep might get a taste for sheep."},
-      {at: 173.18, text: "Who gets the last word on running the city? Plato thinks a few people,"},
-      {at: 178.175, text: "after decades of study and practical experience,"},
-      {at: 181.335, text: "could actually come to know what’s good for the whole community."},
-      {at: 185.955, text: "Those are his philosopher-kings. Women can qualify, too."},
-      {at: 190.45, text: "He wants people who’d be happier getting back to their studies."},
-      {at: 194.065, text: "Governing is a duty they owe the city that educated them."},
-      {at: 197.525, text: "In his ideal city everybody agrees about who ought to rule."},
-      {at: 201.545, text: "Suppose you live down there and you disagree."},
-      {at: 204.045, text: "How much say would you want?"},
-      {at: 209.005, text: "For Plato, justice in the city means each group doing its own work,"},
-      {at: 213.08, text: "with the wisest in charge. Now try reading the small print."},
-      {at: 216.99, text: "There’s a part of me that wants things."},
-      {at: 219.18, text: "I’ve got a sense of pride that can make me furious, even with myself."},
-      {at: 223.013, text: "And I can reason about what’s good for me as a whole."},
-      {at: 226.195, text: "For Plato, I’m just when those parts work together,"},
-      {at: 229.71, text: "with reason in charge."},
-      {at: 232.37, text: "Our thief might spend a year planning the perfect robbery."},
-      {at: 235.96, text: "Plenty of brains."},
-      {at: 237.33, text: "But every clever thought goes into satisfying his greed."},
-      {at: 240.505, text: "He could end up owning half this square and still be taking orders"},
-      {at: 244.37, text: "from an appetite that never has enough."},
-      {at: 247.88, text: "Plato thinks that’s a miserable way to live."},
-      {at: 252.9, text: "Would you take the honest person’s deal, though?"},
-      {at: 256.795, text: "Even with that reputation?"},
-      {at: 259.305, text: "Aristotle spent about twenty years at Plato’s school in Athens."},
-      {at: 265.0, text: "Here’s a question he asks about the things we work so hard for."},
-      {at: 269.62, text: "Suppose you want a better job. What for?"},
-      {at: 273.11, text: "A little more money. What would you do with it?"},
-      {at: 277.18, text: "Well, I could afford to take Fridays off."},
-      {at: 280.02, text: "And what would you do on Fridays?"},
-      {at: 285.1, text: "Somewhere along the line you might get"},
-      {at: 287.225, text: "to something like spending the day with your children."},
-      {at: 291.315, text: "You’d be quite happy to do that for its own sake."},
-      {at: 294.26, text: "Aristotle wants to know what a whole life would look like"},
-      {at: 297.685, text: "if it were going well. The Greek word he uses is eudaimonia."},
-      {at: 302.795, text: "You’ll often see it translated as happiness."},
-      {at: 306.085, text: "It’s closer to what we mean when we say somebody’s flourishing."},
-      {at: 309.73, text: "For Aristotle, the real test is what you do with your life."},
-      {at: 313.635, text: "How well do you use your judgment?"},
-      {at: 316.055, text: "How often do you have the courage to act on it?"},
-      {at: 318.795, text: "And how early do you start learning to do that?"},
-      {at: 322.37, text: "Say I’m eight. You drop some money."},
-      {at: 325.205, text: "I run after you and give it back because my father’s watching."},
-      {at: 329.165, text: "What difference does it make why I did it?"},
-      {at: 331.535, text: "To you, probably very little."},
-      {at: 333.945, text: "To the person I’m growing up to be, quite a lot."},
-      {at: 337.525, text: "Aristotle thinks we learn to be fair by practicing."},
-      {at: 340.99, text: "In time I can see for myself why the money belongs to you,"},
-      {at: 344.815, text: "choose to return it and be glad I caught you."},
-      {at: 348.685, text: "If you want to know whether I’ve become a fair person,"},
-      {at: 351.685, text: "you’ll have to see what I do the next hundred times,"},
-      {at: 355.315, text: "especially when I could use the money."},
+      {at: 10.545, text: "What if giving it back could get somebody hurt?"},
+      {at: 16.05, text: "You’ve just had a little taste of what it was like to talk to Socrates."},
+      {at: 20.135, text: "He lived in Athens about twenty-four hundred years ago."},
+      {at: 23.955, text: "He left us no books. One of his students, Plato,"},
+      {at: 28.475, text: "made him the main character in a whole series of conversations."},
+      {at: 32.25, text: "In one of those conversations an old man’s talking about the comfort"},
+      {at: 36.105, text: "of getting to the end of your life with a clear conscience."},
+      {at: 39.695, text: "Socrates picks up on what he’s said about"},
+      {at: 41.973, text: "telling the truth and paying your debts."},
+      {at: 44.68, text: "Is that what justice is?"},
+      {at: 49.335, text: "Now you could say, well, of course there are exceptions."},
+      {at: 52.446, text: "But how did you know this was one of them?"},
+      {at: 55.22, text: "What else did you know about justice that we left out of our answer?"},
+      {at: 60.09, text: "How much could it matter"},
+      {at: 61.423, text: "to spend your days asking people questions like that?"},
+      {at: 64.368, text: "In Plato’s account of his trial, Socrates imagines the jury offering"},
+      {at: 68.2, text: "to let him go on one condition. He has to stop doing this."},
+      {at: 73.183, text: "He says he’d be straight back out in the street,"},
+      {at: 75.85, text: "asking people how they could take such good care of their money"},
+      {at: 79.35, text: "and so little care of the sort of person they were becoming."},
+      {at: 82.865, text: "He was on trial for his life."},
+      {at: 88.72, text: "That conversation about paying your debts opens Plato’s Republic."},
+      {at: 92.645, text: "We’ve borrowed two pictures from the Renaissance for it."},
+      {at: 95.465, text: "There’s Justice, and below her a whole city we can have to ourselves."},
+      {at: 99.605, text: "Imagine giving someone a ring that makes them invisible."},
+      {at: 103.23, text: "A young man named Glaucon asks Socrates"},
+      {at: 106.035, text: "to imagine two rings that make you invisible."},
+      {at: 108.925, text: "Give one to a thief and the other to the most honest person you know."},
+      {at: 113.615, text: "They can walk into any house down there."},
+      {at: 115.837, text: "Most people, Glaucon says, would bet they’d both steal."},
+      {at: 119.445, text: "And suppose the honest one does hold out."},
+      {at: 121.875, text: "Give the thief a wonderful reputation."},
+      {at: 124.535, text: "Let the honest person take the blame for crimes they never committed."},
+      {at: 129.085, text: "What good has it done them to be just?"},
+      {at: 134.215, text: "Socrates suggests reading the large print first."},
+      {at: 137.43, text: "Justice might be easier to spot in a whole city."},
+      {at: 140.45, text: "So they build one from scratch."},
+      {at: 142.39, text: "We’ll need farmers, builders, somebody to protect the place."},
+      {at: 146.31, text: "And once we’ve given a few people that much power,"},
+      {at: 149.088, text: "how do we keep the rest of us safe from them?"},
+      {at: 151.588, text: "Plato won’t let his guardians own gold or silver."},
+      {at: 154.51, text: "They live together and share their meals."},
+      {at: 157.24, text: "He’s worried that the dogs you put in charge"},
+      {at: 159.69, text: "of the sheep might get a taste for sheep."},
+      {at: 163.58, text: "Who gets the last word on running the city? Plato thinks a few people,"},
+      {at: 168.575, text: "after decades of study and practical experience,"},
+      {at: 171.735, text: "could actually come to know what’s good for the whole community."},
+      {at: 176.355, text: "Those are his philosopher-kings. Women can qualify, too."},
+      {at: 180.85, text: "He wants people who’d be happier getting back to their studies."},
+      {at: 184.465, text: "Governing is a duty they owe the city that educated them."},
+      {at: 187.925, text: "In his ideal city everybody agrees about who ought to rule."},
+      {at: 191.945, text: "Suppose you live down there and you disagree."},
+      {at: 194.445, text: "How much say would you want?"},
+      {at: 199.405, text: "For Plato, justice in the city means each group doing its own work,"},
+      {at: 203.48, text: "with the wisest in charge. Now try reading the small print."},
+      {at: 207.39, text: "There’s a part of me that wants things."},
+      {at: 209.58, text: "I’ve got a sense of pride that can make me furious, even with myself."},
+      {at: 213.413, text: "And I can reason about what’s good for me as a whole."},
+      {at: 216.595, text: "For Plato, I’m just when those parts work together,"},
+      {at: 220.11, text: "with reason in charge."},
+      {at: 222.77, text: "Our thief might spend a year planning the perfect robbery."},
+      {at: 226.36, text: "Plenty of brains."},
+      {at: 227.73, text: "But every clever thought goes into satisfying his greed."},
+      {at: 230.905, text: "He could end up owning half this square and still be taking orders"},
+      {at: 234.77, text: "from an appetite that never has enough."},
+      {at: 238.28, text: "Plato thinks that’s a miserable way to live."},
+      {at: 243.3, text: "Would you take the honest person’s deal, though?"},
+      {at: 247.195, text: "Even with that reputation?"},
+      {at: 249.705, text: "Aristotle spent about twenty years at Plato’s school in Athens."},
+      {at: 255.4, text: "Here’s a question he asks about the things we work so hard for."},
+      {at: 260.02, text: "Suppose you want a better job. What for?"},
+      {at: 263.51, text: "A little more money. What would you do with it?"},
+      {at: 267.58, text: "Well, I could afford to take Fridays off."},
+      {at: 270.42, text: "And what would you do on Fridays?"},
+      {at: 275.5, text: "Somewhere along the line you might get"},
+      {at: 277.625, text: "to something like spending the day with your children."},
+      {at: 281.715, text: "You’d be quite happy to do that for its own sake."},
+      {at: 284.66, text: "Aristotle wants to know what a whole life would look like"},
+      {at: 288.085, text: "if it were going well. The Greek word he uses is eudaimonia."},
+      {at: 293.195, text: "You’ll often see it translated as happiness."},
+      {at: 296.485, text: "It’s closer to what we mean when we say somebody’s flourishing."},
+      {at: 300.13, text: "For Aristotle, the real test is what you do with your life."},
+      {at: 304.035, text: "How well do you use your judgment?"},
+      {at: 306.455, text: "How often do you have the courage to act on it?"},
+      {at: 309.195, text: "And how early do you start learning to do that?"},
+      {at: 312.77, text: "Say I’m eight. You drop some money."},
+      {at: 315.605, text: "I run after you and give it back because my father’s watching."},
+      {at: 319.565, text: "What difference does it make why I did it?"},
+      {at: 321.935, text: "To you, probably very little."},
+      {at: 324.345, text: "To the person I’m growing up to be, quite a lot."},
+      {at: 327.925, text: "Aristotle thinks we learn to be fair by practicing."},
+      {at: 331.39, text: "In time I can see for myself why the money belongs to you,"},
+      {at: 335.215, text: "choose to return it and be glad I caught you."},
+      {at: 339.085, text: "If you want to know whether I’ve become a fair person,"},
+      {at: 342.085, text: "you’ll have to see what I do the next hundred times,"},
+      {at: 345.715, text: "especially when I could use the money."},
     ],
     mouth: envelope(
       '00497ffffffa37fd89fffd628ea34bb633aeb51126a43997674000000028eeedca5025affedec944a98ca632214444421000' +
       '00000000000000148cc89ffea61017a668500000027877512000000000000000000000000000000000000000000000000000' +
-      '00000000003cfffa5cffa26adea30005fc46bcba723ab614248549acb26ccca559ba8bba8339998515cd6013634323100000' +
-      '000000000000000000000000000000000000000000000000000000004ec68d749ececedc515aea422896beb99a35ceb40025' +
-      '449c514636d804835987413210000000000000005ffffc56fd74aca538865487cb51238c839a5039cc963389856744788523' +
-      '256542000000000000004bed8148424abdeda33cea401221100000000000000000000000029ffc8bb555aebca51104afedcc' +
-      'db96204efffffeddeffffd626da413ab859a613ab6325abbcc8372136b8794488634543101000000018fffffa29fc635cfec' +
-      'a36ea57bbab95323cecefc8dfeeec5249833aedcc9337324aa428a624614cdadb745278887613887767510000003834136cb' +
-      '5249b7443200121000000000000000039ffa6e85dc6229a136dc439bbca13983338fec877a7224798885124a986202677762' +
-      '0000000038cbaaa78a5000110000004eb7ee98fa16b82148337dd933310000000000018fffe916efd65dfeccffc8a9dfb45a' +
-      'cb999628b961037616877889963421223539abbc8147448436cda8855ac9401320000000000001111100000000029c7bfc52' +
-      '5ceed9534bceeddddcbbaa97563016bccbba9a87724cffb57aaa8511286003656fea61120000018ffffecfb5da149fffdaff' +
-      'ffe820000005ffc426ffffb415bfa13776ab64200000000000039bcfeddacffebb85883247328cffb3398422000000000000' +
-      '28c63acb7223556889999865a8314983223310287225877646a9401469abc85aaa98774037873000000000000000000004df' +
-      'ffc644ba979abbcc601311269866843898720265201561250230243114523421354310000000005fb4cfffc8b25cffd9a779' +
-      '325cffdcb96226ce93967e98ddddb65cb83126449cbb97b9515998740139bb74a96acbaaa99bdda48b884466420000000000' +
-      '04dbdd622356656dfe8017cbba978a5112100000000000000000000000005d79ffc544a828b86525dfd55fd65efeb50003bd' +
-      '95328ba7400015cd7229a44a639a616fd9a8145159702333673132771027998327989bba974000000000027958eecbceddc6' +
-      '14bbba8545546bb73004a9534887559985341376533300000005ffc8fe94468888502778538b963100000000000000000000' +
-      '000000000000000000000000000000000000000000000000000000000000000003cf929fffe97ce947ea5db40249eedcca45' +
-      'ddc614206fa4dfc5014cbada448625a959751010000005ffa4dffe9227ab25a4269337bcb77ddd935a952115a9730000004b' +
-      '8326fd732321100000003bda6abbffd727bba6384003b9556ac9dba937756510235533465302310000003cecc9bfdbcad935' +
-      '998877524ceccb86869a941437ba60000003a9533ac666126420000003cffffffffffedded935ced7149ccb9515ba6211101' +
-      '39c5384037641149cccb737a82123beb9ddb99511378a6028a9888344255310000000002ac68dfeb37d7027974000103bec7' +
-      '4886a513439aa842113acca52101474249aa747bba64420000000000000000000496cfefd66fb464accbaab8423644444210' +
-      '000003bfc526fa3bda64dfe85bda649bbba611104dc35fc33aea25ffe81214baba7310000000000004dc774afb34a8efea31' +
-      '3bca8aed8229c848663000000000003ac77ba029d939cd98bdddba6028b9b70362266444521000000003bd64ea3aeffa2113' +
-      '873366523771035028bcdcb72361238acb713aaba995386138bca7421000000000000000003be806fdbda7a13bcdc9754224' +
-      '688339a7412210000000000000000000000000000000000000000000000000000000000000004cea6b48fc56bd8afd864435' +
-      '9fffffffdcffa23016d7005eb223431100000000029d735a55bb53743bfc59dc966534ded515984004ec72567a6531000000' +
-      '0028c9e95fb5ad978b834aa520142000000000003bebbb61105ffc98acca62116ea964addda678bcaa883320242148c51138' +
-      '614a899555200000003afffea69804ddbffb229b53855b8a855521013abba98642000000028feecc713870399ba546888676' +
-      '8c93039644321100000000005effffedeeb69ea35a428ffdbffd627efec959eda6b8459d834873100005fecbcfa11445c83a' +
-      'b967b845657aa95776666665544520000000002ac67ceefd75a1484bfec52269101482377446328efb44402643456afec911' +
-      '28a945a8721424deb767752202535669b73300000000000000000000000000016fd77db225fffffed62256affefc649ddcce' +
-      'ddddca536b89963000000000000015ffefd605eeb5348303bed504c816a9984138628b403b9428dd70372434b968664203bc' +
-      '515c7213225631226cdc97687110000000016b8ae9248ffa134bed725efeca76766426b802326dffc50279861039a7236cef' +
-      'ec96553300000000000000000004cfedb559767313899731025304a95432110000000000000000003cfffb6bb56ba7237423' +
-      '66430000004eeffe823b84dc8cb9cc9ce83bed86cbdcada416ccc6455cb8ba853320000000000000003bd9cffffe96a33bdc' +
-      'adbbd835bdcb7766689ab8a64875743555414642100000000003bd99eb7cca57cea64699aba95000000016b9d9aecda46bda' +
-      '7a8ab968abb613688a9a9740000000000000000586febdecb88baa99989a7673549c852000000003877324bcba4599aa7200' +
-      '000000000000000000000000000000000000000000000000000000000000000000000000000000005fa16dfffffffc512afd' +
-      '613975cfe8226ececcbcccb8424bb44128eb4017eddba615bba9afb40000003955dabcba666237a745bc972132000004cd63' +
-      '6dc88a87763498624cd930010000000000003976136ec98489756528efc52425887531211000000000003738d9759a757401' +
-      '4addb537239ca5287202afeeedb73337bbdca4289626ffb52000000000016efc44ab98acc87ddcb9769dc8459830233324db' +
-      '227aaaa866605feb973000000028d626ffffffdabccc825cfea534321259cbaa9bda3039d9324b811348fda874000004c749' +
-      'dffc7cbba8325432011000000000000000000000000000005ffb305ed714de9125fecba757befee9249a999875158425215a' +
-      'dd9386665300000000005effec715ca64322221000000003b85ea9d724cbac403bc8229c848734337a954127aa8665112465' +
-      '332000000005ec8edeffe849ffeed836dea303ac545536fffffc43bb64653bdca62642596398327a98bdb7314cd954652561' +
-      '4ac920002874699aa953a963369a85337999742000000000000000000005effb5ab769839abb757514557654445430000000' +
-      '00000000000000000000000000000000000000000000000000000000028cfdacdefffe816fc4005fc45efffa21104ca35dfc' +
-      '6425eedba9868cbba961000000000000000003898b96300144331232014400022002773100000000000004efffc766ffdbec' +
-      '955525fea6a85dc8125413cffc45beb78cba99745a91125ec9bb7343039ddcca669951144455424200000000000001310000' +
-      '017ffb69137b74248869957885220136579426404dcb84239978a51335b843576410267753000000000000000000014896ef' +
-      'c69febcca65a69cbca46a863310000000000018e913affc40000000000000005dffffffeeedbba874000000000000000029e' +
-      '95fb9fb5aecb8246200000000000000000000000000038877665339854616946c81346b62039ba9c9579aa84110000000000' +
-      '00000004cfeeebcc69d96ddcca616bba79554231000000000000000000000000000000000000000000000000000000000000' +
-      '00127fffdcffeeeeeecccbabcdca95103addefd6029b414445be8204ddcbba98acdb6011000000134bffffeda43abcdb9603' +
-      '7335a96388642000000000000004eb36b316da4459a54956415cda9a73004ba516cba8334aa840000000004efe9336fedfec' +
-      'ded8224adcbbba77b72751127efedccba50288369ab5025898641137337347644abbba9877899965300000000000000017c4' +
-      '38fe9026efd76b8569844a723983459decdba99a9876532000015ca43ce934dfb2249ac8123998539a88a526411484156565' +
-      '11210000000000000000005b2226fc55a549ad88ddfffffffeddcb941399974127877686100028bcba624554210000004cac' +
-      'ffc56bfc9dc88e98ceffe81225bd834436acda537b84bfc428dc9a62795477510000000000138ffc77aaaa7497896228b843' +
-      '79538a624642112100000028dacfa25cea6bc9477335413139ab942122158961357654300000000003bd9dd88fffeed65bab' +
-      'db6347a98400000003aedb98776201456db5432000000000017ffffffb5ab8300110000000029fd9bfd6015ccddb97620000' +
-      '000004bcc99dcbee814aaabbaa6485845ffd7203733a8239935feb8845aa5234311000000000000000005fb6c79d65cc6989' +
-      '639edaa87986510000000000000000028cffffd604eecc85c9479998677667973000000000000001349db951327a647a953a' +
-      'ba99611345abba950125feeeffc50000000000000000000000028ffc524dec8b813aa501027aa998742477227a9889852676' +
-      '3002783013124320000029fc68dfffffb4afd868d914cdee9435dfd7028da8defffeb5889ccba53445aa877630000000038a' +
-      'efc647acb5344ceedb72000000028b9b9247bccba84573144772255663100000000000000003aa7acdd71456aa9aa9a9aa94' +
-      '157349ba403aa5027b635defe820000004ed768b71158436dc97bb9a847b956addb62542125bc95696013479998642321000' +
-      '00276537c8678cffea100000000028dcc72364aefc522898877530000000000000'
+      '00000000003cffe91499bed995039a95100246266148cc86746ba62013100000000000000000000000000000000000000000' +
+      '000000000000000000004ec68d749ececedc515aea422896beb99a35ceb40025449c514636d8048359874132100000000000' +
+      '00005ffffc56fd74aca538865487cb51238c839a5039cc963389856744788523256542000000000000004bed8148424abded' +
+      'a33cea401221100000000000000000000000029ffc8bb555aebca51104afedccdb96204efffffeddeffffd626da413ab859a' +
+      '613ab6325abbcc8372136b8794488634543101000000018fffffa29fc635cfeca36ea57bbab95323cecefc8dfeeec5249833' +
+      'aedcc9337324aa428a624614cdadb745278887613887767510000003834136cb5249b7443200121000000000000000039ffa' +
+      '6e85dc6229a136dc439bbca13983338fec877a7224798885124a9862026777620000000038cbaaa78a5000110000004db7ee' +
+      '98fa16b82137336dc8333100000000000000000000000000000000000000000000000000000000000000018ffffecfb5da14' +
+      '9fffdaffffe820000005ffc426ffffb415bfa13776ab64200000000000039bcfeddacffebb85883247328cffb33984220000' +
+      '0000000028c63acb7223556889999865a8314983223310287225877646a9401469abc85aaa98774037873000000000000000' +
+      '000004dfffc644ba979abbcc601311269866843898720265201561250230243114523421354310000000005fb4cfffc8b25c' +
+      'ffd9a779325cffdcb96226ce93967e98ddddb65cb83126449cbb97b9515998740139bb74a96acbaaa99bdda48b8844664200' +
+      '0000000004dbdd622356656dfe8017cbba978a5112100000000000000000000000005d79ffc544a828b86525dfd55fd65efe' +
+      'b50003bd95328ba7400015cd7229a44a639a616fd9a8145159702333673132771027998327989bba974000000000027958ee' +
+      'cbceddc614bbba8545546bb73004a9534887559985341376533300000005ffc8fe94468888502778538b9631000000000000' +
+      '00000000000000000000000000000000000000000000000000000000000000000000000003cf929fffe97ce947ea5db40249' +
+      'eedcca45ddc614206fa4dfc5014cbada448625a959751010000005ffa4dffe9227ab25a4269337bcb77ddd935a952115a973' +
+      '0000004b8326fd732321100000003bda6abbffd727bba6384003b9556ac9dba937756510235533465302310000003cecc9bf' +
+      'dbcad935998877524ceccb86869a941437ba60000003a9533ac666126420000003cffffffffffedded935ced7149ccb9515b' +
+      'a621110139c5384037641149cccb737a82123beb9ddb99511378a6028a9888344255310000000002ac68dfeb37d702797400' +
+      '0103bec74886a513439aa842113acca52101474249aa747bba64420000000000000000000496cfefd66fb464accbaab84236' +
+      '44444210000003bfc526fa3bda64dfe85bda649bbba611104dc35fc33aea25ffe81214baba7310000000000004dc774afb34' +
+      'a8efea313bca8aed8229c848663000000000003ac77ba029d939cd98bdddba6028b9b70362266444521000000003bd64ea3a' +
+      'effa2113873366523771035028bcdcb72361238acb713aaba995386138bca7421000000000000000003be806fdbda7a13bcd' +
+      'c9754224688339a7412210000000000000000000000000000000000000000000000000000000000000004cea6b48fc56bd8a' +
+      'fd8644359fffffffdcffa23016d7005eb223431100000000029d735a55bb53743bfc59dc966534ded515984004ec72567a65' +
+      '310000000028c9e95fb5ad978b834aa520142000000000003bebbb61105ffc98acca62116ea964addda678bcaa8833202421' +
+      '48c51138614a899555200000003afffea69804ddbffb229b53855b8a855521013abba98642000000028feecc713870399ba5' +
+      '468886768c93039644321100000000005effffedeeb69ea35a428ffdbffd627efec959eda6b8459d834873100005fecbcfa1' +
+      '1445c83ab967b845657aa95776666665544520000000002ac67ceefd75a1484bfec52269101482377446328efb4440264345' +
+      '6afec91128a945a8721424deb767752202535669b73300000000000000000000000000016fd77db225fffffed62256affefc' +
+      '649ddcceddddca536b89963000000000000015ffefd605eeb5348303bed504c816a9984138628b403b9428dd70372434b968' +
+      '664203bc515c7213225631226cdc97687110000000016b8ae9248ffa134bed725efeca76766426b802326dffc50279861039' +
+      'a7236cefec96553300000000000000000004cfedb559767313899731025304a95432110000000000000000003cfffb6bb56b' +
+      'a723742366430000004eeffe823b84dc8cb9cc9ce83bed86cbdcada416ccc6455cb8ba853320000000000000003bd9cffffe' +
+      '96a33bdcadbbd835bdcb7766689ab8a64875743555414642100000000003bd99eb7cca57cea64699aba95000000016b9d9ae' +
+      'cda46bda7a8ab968abb613688a9a9740000000000000000586febdecb88baa99989a7673549c852000000003877324bcba45' +
+      '99aa7200000000000000000000000000000000000000000000000000000000000000000000000000000000005fa16dffffff' +
+      'fc512afd613975cfe8226ececcbcccb8424bb44128eb4017eddba615bba9afb40000003955dabcba666237a745bc97213200' +
+      '0004cd636dc88a87763498624cd930010000000000003976136ec98489756528efc52425887531211000000000003738d975' +
+      '9a7574014addb537239ca5287202afeeedb73337bbdca4289626ffb52000000000016efc44ab98acc87ddcb9769dc8459830' +
+      '233324db227aaaa866605feb973000000028d626ffffffdabccc825cfea534321259cbaa9bda3039d9324b811348fda87400' +
+      '0004c749dffc7cbba8325432011000000000000000000000000000005ffb305ed714de9125fecba757befee9249a99987515' +
+      '8425215add9386665300000000005effec715ca64322221000000003b85ea9d724cbac403bc8229c848734337a954127aa86' +
+      '65112465332000000005ec8edeffe849ffeed836dea303ac545536fffffc43bb64653bdca62642596398327a98bdb7314cd9' +
+      '546525614ac920002874699aa953a963369a85337999742000000000000000000005effb5ab769839abb7575145576544454' +
+      '3000000000000000000000000000000000000000000000000000000000000000028cfdacdefffe816fc4005fc45efffa2110' +
+      '4ca35dfc6425eedba9868cbba961000000000000000003898b96300144331232014400022002773100000000000004efffc7' +
+      '66ffdbec955525fea6a85dc8125413cffc45beb78cba99745a91125ec9bb7343039ddcca6699511444554242000000000000' +
+      '01310000017ffb69137b74248869957885220136579426404dcb84239978a51335b843576410267753000000000000000000' +
+      '014896efc69febcca65a69cbca46a863310000000000018e913affc40000000000000005dffffffeeedbba87400000000000' +
+      '0000029e95fb9fb5aecb8246200000000000000000000000000038877665339854616946c81346b62039ba9c9579aa841100' +
+      '0000000000000004cfeeebcc69d96ddcca616bba795542310000000000000000000000000000000000000000000000000000' +
+      '0000000000127fffdcffeeeeeecccbabcdca95103addefd6029b414445be8204ddcbba98acdb6011000000134bffffeda43a' +
+      'bcdb96037335a96388642000000000000004eb36b316da4459a54956415cda9a73004ba516cba8334aa840000000004efe93' +
+      '36fedfecded8224adcbbba77b72751127efedccba50288369ab5025898641137337347644abbba9877899965300000000000' +
+      '000017c438fe9026efd76b8569844a723983459decdba99a9876532000015ca43ce934dfb2249ac8123998539a88a5264114' +
+      '8415656511210000000000000000005b2226fc55a549ad88ddfffffffeddcb941399974127877686100028bcba6245542100' +
+      '00004cacffc56bfc9dc88e98ceffe81225bd834436acda537b84bfc428dc9a62795477510000000000138ffc77aaaa749789' +
+      '6228b84379538a624642112100000028dacfa25cea6bc9477335413139ab942122158961357654300000000003bd9dd88fff' +
+      'eed65babdb6347a98400000003aedb98776201456db5432000000000017ffffffb5ab8300110000000029fd9bfd6015ccddb' +
+      '97620000000004bcc99dcbee814aaabbaa6485845ffd7203733a8239935feb8845aa5234311000000000000000005fb6c79d' +
+      '65cc6989639edaa87986510000000000000000028cffffd604eecc85c9479998677667973000000000000001349db951327a' +
+      '647a953aba99611345abba950125feeeffc50000000000000000000000028ffc524dec8b813aa501027aa998742477227a98' +
+      '898526763002783013124320000029fc68dfffffb4afd868d914cdee9435dfd7028da8defffeb5889ccba53445aa87763000' +
+      '0000038aefc647acb5344ceedb72000000028b9b9247bccba84573144772255663100000000000000003aa7acdd71456aa9a' +
+      'a9a9aa94157349ba403aa5027b635defe820000004ed768b71158436dc97bb9a847b956addb62542125bc956960134799986' +
+      '4232100000276537c8678cffea100000000028dcc72364aefc522898877530000000000000'
     ),
   },
   'giants-02': {
@@ -2259,8 +2255,8 @@ export const longVisitRecordings: Record<string, MuseumDocentRecording> = {
       {at: 109.705, text: "to expect better of themselves."},
     ],
     mouth: envelope(
-      '003bfd65dfec8db6336dffefda865459c8300000000000003cd75669edc88dc836cffc5101100000000000003a88dd65fb46' +
-      'b98cbdc7344315549852348b6200000000000000000000000000000000000000000000000000000000000000000000000000' +
+      '003bfd65dfec8db6336dffefda865459c8300000000000003cd75669edc88dc836cffc5101100000000000003987cd65ea36' +
+      'a88bacb73443154269bb4225a830000000000000000000000000000000000000000000000000000000000000000000000000' +
       '0000003cffffe95c637ffefc887cd7038b503bc745763111100003bcdd65cb9cffedca6238ca539ca689884225dfd866659a' +
       '54aa42774127c953200000000000047118fe93745983257265127a99613abcb98766775214c82112100000000004ec46fd79' +
       'fb3214bdcfd7423ceefeca914cddb7adeedb73afec85dec8314449b417d5015985312100000000000003be937f929ed925a8' +

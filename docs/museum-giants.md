@@ -30,7 +30,7 @@ If I leave something with you for safekeeping, and I come back and ask for it, s
 
 *Wait 3 seconds.*
 
-What if I’ve had far too much to drink and I want my car keys?
+What if giving it back could get somebody hurt?
 
 *Give them 3 seconds.*
 
@@ -40,11 +40,9 @@ He lived in Athens about twenty-four hundred years ago. He left us no books. One
 
 In one of those conversations an old man’s talking about the comfort of getting to the end of your life with a clear conscience. Socrates picks up on what he’s said about telling the truth and paying your debts.
 
-Is that what justice is? Then what do you do when giving somebody back what belongs to them could get somebody hurt?
+Is that what justice is?
 
-The car keys are my way of bringing his example up to date.
-
-*Stay with Anna.*
+*Stay with Anna. Give the group 3 seconds.*
 
 Now you could say, well, of course there are exceptions. But how did you know this was one of them? What else did you know about justice that we left out of our answer?
 

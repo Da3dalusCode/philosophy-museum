@@ -147,6 +147,17 @@ for (const tour of longVisits){
   // the viewer or halfway between two things. Exercise the motion at
   // authored times and require a real target on every listener mark.
   const clip=tour.longVisit.recordings[key]
+  // Check these looks on whole seconds so reduced motion samples them too.
+  const cueSecond=phrase=>{
+    const cue=clip.cues.find(c=>c.text.startsWith(phrase))
+    assert.ok(cue,key+' missing cue for '+phrase)
+    return Math.ceil(cue.at)
+  }
+  const plato=key==='giants-01'?{
+    questions:[cueSecond('What if giving it back'),cueSecond('Now you could say'),cueSecond('And what would you do on Fridays')],
+    justice:cueSecond('There’s Justice'),
+    city:cueSecond('Imagine giving someone')
+  }:null
   const [anna,...listeners]=m.frame.actors.map(pt)
   const print=key==='giants-01'?[33.831,-75.425]:[stop.object[0],stop.object[2]]
   for(const p of listeners){
@@ -191,10 +202,10 @@ for (const tour of longVisits){
         observations++
         if(person){studying.delete(j);hearing++}
         else if(!studying.has(j)){studying.add(j);looks[j]++}
-        if(key==='giants-01'){
-          if(t===59 || t===280)assert.ok(person,'listen to Anna during her questions')
-          if(t===105)assert.equal(ty,2.53,'look at Justice')
-          if(t===110)assert.equal(ty,.955,'follow Anna down to the city')
+        if(plato){
+          if(plato.questions.includes(t))assert.ok(person,'listen to Anna during her questions at '+t)
+          if(t===plato.justice)assert.equal(ty,2.53,'look at Justice')
+          if(t===plato.city)assert.equal(ty,.955,'follow Anna down to the city')
         }
         const work=points.some(p=>p && p[0]===tx && p[1]===ty && p[2]===tz)
         assert(person||work,key+' missed target for '+j+' at '+t)

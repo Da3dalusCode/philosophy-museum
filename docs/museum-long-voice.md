@@ -10,6 +10,8 @@ The reading copies of [A First Walk Through Philosophy](./museum-first-visit.md)
 | First Walk 14 | The visitor takes over at 59.44 and the guide returns at 64.88. Leave the space for the objection about the dinners. |
 | First Walk 18 | “In the beginning.” After the second attempt let the group supply the last word silently. The four seconds from 50.55 matter. |
 | First Walk 19 | The lion wakes at 30.22. Let the dog and the three paths follow in their own time. Leave 54.67–59.67 clear for the test. |
+| Giants 01 | The follow-up about giving it back begins at 10.55. Leave the group three seconds to answer before Anna introduces Socrates at 16.05. |
+| Giants 02 | Listen for the short e in “against” in the opening question. Leave space for an answer before the story resumes at 10.37. |
 | Giants 11 | Start the table with the recording. The first question comes at 6.26 seconds. Wait through the hidden collision and the return until 15.95 seconds. |
 | Giants 15 | The visitor begins at 59.52 seconds. The guide returns at 61.92. Follow the workers eating on the lower right at 81.73. |
 
@@ -23,7 +25,7 @@ The [recordings](../src/data/museum/museumLongVisitRecordings.ts) contain captio
 | walk-first | 24 | 4:40 | 82 | 26 |
 | answer-first | 28 | 7:09 | 127 | 0 |
 | pickup-first | 15 | 2:12 | 40 | 0 |
-| giants | 23 | 44:24 | 711 | 113 |
+| giants | 23 | 44:15 | 709 | 113 |
 | walk-giants | 7 | 1:06 | 16 | 7 |
 | answer-giants | 22 | 6:01 | 111 | 0 |
 
