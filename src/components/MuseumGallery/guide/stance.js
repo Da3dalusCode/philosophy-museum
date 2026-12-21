@@ -51,7 +51,7 @@ export function prepareStance(model){
     return (time,rest,actor)=>{
       const reach=local(hand).sub(local(upper))
       const hanging=ease(-reach.y,.378,.506)*(1-ease(Math.abs(reach.x),.093,.242))
-      const lead=sign<0 && actor.spokenStop==='first-00' ? 1-ease(actor.spokenTime,.64,1.09) : 0
+      const lead=sign<0 && actor?.spokenStop==='first-00' ? 1-ease(actor.spokenTime,.64,1.09) : 0
       const soften=rest*Math.max(hanging,lead)
       if(soften<.001)return
       // A little space between elbow and waist keeps the thumb off the seam.

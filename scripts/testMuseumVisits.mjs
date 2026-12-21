@@ -10,6 +10,7 @@ for (const name of [
   'testMuseumNarrationTiming',
   'validateMuseumLongVisits',
   'testMuseumLongVisitGestures',
+  'testMuseumGuideMotion',
   'validateMuseumLongVisitPaths',
   'validateMuseumLongVisitRooms',
   'testMuseumGiantsParty',

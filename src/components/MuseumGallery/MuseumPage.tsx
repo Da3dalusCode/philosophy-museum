@@ -1121,6 +1121,7 @@ export function MuseumPage({route, href, push, replace}: {
       undefined,
     );
     replace({kind: 'museum', hallId: targetHallId, entry: 'entrance'}, {state: resetHistoryState});
+    if (mode === 'travel' && !meeting) controlsRef.current?.restoreTravelLook();
     if (mode === 'travel') window.requestAnimationFrame(() => {
       if (activeNodeIdRef.current === targetNode.id) controlsRef.current?.resumeWithoutGesture();
     });
@@ -1198,7 +1199,8 @@ export function MuseumPage({route, href, push, replace}: {
   const controls = useMuseumControls({
     active: exploring,
     suspended: focusSuspended,
-    blocked,
+    blocked: modalOpen || Boolean(sceneError) || activeHallLoadFailed,
+    loading: activeHallLoading,
     guided: Boolean(docent),
     surfaceRef: backgroundRef,
     controlScheme,
@@ -1273,7 +1275,8 @@ export function MuseumPage({route, href, push, replace}: {
   const resumeTravelWhenReady = useCallback((hallId: MuseumHallId) => {
     void ensureHallEntry(hallId).then(() => {
       if (activeHallIdRef.current !== hallId || !readyHallIdsRef.current.has(hallId)) return;
-      setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'resume-active-origin'));
+      // activateHall already resumed this visit. Preserve any subsequent
+      // focus loss or denied capture while the destination was loading.
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
         if (activeHallIdRef.current !== hallId) return;
         controlsRef.current?.resumeWithoutGesture();
@@ -1330,6 +1333,7 @@ export function MuseumPage({route, href, push, replace}: {
       setAnnouncement('That Museum gallery does not have a valid safe arrival.');
       return;
     }
+    controlsRef.current?.restoreTravelLook();
     setAnnouncement(`Arrived at ${getMuseumHallCatalog(hallId)?.title ?? 'the selected gallery'}. Continue exploring.`);
   }, [travelToHall]);
 
@@ -1344,6 +1348,7 @@ export function MuseumPage({route, href, push, replace}: {
       return;
     }
     if (!travelToHall(hallId, destination)) return;
+    controlsRef.current?.restoreTravelLook();
     setAnnouncement(`Arrived at a safe location in ${getMuseumHallCatalog(hallId)?.title ?? 'the selected gallery'}. Continue exploring.`);
   }, [travelToHall]);
 
@@ -1945,7 +1950,9 @@ export function MuseumPage({route, href, push, replace}: {
     const policy = resolveMuseumExitPolicy(context, trigger);
     const returningHallTitle = getMuseumHallCatalog(route.hallId)?.title ?? 'the selected gallery';
     if (policy.resumeExploration) {
-      setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'resume-active-origin'));
+      // The controls can already be waiting for a click if the browser
+      // refused mouse look synchronously as the exhibit closed.
+      setVisitPhase((phase) => phase === 'focus-suspended' ? phase : transitionMuseumVisitPhase(phase, 'resume-active-origin'));
       setOverlay(null);
       controlsRef.current?.resumeWithoutGesture();
       setAnnouncement(`Returned to ${returningHallTitle}. Continue exploring.`);

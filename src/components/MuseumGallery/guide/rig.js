@@ -167,9 +167,7 @@ function lightFigure(mesh,coverage){
  }
  mesh.frustumCulled=false
 }
-function faceControls(mesh,u){
- const channels=Object.entries(mesh.morphTargetDictionary||{})
- return ()=>{
+function facePose(u){
   const {x:open,y:round,z:stretch,w:contact}=u.lips.value
   const {x:smile,y:brow,z:asym,w:cheek}=u.mood.value
   const {x:blink,y:squint}=u.look.value
@@ -183,7 +181,23 @@ function faceControls(mesh,u){
    pose['eyeBlink'+k]=blink
    pose['eyeSquint'+k]=(.116+.16*smile+.21*squint)*(1-blink)
   }
-  for(const [name,i] of channels)mesh.morphTargetInfluences[i]=pose[name]||0
+  return pose
+}
+
+// The shader loops over every imported expression, even ones that always
+// have zero weight. Keep only channels the performance drives, in file order.
+function faceControls(mesh,initial){
+ const channels=Object.entries(mesh.morphTargetDictionary).filter(([name])=>Object.hasOwn(initial,name))
+ const attributes=mesh.geometry.morphAttributes
+ for(const key of Object.keys(attributes)){
+  if(channels.length)attributes[key]=channels.map(([,i])=>attributes[key][i])
+  else delete attributes[key]
+ }
+ const names=channels.map(([name])=>name)
+ mesh.morphTargetDictionary=Object.fromEntries(names.map((name,i)=>[name,i]))
+ mesh.morphTargetInfluences=names.map(()=>0)
+ return pose=>{
+  for(let i=0;i<names.length;i++)mesh.morphTargetInfluences[i]=pose[names[i]]
  }
 }
 
@@ -199,12 +213,12 @@ export function bindRig(scene,expression,coverage,model,pose) {
  scene.add(anchor);anchor.position.copy(eyes);head.attach(anchor)
  const u={lips:{value:new T.Vector4()},look:{value:new T.Vector4()},mood:{value:new T.Vector4()},attend:{value:new T.Vector2()},gaze:{value:new T.Vector2()},expression:{value:expression}}
  anchor.material={uniforms:u}
- const tracks=[]
+ const tracks=[],initial=facePose(u)
  model.traverse(m=>{
   if(!m.isSkinnedMesh)return
   if(m.name.startsWith("hair_"))relax(m)
   lightFigure(m,coverage)
-  if(m.morphTargetDictionary)tracks.push(faceControls(m,u))
+  if(m.morphTargetDictionary)tracks.push(faceControls(m,initial))
  })
  const home=anchor.quaternion.clone(),point0=anchor.position.clone()
  bindPerformance(scene,head,anchor,expression)
@@ -213,7 +227,8 @@ export function bindRig(scene,expression,coverage,model,pose) {
   performance(...args)
   anchor.quaternion.copy(home);anchor.position.copy(point0)
   follow();pose(...args);plant()
-  for(const play of tracks)play()
+  const face=facePose(u)
+  for(const play of tracks)play(face)
  }
  follow()
  function dispose(){

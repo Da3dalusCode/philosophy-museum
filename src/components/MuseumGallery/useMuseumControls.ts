@@ -65,6 +65,7 @@ export type UseMuseumControlsOptions = {
   active: boolean;
   suspended: boolean;
   blocked: boolean;
+  loading: boolean;
   guided: boolean;
   surfaceRef: RefObject<HTMLDivElement | null>;
   controlScheme: MuseumControlScheme;
@@ -93,6 +94,7 @@ export type MuseumControls = {
   mouseLookError: string | null;
   onCanvasReady: (canvas: HTMLCanvasElement) => void;
   beginExploring: () => void;
+  restoreTravelLook: () => void;
   handleSceneGesture: MuseumSceneGesture;
   resumeWithoutGesture: () => void;
   blockInput: () => void;
@@ -163,7 +165,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
   const pointerLockTransitionRef = useRef<MuseumPointerLockTransition>(MUSEUM_POINTER_LOCK_SETTLED);
   const lockTargetRef = useRef<HTMLElement | null>(null);
   const previouslyLockedRef = useRef(false);
-  const needsGestureRef = useRef(false);
+  const automaticReturnRef = useRef(false);
   walkingPaceRef.current = walkingPace;
   activeRef.current = options.active;
   suspendedRef.current = options.suspended;
@@ -252,11 +254,15 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     cancelLookDrag();
   }, [cancelLookDrag, magnify]);
 
-  const canControl = useCallback(() =>
+  const canOwnMouseLook = useCallback(() =>
     activeRef.current
     && !suspendedRef.current
-    && !blockedRef.current
-    && (modeRef.current === 'locked' || modeRef.current === 'drag-look'), []);
+    && !blockedRef.current, []);
+
+  const canControl = useCallback(() =>
+    canOwnMouseLook()
+    && !callbacksRef.current.loading
+    && (modeRef.current === 'locked' || modeRef.current === 'drag-look'), [canOwnMouseLook]);
 
   const manualInput = useCallback((kind: 'move' | 'look') => {
     inputRef.current.floorDestination = undefined;
@@ -313,13 +319,12 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     const previous = pointerLockTransitionRef.current;
     const next = advancePointerLock({type: 'lock-rejected', requestId});
     if (next === previous) return;
-    // Escape after a long read may lack a fresh activation. Give the
-    // returning visitor one Resume Visit. If that click is denied too,
-    // leave the cursor available without asking again.
-    if (needsGestureRef.current && canControl()) return suspendForFocusLoss();
+    // Keep the visitor's preference on a failed automatic return, including
+    // during loading. A denied explicit Resume click still leaves a cursor.
+    if (automaticReturnRef.current && canOwnMouseLook()) return suspendForFocusLoss();
     chooseCursor();
     setMouseLookError(MOUSE_LOOK_UNAVAILABLE);
-  }, [advancePointerLock, canControl, ownsMouseLook, suspendForFocusLoss, chooseCursor]);
+  }, [advancePointerLock, canOwnMouseLook, ownsMouseLook, suspendForFocusLoss, chooseCursor]);
 
   useEffect(() => {
     if (!mouseLookError) return;
@@ -327,7 +332,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     return () => window.clearTimeout(timer);
   }, [mouseLookError]);
 
-  const captureMouseLook = useCallback((needsGesture = false) => {
+  const captureMouseLook = useCallback((source: 'explicit' | 'return' = 'explicit') => {
     if (controlSchemeRef.current === 'touch') {
       setMode('drag-look');
       return;
@@ -346,7 +351,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     cancelLookDrag();
     inputRef.current.floorDestination = undefined;
     lockTargetRef.current = target;
-    needsGestureRef.current = needsGesture;
+    automaticReturnRef.current = source === 'return';
     const requestId = ++nextPointerLockRequestIdRef.current;
     advancePointerLock({type: 'enable-mouse-look', requestId});
     try {
@@ -369,6 +374,13 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     captureMouseLook();
   }, [canControl, canvas, captureMouseLook, ownsMouseLook, setMouseLookPreferred, chooseCursor]);
 
+  // The map needs a cursor. Reclaim the previous look mode in the travel
+  // button's own click, while the browser still has that user gesture.
+  const restoreTravelLook = useCallback(() => {
+    if (!previouslyLockedRef.current || !mouseLookPreferred || cursorReleased || !pointerLockSupported) return;
+    captureMouseLook('return');
+  }, [captureMouseLook, cursorReleased, mouseLookPreferred, pointerLockSupported]);
+
   const pauseExploring = useCallback(() => {
     activeRef.current = false;
     suspendedRef.current = false;
@@ -390,7 +402,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
   }, [canvas, captureMouseLook, clearInput, mouseLookPreferred, setMode]);
 
   const handleSceneGesture = useCallback<MuseumSceneGesture>((point) => {
-    if (blockedRef.current) return;
+    if (blockedRef.current || callbacksRef.current.loading) return;
     if (suspendedRef.current) {
       beginExploring();
       callbacksRef.current.onReactivate?.();
@@ -431,7 +443,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     const onPointerLockChange = () => {
       if (ownsMouseLook()) {
         const next = advancePointerLock({type: 'lock-acquired'});
-        if (next.kind !== 'locked' || !canControl() || controlSchemeRef.current === 'touch'
+        if (next.kind !== 'locked' || !canOwnMouseLook() || controlSchemeRef.current === 'touch'
           || document.hidden || windowBlurredRef.current) {
           releaseMouseLook();
           return;
@@ -466,7 +478,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       document.removeEventListener('pointerlockchange', onPointerLockChange);
       document.removeEventListener('pointerlockerror', onPointerLockError);
     };
-  }, [advancePointerLock, canControl, cancelLookDrag, ownsMouseLook, rejectPointerLock, releaseMouseLook, setMode, suspendForFocusLoss]);
+  }, [advancePointerLock, canOwnMouseLook, cancelLookDrag, ownsMouseLook, rejectPointerLock, releaseMouseLook, setMode, suspendForFocusLoss]);
 
   useEffect(() => {
     if (options.blocked || options.suspended) {
@@ -475,6 +487,8 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     }
     if (options.active) {
       if (document.hidden || windowBlurredRef.current) return suspendForFocusLoss();
+      // Loading freezes input, but unlike a dialog it does not need the cursor.
+      if (options.loading) return clearInput();
       if ((!mouseLookPreferred || cursorReleased) && pointerLockTransitionRef.current.kind !== 'settled') {
         releaseMouseLook();
         setMode('drag-look');
@@ -490,17 +504,19 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
         previouslyLocked: previouslyLockedRef.current,
       });
       if (action === 'resume') suspendForFocusLoss();
-      if (action === 'capture') captureMouseLook(!activated);
+      // Escape can close an exhibit while the E press still counts as
+      // activation. This is an automatic return even on a quick dismissal.
+      if (action === 'capture') captureMouseLook('return');
       return;
     }
     releaseMouseLook();
     clearInput();
     if (modeRef.current !== 'idle' && modeRef.current !== 'paused') setMode('idle');
   }, [blockInput, captureMouseLook, clearInput, cursorReleased, mouseLookPreferred, options.active, options.blocked,
-    options.controlScheme, options.suspended, pointerLockSupported, releaseMouseLook, setMode, suspendForFocusLoss]);
+    options.controlScheme, options.loading, options.suspended, pointerLockSupported, releaseMouseLook, setMode, suspendForFocusLoss]);
 
   useEffect(() => {
-    if (!canvas || !options.active || options.blocked || options.suspended) return;
+    if (!canvas || !options.active || options.blocked || options.loading || options.suspended) return;
     // Finish clearing the dialog's inert background, then restore keyboard
     // control without waiting for a potentially busy 3D frame. Leave focus
     // alone if the visitor has already tabbed to something else.
@@ -508,7 +524,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       if (canvas.isConnected && canControl() && !windowBlurredRef.current && !document.hidden
         && document.activeElement === document.body) canvas.focus({preventScroll: true});
     });
-  }, [canControl, canvas, options.active, options.blocked, options.suspended]);
+  }, [canControl, canvas, options.active, options.blocked, options.loading, options.suspended]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -858,6 +874,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     mouseLookError,
     onCanvasReady: setCanvas,
     beginExploring,
+    restoreTravelLook,
     handleSceneGesture,
     resumeWithoutGesture,
     blockInput,

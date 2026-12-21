@@ -1033,7 +1033,10 @@ function EntranceFrame({docent, onPaint}: Pick<MuseumSceneRuntimeProps, 'docent'
   useLayoutEffect(()=>()=>{if(docent)docent.frame.preparing=false},[docent])
   useFrame(({gl,scene,camera,invalidate}) => {
     if (queued.current !== undefined) return;
-    if (docent && prep.current < (docent.frame.ready ? 2 : 1) && gl.extensions.has("KHR_parallel_shader_compile")) {
+    // Both ways into the museum need the same room. A tour can also
+    // prepare the full group together once everyone has arrived.
+    const pass = docent?.frame.ready ? 2 : 1;
+    if (prep.current < pass && gl.extensions.has("KHR_parallel_shader_compile")) {
       // Queue visible shader links together before asking for the first result.
       // Group.children here is a temporary draw list. It owns no scene nodes.
       scene.updateMatrixWorld()
@@ -1046,7 +1049,7 @@ function EntranceFrame({docent, onPaint}: Pick<MuseumSceneRuntimeProps, 'docent'
       if(list.children.length) {
         began.current ??= performance.now()
         gl.compile(list,camera,scene)
-        prep.current=docent.frame.ready ? 2 : 1
+        prep.current=pass
       }
     }
     // On desktop the reception pass owns the first render. Poll only the

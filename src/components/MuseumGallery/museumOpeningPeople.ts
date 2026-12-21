@@ -5,8 +5,8 @@ import reception from '../../assets/museum/people/models/Business_Female_01.glb?
 import speaker from '../../assets/museum/people/models/Female_Adult_01.glb?url';
 import listener from '../../assets/museum/people/models/Male_Adult_03.glb?url';
 
-// Begin can precede the lazy canvas import. Start only the visible trio,
-// handing the same promises to GLTFLoader even under a no-store server.
+// Begin can precede the lazy canvas import. Hand these same requests to
+// GLTFLoader even under a no-store server.
 const opening = new Map<string, Promise<ArrayBuffer>>();
 
 function warm(url: string) {
@@ -21,6 +21,7 @@ function warm(url: string) {
 
 export function warmMuseumOpeningPeople() {
   for (const url of [female, male, speaker, listener, reception]) warm(url);
+  prepareGuide();
 }
 
 export function prepareGuide() {

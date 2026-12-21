@@ -29,7 +29,8 @@ export function fitGuide(scene, model, expression, coverage) {
 
   return {
     animate(actor,time,still,rest) {
-      rig.update(actor.firstLine ?? -1,time,still,actor.speaking,actor.spokenStop,actor.spokenTime ?? 0,rest,actor)
+      if(!actor)scene.userData.waiting=0
+      rig.update(actor?.firstLine ?? -1,time,still,actor?.speaking,actor?.spokenStop,actor?.spokenTime ?? 0,rest,actor)
     },
     dispose() {
       releaseMouth()

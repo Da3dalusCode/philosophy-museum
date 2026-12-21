@@ -93,8 +93,27 @@ assert.match(controlsSource, /const toggleMouseLook = useCallback\([\s\S]{0,355}
 const sceneGesture = controlsSource.match(/const handleSceneGesture = useCallback[\s\S]*?\n  \}, \[/)?.[0];
 assert.ok(sceneGesture?.includes('floorDestination'), 'free clicks retain floor walking');
 assert.doesNotMatch(sceneGesture, /captureMouseLook|toggleMouseLook/, 'ordinary scenic clicks cannot hide the cursor');
-assert.match(controlsSource, /if \(needsGestureRef.current && canControl\(\)\) return suspendForFocusLoss\(\);[\s\S]{0,65}chooseCursor\(\)/,
-  'expired activation offers one centered resume while a fresh denial falls back to a free cursor');
+assert.match(controlsSource, /if \(automaticReturnRef.current && canOwnMouseLook\(\)\) return suspendForFocusLoss\(\);[\s\S]{0,65}chooseCursor\(\)/,
+  'denied automatic capture offers one centered resume even during loading, then a fresh denial leaves a free cursor');
+assert.match(controlsSource, /automaticReturnRef.current = source === 'return'/,
+  'automatic returns and explicit Resume clicks have distinct denial behavior');
+assert.match(controlsSource, /if \(action === 'capture'\) captureMouseLook\('return'\)/,
+  'closing an exhibit with Escape is automatic even when E still supplies browser activation');
+assert.match(pageSource, /const returningHallTitle[\s\S]{0,380}phase === 'focus-suspended' \? phase : transitionMuseumVisitPhase/,
+  'exhibit navigation preserves Resume Visit after synchronous capture denial');
+assert.match(controlsSource, /const canOwnMouseLook = useCallback\(\(\) =>\s*activeRef.current\s*&& !suspendedRef.current\s*&& !blockedRef.current,/,
+  'mouse capture requires an active visit without a dialog or suspension');
+assert.match(controlsSource, /const canControl = useCallback\(\(\) =>\s*canOwnMouseLook\(\)\s*&& !callbacksRef.current.loading/,
+  'capturing on the travel click must not enable movement while loading');
+assert.match(controlsSource, /const restoreTravelLook = useCallback\(\(\) => \{\s*if \(!previouslyLockedRef.current \|\| !mouseLookPreferred \|\| cursorReleased \|\| !pointerLockSupported\) return;\s*captureMouseLook\('return'\)/,
+  'restore prior capture on the travel gesture while preserving cursor choices');
+for (const origin of ['VisitorMap', 'Directory']) {
+  const travel = pageSource.split('const visitHallFrom' + origin + ' = useCallback(')[1]?.split('}, [travelToHall]')[0];
+  assert.match(travel, /travelToHall\(hallId, destination\)[\s\S]*?controlsRef.current\?\.restoreTravelLook\(\)/, origin);
+  assert.doesNotMatch(travel, /await |requestAnimationFrame|\.then\(/, 'capture must stay in the travel click');
+}
+assert.match(pageSource, /if \(mode === 'travel' && !meeting\) controlsRef.current\?\.restoreTravelLook\(\)/,
+  'return to the entrance restores look without capturing the tour cursor');
 assert.match(controlsSource, /nativeRelease\) setCursorReleased\(true\)/,
   'native release must survive closing a panel');
 assert.match(controlsSource, /preferred: mouseLookPreferred && !cursorReleased/,

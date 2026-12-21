@@ -299,7 +299,7 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
 
   // Sample absolute times, so a culled figure resumes in step on the very
   // first frame. Never accumulate a gaze correction into the next keyframe.
-  function animate(fade: number) {
+  function animate(fade: number, reduced = false) {
     player.begin();
     const t = clock * (.88 + (seed % 5) * .048) + seed * 3.19;
     if (seat) pose(seat, t, 1);
@@ -344,6 +344,13 @@ export function createVisitorMotion(model: MuseumPersonModel, route: MuseumVisit
     expression.set(lid+(1-lid)*beat(blink, 0, .195, .09),
       staff ? .17 + .42 * attention : guide ? .29 + .46*greeting : social ? .24 - .1 * speaking : .05,
       speaking * (.1 + .085 * Math.sin(t * 26) + .035 * Math.sin(t * 17)));
+    // Anna's visible skeleton follows the same driver at the meeting point
+    // as on tour. Ease out of the standing pose as she turns or walks.
+    if (model.guide) {
+      // The two speech waves can dip below the closed-jaw pose.
+      expression.z = Math.max(0, expression.z);
+      model.guide.animate(undefined, clock, reduced, 1 - travel - turn);
+    }
     model.ground(fade);
   }
   return {sample, animate, period: ordinary.period, player};

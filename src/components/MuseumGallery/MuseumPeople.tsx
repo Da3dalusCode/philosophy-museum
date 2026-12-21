@@ -1,6 +1,6 @@
-import {useFrame, useThree} from '@react-three/fiber';
+import {useFrame, useThree, type RootState} from '@react-three/fiber';
 import {useLayoutEffect, useMemo} from 'react';
-import {Box3, Frustum, Group, MathUtils, Matrix4, PerspectiveCamera, Vector3} from 'three';
+import {Box3, Frustum, Group, MathUtils, Matrix4, Mesh, PerspectiveCamera, Texture, Vector3} from 'three';
 import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, museumProcessionReaders, museumVisitReaders, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
 import {museumEscortDetail, museumEscortParty, museumPeopleVisit, museumProcessionParty, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
 import {MuseumWallOcclusion} from './museumVisibility';
@@ -42,6 +42,32 @@ async function prepare(route: MuseumVisitorRoute, clips: ReturnType<typeof loadM
 }
 type Person = Awaited<ReturnType<typeof prepare>>;
 
+// Link the visible guide's materials in parallel and spread texture uploads
+// over several frames. Drawing her cold can stall the entire first walk.
+async function prepareGuideRendering(person: Person, {gl, camera, scene}: RootState, needed: () => boolean) {
+  if (!gl.extensions.has('KHR_parallel_shader_compile')) return;
+  const list = new Group();
+  const textures = new Set<Texture>();
+  person.model.scene.traverseVisible(object => {
+    if (!(object instanceof Mesh)) return;
+    list.children.push(object); // temporary draw list, preserve the rig's parentage
+    for (const value of Object.values(object.material)) {
+      if (value instanceof Texture) textures.add(value);
+    }
+  });
+  async function upload() {
+    let count = 0;
+    for (const texture of textures) {
+      if (count++ % 4 === 0) {
+        await new Promise(requestAnimationFrame);
+        if (!needed()) return;
+      }
+      gl.initTexture(texture);
+    }
+  }
+  await Promise.all([gl.compileAsync(list, camera, scene), upload()]);
+}
+
 function release(person: Person) {
   if (person.detail !== 'far') person.model.detail('far');
   if (person.resident) person.model.rest();
@@ -50,7 +76,8 @@ function release(person: Person) {
   person.nextPose = 0;
 }
 
-function collection(group: Group, invalidate: () => void) {
+function collection(group: Group, get: () => RootState) {
+  const {invalidate} = get();
   const people = new Map<string, Person>();
   const resting = new Map<string, Person>();
   const motions = new Map<string, ReturnType<typeof loadMuseumMotion>>();
@@ -78,7 +105,13 @@ function collection(group: Group, invalidate: () => void) {
     const take = route.role === 'rest' || route.role === 'reader' ? 'seated-' + rig : rig;
     const clips = motions.get(take) ?? loadMuseumMotion(take);
     motions.set(take, clips);
-    void prepare(route, clips).then(person => {
+    void prepare(route, clips).then(async person => {
+      if (!tour && person.model.guide && routes.includes(route)) {
+        // A driver that cannot prepare ahead can still draw her normally.
+        await prepareGuideRendering(person, get(), () => routes.includes(route)).catch(error => {
+          console.warn('Preparing the guide on first draw', error);
+        });
+      }
       if (!routes.includes(route)) {
         person.model.dispose();
         pending.delete(route.id);
@@ -178,10 +211,14 @@ function collection(group: Group, invalidate: () => void) {
           pending.delete(id);
         }
       }
-      // The pair under the dome and receptionist are in the opening shot.
-      // Keep subsequent figures staggered, especially on a running approach.
+      // Prepare the whole opening sightline before the shop and side rooms.
       const welcome = entering && routes[0]?.role === 'reception';
-      if (welcome && !pending.size) routes.slice(0, 3).forEach(start);
+      if (welcome && !pending.size) {
+        for (const route of routes) {
+          if (route.nodeId === node && (route.role === 'reception' || route.id.startsWith('dome-')
+            || museumProcessionParty.includes(route) || route.id === 'bench')) start(route);
+        }
+      }
       if (tour) {
         for (const member of reception ? openingParty : museumEscortParty) {
           if (!pending.has(member.id)) start(member);
@@ -201,9 +238,9 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
   escortOnly?: boolean;
 }) {
   const clock = useAtriumMotion();
-  const invalidate = useThree(s => s.invalidate);
+  const get = useThree(s => s.get);
   const group = useMemo(() => new Group(), []);
-  const company = useMemo(() => collection(group, invalidate), [group, invalidate]);
+  const company = useMemo(() => collection(group, get), [group, get]);
   useLayoutEffect(() => () => company.visit(''), [company]);
   useLayoutEffect(() => company.visit(node,escort,escortOnly), [company, node, escort, escortOnly]);
   const view = useMemo(() => ({
@@ -279,7 +316,7 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
       if (member || distance < 9 || !running || reduced || time >= person.nextPose) {
         // Keep the guide solid during close conversations. Fade only at the camera.
         const solidAt = model.guide ? .64 : .94;
-        (companyMotion ?? motion).animate(MathUtils.smoothstep(distance,.44,solidAt) * (1 - MathUtils.smoothstep(distance,32,39)));
+        (companyMotion ?? motion).animate(MathUtils.smoothstep(distance,.44,solidAt) * (1 - MathUtils.smoothstep(distance,32,39)), reduced);
         person.nextPose = time + (distance > 20 ? state.moving ? .045 : .095 : state.moving ? .025 : .038);
       }
     }
