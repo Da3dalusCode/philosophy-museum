@@ -28,16 +28,16 @@ const address: Record<string,[string,string][]> = {
 // Point when the guide names a visible detail. The second value is how
 // long after those words begin the hand should be back at rest, including
 // the 0.6 s descent. A question or a pause to watch is not a pointing cue.
-const gestures: Record<string,[phrase:string, release:number][]> = {
+const gestures: Record<string,[phrase:string, release:number, target?:DocentStop['object']][]> = {
   'first-01': [['Ocean, all the way round',2.35],['Along this coast',1.9],['Why should it fall',2]],
   'first-02': [['Raphael’s School of Athens',2.2],['One finger up',2.55],['There’s Diogenes',2.65]],
   'first-03': [['Another detail from Raphael',2.4]],
   'first-04': [['Follow the runner',2.55]],
   'first-05': [['that the pointing hand',2.25]],
   'first-06': [['The death of Socrates',2.2],['the people who have to watch him',2.15]],
-  'first-07': [['There beside the jar',2.2],['On the right, the prisoners',2.55],['The sun is the last thing',2.1]],
+  'first-07': [['There beside the jar',2.2],['On the right, the prisoners',2.55,[33.8,1.65,-64.94]],['The sun is the last thing',2.1]],
   'first-08': [['Aristotle. Here’s our man',2.45],['Here’s a later copy',2.55]],
-  'first-09': [['A porch like the one',2.45],['that very composed mouth',2.1]],
+  'first-09': [['A porch like the one',2.45,[32,2,-80.16]],['that very composed mouth',2.1]],
   'first-10': [['Epictetus, as an illustrator',2.3]],
   'first-11': [['In this Dutch print',2.65]],
   'first-12': [['Diogenes the Cynic',2.1]],
@@ -47,12 +47,12 @@ const gestures: Record<string,[phrase:string, release:number][]> = {
   'first-16': [['Same man, twice',2.7]],
   'first-17': [['This later Arabic book',2.35]],
   'first-18': [['That’s the opening of Augustine’s',2.6]],
-  'first-19': [['That’s a later diagram',2.1],['Wake the lion',1.55],['Watch which ones he checks',1.8]],
+  'first-19': [['That’s a later diagram',2.1,[-43.74,2,-75.55]],['Wake the lion',1.55],['Watch which ones he checks',1.8]],
   'first-20': [['Possibly Plotinus',2.15],['Give me a beautiful ear',2.55]],
   'first-21': [['Look at the tree',2.6],['The teacher in this painting',2.35]],
   'first-22': [['Rāmānuja lived',2.3],['Look at those hands again',2.1]],
   'first-23': [['Hold your attention',2.75]],
-  'first-24': [['Let’s start on the left',1.65],['Fresh woodsmoke',2.25],['Take that great band',2.6]],
+  'first-24': [['Let’s start on the left',1.65],['Fresh woodsmoke',2.25],['Take that great band',2.6,[-84.78,2,-75.55]]],
   'first-25': [['Two atoms joining up',2.3]],
   'first-26': [['Now the jar',2.2],['A horse under the amber light',2.8]],
   'first-27': [['At the center is a Jina',2.6],['Look who’s listening',2.7]],
@@ -77,10 +77,10 @@ const studies: Record<string,Study[]> = {
   'first-16': [[0,1,[-14.333,-78.5,0,.173]]],
   'first-17': [[0,1,[-20.57,-75,1.571,.236]]],
   'first-18': [[0,1,[-26.81,-64.45,-1.571,.33]]],
-  'first-19': [[0,'Lion, dog, donkey',[-46.09,-78.51,-2.345,.096],[-2.14,.061]],
-               [7,-1,[-46.09,-78.51,-2.345,.096],[-2.14,.061]]],
+  'first-19': [[0,'Lion, dog, donkey',[-46.09,-78.51,-2.345,.096],[-47.72,-79.27,-2.33,.07]],
+               [7,-1,[-46.09,-78.51,-2.345,.096],[-47.72,-79.27,-2.33,.07]]],
   'first-23': [[0,2,[-75.493,-64.45,-1.571,.162]]],
-  'first-24': [[6,7,[-87.04,-78.31,-2.33,.092],[-2.168,.059]]],
+  'first-24': [[6,7,[-87.04,-78.31,-2.33,.092],[-87.16,-78.47,-2.32,.084]]],
   'first-25': [[0,1,[-86.243,-64.45,-1.571,.187]]],
   'first-27': [[0,'Learning to live',[-102.127,-75.55,1.571,.112]]],
   'first-28': [['Find the white horse',2,[-114.187,-64.45,1.571,-.131],undefined,.72],
@@ -115,12 +115,14 @@ export function stageLongVisit(
       const transition=Math.min(narrow?.length===4 ? 4.75 : 3.25,(until-from)/2);
       return [{from,until,wide,narrow,transition}];
     });
-    const indicate=(gestures[key] ?? []).flatMap(([phrase,release]):[number,number][]=>{
+    const aims:DocentStop['aims']=[];
+    const indicate=(gestures[key] ?? []).flatMap(([phrase,release,target]):[number,number][]=>{
       const at=spokenCue(recordings[key],phrase);
       if (at===undefined) return [];
       // The first caption starts at zero even when the recording opens
       // with a silent study. Finish the rise just into the first word.
       const word=at===0 && cues[0]?.at===0 ? cues[0].end : at;
+      aims.push(target);
       return [[Math.max(0,word-.42),Math.min(length,word+release)]];
     });
     const moments = (address[key] ?? []).flatMap(([start,end]):[number,number][]=>{
@@ -133,6 +135,6 @@ export function stageLongVisit(
     const word=close && spokenCue(recordings[key],close[0]);
     const closeup=close && word!==undefined ?
       {word,centre:close[1],width:close[2],height:close[3],hold:close[4]} : undefined;
-    return {...stop,looks,indicate,address:moments,closeup};
+    return {...stop,looks,indicate,aims,address:moments,closeup};
   });
 }

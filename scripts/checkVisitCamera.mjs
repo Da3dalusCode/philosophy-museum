@@ -7,6 +7,7 @@ const load=name=>server.ssrLoadModule('/src/components/MuseumGallery/'+name+'.ts
 const {longVisits}=await server.ssrLoadModule('/src/data/museum/museumLongVisits.ts')
 const {createDocentMotion}=await load('museumDocentMotion')
 const {tourNode}=await load('museumDocentRoute')
+const {museumPointToWorld}=await load('museumWorldTransform')
 const {arc}=await load('museumDocentPath')
 const {visitFocus,visitZoom}=await load('museumVisitFocus')
 const {spokenCue}=await server.ssrLoadModule('/src/data/museum/museumSpokenCue.ts')
@@ -33,6 +34,24 @@ const details={
 }
 const projection=new Vector3()
 const camera=new PerspectiveCamera()
+// Check the actual installed pictures, including both panels at Camus.
+// The aim point can be visible while half a tall print is off screen.
+function pictureCorners(node,stop){
+ const {exhibits,supplementalExhibits}=node.layout
+ const work=[...exhibits,...supplementalExhibits].find(o=>o.id===stop.id)
+ const origin=museumPointToWorld(node,work.position)
+ const yaw=node.worldTransform.yaw+work.rotationY
+ const c=Math.cos(yaw),s=Math.sin(yaw)
+ const points=[]
+ for(const mount of work.scene?.mediaMounts??[work.mediaMount]){
+   const {width,height,position:[x,y,z]}=mount
+   const front=z+mount.bounds.size.depth/2
+   for(const u of [x-width/2,x+width/2])for(const v of [y-height/2,y+height/2]){
+     points.push([origin.x+c*u+s*front,v,origin.z-s*u+c*front])
+   }
+ }
+ return points
+}
 let verified=0
 function frame(tour,m,index,t,a,reduced) {
  const v=m.view(index,a,t,reduced)
@@ -62,6 +81,13 @@ for(const tour of longVisits){
  const m=createDocentMotion(tour,tourNode(tour,0))
  for(const [i,stop] of tour.stops.entries()){
    const key=tour.id+'-'+String(i+1).padStart(2,'0'),length=tour.longVisit.recordings[key].duration
+   const shared=stop.shots?.filter(shot=>shot.subject==='group')??[]
+   const corners=shared.length ? pictureCorners(tourNode(tour,i+1),stop) : []
+   if(tour.id==='giants'){
+     assert.equal(stop.shots[0].word,0,key)
+     assert.ok(stop.shots.length<=5,key+' more than four changes of subject')
+     assert.ok(shared.reduce((sum,shot)=>sum+shot.hold,0)>length/2,key+' needs more time with Anna and the work')
+   }
    if(stop.closeup){
      const {word,hold,width,height}=stop.closeup
      assert.ok(word>=3.15 && word+hold+3.25<length && width>0 && height>0,key+' lens window')
@@ -77,6 +103,33 @@ for(const tour of longVisits){
    for(const a of [390/844,.9,1.35,16/9]){
      const recording=tour.longVisit.recordings[key]
      for(const reduced of [true,false]){
+       for(const shot of shared){
+         const t=shot.word+shot.hold/2
+         const view=frame(tour,m,i+1,t,a,reduced)
+         const [x,z]=stop.places[0]
+         checkSubject(key+' shared view '+a,[x,1.58,z],.21,.01)
+         if(stop.framedListeners){
+           m.rest(i+1,t,view,recording,reduced)
+           const listeners=m.frame.actors.slice(1).filter(actor=>{
+             const p=projection.set(actor.x,1.56,actor.z).project(camera)
+             return Math.abs(p.x)<.95 && Math.abs(p.y)<.9 && p.z<1
+           })
+           assert.ok(listeners.length>=1 && listeners.length<=2,key+' audience at '+a)
+           if(a>=1.7)assert.equal(listeners.length,2,key+' wide view of the group')
+           if(listeners.length===2){
+             const [left,right]=listeners
+             assert.ok(Math.hypot(left.x-right.x,left.z-right.z)<1.4,key+' isolated listener')
+           }
+           for(const actor of listeners){
+             const [u,,w]=stop.object
+             assert.ok(Math.hypot(actor.x-u,actor.z-w)>2.5,key+' listener too close to the work')
+           }
+         }
+         for(const corner of corners){
+           const p=projection.set(...corner).project(camera)
+           assert.ok(Math.abs(p.x)<1 && Math.abs(p.y)<.85 && p.z<1,key+' cropped picture at '+a)
+         }
+       }
        for(const [word,position,height,min,delay=.72] of details[key]??[]){
          const first=tour.longVisit.directions[key][0]
          const cues=recording.cues.map((line,j)=>!j && first.at===0 ? {...line,at:first.end} : line)
@@ -106,17 +159,30 @@ for(const tour of longVisits){
          }
        }
      }
-     let old=m.view(i+1,a,0)
+     let old=frame(tour,m,i+1,0,a,false),zoom=camera.zoom
+     let changes=0, travel=0, lastMove=-1
      for(let k=1;k<=Math.ceil(length*15);k++){
        n++
-       const t=k/15, pose=m.view(i+1,a,t)
+       const t=k/15, pose=frame(tour,m,i+1,t,a,false)
        const turn=15*Math.hypot(arc(pose.yaw,old.yaw),pose.pitch-old.pitch)
        const speed=15*Math.hypot(pose.x-old.x,pose.z-old.z)
+       // Both tours can move through code as well as authored shots.
+       // Count a continuous turn or zoom once, ignoring small adjustments
+       // under about nine degrees or a 16% change in magnification.
+       const step=Math.hypot(turn/15,Math.log(camera.zoom/zoom))
+       if(step>.0001){
+         if(t-lastMove>.5)travel=0
+         if(travel<.15 && travel+step>=.15)changes++
+         travel+=step
+         lastMove=t
+       }
+       zoom=camera.zoom
        measure('turn',turn,t,a);measure('speed',speed,t,a)
        if(turn>1.25||speed>2.1)console.log(key,t.toFixed(2),a,turn.toFixed(2),speed.toFixed(2))
        assert.ok(Number.isFinite(turn+speed))
        old=pose
      }
+     assert.ok(changes<=4,key+' makes '+changes+' camera moves at '+a)
      assert.ok(!visitFocus(tour,i+1,length,false)?.weight,key+' leaves the lens on')
    }
  }

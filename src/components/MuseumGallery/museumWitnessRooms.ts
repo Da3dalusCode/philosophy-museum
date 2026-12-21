@@ -49,9 +49,9 @@ function adjustForWaitingGroup(layout:MuseumNavigationLayout, pose:MuseumPose,
     return true;
   }
   if (unobstructed(pose.x,pose.z,pose.yaw,distance)) return;
-  function stand(x:number,z:number,minDistance:number) {
+  function stand(x:number,z:number,minDistance:number,minCosine=.72) {
     const yaw=Math.atan2(x-target.x,z-target.z),d=Math.hypot(x-target.x,z-target.z);
-    if (d<minDistance || Math.cos(yaw-pose.yaw)<.72 || !unobstructed(x,z,yaw,d)) return false;
+    if (d<minDistance || Math.cos(yaw-pose.yaw)<minCosine || !unobstructed(x,z,yaw,d)) return false;
     pose.x=x;
     pose.z=z;
     pose.yaw=yaw;
@@ -75,10 +75,14 @@ function adjustForWaitingGroup(layout:MuseumNavigationLayout, pose:MuseumPose,
   if (item.id==='vaiseshika-pramana' && distance>6.3 && stand(5.25,3.55,6.5)) return;
   // Elsewhere keep close to the normal reading position. Avoid steep
   // angles and stepping so far forward that the label is cropped.
-  for (let radius=.2;radius<=4.41;radius+=.2) {
-    for (let i=0;i<16;i++) {
-      const angle=pose.yaw+i*Math.PI/8;
-      if (stand(pose.x+radius*Math.cos(angle),pose.z-radius*Math.sin(angle),distance-.36)) return;
+  // If the audience fills the usual viewing area, look for a closer
+  // position between the front of the group and the neighbouring work.
+  for (const [minDistance,minCosine] of [[distance-.36,.72],[1.8,.53]]) {
+    for (let radius=.2;radius<=5.81;radius+=.2) {
+      for (let i=0;i<64;i++) {
+        const angle=pose.yaw+i*Math.PI/32;
+        if (stand(pose.x+radius*Math.cos(angle),pose.z-radius*Math.sin(angle),minDistance,minCosine)) return;
+      }
     }
   }
 }
@@ -86,7 +90,7 @@ function adjustForWaitingGroup(layout:MuseumNavigationLayout, pose:MuseumPose,
 // Derive the cabinet list from the installed works. This also includes
 // works in the room that are absent from the hall's main catalogue.
 export function witnessRoom(stop: DocentStop, recordings: Record<string,MuseumDocentRecording> = {},
-  tour?: DocentTour, aspect=1) {
+  tour?: DocentTour, aspect=1, party:readonly MuseumPoint[] = []) {
   const hallId = stop.hallId;
   const node = hallId && getMuseumRuntimeHallNode(hallId);
   if (!node || !hallId) return;
@@ -99,7 +103,7 @@ export function witnessRoom(stop: DocentStop, recordings: Record<string,MuseumDo
   const zone = hall.zones.find(zone => zone.id === anchor.zoneId);
   const others = installed.filter(item => item.zoneId === anchor.zoneId && item !== anchor &&
     !(tour?.longVisit && tour.stops.some(other => other.id === item.id)));
-  const guests = tour?.longVisit ? stop.places.slice(0,3).map(([x,z])=>museumPointFromWorld(node,{x,z})) : undefined;
+  const guests = tour?.longVisit ? party.map(p=>museumPointFromWorld(node,p)) : undefined;
   // Go round the walls in a single direction, starting next to the group.
   const centre = [anchor,...others].reduce((p,{position:q}) =>
     ({x:p.x+q.x/(1+others.length),z:p.z+q.z/(1+others.length)}),{x:0,z:0});

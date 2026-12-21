@@ -27,6 +27,12 @@ export type DocentStop = {
   studyAssets?: string[];
   /** Eye positions in world space, angles in radians. */
   portrait?: [x:number, z:number, yaw:number, pitch:number];
+  /** Metres back along the clear portrait aisle for the shared wide view. */
+  setback?: number;
+  /** Allow room for listeners on the opposite side of the work from Anna. */
+  framedListeners?: boolean;
+  /** Listen to Anna except when the narration draws attention to a detail. */
+  listenerLooks?: {from:number; until:number; target:[number,number,number]; listeners?:number[]}[];
   /** Short intervals to include the speaker alongside a work on a wide display. */
   address?: [from:number,until:number][];
   /** A detail named during a longer look at a work. Dimensions in metres. */

@@ -169,13 +169,18 @@ export function createDocentMotion(tour: DocentTour, origin: MuseumRuntimeNodeDe
     const [mira,,,[cx,cz]] = places[index];
     let x = cx, z = cz;
     if (tour.longVisit) {
-      const {portrait,looks,address,indicate,shots} = tour.stops[index-1];
-      const narrow = portrait ? 1-ease(aspect,.72,1.17) : 0;
+      const {portrait,looks,address,indicate,shots,setback} = tour.stops[index-1];
+      const narrow = portrait ? 1-ease(aspect,.72,shots?.length ? 1.46 : 1.17) : 0;
       let heading = bearing([object[0],object[2]],[cx,cz]);
       let pitch = Math.atan2(object[1]-node.layout.eyeHeight,Math.hypot(object[0]-cx,object[2]-cz));
       if (portrait) {
-        x=mix(cx,portrait[0],narrow);
-        z=mix(cz,portrait[1],narrow);
+        // Leave room for the title rail and Anna in staged pictures.
+        // Start farther along the same sightline without shifting the
+        // destination of a later walk towards an exhibit.
+        const back=setback ?? (shots?.length ? .85 : 0);
+        const framing=mix(Math.min(1,back/(Math.hypot(portrait[0]-cx,portrait[1]-cz)||1)),1,narrow);
+        x=mix(cx,portrait[0],framing);
+        z=mix(cz,portrait[1],framing);
         heading=turn(heading,portrait[2],narrow);
         pitch=mix(pitch,portrait[3],narrow);
       }
@@ -188,7 +193,10 @@ export function createDocentMotion(tour: DocentTour, origin: MuseumRuntimeNodeDe
       for (const {from,until,wide,narrow:phone,transition} of looks ?? []) {
         if (seconds<from || seconds>=until) continue;
         const approach=phone?.length===4 ? phone : undefined;
-        const amount=reduced ? 1 : beat(seconds,from,until,mix(Math.min(3.25,transition),transition,narrow));
+        // The longer walk from the rear of the group to the Ideal City
+        // needs the full approach time on a wide screen too.
+        const wideTime=id==='plato-republic' ? transition : Math.min(3.25,transition);
+        const amount=reduced ? 1 : beat(seconds,from,until,mix(wideTime,transition,narrow));
         studying=Math.max(studying,amount);
         if (approach) {
           // In portrait the visitor starts behind the audience. Pass

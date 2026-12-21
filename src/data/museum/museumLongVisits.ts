@@ -12,7 +12,7 @@ const first: DocentStop[] = [
   {
     hallId:halls[0], id:'anaximander', title:'Anaximander’s Earth',
     studyAssets:['anaximander-world-map'], object:[82,1.7136,-59.15], portrait:[82,-62.9975,3.1416,0.003],
-    places:[[80.1,-60.3],[81.81,-62.77],[82.95,-62.58],[82,-61.6291]], indicate:[],
+    places:[[80.1,-60.3],[81.81,-62.77],[82.95,-62.58],[82,-61.6291]], indicate:[], setback:1.35,
     ...longVisitPaths['first-01'],
   },
   {
@@ -36,7 +36,7 @@ const first: DocentStop[] = [
   {
     hallId:halls[0], id:'democritus', title:'Democritus and atoms',
     studyAssets:['democritus-velazquez'], object:[64.5,1.7136,-80.85], portrait:[64.5,-77.0025,0,0.003],
-    places:[[62.6,-79.7],[64.31,-77.23],[65.45,-77.42],[64.5,-78.3709]], indicate:[],
+    places:[[62.6,-79.7],[64.31,-77.23],[65.45,-77.42],[64.5,-78.3709]], indicate:[], setback:1.36,
     ...longVisitPaths['first-05'],
   },
   {
@@ -84,7 +84,7 @@ const first: DocentStop[] = [
   {
     hallId:halls[1], id:'epicurus', title:'Dinner with Epicurus',
     studyAssets:['epicureanism-double-herm'], object:[6.2,2.0896,-61], portrait:[11.6465,-61,-4.7124,0.0846],
-    places:[[8.86,-59.62],[10.95,-60.95],[10.19,-62.09],[9.7406,-61]], indicate:[],
+    places:[[8.86,-59.62],[10.95,-60.95],[10.19,-62.09],[9.7406,-61]], indicate:[], setback:1.64,
     ...longVisitPaths['first-13'],
   },
   {
@@ -96,7 +96,7 @@ const first: DocentStop[] = [
   {
     hallId:halls[1], id:'skeptical-arguments-preserved', title:'Two storms at sea',
     studyAssets:['skeptical-sextus-adversus-edition'], object:[8,2.1152,-73], portrait:[8,-67.98,0,0.091],
-    places:[[10.09,-70.84],[6.86,-68.94],[9.14,-68.94],[8,-69.127]], indicate:[],
+    places:[[10.09,-70.84],[6.86,-68.94],[9.14,-68.94],[8,-69.127]], indicate:[], setback:.79,
     ...longVisitPaths['first-15'],
   },
   {
@@ -114,7 +114,7 @@ const first: DocentStop[] = [
   {
     hallId:halls[2], id:'augustine-confessions-memory-time', title:'Augustine and time',
     studyAssets:['late-augustine-confessions-manuscript'], object:[-24.78,2.1602,-64.4501], portrait:[-31.476,-64.45,4.7124,0.0734],
-    places:[[-28.36,-66.35],[-29.5,-65.78],[-29.5,-63.12],[-29.88,-64.45]], indicate:[],
+    places:[[-28.36,-66.35],[-29.5,-65.78],[-29.5,-63.12],[-29.88,-64.45]], indicate:[], setback:.46,
     ...longVisitPaths['first-18'],
   },
   {
@@ -132,7 +132,7 @@ const first: DocentStop[] = [
   {
     hallId:halls[3], id:'shankara', title:'Śaṅkara and the Vedas',
     studyAssets:['shankara-ravi-varma'], object:[-66.6,2.121,-80.85], portrait:[-66.6,-74.524,0,0.0759],
-    places:[[-68.31,-77.98],[-66.79,-75.51],[-65.65,-75.7],[-66.6,-76.65]], indicate:[],
+    places:[[-68.31,-77.98],[-66.79,-75.51],[-65.65,-75.7],[-66.6,-76.65]], indicate:[], setback:.8,
     ...longVisitPaths['first-21'],
   },
   {
@@ -182,8 +182,8 @@ const first: DocentStop[] = [
 const giants: DocentStop[] = [
   {
     hallId:halls[0], id:'plato-republic', title:'Socrates, Plato and Aristotle',
-    studyAssets:['plato-republic-justice-ideal-city'], object:[34.15,2.146,-75.425], portrait:[41.4757,-75.425,1.5708,0.0711],
-    places:[[37.01,-77.13],[39.29,-74.09],[39.29,-76.75],[38.3418,-75.425]], indicate:[],
+    studyAssets:['plato-republic-justice-ideal-city'], object:[34.15,2.146,-75.425], portrait:[41.84,-75.425,1.5708,0.0711],
+    places:[[36.12,-77.48],[39.54,-73.47],[42.26,-77.74],[40.81,-75.425]], indicate:[], framedListeners:true,
     transfer:true,
   },
   {
@@ -207,7 +207,7 @@ const giants: DocentStop[] = [
   {
     hallId:halls[11], id:'machiavelli', title:'Machiavelli and a broken promise',
     studyAssets:['machiavelli-santi-di-tito'], object:[-60.6667,1.8414,-3.15], portrait:[-60.6667,-8.5965,3.1416,0.0325],
-    places:[[-62.36,-4.85],[-59.34,-6.68],[-62,-6.68],[-60.6667,-6.0894]], indicate:[],
+    places:[[-62.36,-4.85],[-62.41,-8.32],[-58.68,-8.77],[-60.6667,-7.7]], indicate:[],
     transfer:true,
   },
   {
@@ -219,13 +219,13 @@ const giants: DocentStop[] = [
   {
     hallId:halls[4], id:'nagarjuna-root-verses-middle-way', title:'Nāgārjuna and emptiness',
     studyAssets:['nagarjuna-composes-madhyamaka-relief'], object:[-76.68,2.1152,-36.45], portrait:[-69.984,-36.45,1.5708,0.0734],
-    places:[[-74.33,-34.55],[-71.86,-37.59],[-72.81,-35.12],[-72.807,-36.45]], indicate:[],
+    places:[[-74.33,-34.55],[-71.86,-37.59],[-72.81,-35.12],[-72.807,-36.45]], indicate:[], setback:2.28,
     ...longVisitPaths['giants-07'],
   },
   {
     hallId:halls[7], id:'avicenna-floating-person', title:'Avicenna’s floating person',
-    studyAssets:['avicenna-later-miniature'], object:[73.32,2.1152,-36.45], portrait:[80.016,-36.45,1.5708,0.0734],
-    places:[[75.67,-34.55],[77,-37.78],[77,-35.12],[77.193,-36.45]], indicate:[],
+    studyAssets:['avicenna-later-miniature'], object:[73.32,2.1152,-36.45], portrait:[80.52,-36.45,1.5708,0.0734],
+    places:[[75.67,-34.55],[80.11,-33.33],[78.89,-33.16],[79.48,-36.45]], indicate:[], framedListeners:true,
     transfer:true,
   },
   {
@@ -243,7 +243,7 @@ const giants: DocentStop[] = [
   {
     hallId:halls[13], id:'hume-causation-billiard-table', title:'Hume at the billiard table',
     studyAssets:['empiricism-hume-billiards'], object:[-105.0307,0.8989,19.517], portrait:[-97.2113,19.55,1.5708,-0.1598],
-    places:[[-102.9,21.75],[-100.81,21.18],[-100.43,18.14],[-101.57,20.04]], indicate:[],
+    places:[[-102.9,21.75],[-97.47,20.82],[-99.93,16.37],[-99.36701,19.73119]], indicate:[],
     transfer:true,
   },
   {
@@ -260,8 +260,8 @@ const giants: DocentStop[] = [
   },
   {
     hallId:halls[15], id:'hegel-lecture-room', title:'Hegel’s students',
-    studyAssets:['german-idealism-hegel-lecturing-kugler'], object:[-31.88,2.1602,19.55], portrait:[-25.184,19.55,1.5708,0.0734],
-    places:[[-28.11,17.84],[-25.83,18.22],[-25.83,20.88],[-26.78,19.55]], indicate:[],
+    studyAssets:['german-idealism-hegel-lecturing-kugler'], object:[-31.88,2.1602,19.55], portrait:[-23.58,19.55,1.5708,0.0734],
+    places:[[-29.48,17.41],[-24.42,20.83],[-24.91,17.48],[-24.89,19.55]], indicate:[], framedListeners:true,
     transfer:true,
   },
   {
@@ -285,19 +285,19 @@ const giants: DocentStop[] = [
   {
     hallId:halls[17], id:'nietzsche-birth-tragedy', title:'Nietzsche and eternal return',
     studyAssets:['value-greek-tragedy-mask-taranto'], object:[99.4533,2.1152,19.55], portrait:[106.1493,19.55,1.5708,0.0734],
-    places:[[102,17.84],[105.56,18.22],[104.28,20.88],[103.3263,19.55]], indicate:[],
+    places:[[102,17.84],[105.56,18.22],[104.28,20.88],[103.3263,19.55]], indicate:[], setback:1.94,
     ...longVisitPaths['giants-18'],
   },
   {
     hallId:halls[19], id:'wittgenstein-language-games', title:'Wittgenstein’s private diary',
-    studyAssets:['wittgenstein-language-games-interpretive'], object:[37.98,2.1152,36.45], portrait:[31.284,36.45,4.7124,0.0734],
-    places:[[35.44,34.74],[33.16,37.78],[33.16,35.12],[34.107,36.45]], indicate:[],
+    studyAssets:['wittgenstein-language-games-interpretive'], object:[37.98,2.1152,36.45], portrait:[30.99,36.45,4.7124,0.0734],
+    places:[[35.44,34.74],[31.05,34.04],[32.3,33.61],[31.88,36.45]], indicate:[], framedListeners:true,
     transfer:true,
   },
   {
     hallId:halls[20], id:'heidegger-being-time', title:'Heidegger in the workshop',
     studyAssets:['heidegger-being-time-interpretive'], object:[-39.22,2.1152,47.55], portrait:[-45.916,47.55,4.7124,0.0734],
-    places:[[-41.76,45.84],[-44.04,48.88],[-44.04,46.22],[-43.093,47.55]], indicate:[],
+    places:[[-41.76,45.84],[-44.04,48.88],[-44.04,46.22],[-43.093,47.55]], indicate:[], setback:2.08,
     transfer:true,
   },
   {

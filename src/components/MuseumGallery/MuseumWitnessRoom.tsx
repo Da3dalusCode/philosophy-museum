@@ -21,12 +21,12 @@ export function MuseumWitnessRoom({session, onClose, onVisit, onReturn, returnFo
     let active = true;
     const aspect = window.innerWidth/window.innerHeight;
     if (!room) void import('../../data/museum/museumWitnessAsides').then(({witnessAsides}) => {
-      if (active) setRoom(witnessRoom(stop,witnessAsides,session.tour,aspect));
+      if (active) setRoom(witnessRoom(stop,witnessAsides,session.tour,aspect,session.frame.actors));
     }).catch(() => {
-      if (active) setRoom(witnessRoom(stop,undefined,session.tour,aspect));
+      if (active) setRoom(witnessRoom(stop,undefined,session.tour,aspect,session.frame.actors));
     });
     return () => {active=false;};
-  }, [room,stop,session.tour]);
+  }, [room,stop,session]);
   const duration = room && Math.ceil(room.works.reduce((sum,work)=>sum+(work.recording?.duration ?? 0)+roomGap,0));
   return <MuseumModal labelledBy={id} returnFocus={returnFocus} onClose={onClose} panelClassName="museum-witness-room">
     <div className="museum-overlay-head">

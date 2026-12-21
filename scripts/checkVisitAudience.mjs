@@ -31,7 +31,7 @@ const record=(tag,d,key)=>{
 let total=0
 for (const tour of longVisits){
  const m=createDocentMotion(tour,tourNode(tour,0))
- const counts=attention[tour.id]={samples:0,inView:0,throughViewer:0,longest:0}
+ const counts=attention[tour.id]={samples:0,inView:0,throughViewer:0,longest:0,leastListening:1,mostGlances:0}
  for (const [i,stop] of tour.stops.entries()){
   const index=i+1, dur=m.legs[i]?.duration ?? 0,key=tour.id+'-'+String(index).padStart(2,'0')
   const local=museumPeopleVisit('hall:'+stop.hallId).procession.filter(r=>!models.has(cast[r.id][0])).map(r=>beside.get(r)??r)
@@ -120,9 +120,7 @@ for (const tour of longVisits){
       }
     }else if(a>=1.77 && stop.indicate[0]?.[0]<10 && (!stop.looks?.length||stop.looks[0].from>2)){
       const [first,last]=stop.indicate[0]
-      // Diogenes is displayed behind the previous stop's party.
-      // The guide is entirely out of frame there, without a cropped hand.
-      if(key!=='first-12')face((first+last)/2,0,'introducer')
+      face((first+last)/2,0,'introducer')
     }
     // Test the ends and secondary subjects. A ray to the primary
     // display's centre alone misses all of these occlusions.
@@ -141,13 +139,36 @@ for (const tour of longVisits){
     }
     if(key==='first-04')checkWork('runner',13,[[61.18,-60.21],[61.18,-63.07]])
     if(key==='first-07')checkWork('prisoners',35,[[33.8,-64.58],[33.8,-65.3]])
+    if(key==='first-09')checkWork('stoa',10,[[32,-81.54],[32,-80.16],[32,-78.75]])
+    if(key==='first-19')checkWork('tree diagram',8,[[-43.74,-76.81],[-43.74,-75.55],[-43.74,-74.29]])
+    if(key==='first-24')checkWork('Himalayas',70,[[-84.78,-77.27],[-84.78,-75.55],[-84.78,-73.83]])
   }
   // A perfectly clear camera path can still leave a guest staring at
   // the viewer or halfway between two things. Exercise the motion at
   // authored times and require a real target on every listener mark.
   const clip=tour.longVisit.recordings[key]
+  const [anna,...listeners]=m.frame.actors.map(pt)
+  const print=key==='giants-01'?[33.831,-75.425]:[stop.object[0],stop.object[2]]
+  for(const p of listeners){
+    const others=listeners.filter(q=>q!==p)
+    const angle=([x,z])=>Math.atan2(x-p[0],z-p[1])
+    const span=Math.abs(arc(angle(anna),angle(print)))
+    assert.ok(span<Math.PI*.36,key+' listener turns too far between guide and exhibit')
+    // The visitor is part of the group. At the Cave a guest stands with
+    // the visitor across the aisle kept open for the second illustration.
+    assert.ok([...others,pt(pose)].some(q=>distance(p,q)<2.2),key+' isolated listener')
+    if(key==='giants-01'){
+      assert.ok(span<Math.PI/4,'wide turn at Plato')
+      assert.ok(others.some(q=>distance(p,q)<1.6),'isolated listener at Plato')
+      for(const subject of [anna,print]){
+        assert.ok(others.every(q=>distance(q,p,subject)>.38),'blocked listener at Plato')
+      }
+    }
+  }
   for(const [a,reduced] of [[1.78,false],[.6,false],[1.78,true]]){
     const held=new Float32Array(9)
+    const studying=new Set(),looks=new Uint8Array(9)
+    let hearing=0,observations=0
     for(const {actor,at} of speakers)if(actor && !reduced){
       const t=at+.95,eye=m.view(index,a,t)
       m.rest(index,t,eye,clip,false)
@@ -160,12 +181,21 @@ for (const tour of longVisits){
       const t=q/4,eye=m.view(index,a,t,reduced)
       m.rest(index,t,eye,clip,reduced)
       const points=[stop.object,visitFocus(tour,index,t,reduced)?.study.centre,
+        ...(stop.listenerLooks??[]).filter(c=>t>=c.from && t<=c.until+1.4).map(c=>c.target),
         visitFocus(tour,index,t-.65,reduced)?.study.centre, // previous subject while listeners react
         stop.id===raphaelId&&tour.id==='first'?raphaelSubject(tour,t,reduced):null,
         m.frame.actors[0].subject,...(stop.aims??[]).filter(Array.isArray)]
       for(let j=1;j<m.frame.actors.length;j++){
         const {x,z,yaw,focus:[tx,ty,tz]}=m.frame.actors[j]
         const person=m.frame.actors.some((p,k)=>k!==j && p.x===tx && p.z===tz)
+        observations++
+        if(person){studying.delete(j);hearing++}
+        else if(!studying.has(j)){studying.add(j);looks[j]++}
+        if(key==='giants-01'){
+          if(t===59 || t===280)assert.ok(person,'listen to Anna during her questions')
+          if(t===105)assert.equal(ty,2.53,'look at Justice')
+          if(t===110)assert.equal(ty,.955,'follow Anna down to the city')
+        }
         const work=points.some(p=>p && p[0]===tx && p[1]===ty && p[2]===tz)
         assert(person||work,key+' missed target for '+j+' at '+t)
         const aim=Math.atan2(tx-x,tz-z)
@@ -182,6 +212,11 @@ for (const tour of longVisits){
         assert(held[j]<1.25,key+' prolonged gaze through visitor by '+j+' at '+t)
       }
     }
+    counts.leastListening=Math.min(counts.leastListening,hearing/observations)
+    counts.mostGlances=Math.max(counts.mostGlances,...looks)
+    assert.ok(hearing>observations*.6,key+' group spends too long facing the exhibit')
+    assert.ok(looks.every(n=>n<=4),key+' extra glances at the exhibit')
+    if(key==='giants-01')assert.ok(looks.slice(1).every(n=>n>=1),'missed a cue at Plato')
   }
   ;[...m.frame.actors,pose].forEach((p,j)=>obstruct(p,j,5))
   if(process.argv.includes('--detail'))console.log(key, [stop.object[0],stop.object[2]], m.frame.actors.map(pt).map(p=>p.join(',')).join(' '),pt(pose),local.map(x=>x.id).join(' '))
@@ -196,6 +231,7 @@ assert.ok(worst['listener edge'].d>.2 && worst['listener clear'].d>.27)
 assert.ok(worst['mid-question edge'].d>.2 && worst['mid-question clear'].d>.27)
 assert.ok(worst['look clearance'].d>.52)
 assert.ok(worst.runner.d>.33 && worst.prisoners.d>.39)
+assert.ok(worst.stoa.d>.4 && worst['tree diagram'].d>.4 && worst.Himalayas.d>.4)
 if(process.argv.includes('--map')) for (const [name,x0,z0] of [['trial',48,-80.5],['late-antiquity-inheritance-1',-17,-80]]){
   console.log(name,x0,z0)
   for(let j=0;j<19;j++){

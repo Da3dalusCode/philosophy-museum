@@ -25,11 +25,13 @@ try {
   // admitted. This is the tight budget observed in Chrome on arrival
   // with the doorway to the Roman gallery already prepared.
   const {cityBytes,cityReservation}=await server.ssrLoadModule('/src/components/MuseumGallery/MuseumCityDetail.tsx');
+  const {cityLetterBytes}=await component('museumCityLettering');
   const {MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES}=await data('museumTextureBudget');
   const giants=longVisits.find(v=>v.id==='giants');
   const city=readFileSync('src/assets/museum/ideal-city-detail.bc1');
   assert.equal(city.byteLength,1600*580/2);
-  assert(city.byteLength<=cityBytes && 576*208*4<=cityBytes);
+  assert(cityLetterBytes>0);
+  assert.equal(cityBytes,Math.max(city.byteLength,576*208*4)+cityLetterBytes);
   assert(cityBytes<=MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES-95970470,'No study texture at Plato');
   const ask=(index,phase)=>cityReservation({tour:giants,get:()=>({index,phase})});
   assert.equal(ask(1,'speaking'),cityBytes);

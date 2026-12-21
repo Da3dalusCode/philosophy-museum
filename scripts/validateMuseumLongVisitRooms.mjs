@@ -19,23 +19,29 @@ try {
   const {museumPointFromWorld:local}=await scene('museumWorldTransform');
   const {isValidMuseumPosition:valid,circleIntersectsCollider:blocked}=await scene('museumMovement');
   const {witnessRoom}=await scene('museumWitnessRooms');
+  const {createDocentMotion}=await scene('museumDocentMotion');
+  const {tourNode}=await scene('museumDocentRoute');
   const {resolveMuseumInteractionTargetAtPose:target}=await scene('museumInteractionTarget');
   for(const tour of longVisits){
     const ids=new Set(tour.stops.map(s=>s.id)),works=new Set();
     let visits=0,readers=0,closest=Infinity,margin=Infinity;
-    for(const stop of tour.stops){
+    const motion=createDocentMotion(tour,tourNode(tour,0));
+    for(const [i,stop] of tour.stops.entries()){
       const node=hall(stop.hallId),layout=node.layout;
       const colliders=[...layout.wallColliders,...layout.obstacleColliders];
       const items=[...layout.exhibits,...layout.supplementalExhibits??[]];
       const anchor=items.find(w=>w.id===stop.id);
       const expected=items.filter(w=>w.zoneId===anchor.zoneId&&!ids.has(w.id));
-      const guests=stop.places.slice(0,3).map(([x,z])=>local(node,{x,z}));
-      const fallback=witnessRoom(stop,undefined,tour);
+      motion.rest(i+1,0,motion.view(i+1,16/9));
+      const party=motion.frame.actors;
+      assert.equal(party.length,9);
+      const guests=party.map(p=>local(node,p));
+      const fallback=witnessRoom(stop,undefined,tour,1,party);
       assert(fallback?.works.length,stop.id+' empty room');
       assert(fallback.works.every(w=>w.question&&!w.recording),stop.id+' no reading fallback');
       assert.deepEqual(fallback.works.map(w=>w.id).sort(),expected.map(w=>w.id).sort());
       for(const aspect of aspects) {
-        const room=witnessRoom(stop,witnessAsides,tour,aspect);
+        const room=witnessRoom(stop,witnessAsides,tour,aspect,party);
         assert.equal(room.anchor,stop.id);
         assert.deepEqual(room.works.map(w=>w.id),fallback.works.map(w=>w.id));
         for(const work of room.works){

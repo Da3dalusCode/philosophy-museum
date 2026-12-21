@@ -65,9 +65,9 @@ try {
       closeup:[8,9,15,22],
     },
     giants:{
-      address:countsByStop([8,4,2,3,3,2,2,3,3,3,1,3,2,2,2,2,2,3,2,2,2,5]),
+      address:[2,18],
       looks:[1],
-      shots:countsByStop([20,8,6,9,7,8,7,7,6,7,5,10,5,5,9,5,7,7,6,5,6,12]),
+      shots:countsByStop([4,3,4,3,3,4,5,4,3,3,3,5,2,2,5,3,4,3,2,3,2,3]),
     },
   };
   assert.deepEqual(longVisits.map(t=>t.id),Object.keys(expected));

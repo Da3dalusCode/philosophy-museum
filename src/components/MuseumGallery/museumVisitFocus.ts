@@ -29,9 +29,15 @@ function aim(stop:DocentStop,shot:VisitShot,x:number,z:number,eye:number,aspect:
     const guest=Math.atan2(x-listener[0],z-listener[1]);
     return {yaw:guideYaw+.5*arc(guideYaw,guest),pitch:-.1};
   }
-  // Share the frame, leaving the speaker comfortably inside the edge.
-  const share=mix(.57,.42,ease(aspect,1.03,1.7));
-  return {yaw:yaw+share*arc(yaw,guideYaw),pitch:mix(pitch,-.13,share)};
+  // Leave space above the print for the tour controls. A low object
+  // (such as the billiard table) still needs the speaker in view.
+  const table=stop.id==='hume-causation-billiard-table';
+  // When listeners flank the work, give the outer shoulder room on
+  // narrower screens without losing Anna on the other side.
+  const share=stop.framedListeners ? mix(-.255,.03,ease(aspect,1.12,1.65))
+    : table ? .25 : mix(.4,.35,ease(aspect,1.1,1.7));
+  const height=table ? 1.7 : b+.16;
+  return {yaw:yaw+share*arc(yaw,guideYaw),pitch:Math.atan2(height-eye,Math.hypot(x-a,z-c))};
 }
 
 export function visitComposition(stop:DocentStop,t:number,reduced:boolean,

@@ -38,6 +38,9 @@ function canSee(p: MuseumEscortActor, point: Point, viewer: MuseumPose) {
   const bearing = Math.atan2(point[0]-p.x, point[2]-p.z);
   if (Math.abs(arc(p.yaw,bearing)) > 1.15) return false;
   const vx = viewer.x-p.x, vz = viewer.z-p.z;
+  // A close view takes the camera past the audience. Don't interrupt
+  // a glance as a result of the camera crossing a sightline behind it.
+  if (vx*Math.sin(viewer.yaw)+vz*Math.cos(viewer.yaw)<0) return true;
   return Math.abs(arc(bearing,Math.atan2(vx,vz))) > .23;
 }
 
@@ -84,31 +87,29 @@ export function createTourListening(tour: DocentTour, frame: MuseumDocentFrame) 
           continue;
         }
       }
-      const speaker = Boolean(turn && j===turn.actor);
-      // Stagger reactions during a change of subject. A held shot shares
-      // one lookup across the group.
-      const close = study?.moving && lag ? visitFocus(tour,index,t,still) : study;
-      const shot = close && 'subject' in close.study ? close.study.subject : undefined;
-      const centre = close && ((!shot && close.weight>.42) || shot==='exhibit')
-        ? close.study.centre : fresco;
-      const pointing = stop.indicate.findIndex(([a,b])=>t>=a+.18 && t<=b+2.4);
-      const aim = stop.aims?.[pointing];
-      const directed = !answering && (Boolean(centre) || (pointing>=0 && aim!=='group') ||
-        stop.looks?.some(({from,until})=>t>=from && t<until) ||
-        (stop.id==='hume-causation-billiard-table' && t<16));
-      const demonstration = aim==='hand' && lead.gesture>.2 ? lead.subject : Array.isArray(aim) ? aim : undefined;
-      const work = demonstration ?? centre ?? stop.object;
-      const hearing = answering || aim==='group' || aim==='hand' || shot==='pair' ||
-        stop.address?.some(([a,b])=>t>=a && t<b);
-      // In an unmarked part of the explanation the listeners can look
-      // back at the guide at different times. Hold still for quiet mode.
-      const period = 13 + ((j*5+index)%9);
-      const phase = (t + 3.7*j + 1.9*index) % period;
-      const glance = !still && phase>1 && phase<period*.36;
-      const listen = speaker || ((hearing || glance) && (!directed || aim==='hand' && !demonstration));
-      const canStudy = canSee(p,work,viewer);
-      if ((listen || !canStudy) && canSee(p,guide,viewer)) target(p,guide,true);
-      else target(p,canStudy ? work : stop.object);
+      // Anna holds the group's attention. Follow a reference briefly,
+      // even when the camera stays with a picture for a whole passage.
+      const time = seconds - 2.2*lag;
+      let detail: Point | undefined;
+      if (!answering && !turn && stop.listenerLooks) {
+        detail = stop.listenerLooks.find(look => time>=look.from && time<look.until &&
+          (!look.listeners || look.listeners.includes(j)))?.target;
+      } else if (!answering && !turn) {
+        const pointing = stop.indicate.findIndex(([a,b])=>time>=a+.18 && time<=b+1.6+2*lag);
+        const aim = stop.aims?.[pointing];
+        const close = study?.moving && lag ? visitFocus(tour,index,t,still) : study;
+        const shot = close?.study;
+        const studying = shot && ('subject' in shot ? shot.subject==='exhibit' : close.weight>.42);
+        if (aim==='hand') detail = lead.gesture>.2 ? lead.subject : undefined;
+        else if (Array.isArray(aim)) detail = aim;
+        else if (aim!=='group') {
+          if (studying && time>=shot.word && time<shot.word+5+4*lag) detail = shot.centre;
+          else if (pointing>=0) detail = fresco ?? stop.object;
+        }
+      }
+      if (detail && canSee(p,detail,viewer)) target(p,detail);
+      else if (canSee(p,guide,viewer)) target(p,guide,true);
+      else target(p,stop.object);
     }
   }
 

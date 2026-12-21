@@ -4,16 +4,17 @@ import {CompressedTexture, LinearFilter, PlaneGeometry, RGB_S3TC_DXT1_Format, SR
 import {decodedTextureBytes} from '../../data/museum/museumTexturePolicy';
 import type {DocentSession} from './museumDocentSession';
 import {applyMuseumCoherentMediaLighting} from './museumCoherentLighting';
+import {cityInk, cityLetterBytes, makeCityLettering} from './museumCityLettering';
 import blocks from '../../assets/museum/ideal-city-detail.bc1?url';
 import url from '../../assets/museum/ideal-city-detail.webp?url';
 
 export const cityAsset = 'plato-republic-justice-ideal-city';
 // With the Roman gallery already visible through the next door the
 // ordinary budget can have just 498,522 bytes left. Charge the larger of
-// the two formats. Neither requires a runtime transcoder or a mip chain.
+// the two formats plus the single-channel lettering sheet.
 const compressed = {width:1600,height:580,bytes:400*145*8};
 const fallback = {width:576,height:208,mipmaps:false};
-export const cityBytes = Math.max(compressed.bytes,decodedTextureBytes(fallback));
+export const cityBytes = Math.max(compressed.bytes,decodedTextureBytes(fallback)) + cityLetterBytes;
 export const CityDetailBudget = createContext(false);
 
 export function cityReservation(session: DocentSession|undefined) {
@@ -32,6 +33,12 @@ export function MuseumCityDetail({width,height,mountId,lit}: {
   const admitted = useContext(CityDetailBudget);
   const {gl,invalidate} = useThree();
   const [map,setMap] = useState<Texture>();
+  const lettering=useMemo(()=>admitted ? makeCityLettering(width,height,mountId,lit) : undefined,
+    [admitted,width,height,mountId,lit]);
+  useEffect(()=>()=>{
+    lettering?.geometry.dispose();
+    lettering?.map.dispose();
+  },[lettering]);
   const geometry = useMemo(()=>{
     const tile = new PlaneGeometry(width*522/720,height*192/960,8,4);
     tile.translate(0,height*(.5-778/960),.001);
@@ -90,8 +97,13 @@ export function MuseumCityDetail({width,height,mountId,lit}: {
       }
     };
   },[admitted,gl,invalidate]);
-  if (!map || !admitted) return null;
-  return <mesh name="The Ideal City · Walters 37.677" geometry={geometry} raycast={()=>{}}>
-    <meshBasicMaterial map={map} vertexColors={lit} toneMapped={false}/>
-  </mesh>;
+  if (!lettering) return null;
+  return <>
+    {map && <mesh name="The Ideal City · Walters 37.677" geometry={geometry} raycast={()=>{}}>
+      <meshBasicMaterial map={map} vertexColors={lit} toneMapped={false}/>
+    </mesh>}
+    <mesh name="Justice and The Ideal City · captions" geometry={lettering.geometry} raycast={()=>{}}>
+      <meshBasicMaterial map={lettering.map} vertexColors={lit} toneMapped={false} {...cityInk}/>
+    </mesh>
+  </>;
 }

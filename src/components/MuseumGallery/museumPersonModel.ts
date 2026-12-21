@@ -57,20 +57,23 @@ const fragmentShader = `
   uniform vec3 dye;
   varying float coat;
   uniform bool lobby;
-  uniform bool bakedTempleShadow;
+  uniform bool balanceHeadMap;
   varying vec3 N, P;
   varying vec2 st;
   void main() {
     vec4 base = texture2D(fabric, st);
     if (base.a < alphaCut) discard;
-    if (bakedTempleShadow) {
-      // The 288px head map already shades both temples. Soften that band
-      // before room lighting, keeping the hairline and highlights intact.
+    if (balanceHeadMap) {
+      // m023 has bright patches and side shadows baked into its 288px
+      // atlas. Reduce both toward the skin midtone before room lighting.
+      // Keep the hair, eyes, nostrils and lips from the original map.
       float x = abs(288.*st.x-144.), y = 288.*st.y;
-      float temple = softSpot(vec2(x-36.-.31*(y-56.),y-56.),vec2(11.,21.));
-      float cheek = softSpot(vec2(x-46.,y-91.),vec2(11.,26.));
-      float falloff = smoothstep(.01,.022,base.r) * (1.-smoothstep(.034,.095,base.r));
-      base.rgb *= 1.+falloff*(1.64*temple+.81*cheek);
+      float face = smoothstep(.006,.022,base.r) * (1.-smoothstep(48.,61.,x)) * (1.-smoothstep(116.,143.,y));
+      float eyes = softSpot(vec2(x-17.,y-77.),vec2(15.,9.));
+      float nose = softSpot(vec2(x-6.,y-101.),vec2(8.,4.));
+      float lips = softSpot(vec2(x,y-117.),vec2(16.,8.));
+      float features = smoothstep(.1,.7,max(eyes,max(nose,lips)));
+      base.rgb = mix(base.rgb,vec3(.10,.034,.019),.8*face*(1.-features));
     }
     float value = dot(base.rgb,vec3(.25,.65,.10));
     base.rgb = mix(base.rgb, value * dye, .70 * coat);
@@ -280,9 +283,9 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
       if (source.name === 'f015_glasses') mesh.visible = false;
     }
     const alphaCut = {value: .32};
-    const bakedTempleShadow = {value: model === 'Male_Adult_18' && source.name === 'm023_head'};
+    const balanceHeadMap = {value: model === 'Male_Adult_18' && source.name === 'm023_head'};
     const material = new ShaderMaterial({
-      uniforms: {fabric: {value: small}, coverage, alphaCut, portrait, lobby: light, expression: {value: expression}, dye, bakedTempleShadow},
+      uniforms: {fabric: {value: small}, coverage, alphaCut, portrait, lobby: light, expression: {value: expression}, dye, balanceHeadMap},
       vertexShader, fragmentShader, side: source.transparent ? DoubleSide : FrontSide,
     });
     // Only face and lash geometry has expression attributes.
