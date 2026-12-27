@@ -4,13 +4,13 @@ import {Color} from 'three';
 import {MUSEUM_GRAND_ENTRANCE_FRONT_DESK as desk, MUSEUM_GRAND_ENTRANCE_WELCOME_COMPOSITION as welcome} from '../../data/museum/museumGrandEntranceFurnishings';
 import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
 import {makeAtriumLettering, inscription} from './museumAtriumLettering';
-import {makeAuditoriumDoors, makeAuditoriumRunner, makeThreshold, makeWelcomeWall} from './museumAtriumJoinery';
+import {makeAuditoriumDoors, makeAuditoriumRunner, makeListeningStation, makeThreshold, makeWelcomeWall} from './museumAtriumJoinery';
 import {Stonework} from './MuseumEntranceAtrium';
 import {MuseumReceptionDetails} from './MuseumReceptionDetails';
 
 const masks = {
   welcome: new Color(1,0,0), gallery: new Color(0,1,0), auditorium: new Color(0,.25,0),
-  closed: new Color(0,0,1), desk: new Color(0,0,.25),
+  listening: new Color(0,0,1), desk: new Color(0,0,.25),
 };
 
 export function MuseumAtriumReception() {
@@ -20,6 +20,7 @@ export function MuseumAtriumReception() {
   const wall = useMemo(makeWelcomeWall, []);
   const entrance = useMemo(() => makeThreshold(true), []);
   const auditorium = useMemo(makeAuditoriumDoors, []);
+  const station = useMemo(makeListeningStation, []);
   const runner = useMemo(makeAuditoriumRunner, []);
   const gallery = useMemo(() => makeThreshold(false), []);
   function letters(key: keyof typeof masks, y:number, z:number, w:number, h:number) {
@@ -39,11 +40,14 @@ export function MuseumAtriumReception() {
       <MuseumReceptionDetails detailed={detailed}/>
       {letters('desk',.556,desk.size.depth/2+.008,2.08,.3)}
     </group>
-    <group position={[-19.8,0,MUSEUM_ATRIUM.auditoriumZ]} rotation={[0,Math.PI/2,0]} userData={{blocked:true}}>
-      <Stonework feature="auditorium-closed" geometry={auditorium}/>
+    <group position={[-19.8,0,MUSEUM_ATRIUM.auditoriumZ]} rotation={[0,Math.PI/2,0]}>
+      <Stonework feature="auditorium-portal" geometry={auditorium}/>
       <Stonework feature="auditorium-runner" geometry={runner}/>
-      {letters('auditorium',3.51,.129,3.67,.51)}
-      {letters('closed',1.88,.155,2.1,.29)}
+      {letters('auditorium',3.55,.129,3.67,.51)}
+    </group>
+    <group position={[-19.8+MUSEUM_ATRIUM.stationStandOff,MUSEUM_ATRIUM.listeningY-2.17*.54,MUSEUM_ATRIUM.listeningZ]} rotation={[0,Math.PI/2,0]} scale={.54}>
+      <Stonework feature="listening-station" geometry={station}/>
+      {letters('listening',1.714,.155,2.2,.35)}
     </group>
     <group position={[-19.8,0,MUSEUM_ATRIUM.galleryZ]} rotation={[0,Math.PI/2,0]}>
       <Stonework feature="gallery-one-portal" geometry={gallery}/>

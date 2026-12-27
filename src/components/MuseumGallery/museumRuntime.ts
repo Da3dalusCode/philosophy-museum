@@ -1,3 +1,4 @@
+import {auditoriumId} from '../../data/museum/museumAuditorium';
 import type {MutableRefObject} from 'react';
 import type {DocentSession} from './museumDocentSession';
 import type {
@@ -65,6 +66,7 @@ export const museumHallContentIsActive = ({
   hallId: MuseumPublicHallId;
 }): boolean =>
   physicalNodeId !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
+  && physicalNodeId !== auditoriumId
   && logicalActiveHallId === hallId;
 
 // Prioritize a six-metre approach, including while backing through a
@@ -92,7 +94,7 @@ export const resolveMuseumHallApproachAtPose = (
     const entrance = definition.entrances.find(({id}) => id === candidate.localEntranceId);
     const targetHallId = getMuseumConnectionTargetHallId(candidate);
     if (!entrance || !targetHallId) continue;
-    // The Grand Entrance has a single exit. Prepare that doorway during
+    // Only one Grand Entrance exit leads to a gallery. Prepare that doorway during
     // the welcome screen, including the first use of its shader programs.
     if (predict && definition.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId) {
       return {hallId: targetHallId, entranceId: candidate.targetEntranceId};
@@ -327,7 +329,7 @@ export type MuseumSceneRuntimeProps = {
   onSelectExhibit: (exhibit: MuseumExhibitRef) => void;
   onSelectSupplementalExhibit: (exhibit: MuseumSupplementalExhibitRef) => void;
   onSelectVisitorMap: () => void;
-  onSelectEntranceStop: (gallery?: number) => void;
+  onSelectEntranceStop: (gallery?: number, station?: 'listening' | 'auditorium') => void;
   onFocusGallery: (gallery?: number) => void;
   onNodeTransition: (transition: MuseumNodeTransition) => boolean;
   onNodeTransitionBlocked: (

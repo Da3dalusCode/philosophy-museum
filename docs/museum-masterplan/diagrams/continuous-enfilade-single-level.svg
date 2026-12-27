@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" role="img" aria-labelledby="title description">
   <title id="title">Continuous Enfilade single-level architectural control plan at 1:1000</title>
-  <desc id="description">A dimensioned single-level plan for 26 fully named philosophy museum galleries in six shared-wall bands, with a grand entrance, a continuous serpentine route, a north-south crosscut, an independent Core Questions Forum bay, five exterior dogleg turning courts, and two gallery reserves.</desc>
+  <desc id="description">A dimensioned single-level plan for 26 philosophy museum galleries in six shared-wall bands, with a continuous serpentine route, a north-south crosscut, an independent Core Questions Forum bay, five exterior dogleg turning courts, and two gallery reserves. A single four-metre doorway connects the Grand Entrance to the Grand Auditorium, south of Gallery 01.</desc>
   <defs>
     <marker id="route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
       <path d="M0 0L10 5L0 10Z" fill="#a6541e"/>
@@ -18,6 +18,7 @@
       .planned{fill:#ece9e0;stroke:#5d6267;stroke-width:.65}
       .forum{fill:#ead28d;stroke:#3d3320;stroke-width:1}
       .entrance{fill:#ead9b2;stroke:#4c3c25;stroke-width:1.1}
+      .auditorium{fill:#ebbfaa;stroke:#693d31;stroke-width:.85}
       .crossing{fill:#c9e0dc;stroke:#146a75;stroke-width:.65}
       .reserve{fill:#f4f0e5;stroke:#8b6a35;stroke-width:.7;stroke-dasharray:2.5 2}
       .turn{fill:none;stroke:#757b7f;stroke-width:8;stroke-linecap:butt}
@@ -60,6 +61,18 @@
     <tspan x="50" dy="3.2">map · resume · routes</tspan>
     <tspan x="50" dy="3.2">guided visit · fast travel</tspan>
   </text>
+
+  <!-- Auditorium. The clear opening and both 4 m landings share the centreline at y=245.6. -->
+  <rect class="auditorium" x="70" y="224" width="52" height="28"/>
+  <path d="M70 243.6V247.6" fill="none" stroke="#f8f5ed" stroke-width="1.4"/>
+  <path d="M70 243.6H66V247.6H74V243.6Z" fill="none" stroke="#693d31" stroke-width=".35" stroke-dasharray=".75 .55"/>
+  <text class="label" x="96" y="232">
+    <tspan x="96">GRAND AUDITORIUM</tspan>
+    <tspan x="96" dy="4">52 × 28 m</tspan>
+    <tspan x="96" dy="3.6">21.6 m to crown</tspan>
+  </text>
+  <path d="M74.5 245.6H79" fill="none" stroke="#693d31" stroke-width=".45"/>
+  <text class="small" x="96" y="246.2">4 × 3.2 m door · return to entrance</text>
 
   <!-- Band 1: south, west to east. -->
   <rect class="open" x="70" y="198" width="56" height="24"/>
@@ -304,6 +317,7 @@
     <tspan x="320" dy="4.2">• an independent 28 × 28 m Forum</tspan>
     <tspan x="320" dy="4.2">• five exterior dogleg turn courts</tspan>
     <tspan x="320" dy="4.2">• a grand, functional virtual entrance</tspan>
+    <tspan x="320" dy="4.2">• the Grand Auditorium off the entrance</tspan>
     <tspan x="320" dy="4.2">• two full additional gallery reserves</tspan>
   </text>
 

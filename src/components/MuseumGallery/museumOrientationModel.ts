@@ -26,7 +26,13 @@ const toX = (x: number) => model.center.x + (x + bounds.minX + bounds.width / 2)
 const toZ = (z: number) => model.center.z + (z + bounds.minY + bounds.height / 2) * scale;
 const entrance = MUSEUM_RUNTIME_NODES.find(node => node.id === plan.mainEntrance.nodeId)!;
 const table = museumRuntimePointToWorld(entrance, model.center);
-export const entranceCard = {x: toX(table.x), y: 1.118, z: toZ(table.z), width: .489, height: .145};
+const entranceCard = {x: toX(table.x), y: 1.118, z: toZ(table.z), width: .489, height: .145};
+const auditorium = MUSEUM_RUNTIME_NODES.find(node => node.kind === 'auditorium')!;
+const auditoriumCard = {
+  x: toX(auditorium.worldTransform.x), y: cardY, z: toZ(auditorium.worldTransform.z),
+  width: .415, height: .135,
+};
+export const unnumberedCards = [entranceCard, auditoriumCard];
 
 type Glazing = {
   glass(cols: number, rows: number, sample: (u: number, v: number) => [Point, Color, number]): void;
@@ -126,6 +132,16 @@ function entrancePin(s: AtriumSurface, p: Labels) {
   s.box(x, floorY + .011, z, model.size.width * scale, .022, model.size.depth * scale, 0xf7b850);
 }
 
+function auditoriumPin(s: AtriumSurface, p: Labels) {
+  const {x, y, z, width, height} = auditoriumCard;
+  plaque(s, p, x, y, z, width, height, 0x552731, [
+    ['GRAND', 0, .031, .36, .054], ['AUDITORIUM', 0, -.029, .39, .058],
+  ]);
+  const {position, transitionBounds: {size}} = auditorium.entrances[0];
+  const sill = museumRuntimePointToWorld(auditorium, position);
+  s.box(toX(sill.x), floorY + .002, toZ(sill.z), size.width * scale, .004, size.depth * scale, 0xffdbab);
+}
+
 // A gold compass rose and a measured fifty-metre bar on the south margin.
 function cartouche(s: AtriumSurface, p: Labels) {
   const x = model.center.x - 2.05, z = model.center.z - 1.03;
@@ -154,7 +170,7 @@ export function buildMiniature(s: AtriumSurface, p: Labels, glazing: Glazing) {
   cartouche(s, p);
   for (const node of MUSEUM_RUNTIME_NODES) {
     const entry = node.id === plan.mainEntrance.nodeId;
-    const color = entry ? 0x8e5535 : node.kind === 'hall' ? 0x426764 : 0x284b52;
+    const color = entry ? 0x8e5535 : node === auditorium ? 0x85423d : node.kind === 'hall' ? 0x426764 : 0x284b52;
     for (const cell of node.layout.spatialCells) {
       const {minX, maxX, minZ, maxZ} = cell.renderBounds ?? cell.bounds;
       const a = museumRuntimePointToWorld(node, {x: minX, z: minZ});
@@ -165,10 +181,14 @@ export function buildMiniature(s: AtriumSurface, p: Labels, glazing: Glazing) {
     // Every real partition and open doorway survives in the cutaway. Thicken
     // only the exposed wall edges enough to catch light at walking distance.
     for (const wall of node.layout.wallColliders) {
+      // The entrance already supplies the shared wall on either side of this door.
+      if (node === auditorium && wall.center.x === auditorium.entrances[0].position.x) continue;
       const {x, z} = museumRuntimePointToWorld(node, wall.center);
       const {width, depth} = wall.size;
       const rotated = Math.abs(Math.sin(wall.rotation + node.worldTransform.yaw)) > .5;
-      const h = (entry ? atrium.soffit : wall.height) * scale;
+      // Cut away the tall auditorium above the doorway to keep the name and
+      // floor visible below the glass, which sits 31.75 cm above the model.
+      const h = (entry ? atrium.soffit : node === auditorium ? 4 : wall.height) * scale;
       s.box(toX(x), floorY + h / 2, toZ(z), Math.max(.012, scale * (rotated ? depth : width)),
         h, Math.max(.012, scale * (rotated ? width : depth)), entry ? 0xffce88 : 0xf2d9b0);
     }
@@ -177,6 +197,7 @@ export function buildMiniature(s: AtriumSurface, p: Labels, glazing: Glazing) {
       cupola(s, glazing, toX(dome.x), toZ(dome.z));
       entrancePin(s, p);
     }
+    if (node === auditorium) auditoriumPin(s, p);
     if (node.publicGalleryNumber) {
       const {minX, maxX, minZ, maxZ} = plan.nodes.find(n => n.id === node.id)!.bounds;
       const x = toX((maxX + minX) / 2), z = toZ((maxZ + minZ) / 2);

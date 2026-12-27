@@ -63,10 +63,13 @@ try {
   for(const aspect of [320/844,390/844,1,4/3,16/9,2.45]) {
     const p=yardView(aspect);
     assert(valid(p,l.playerRadius,l.bounds,[...l.wallColliders,...l.obstacleColliders],l.spatialCells));
-    assert.equal(target(entry,p)?.stop,'shipyard');
+    assert.notEqual(target(entry,p)?.stop,'shipyard','Retired relief still interactive');
+    if(p.x+19.66<MUSEUM_ATRIUM.screenReach) assert.equal(target(entry,p)?.stop,'auditorium');
     assert.notEqual(target(entry,{...p,yaw:p.yaw+Math.PI})?.stop,'shipyard');
   }
-  assert.equal(target(entry,{x:-15,z:MUSEUM_ATRIUM.auditoriumZ,yaw:Math.PI/2,pitch:0})?.stop,'listening');
+  const station={x:-15,z:MUSEUM_ATRIUM.listeningZ,yaw:Math.PI/2,pitch:0};
+  assert.equal(target(entry,station)?.stop,'listening');
+  assert.equal(target(entry,{...station,pitch:.21})?.stop,'listening');
   const answers=new Set();
   for(const reduced of [false,true]) for(const decision of [1,2]) for(const label of [1,2,3]) {
     const c=createShipClock();

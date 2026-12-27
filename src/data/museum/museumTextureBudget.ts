@@ -1,4 +1,5 @@
 import {museumEntranceMayBeVisible, museumKioskScreenMayBeVisible} from './museumEntranceVisibility';
+import {auditoriumId} from './museumAuditorium';
 import {museumPeopleTextureBytes} from './museumPeopleBudget';
 import lightingIndex from './lighting/index.json';
 import type {MuseumExhibitId, MuseumHallId} from '../museumCatalog';
@@ -393,8 +394,11 @@ export function museumPersistentTextureBytes(activeNodeId?: string) {
   return estimate.totalBytes
     + (museumCollectionStudy() ? museumPeopleTextureBytes(activeNodeId) : 0)
     + (museumCollectionStudy() ? hangingBytes : 0)
+    // The selector faces the rotunda. Only the R8 valance stays resident inside.
+    + (activeNodeId === auditoriumId || activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
+      ? decodedTextureBytes(MUSEUM_TEXTURE_SPECS.auditoriumVelvet) / 4 : 0)
     + (museumCollectionStudy() && (!activeNodeId || activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId)
-      ? decodedTextureBytes(MUSEUM_TEXTURE_SPECS.shipHarbour) + decodedTextureBytes(MUSEUM_TEXTURE_SPECS.shipPlate) : 0)
+      ? decodedTextureBytes(MUSEUM_TEXTURE_SPECS.auditoriumScreen) : 0)
     + (museumAtriumDetailsResident(activeNodeId) ? atriumDetailBytes + decodedTextureBytes(
       activeNodeId && activeNodeId !== MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
         ? MUSEUM_TEXTURE_SPECS.bookshopAcrossDoor : MUSEUM_TEXTURE_SPECS.bookshopPrint,

@@ -26,6 +26,12 @@ export function tourIncludes(tour: DocentTour, node: Node) {
     tour.stops.some(stop => stop.hallId && stop.hallId === node.publicHallId);
 }
 
+// Visitors can step into the auditorium from reception while the group
+// waits on its route. Rejoining still targets the group's original position.
+export function canKeepTourSession(tour: DocentTour, node: Node) {
+  return tourIncludes(tour,node) || (node.kind === 'auditorium' && Boolean(tour.continuous));
+}
+
 // Movement and interaction both use the current room's coordinates. The
 // transient reader target has a position and heading of its own.
 export function localTourView(node: Node, world: MuseumPose): MuseumPose {

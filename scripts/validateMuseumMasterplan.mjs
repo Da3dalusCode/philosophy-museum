@@ -748,8 +748,8 @@ check(activeBuildingManifest.counts?.rooms === 105, 'Active manifest must contai
 check(activeBuildingManifest.counts?.curatedOpen === 26, 'Active manifest must contain 26 curated/open galleries');
 check(activeBuildingManifest.counts?.plannedWalkable === 0, 'Active manifest must contain no planned/walkable galleries');
 check(activeBuildingManifest.counts?.reserves === 2, 'Active manifest must contain two closed reserves');
-check(activeBuildingManifest.nodes.length === 39, `Active manifest must contain 39 walkable nodes, found ${activeBuildingManifest.nodes.length}`);
-check(activeBuildingManifest.connections.length === 43, `Active manifest must contain 43 physical seams, found ${activeBuildingManifest.connections.length}`);
+check(activeBuildingManifest.nodes.length === 40, `Active manifest must contain 40 walkable nodes, found ${activeBuildingManifest.nodes.length}`);
+check(activeBuildingManifest.connections.length === 44, `Active manifest must contain 44 physical seams, found ${activeBuildingManifest.connections.length}`);
 check(unique(activeBuildingManifest.nodes.map(({id}) => id)), 'Active manifest contains duplicate node IDs');
 check(unique(activeBuildingManifest.connections.map(({id}) => id)), 'Active manifest contains duplicate connection IDs');
 

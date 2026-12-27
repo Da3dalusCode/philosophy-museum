@@ -62,44 +62,12 @@ export function makeReceptionDesk() {
 
 export function makeAuditoriumDoors() {
   const s = new AtriumSurface();
-  s.box(0,1.94,.02,4.32,3.88,.04,reveal);
+  // Fixed surround. The moving leaves retract behind these jambs.
   for (const side of [-1,1]) {
-    // Narrow reeded sidelights and a pair of solid walnut leaves.
-    s.box(side*2.071,1.935,.072,.17,3.87,.1,0x775033,BRASS);
-    s.box(side*1.975,1.58,.087,.035,3.16,.047,gold,BRASS);
-    s.box(side*1.41,1.58,.075,.095,3.16,.07,gold,BRASS);
-    for (let i=0;i<7;i++) s.box(side*(1.5+i*.069),1.58,.067,.042,3.16,.034,0x8e6d42,BRASS);
-    s.box(side*.678,1.56,.05,1.327,3.11,.045,0x613c2a,TIMBER);
-    s.box(side*.678,1.57,.077,1.156,2.875,.016,0x906344,BRASS);
-    s.box(side*.678,1.57,.09,1.103,2.824,.014,0x70432c,TIMBER);
-    s.box(side*.678,.11,.088,1.33,.17,.032,0x987145,BRASS);
-    for (const y of [.87,1.37]) s.box(side*.179,y,.116,.065,.051,.065,0x986138,BRASS);
-    s.box(side*.179,1.12,.148,.045,.62,.02,0xe7bb76,BRASS);
+    s.box(side*2.087,1.935,.072,.17,3.87,.1,0x775033,BRASS);
+    for(let i=0;i<3;i++) s.box(side*(2.024+i*.053),1.6,.13,.019,3.20,.043,gold,BRASS);
   }
-  panel(s,0,3.51,.091,4.31,.717);
-  panel(s,0,1.88,.119,2.36,.392);
-  // Two facing profiles on the doors of the listening station. The warm
-  // and cool enamels also distinguish the voices in the performance.
-  for (const side of [-1,1]) {
-    const cx = side*.667, cy = 2.542;
-    const circle = (r: number,z: number,color: number) => {
-      s.grid(40,1,BRASS,(u,v)=>{
-        const a=u*Math.PI*2;
-        return [[cx+r*v*Math.cos(a),cy+r*v*Math.sin(a),z],tint(color,1.16-.33*v+.17*Math.sin(a))];
-      });
-    };
-    circle(.385,.112,gold);
-    circle(.365,.115,side<0 ? 0x582326 : 0x153b45);
-    // Each interval is a horizontal section of the same struck cameo.
-    const bust = [[-.272,-.201,.157],[-.221,-.142,.137],[-.132,-.081,.061],
-      [-.101,-.072,.062],[-.09,-.096,.132],[-.062,-.119,.143],[-.048,-.141,.15],
-      [-.029,-.144,.129],[-.012,-.15,.135],[.012,-.159,.136],[.019,-.163,.182],
-      [.091,-.181,.113],[.159,-.123,.117],[.217,-.07,.085],[.249,.003,.025]];
-    s.grid(1,bust.length-1,BRASS,(u,v)=>{
-      const [y,a,b]=bust[Math.round(v*(bust.length-1))];
-      return [[cx-side*(u?b:a),cy+y,.122],tint(0xffd392,.7+.39*v+.12*u)];
-    });
-  }
+  panel(s,0,3.55,.091,4.31,.68);
   // Brass fanlight and illuminated jambs give the recessed doors a silhouette
   // above eye level, even across the entire rotunda.
   const ray = (a:number, radius:number, z:number): Point =>
@@ -122,7 +90,37 @@ export function makeAuditoriumDoors() {
   return s.geometry();
 }
 
-// A broad stone approach to the closed auditorium. Its curved end stops
+export function makeListeningStation() {
+  const s = new AtriumSurface();
+  s.box(0,2.17,.027,2.56,1.92,.054,0x603d2a,TIMBER);
+  panel(s,0,2.17,.067,2.43,1.77);
+  panel(s,0,1.714,.119,2.30,.408);
+  // Two facing profiles on the doors of the listening station. The warm
+  // and cool enamels also distinguish the voices in the performance.
+  for (const side of [-1,1]) {
+    const cx = side*.667, cy = 2.542;
+    const circle = (r: number,z: number,color: number) => {
+      s.grid(40,1,BRASS,(u,v)=>{
+        const a=u*Math.PI*2;
+        return [[cx+r*v*Math.cos(a),cy+r*v*Math.sin(a),z],tint(color,1.16-.33*v+.17*Math.sin(a))];
+      });
+    };
+    circle(.385,.112,gold);
+    circle(.365,.115,side<0 ? 0x582326 : 0x153b45);
+    // Each interval is a horizontal section of the same struck cameo.
+    const bust = [[-.272,-.201,.157],[-.221,-.142,.137],[-.132,-.081,.061],
+      [-.101,-.072,.062],[-.09,-.096,.132],[-.062,-.119,.143],[-.048,-.141,.15],
+      [-.029,-.144,.129],[-.012,-.15,.135],[.012,-.159,.136],[.019,-.163,.182],
+      [.091,-.181,.113],[.159,-.123,.117],[.217,-.07,.085],[.249,.003,.025]];
+    s.grid(1,bust.length-1,BRASS,(u,v)=>{
+      const [y,a,b]=bust[Math.round(v*(bust.length-1))];
+      return [[cx-side*(u?b:a),cy+y,.122],tint(0xffd392,.7+.39*v+.12*u)];
+    });
+  }
+  return s.geometry();
+}
+
+// A broad stone approach to the auditorium. Its curved end stops
 // short of the rotunda, leaving the brass path to Gallery 01 unambiguous.
 export function makeAuditoriumRunner() {
   const s = new AtriumSurface();
@@ -137,7 +135,7 @@ export function makeAuditoriumRunner() {
         const slope = -11.6/14*t*(3.92-2.88*t);
         const w = sign*(bands[i]+(bands[i+1]-bands[i])*u)/Math.hypot(1,slope);
         const light = .61 + .35*Math.sin(Math.PI*t*.79) + .07*Math.cos(i*3.6);
-        return [[x+w,.012,z-slope*w], tint(color,light)];
+        return [[x+w,.009,z-slope*w], tint(color,light)];
       });
     });
   }

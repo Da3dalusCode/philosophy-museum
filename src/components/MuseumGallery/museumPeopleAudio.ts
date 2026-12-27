@@ -1,5 +1,7 @@
-import {createContext, useContext, useLayoutEffect, useMemo, useRef} from 'react';
+import {createContext, useContext, useLayoutEffect, useMemo, useRef, type RefObject} from 'react';
 import type {Camera} from 'three';
+import {museumFloorLevel} from '../../data/museum/museumAuditorium';
+import type {MuseumPose} from '../../data/museum/museumWorldTypes';
 import {createMuseumRoomSound} from './museumRoomSound';
 import murmurUrl from '../../assets/museum/people/audio/murmur.mp3';
 import shoesUrl from '../../assets/museum/people/audio/shoes.mp3';
@@ -40,7 +42,7 @@ export function unlockMuseumPeopleAudio() {
   }, 2000);
 }
 
-function createMix(context: AudioContext) {
+export function createMuseumPeopleMix(context: AudioContext) {
   const master = context.createGain();
   master.gain.value = 0;
   master.connect(context.destination);
@@ -121,7 +123,7 @@ function createMix(context: AudioContext) {
     else hit.start(context.currentTime + distance / 343, guestSample * .75, .68);
   }
 
-  function frame(camera: Camera, people: readonly MuseumAudibleVisitor[], node: string) {
+  function frame(camera: Camera, people: readonly MuseumAudibleVisitor[], node: string, pose?: MuseumPose) {
     if (!playing) return;
     room.update(camera, node);
     const now = context.currentTime;
@@ -162,7 +164,9 @@ function createMix(context: AudioContext) {
     const travelled = Math.hypot(x - lastX, z - lastZ);
     lastX = x;
     lastZ = z;
-    if (!(travelled > 0 && travelled < 1) || Math.abs(y - 1.7) > .06) {
+    // Match the camera's interpolated floor on stairs, including overlapping decks.
+    const floor = pose ? museumFloorLevel(node, pose, true) : 0;
+    if (!(travelled > 0 && travelled < 1) || Math.abs(y - floor - 1.7) > .06) {
       stride = 0;
       return;
     }
@@ -185,8 +189,8 @@ function createMix(context: AudioContext) {
   return {play, frame, dispose, context, master};
 }
 
-export function useMuseumPeopleAudio(enabled: boolean, running: boolean, node: string) {
-  const mix = useRef<ReturnType<typeof createMix> | undefined>(undefined);
+export function useMuseumPeopleAudio(enabled: boolean, running: boolean, node: string, poseRef?: RefObject<MuseumPose>) {
+  const mix = useRef<ReturnType<typeof createMuseumPeopleMix> | undefined>(undefined);
   const active = useRef(false);
   useLayoutEffect(() => {
     if (!enabled) return;
@@ -197,7 +201,7 @@ export function useMuseumPeopleAudio(enabled: boolean, running: boolean, node: s
         const context = pending ?? openContext();
         pending = undefined;
         if (!context) return;
-        mix.current = createMix(context);
+        mix.current = createMuseumPeopleMix(context);
       }
       mix.current.play(active.current);
     };
@@ -225,6 +229,6 @@ export function useMuseumPeopleAudio(enabled: boolean, running: boolean, node: s
 
   return useMemo(() => ({
     output: () => active.current ? mix.current?.master : undefined,
-    frame: (camera: Camera, people: readonly MuseumAudibleVisitor[]) => mix.current?.frame(camera, people, node),
-  }), [node]);
+    frame: (camera: Camera, people: readonly MuseumAudibleVisitor[]) => mix.current?.frame(camera, people, node, poseRef?.current),
+  }), [node, poseRef]);
 }

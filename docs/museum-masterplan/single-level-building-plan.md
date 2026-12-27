@@ -20,6 +20,7 @@ This plan supersedes the unscaled Ring topology and the rejected Forum Cloister 
 | Main six-band gallery block | **262 × 168 m** |
 | Structural band | **28 m deep** |
 | Grand Entrance & Orientation Hall | **40 × 56 m** |
+| Grand Auditorium, adjoining the entrance | **52 × 28 m**, crown at **21.6 m** |
 | North–south crosscut | **10 m clear × 168 m public length** |
 | Core Questions Forum | **28 × 28 m** |
 | Turn courts | **8 m clear**, longest straight run **36 m** |
@@ -107,6 +108,16 @@ The entrance floor treatment begins the Museum-wide recommended-route inlay. The
 It does not pretend that a virtual museum needs ticketing, lockers, a shop, a café, or a generic study lounge. A future study feature should be added only if it supports a real action such as saved comparisons, reading queues, or note export.
 
 The final threshold after Colonialism, Race, and Liberation offers return to the entrance, the full map, or the end of the guided visit. The user is not forced to retrace the final gallery.
+
+## Grand Auditorium
+
+The unnumbered auditorium branches from the Grand Entrance. The two existing reserves, 26-gallery route, Forum and six crosscut joints retain their approved positions. There is no connection through Gallery 01.
+
+Plan X runs from −89 to −37 and Z from −112 to −84. The corresponding runtime rectangle spans X 37 to 89, two metres clear of Gallery 01. A 4 × 3.2 m opening in the shared wall at plan (−89, −105.6) preserves a four-metre square landing on each side. Its offset is 7.6 m from the auditorium axis. The room and its single return through the same doors belong to the entrance level. The roof height is measured from the entrance datum. The internal stairs and seating tiers belong to this room. They do not add a storey to the museum route.
+
+A timber screen turns the visitor left to the central aisle or the box stair. The stalls descend 4.5 m toward a stage 1.05 m above the front floor. The curved apron and solid side walls separate the stage from public circulation. The front curtain rises once the visitor takes a seat and the performers are ready. V toggles captions. The first stair reaches the promenade 4.32 m above the entrance. A second stair behind the central arch reaches the upper crossing. Both crossings connect the stepped side aisles, with a gold star marking a two-lectern view in each of 24 boxes. The 930 stall seats, 144 box seats and 144 upper circle seats are fixed furniture.
+
+The [floor model](../../src/data/museum/museumAuditorium.ts) distinguishes overlapping walks within the same footprint. The [auditorium check](../../scripts/validateMuseumAuditorium.mjs) follows the door in both directions, tests the finished floors, rails and curtain against the meshes and checks the view from the chairs. The physical map shows the shared doorway. The illuminated screen to the left of the doors admits visitors to the [debate](../grand-auditorium-production.md). Audio Plays occupies the smaller station to the right.
 
 ## Every room: construction state
 

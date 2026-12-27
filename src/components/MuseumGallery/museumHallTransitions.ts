@@ -4,7 +4,9 @@ import type {
   MuseumPoint,
   MuseumPose,
   MuseumRuntimeNodeDefinition,
+  MuseumWalkPoint,
 } from '../../data/museum/museumWorldTypes';
+import {auditoriumId, auditoriumStoreyAt, auditoriumUpperObstacles} from '../../data/museum/museumAuditorium';
 import {getMuseumNodeConnections} from '../../data/museum/museumBuildingRuntime';
 import {getMuseumRuntimeNode} from '../../data/museum/museumBuildingRuntime';
 import {
@@ -24,7 +26,8 @@ import {
 } from './museumRuntime';
 import {museumPoseFromWorld, museumPoseToWorld} from './museumWorldTransform';
 
-const insideTransition = (point: MuseumPoint, entrance: MuseumHallEntrance): boolean => {
+const insideTransition = (point: MuseumWalkPoint, entrance: MuseumHallEntrance): boolean => {
+  if (point.auditoriumStorey) return false; // The door is below the circle stair.
   const {center, size} = entrance.transitionBounds;
   return Math.abs(point.x - center.x) <= size.width / 2
     && Math.abs(point.z - center.z) <= size.depth / 2;
@@ -41,7 +44,7 @@ export const museumConnectionAtPose = (
 export const museumConnectionCrossed = (
   definition: MuseumRuntimeNodeDefinition,
   previous: MuseumPoint,
-  current: MuseumPoint,
+  current: MuseumWalkPoint,
 ): MuseumDirectedConnection | undefined => getMuseumNodeConnections(definition.id).find((connection) => {
   const entrance = definition.entrances.find(({id}) => id === connection.localEntranceId);
   if (!entrance || !insideTransition(current, entrance)) return false;
@@ -51,6 +54,14 @@ export const museumConnectionCrossed = (
   const currentSide = currentOffset.x * entrance.inwardNormal.x + currentOffset.z * entrance.inwardNormal.z;
   return previousSide >= 0 && currentSide < 0;
 });
+
+/** A single collision source for held movement and click-to-walk checks. */
+export function museumWalkColliders(definition: MuseumRuntimeNodeDefinition, point: MuseumWalkPoint) {
+  const {wallColliders, obstacleColliders} = definition.layout;
+  const obstacles = definition.id === auditoriumId && point.auditoriumStorey
+    ? auditoriumUpperObstacles[point.auditoriumStorey] : obstacleColliders;
+  return [...wallColliders, ...obstacles];
+}
 
 /**
  * Preserve the actual world position and heading at the authored overlap. The
@@ -68,7 +79,7 @@ export const resolveMuseumHallArrival = (
   if (!entrance) return undefined;
   const mapped = museumPoseFromWorld(target, museumPoseToWorld(source, sourcePose));
   const layout = target.layout;
-  const colliders = [...layout.wallColliders, ...layout.obstacleColliders];
+  const colliders = museumWalkColliders(target, mapped);
   return isValidMuseumPosition(mapped, layout.playerRadius, layout.bounds, colliders, layout.spatialCells)
     ? mapped
     : undefined;
@@ -125,10 +136,11 @@ export const advanceMuseumPhysicalFrame = ({
     displacement,
     layout.playerRadius,
     layout.bounds,
-    [...layout.wallColliders, ...layout.obstacleColliders],
+    museumWalkColliders(definition, pose),
     layout.spatialCells,
   );
   const crossingPose = {...pose, x: moved.x, z: moved.z};
+  if (definition.id === auditoriumId) crossingPose.auditoriumStorey = auditoriumStoreyAt(crossingPose);
   return resolveMuseumStep(definition, previousPose, crossingPose, readyHallEntryKeys);
 };
 

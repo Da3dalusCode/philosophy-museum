@@ -1,7 +1,6 @@
 import {MUSEUM_TREE_VISIT} from './museumTreeGeometry';
 import type {MuseumEntranceStop, MuseumPose, MuseumSupplementalExhibitId} from './museumWorldTypes';
 import type {MuseumExhibitId, MuseumPublicHallId} from '../museumCatalog';
-import {shipyard} from './museumShipyard';
 import {greekCases} from './museumGreekCases';
 import {cultureShelves} from './museumCultureShelves';
 import {modernShelves} from './museumBookRecommendations';
@@ -11,8 +10,8 @@ import {
 import {MUSEUM_BOOKSHOP_BOOKS, shopSpotlight, shopIslands, shopSections, shopRounds, shopCases, shopCounter} from './museumBookshop';
 
 export const MUSEUM_WELCOME_STOPS = {
-  shipyard,
-  listening: {title:'Auditorium · Audio plays', action:'Choose a play', prompt:'Listen to two voices in disagreement. You choose the question that changes the ending.'},
+  auditorium: {title:'Grand Auditorium', action:'Enter Auditorium', prompt:'Open the doors on the right. For Audio Plays, use the smaller panel on the far side of the doors.'},
+  listening: {title:'Audio plays', action:'Choose a play', prompt:'Listen to two voices in disagreement. You choose the question that changes the ending.'},
   kiosk: {title: 'Museum visitor map', action: 'Open map', prompt: 'Plan your route through the connected halls and travel to a safe arrival in any gallery.'},
   model: {title: 'The museum in miniature', action: 'Open map', prompt: 'Follow the brass route across the model, then choose a gallery on the visitor map.'},
   bookshop: {title: 'The reading table', action: 'Browse books', prompt: 'Choose a reading, save it for later or meet the author in the galleries.'},

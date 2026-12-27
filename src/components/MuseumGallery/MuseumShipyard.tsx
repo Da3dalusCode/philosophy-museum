@@ -81,7 +81,7 @@ export function MuseumShipLog({onClose,returnFocus}: {onClose:()=>void; returnFo
       {i===1 && same===undefined ? <details><summary>Read the twist before making your choice</summary><p>{text}</p></details> : <p>{text}</p>}
       <a href={href} target="_blank" rel="noreferrer">{work} ↗</a>
     </section>)}
-    <p>For another version, visit the auditorium doors beside the model. Listen to the play about the two violins. Whose hands would you trust with the original?</p>
+    <p>For another version, find Audio plays beside the Grand Auditorium doors. Listen to the play about the two violins. Whose hands would you trust with the original?</p>
     <button type="button" className="btn btn-primary" onClick={onClose}>Back to the shipyard</button>
   </MuseumModal>;
 }

@@ -1,3 +1,4 @@
+import {auditoriumId} from './museumAuditorium';
 import {MUSEUM_BUILDING_MANIFEST as building} from './museumBuildingManifest';
 import {decodedTextureBytes} from './museumTexturePolicy';
 import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES as routes, museumProcessionReaders} from './museumVisitorRoutes';
@@ -46,9 +47,12 @@ export const museumEscortParty = ['guide', 'tour-left', 'tour-center'].map(id =>
 // same loaded people and their skeletons when the visitor joins the group.
 export const museumProcessionParty = [...museumEscortParty,
   ...['tour-right', 'introduction', 'maquette', 'arrival'].map(id => routes.find(r => r.id === id)!)];
+export const museumLongVisitParty = [...museumProcessionParty,
+  ...['skeptics-speaker', 'skeptics-listener'].map(id => routes.find(r => r.id === id)!)];
 const partyModels = new Set(museumEscortParty.map(r => cast[r.id][0]));
 const processionModels = new Set(museumProcessionParty.map(r => cast[r.id][0]));
-const visits = new Map(building.nodes.map(({id, publicGalleryNumber: number, bounds}) => {
+const longVisitModels = new Set(museumLongVisitParty.map(r => cast[r.id][0]));
+const visits = new Map(building.nodes.map(({id, publicGalleryNumber: number, bounds, transform, doorwaySlots}) => {
   const adjacent = neighbors(id);
   const areas = new Set([id, ...adjacent, ...adjacent.filter(n => n.startsWith('crossing:') || n.startsWith('turn:')).flatMap(neighbors)]);
   const local = [...areas].flatMap(area => routes.filter(route =>
@@ -68,13 +72,35 @@ const visits = new Map(building.nodes.map(({id, publicGalleryNumber: number, bou
     (r.nodeId.startsWith('place:') || museumProcessionReaders.has(r)));
   const procession = onWalk ? [...museumProcessionParty,
     ...bystanders.slice(0, Math.max(0, local.length - museumProcessionParty.length))] : [];
-  const count = Math.max(local.length, touring.length, procession.length);
-  const bytes = count * distant + Math.min(count, limit) * visitor + (entrance ? receptionist : 0);
-  return [id, {routes: local, touring, procession, limit, bytes}];
+  // A long tour can pause while the visitor steps into the auditorium.
+  // Keep the entrance cast in range of its door, without adding a tour stop.
+  const detour = id === auditoriumId ? [...museumLongVisitParty, ...bystanders.filter(r =>
+    !longVisitModels.has(cast[r.id][0]) && r.stops.some(({x,z}) =>
+      Math.hypot(x - transform.x - doorwaySlots[0].position.x, z - transform.z - doorwaySlots[0].position.z) < 40))] : [];
+  const count = Math.max(local.length, touring.length, procession.length, detour.length);
+  // Reserve the auditorium's worst case, even with spectators off.
+  const rehearsal = id === auditoriumId ? 2 * visitor
+    + 3 * (square(maps.listener.face) + square(maps.listener.body) + square(maps.listener.hair))
+    + 5 * 3 * 20 * 20 * 16 : 0;
+  const bytes = count * distant + Math.min(count, limit) * visitor + (entrance ? receptionist : 0) + rehearsal;
+  return [id, {routes: local, touring, procession, detour, limit, bytes}];
 }));
 
 export function museumPeopleVisit(node: string) {
-  return visits.get(node) ?? {routes: [], touring: [], procession: [], limit: 0, bytes: 0};
+  return visits.get(node) ?? {routes: [], touring: [], procession: [], detour: [], limit: 0, bytes: 0};
+}
+
+export function museumPeopleCompany(node: string, actors?: number, escortOnly = false) {
+  const {routes, touring, procession, detour} = museumPeopleVisit(node);
+  if (actors === undefined) return {party: museumEscortParty, routes};
+  if (actors === museumLongVisitParty.length) {
+    const party = museumLongVisitParty;
+    return {party, routes: escortOnly ? party : detour.length ? detour
+      : [...party, ...procession.filter(r => !longVisitModels.has(cast[r.id][0]))]};
+  }
+  const onWalk = actors === museumProcessionParty.length && procession.length > 0;
+  const party = onWalk ? museumProcessionParty : museumEscortParty;
+  return {party, routes: escortOnly ? party : onWalk ? procession : touring};
 }
 
 export function museumPeopleTextureBytes(node?: string) {

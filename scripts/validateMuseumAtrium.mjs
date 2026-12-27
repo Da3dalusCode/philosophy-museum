@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {Line3, Vector3} from 'three';
+import {DoubleSide, Line3, Mesh, Raycaster, Triangle, Vector3} from 'three';
 import {createServer} from 'vite';
 
 const server = await createServer({
@@ -41,9 +41,25 @@ try {
   const kiosk = layout.obstacleColliders.find(c => c.kind==='visitor-map-kiosk');
   assert(kiosk.center.z - desk.center.z > 10);
   assert.deepEqual(layout.obstacleColliders.filter(c => c.kind==='reception-desk'),[desk]);
-  assert(layout.wallColliders.some(w => w.center.x===-20 && Math.abs(roof.auditoriumZ-w.center.z)<w.size.width/2-2.2));
+  const portalWalls = layout.wallColliders.filter(w => w.center.x===-20 && w.size.depth < 1);
+  const door = node.entrances.find(e=>e.id==='auditorium');
+  near(door.position.z,roof.auditoriumZ);
+  near(door.transitionBounds.size.depth,4);
+  // The auditorium and Gallery 01 share one edge of the entrance cell.
+  // A second slot on that edge must not open a strip behind the solid wall.
+  const {isValidMuseumPosition} = await component('museumMovement.ts');
+  near(layout.bounds.minX,door.position.x - .6);
+  assert(!isValidMuseumPosition({x:-20.72,z:0},layout.playerRadius,layout.bounds,
+    [...layout.wallColliders,...layout.obstacleColliders],layout.spatialCells), 'Walkable behind the east wall');
+  const lintel = node.architectureWalls.find(w=>w.openingId===node.id+':auditorium');
+  near(lintel.bottom,3.2);
+  near(lintel.size.width,4);
+  assert(portalWalls.every(w=>Math.abs(door.position.z-w.center.z)>=w.size.width/2+2-1e-6));
+  for(const side of [-1,1]) assert(portalWalls.some(w=>
+    Math.abs(w.center.z-side*w.size.width/2-door.position.z-side*2)<1e-6),'Missing auditorium jamb');
   const {makeAtriumRoof, makeAtriumGlazing} = await component('museumAtriumRoof.ts');
-  const {makeAuditoriumDoors, makeReceptionDesk, makeThreshold} = await component('museumAtriumJoinery.ts');
+  const {makeAuditoriumDoors, makeAuditoriumRunner, makeListeningStation, makeReceptionDesk, makeThreshold} =
+    await component('museumAtriumJoinery.ts');
   const {elevations, makeAtriumElevation} = await component('museumAtriumWalls.ts');
   const ceiling = makeAtriumRoof();
   assert(ceiling.boundingBox.min.y > layout.spatialCells[0].ceilingHeight);
@@ -56,6 +72,42 @@ try {
   assert(doors.boundingBox.max.z + .02 + .08 < layout.playerRadius);
   const portal = makeThreshold(false);
   const walls = elevations.map(makeAtriumElevation);
+  const eastIndex = elevations.findIndex(e => e.wall === 'east');
+  const east = elevations[eastIndex];
+  const station = makeListeningStation();
+  const envelope = station.boundingBox.clone();
+  for (const corner of [envelope.min,envelope.max]) {
+    corner.multiplyScalar(.54).add(new Vector3(-roof.listeningZ,roof.listeningY-2.17*.54,roof.stationStandOff));
+  }
+  const {screenHousing} = await component('auditorium/doorJoinery.ts');
+  const frame = screenHousing();
+  const screen = frame.boundingBox.clone().translate(new Vector3(-roof.screenZ,roof.screenY,roof.stationStandOff));
+  assert(screen.min.x > 12.58+.3 && screen.max.x < -roof.auditoriumZ-2.72);
+  assert(envelope.min.x > -roof.auditoriumZ+2.72 && !screen.intersectsBox(envelope));
+  assert(screen.min.y > .55 && screen.max.y < 4 && screen.max.x-screen.min.x > 5);
+  assert(screen.max.z+.08 < layout.playerRadius);
+  frame.dispose();
+  const triangle = new Triangle(), wall = walls[eastIndex], indices = wall.index.array;
+  for (let i=0;i<indices.length;i+=3) {
+    triangle.setFromAttributeAndIndices(wall.attributes.position,indices[i],indices[i+1],indices[i+2]);
+    assert(!envelope.intersectsTriangle(triangle), 'East wall fixture overlaps the listening station');
+    assert(!screen.intersectsTriangle(triangle), 'East wall fixture overlaps the auditorium screen');
+  }
+
+  // Pick the actual stone runner from a visitor's eye on the approach.
+  const {planMuseumFloorWalk} = await component('museumFloorWalk.ts');
+  const runner = new Mesh(makeAuditoriumRunner());
+  runner.material.side = DoubleSide;
+  runner.position.set(east.x,0,door.position.z);
+  runner.rotation.y = east.yaw;
+  runner.updateMatrixWorld();
+  const eye = new Vector3(-13.5,layout.eyeHeight,door.position.z);
+  const aim = new Vector3(door.arrivalPose.x,0,door.arrivalPose.z);
+  const [hit] = new Raycaster(eye,aim.sub(eye).normalize()).intersectObject(runner);
+  assert(hit && hit.point.y > 0 && hit.point.y <= .01, 'Runner is outside the entrance floor tolerance');
+  const destination = {...museumRuntimePointToWorld(node,hit.point),y:hit.point.y};
+  assert(planMuseumFloorWalk(node,eye,destination), 'Cannot click the runner toward the auditorium');
+  runner.material.dispose();
   const glass = makeAtriumGlazing();
   near(glass.boundingBox.min.y, roof.spring);
   near(glass.boundingBox.max.x, roof.radius);
@@ -103,8 +155,8 @@ try {
   }
   const {museumAtriumDetailsResident} = await data('museumTextureBudget');
   assert.deepEqual(places.filter(p=>museumAtriumDetailsResident(p.id)).map(p=>p.id).sort(),
-    [node.id,'hall:mediterranean-beginnings-classical'].sort());
-  for (const geo of [ceiling,glass,doors,counter,portal,...walls,...Object.values(instrument),papers,...plants]) {
+    [node.id,'hall:mediterranean-beginnings-classical','place:grand-auditorium'].sort());
+  for (const geo of [ceiling,glass,doors,station,runner.geometry,counter,portal,...walls,...Object.values(instrument),papers,...plants]) {
     for (const attr of Object.values(geo.attributes)) assert(attr.array.every(Number.isFinite));
     assert(geo.index.array.every(i=>i<geo.attributes.position.count));
     geo.dispose();

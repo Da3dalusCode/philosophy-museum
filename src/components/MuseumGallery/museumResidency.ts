@@ -1,3 +1,4 @@
+import {auditoriumId} from '../../data/museum/museumAuditorium';
 import {MUSEUM_BUILDING_MANIFEST} from '../../data/museum/museumBuildingManifest';
 import {
   estimateMuseumHallTextureResidency,
@@ -51,6 +52,7 @@ export const resolveMuseumHallResidencyPlan = ({
   // still renders in full if admitted as the recent or approached hall.
   // At the Entrance its Gallery 01 route is only a URL compatibility alias.
   const fullContentHallId = activeHallId ?? (activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId
+    || activeNodeId === auditoriumId
     ? undefined : logicalActiveHallId);
   let decodedTextureBytes = persistentDecodedTextureBytes;
   const add = (

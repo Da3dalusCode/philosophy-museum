@@ -50,7 +50,7 @@ function itinerary(route: MuseumVisitorRoute) {
 
 // A person can leave the meeting point with a tour, then return to the
 // entrance. Keep one skeleton and one set of animation bindings throughout.
-function visitorPlayer({scene}: MuseumPersonModel, clips: AnimationClip[], guide: boolean) {
+export function visitorPlayer({scene}: MuseumPersonModel, clips: AnimationClip[], guide: boolean) {
   const mixer = new AnimationMixer(scene);
   const actions: Record<string, AnimationAction> = {};
   const bound: AnimationAction[] = [];

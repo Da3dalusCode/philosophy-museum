@@ -3,6 +3,7 @@ import type {MuseumWalkingPace} from './museumMovement';
 
 export type MuseumTouchControlsProps = {
   active: boolean;
+  seated?: boolean;
   blocked: boolean;
   canInteract: boolean;
   nearbyLabel?: string;
@@ -18,6 +19,7 @@ export type MuseumTouchControlsProps = {
 /** DOM touch controls kept outside the Canvas so they remain large and accessible. */
 export function MuseumTouchControls({
   active,
+  seated = false,
   blocked,
   canInteract,
   nearbyLabel,
@@ -35,17 +37,17 @@ export function MuseumTouchControls({
     data-active={enabled ? 'true' : 'false'}
     aria-label="Museum touch controls"
   >
-    <div
+    {!seated && <div
       className="museum-touch-joystick"
       {...movementBindings}
       aria-hidden="true"
-    ><span aria-hidden="true"><b>Move</b></span><i aria-hidden="true"/></div>
+    ><span aria-hidden="true"><b>Move</b></span><i aria-hidden="true"/></div>}
     <div
       className="museum-touch-look"
       {...lookBindings}
       aria-hidden="true"
     ><span aria-hidden="true"><b>Look</b></span></div>
-    <div className="museum-touch-actions">
+    {!seated && <div className="museum-touch-actions">
       <button
         className="museum-touch-speed"
         type="button"
@@ -75,6 +77,6 @@ export function MuseumTouchControls({
         aria-label={nearbyLabel ? `Interact with ${nearbyLabel}` : 'Interact with a nearby Museum stop'}
         onClick={onInteract}
       >Interact</button>
-    </div>
+    </div>}
   </div>;
 }

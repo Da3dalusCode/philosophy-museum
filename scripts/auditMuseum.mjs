@@ -1453,9 +1453,9 @@ check('curated halls and persistent Continuous Enfilade architecture use the can
   const persistentPlannedHalls = persistentNodes.filter(({kind, galleryState}) =>
     kind === 'hall' && galleryState === 'planned-walkable');
   const persistentCirculationNodes = persistentNodes.filter(({kind}) => kind !== 'hall');
-  assert.equal(persistentNodes.length, 13, 'Persistent architecture must contain 13 circulation nodes and no planned hall shell');
+  assert.equal(persistentNodes.length, 14, 'Persistent architecture must contain 14 circulation nodes and no planned hall shell');
   assert.equal(persistentPlannedHalls.length, 0, 'Persistent architecture must not retain a planned hall shell');
-  assert.equal(persistentCirculationNodes.length, 13, 'Persistent architecture must retain exactly 13 circulation nodes');
+  assert.equal(persistentCirculationNodes.length, 14, 'Persistent architecture must retain exactly 14 circulation nodes');
   for (const node of persistentNodes) {
     assert(node.layout.spatialCells.length > 0, `${node.id} has no walkable spatial cell`);
     assert((node.architectureWalls ?? node.layout.wallColliders).length > 0, `${node.id} has no rendered architecture`);
@@ -5249,8 +5249,8 @@ check('the executable manifest exactly implements the approved Continuous Enfila
       curatedOpenHallCount: 26,
       plannedWalkableHallCount: 0,
       canonicalRoomCount: 105,
-      nodeCount: 39,
-      connectionCount: 43,
+      nodeCount: 40,
+      connectionCount: 44,
       throughRouteConnectionCount: 37,
       crosscutConnectionCount: 6,
       crosscutIntersectionCount: 6,
@@ -5283,9 +5283,11 @@ check('the executable manifest exactly implements the approved Continuous Enfila
     assert.equal(node?.publicHallId, promotedHallId, `${promotedHallId} lacks its public content id`);
     assert.equal(node?.geometry, undefined, `${promotedHallId} still uses planned-shell geometry`);
   }
-  assert.equal(buildingManifest.nodes.length, 39);
-  assert.equal(MUSEUM_RUNTIME_NODES.length, 39);
-  assert.equal(buildingManifest.connections.length, 43);
+  assert.equal(buildingManifest.nodes.length, 40);
+  assert.equal(MUSEUM_RUNTIME_NODES.length, 40);
+  assert.equal(buildingManifest.connections.length, 44);
+  assert.equal(buildingManifest.connections.filter(({routeRole}) => routeRole === 'entrance-link').length, 1);
+  assert.equal(MUSEUM_RUNTIME_NODES.filter(node => node.kind === 'auditorium').length, 1);
   assert.equal(buildingManifest.connections.filter(({routeRole}) => routeRole === 'through-route').length, 37);
   assert.equal(buildingManifest.connections.filter(({routeRole}) => routeRole === 'crosscut').length, 6);
   assert(buildingManifest.connections.every(({accessible, implementationStatus}) => accessible && implementationStatus === 'live'));

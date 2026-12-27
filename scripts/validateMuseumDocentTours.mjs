@@ -20,11 +20,11 @@ try {
   const {MUSEUM_WORKING_VISITS:works} = await data('museumVisitGuide');
   const {greekHall,greekCaseView,greekCases} = await data('museumGreekCases');
   const {MUSEUM_ATRIUM} = await data('museumEntranceAtrium');
-  const {MUSEUM_RUNTIME_NODES:nodes} = await data('museumBuildingRuntime');
+  const {MUSEUM_RUNTIME_NODES:nodes,getMuseumNodeConnections} = await data('museumBuildingRuntime');
   const {museumInstrumentPose} = await data('museumInstrumentGeometry');
   const {createDocentMotion} = await component('museumDocentMotion');
   const {museumPointFromWorld} = await component('museumWorldTransform');
-  const {isValidMuseumPosition} = await component('museumMovement');
+  const {isValidMuseumPosition,MUSEUM_STANDARD_WALK_SPEED:speed} = await component('museumMovement');
   const {resolveMuseumInteractionTargetAtPose:resolve} = await component('museumInteractionTarget');
   const {museumRouteViewpoint} = await component('museumExhibitArrival');
   const {createMuseumDirectoryIndex} = await component('museumDirectoryIndex');
@@ -129,9 +129,11 @@ try {
   assert.equal(search('Kierkegaard')[0].title,'Kierkegaard');
   assert.equal(search('zeno of elea')[0].id,'zeno-elea');
   const entrance=nodes.find(n=>n.kind==='entrance');
-  const byDoors={x:-16,z:MUSEUM_ATRIUM.auditoriumZ,yaw:Math.PI/2,pitch:0};
-  checkPosition(entrance,byDoors,entrance.layout.playerRadius,'auditorium');
+  const byDoors={x:-16,z:MUSEUM_ATRIUM.listeningZ,yaw:Math.PI/2,pitch:.25};
+  checkPosition(entrance,byDoors,entrance.layout.playerRadius,'listening');
   assert.equal(resolve(entrance,byDoors)?.stop,'listening');
+  assert.equal(resolve(entrance,{...byDoors,pitch:0,z:MUSEUM_ATRIUM.screenZ})?.stop,'auditorium');
+  assert.notEqual(resolve(entrance,{...byDoors,z:MUSEUM_ATRIUM.auditoriumZ})?.stop,'listening');
   assert.notEqual(resolve(entrance,{...byDoors,yaw:-Math.PI/2})?.stop,'listening');
 
   for(const entry of greekCases) {
@@ -159,6 +161,106 @@ try {
     }
     model.dispose();
   }
+  // The auditorium is an optional detour. Only the visitor crosses the
+  // threshold, and returning to the doorway alone should not resume Anna.
+  globalThis.document = {hidden:false};
+  const {longVisits} = await data('museumLongVisits');
+  const {createDocentSession} = await component('museumDocentSession');
+  const {canKeepTourSession,localTourView,tourIncludes,tourNode} = await component('museumDocentRoute');
+  const {advanceMuseumPhysicalFrame} = await component('museumHallTransitions');
+  const auditorium=nodes.find(n=>n.kind==='auditorium');
+  for (const tour of [...tours,...longVisits]) {
+    const detours=nodes.filter(n=>canKeepTourSession(tour,n) && !tourIncludes(tour,n));
+    assert.deepEqual(detours.map(n=>n.id),tour.continuous ? [auditorium.id] : [],tour.id);
+  }
+  function checkDetour(tour,mode,start=0) {
+    const reduced=mode==='bridge';
+    let node=tourNode(tour,start),pose;
+    const session=createDocentSession(tour,node,false,()=>{},start,({targetNode,arrival})=>{
+      assert.notEqual(mode,'walk','Unexpected automatic relocation');
+      node=targetNode;
+      pose=arrival;
+    });
+    session.frame.ready=true;
+    pose=localTourView(node,session.view(start,16/9,0,reduced));
+    const tick=(dt=.05)=>session.tick(pose,dt,16/9,reduced,node);
+    for (let i=0;i<600 && session.get().phase!=='speaking';i++) tick();
+    assert.equal(session.get().phase,'speaking');
+    for (let i=0;i<60;i++) tick();
+    if (reduced) {
+      session.next();
+      for (let i=0;i<30;i++) tick();
+      assert.equal(session.get().phase,'walking');
+    }
+    const origin=node, before={...pose}, stamp=session.frame.seconds;
+    if (mode==='paused' || mode==='wall') session.togglePause();
+    session.manual('move');
+    function cross(target) {
+      const link=getMuseumNodeConnections(node.id).find(c=>c.targetNodeId===target.id);
+      const door=node.entrances.find(e=>e.id===link.localEntranceId);
+      const {x,z}=door.inwardNormal;
+      pose={x:door.position.x+.08*x,z:door.position.z+.08*z,yaw:Math.atan2(x,z),pitch:0};
+      tick();
+      const step=advanceMuseumPhysicalFrame({definition:node,pose,rawDelta:.025,readyHallEntryKeys:new Set(),
+        input:{forward:1,strafe:0,walkingSpeed:speed}});
+      assert.equal(step.kind,'transition');
+      ({targetNode:node,arrival:pose}=step.transition);
+      assert.equal(node.id,target.id);
+      assert(canKeepTourSession(tour,node),tour.id+' ended at '+node.id);
+      for (let i=0;i<20;i++) tick();
+      assert.equal(node.id,target.id);
+      assert.equal(session.get().following,false);
+      assert(session.get().waiting || session.get().paused);
+      assert.equal(session.frame.seconds,stamp);
+    }
+    if (node!==entrance) cross(entrance);
+    cross(auditorium);
+    if (mode==='cancel') {
+      session.dispose();
+      node=origin;
+      pose={...before};
+      assert.equal(tick(),Infinity);
+      assert.equal(session.frame.seconds,stamp);
+      return;
+    }
+    if (mode==='wall') {
+      // Democritus is less than six metres from the side aisle in plan.
+      // Releasing Pause here must not restart the tour through a wall.
+      pose={x:-.4,z:12.4,yaw:0,pitch:0};
+      checkPosition(node,pose,node.layout.playerRadius,'auditorium side aisle');
+      assert(distance(pose,museumPointFromWorld(node,session.frame.actors[0]))<6.1);
+      session.togglePause();
+      tick();
+      assert(session.get().waiting);
+    }
+    if (mode==='walk') {
+      cross(entrance);
+      pose={...before};
+    } else session.rejoin();
+    tick(0);
+    assert.equal(node.id,origin.id);
+    assert(distance(pose,before)<.001);
+    assert.equal(session.get().following,mode!=='walk');
+    assert.equal(session.get().paused,mode==='paused');
+    assert.equal(session.get().waiting,false);
+    assert.equal(session.frame.seconds,stamp);
+    if (mode==='paused') session.togglePause();
+    tick();
+    if (reduced) {
+      for (let i=0;i<1000 && session.get().phase==='walking';i++) tick();
+      assert.equal(session.get().phase,'meeting');
+      assert.equal(session.get().index,start+1);
+    } else assert(session.frame.seconds>stamp);
+    session.dispose();
+  }
+  for (const tour of longVisits) {
+    for (const mode of ['walk','rejoin','paused','cancel']) checkDetour(tour,mode);
+  }
+  const first=longVisits.find(t=>t.id==='first');
+  checkDetour(first,'wall',5);
+  checkDetour(first,'bridge',0);
+  checkDetour(first,'bridge',1);
+  console.log('Both tours held at reception during auditorium visits and resumed by walking back or rejoining, including after pause.');
   console.log('Verified',stops,'stops,',frames,'walking frames,',viewFrames,'listening frames,',found,'searchable exhibits.');
   console.log({seconds:round(time),minGap:round(minGap),minToEye:round(minToEye),maxLead:round(maxLead)});
 } finally {

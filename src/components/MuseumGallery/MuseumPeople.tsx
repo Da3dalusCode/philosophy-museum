@@ -2,7 +2,8 @@ import {useFrame, useThree, type RootState} from '@react-three/fiber';
 import {useLayoutEffect, useMemo} from 'react';
 import {Box3, Frustum, Group, MathUtils, Matrix4, Mesh, PerspectiveCamera, Texture, Vector3} from 'three';
 import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, museumProcessionReaders, museumVisitReaders, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
-import {museumEscortDetail, museumEscortParty, museumPeopleVisit, museumProcessionParty, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
+import {museumEscortDetail, museumEscortParty, museumLongVisitParty as longVisitParty, museumPeopleCompany,
+  museumPeopleVisit, museumProcessionParty, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
 import {MuseumWallOcclusion} from './museumVisibility';
 import {useAtriumMotion} from './museumAtriumMotion';
 import type {useMuseumPeopleAudio, MuseumAudibleVisitor} from './museumPeopleAudio';
@@ -13,7 +14,6 @@ import {loadMuseumMotion, loadMuseumPerson} from './museumPersonModel';
 
 // Bounds also drive prefetch. The curved passage stays inside its control
 // polygon's padded box, including both walkers' arms and the stride.
-const longVisitParty=[...museumProcessionParty,...['skeptics-speaker','skeptics-listener'].map(id=>MUSEUM_VISITOR_ROUTES.find(r=>r.id===id)!)];
 const paths = new Map(MUSEUM_VISITOR_ROUTES.map(route => {
   const path = new Box3();
   for (const stop of route.stops) path.expandByPoint(new Vector3(stop.x, 1, stop.z));
@@ -173,16 +173,8 @@ function collection(group: Group, get: () => RootState) {
       const entering = !active;
       active = node;
       tour = escort;
-      const visit = museumPeopleVisit(node);
-      const procession = escort?.actors.length === museumProcessionParty.length && visit.procession.length > 0;
-      party = procession ? museumProcessionParty : museumEscortParty;
-      routes = escort ? (escortOnly ? party : procession ? visit.procession : visit.touring) : visit.routes;
-      if(escort?.actors.length===longVisitParty.length){
-        party=longVisitParty;
-        const castNames=new Set(longVisitParty.map(r=>cast[r.id][0]));
-        routes=[...longVisitParty,...(escortOnly?[]:visit.procession.filter(r=>!castNames.has(cast[r.id][0])))];
-     }
-     clearTimeout(next);
+      ({party, routes} = museumPeopleCompany(node, escort?.actors.length, escortOnly));
+      clearTimeout(next);
       // At reception the bench is in the shot too. Load everyone in view
       // together, leaving distant gallery visitors on the staggered queue.
       const reception = tour && node.startsWith('place:');

@@ -17,6 +17,8 @@ export const MUSEUM_TEXTURE_SPECS = {
   bookshopPrint: {width: 512, height: 1024, mipmaps: true},
   bookshopAcrossDoor: {width: 256, height: 512, mipmaps: true},
   orientationPrint: {width: 768, height: 640, mipmaps: true},
+  auditoriumVelvet: {width: 1792, height: 704, mipmaps: true},
+  auditoriumScreen: {width: 1152, height: 648, mipmaps: true},
   atriumClouds: {width: 896, height: 896, mipmaps: true},
   plaque: {width: 768, height: 192, mipmaps: true},
   contemporaryNameStrip: {width: 960, height: 180, mipmaps: true},

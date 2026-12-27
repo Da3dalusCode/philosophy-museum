@@ -70,6 +70,7 @@ export type UseMuseumControlsOptions = {
   surfaceRef: RefObject<HTMLDivElement | null>;
   controlScheme: MuseumControlScheme;
   canInteract: boolean;
+  seated: boolean;
   onInteract: () => void;
   onManualInput?: (kind: 'move' | 'look') => void;
   onNextStop?: () => void;
@@ -87,6 +88,7 @@ export type MuseumControls = {
   mode: MuseumControlMode;
   walkingPace: MuseumWalkingPace;
   studying: boolean;
+  toggleZoom: () => void;
   pointerLockSupported: boolean;
   mouseLookPreferred: boolean;
   setMouseLookPreferred: (enabled: boolean) => void;
@@ -230,9 +232,14 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     inputRef.current.requestFrame?.();
   }, []);
 
+  const toggleZoom = useCallback(() => magnify(!inputRef.current.magnify),[magnify]);
+  useEffect(() => {
+    if (!options.seated) magnify(false);
+  }, [options.seated, magnify]);
+
   const clearInput = useCallback(() => {
     keysRef.current.clear();
-    magnify(false);
+    if (!callbacksRef.current.seated) magnify(false);
     touchMoveRef.current = {strafe: 0, forward: 0};
     inputRef.current.forward = 0;
     inputRef.current.strafe = 0;
@@ -577,7 +584,8 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       if (event.repeat) return;
       if (event.code === 'KeyZ') {
         event.preventDefault();
-        magnify(true);
+        if (callbacksRef.current.seated) toggleZoom();
+        else magnify(true);
       } else if (event.code === 'KeyL') {
         event.preventDefault();
         toggleMouseLook();
@@ -607,7 +615,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.code === 'KeyZ') return magnify(false);
+      if (event.code === 'KeyZ' && !callbacksRef.current.seated) return magnify(false);
       if (!movementCodes.has(event.code) && !temporaryFastCodes.has(event.code) && !turnCodes.has(event.code)) return;
       if (keysRef.current.delete(event.code) || (temporaryFastCodes.has(event.code) && canControl())) {
         updateMovement(event.shiftKey);
@@ -619,7 +627,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [canControl, clearInput, magnify, manualInput, pauseExploring, requestJump, requestSlide, toggleMouseLook, updateMovement, chooseCursor]);
+  }, [canControl, clearInput, magnify, toggleZoom, manualInput, pauseExploring, requestJump, requestSlide, toggleMouseLook, updateMovement, chooseCursor]);
 
   useEffect(() => {
     const onVisibility = () => document.hidden && suspendForFocusLoss();
@@ -753,7 +761,10 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.button === 0 && modeRef.current === 'locked' && canControl() && canInteractRef.current) {
-        callbacksRef.current.onInteract();
+        // A seated visitor needs the cursor for transport controls. Leaving
+        // the seat ends playback, so reserve that for E or the explicit button.
+        if (callbacksRef.current.seated) chooseCursor(true);
+        else callbacksRef.current.onInteract();
       }
     };
     document.addEventListener('mousemove', onMouseMove);
@@ -762,7 +773,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('click', onLockedClick, true);
     };
-  }, [canControl, canvas, manualInput, ownsMouseLook]);
+  }, [canControl, canvas, chooseCursor, manualInput, ownsMouseLook]);
 
   useEffect(() => () => {
     releaseMouseLook();
@@ -867,6 +878,7 @@ export function useMuseumControls(options: UseMuseumControlsOptions): MuseumCont
     mode,
     walkingPace,
     studying,
+    toggleZoom,
     pointerLockSupported,
     mouseLookPreferred,
     setMouseLookPreferred,

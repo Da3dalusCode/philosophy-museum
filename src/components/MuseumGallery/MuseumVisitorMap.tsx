@@ -71,7 +71,7 @@ export function MuseumVisitorMap({
   onTravel,
   onEntrance,
 }: {
-  /** Undefined while the visitor is in the entrance, crosscut, or a connector. */
+  /** Only numbered galleries have a content hall id. */
   currentHallId?: MuseumHallId;
   initialGallery?: number;
   currentNodeId: MuseumPhysicalNodeId;
@@ -123,6 +123,9 @@ export function MuseumVisitorMap({
     .sort((first, second) => second.point.y - first.point.y)
     .map(({point}) => point);
   const crosscutLabelPoint = crosscutPoints[Math.floor(crosscutPoints.length / 2)];
+  const auditoriumDirections = currentPhysicalNode?.kind === 'auditorium'
+    ? 'The southwest door of the Grand Auditorium leads back to the Grand Entrance.'
+    : 'In the southeast corner of the Grand Entrance, use the large screen left of the Grand Auditorium doors.';
   const routeSummary = 'The numbered route connects all 26 galleries in order. The central crosscut links six points along the route, including the Core Questions Forum. Your marker shows your current position and facing direction.';
 
   const selectGallery = (programHallId: MuseumPlannedHallId) =>
@@ -140,7 +143,8 @@ export function MuseumVisitorMap({
         <p className="eyebrow">VISITOR MAP · MAIN LEVEL</p>
         <h2 id={titleId}>Museum Map</h2>
         <p id={descriptionId} className="museum-visitor-map-lead">
-          Follow the numbered route or use the central crosscut to explore freely.
+          Follow the numbered route or use the central crosscut to explore freely.{' '}
+          <span>{auditoriumDirections}</span>
         </p>
       </div>
       <button
@@ -222,9 +226,8 @@ export function MuseumVisitorMap({
                     />)}
                   </g>
                   {node.kind === 'entrance' && <title>Return to Grand Entrance</title>}
-                  {gallery && <title>
-                    {gallery.hall.galleryNumber} · {gallery.hall.title}
-                  </title>}
+                  {node.kind === 'auditorium' && <title>{auditoriumDirections}</title>}
+                  {gallery && <title>{node.label}</title>}
                 </g>;
               })}
             </g>
@@ -288,6 +291,22 @@ export function MuseumVisitorMap({
                     {lines.map(line => <tspan key={line} x={node.labelPoint.x} dy="1.18em"
                       fontWeight="550" fontSize="3.05" letterSpacing="0">{line}</tspan>)}
                   </text>;
+                }
+                if (node.kind === 'auditorium') {
+                  // Leave the heading arrow and its caption clear on both sides of the door.
+                  const {x, y} = node.labelPoint;
+                  const nearLabel = currentMarkerPoint && Math.abs(currentMarkerPoint.y - y) < 9
+                    && (currentNodeId === node.id || currentPhysicalNode?.kind === 'entrance');
+                  const offset = nearLabel ? (currentMarkerPoint.y < y ? 8 : -9) : 0;
+                  return <text
+                    key={node.id}
+                    className="museum-visitor-map-label"
+                    data-kind={node.kind}
+                    x={x}
+                    y={y + offset}
+                    dominantBaseline="central"
+                    textAnchor="middle"
+                  >{node.label}</text>;
                 }
                 if (
                   node.kind !== 'entrance'
@@ -374,7 +393,7 @@ export function MuseumVisitorMap({
       <aside className="museum-visitor-map-detail" aria-live="polite">
         <strong className="museum-visitor-map-current">
           <LocateFixed size={14}/>
-          You are in {currentPhysicalNode?.label ?? 'the Museum'}
+          You are in {currentPhysicalNode?.kind === 'auditorium' ? 'the ' : ''}{currentPhysicalNode?.label ?? 'the Museum'}
         </strong>
         <div className="museum-visitor-map-selection">
           <p className="eyebrow">{selected.hall.galleryNumber}</p>

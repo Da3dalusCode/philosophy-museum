@@ -91,7 +91,14 @@ const fragmentShader = `
       float fill = max(0., .71-sky) * max(0.,dot(n,eye));
       color = finishPortrait(color+base.rgb*fill*.23,st,edge,shine);
     }
-    color *= .64+.36*smoothstep(.01,.33,P.y);
+    #ifdef IN_STALLS
+      color *= vec3(.29,.214,.188);
+    #elif defined(ON_STAGE)
+      float rim = pow(1.-clamp(dot(n,eye),0.,1.),2.);
+      color = color * vec3(1.53,1.44,1.37) + vec3(.14,.105,.062)*rim;
+    #else
+      color *= .64+.36*smoothstep(.01,.33,P.y);
+    #endif
     gl_FragColor = vec4(color,1.);
     #include <colorspace_fragment>
   }`;
@@ -285,6 +292,7 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
     const alphaCut = {value: .32};
     const balanceHeadMap = {value: model === 'Male_Adult_18' && source.name === 'm023_head'};
     const material = new ShaderMaterial({
+      defines: role === 'performer' ? {ON_STAGE:1} : role === 'spectator' ? {IN_STALLS:1} : {},
       uniforms: {fabric: {value: small}, coverage, alphaCut, portrait, lobby: light, expression: {value: expression}, dye, balanceHeadMap},
       vertexShader, fragmentShader, side: source.transparent ? DoubleSide : FrontSide,
     });

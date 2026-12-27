@@ -35,7 +35,7 @@ export class ListeningPlayback {
   /** Animate the meter independently of React and the Museum's WebGL loop. */
   onMeter?: (progress: number, volume: number) => void;
 
-  constructor(private readonly play: ListeningPlay, readonly quiet: boolean) {
+  constructor(private readonly play: ListeningPlay, public quiet: boolean, private readonly onStage = false) {
     this.state = {
       phase: 'ready', turn: 0, cue: 0, seconds: 0, duration: durationOf(play.opening),
       muted: quiet, unavailable: false,
@@ -96,6 +96,24 @@ export class ListeningPlayback {
     this.update({unavailable: true});
   }
 
+  get lineTime() { return this.offset; }
+
+  // The seating position stays fixed but the listener can turn freely.
+  faceStage(bearing: number) {
+    if (!this.pan || !this.context) return;
+    this.pan.pan.setTargetAtTime(.76 * Math.max(-1,Math.min(1,bearing)),this.context.currentTime,.03);
+  }
+
+  setQuiet(quiet: boolean) {
+    if (this.quiet === quiet) return;
+    this.quiet = quiet;
+    const playing = this.state.phase === 'playing';
+    this.pause();
+    this.clearRecordings();
+    this.update({muted:quiet, unavailable:false});
+    if (playing) this.start();
+  }
+
   private startSound() {
     const context = this.context;
     const line = this.lines[this.state.turn];
@@ -111,6 +129,19 @@ export class ListeningPlayback {
       source.buffer = recording.audio;
       pan.pan.value = line.side === 0 ? -.22 : .22;
       source.connect(pan).connect(context.destination);
+      if (this.onStage) {
+        // A small pair of hall reflections below the direct sound.
+        const wall = context.createBiquadFilter();
+        wall.frequency.value = 3200;
+        pan.connect(wall);
+        for (const [delay,level] of [[.034,.105],[.079,.062]]) {
+          const path = context.createDelay(.1);
+          path.delayTime.value = delay;
+          const send = context.createGain();
+          send.gain.value = level;
+          wall.connect(path).connect(send).connect(context.destination);
+        }
+      }
       this.startedAt = context.currentTime - this.offset;
       source.start(0, this.offset);
       this.source = source;
@@ -165,16 +196,21 @@ export class ListeningPlayback {
     this.frame = requestAnimationFrame(this.advance);
   };
 
-  private start() {
+  // A seat gesture can unlock audio before the physical curtain rises.
+  prime() {
     if (!this.state.muted && !this.state.unavailable) {
-      // Only a visitor pressing Play, choosing a question, or turning on
-      // sound mid-performance may create or resume an audio context.
+      // Unlock from a visitor gesture, including taking a seat.
       this.soundDenied = false;
       try {
         const context = this.context ??= new AudioContext();
         void context.resume().catch(() => { if (this.context === context) this.soundDenied = true; });
       } catch { this.soundDenied = true; }
+      this.prepare(this.lines[this.state.turn]);
     }
+  }
+
+  private start() {
+    this.prime();
     this.update({phase: 'playing'});
     this.beginTurn();
   }

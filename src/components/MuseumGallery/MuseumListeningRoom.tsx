@@ -236,7 +236,7 @@ export function MuseumListeningRoom({quiet, reduced, returnFocus, onClose}: List
     <div className="listening-header">
       <div className="listening-sign">
         <Drama aria-hidden="true"/>
-        <div><h2 id={title}>Auditorium</h2><span id={description}>Original script · Fictional speakers</span></div>
+        <div><h2 id={title}>Audio plays</h2><span id={description}>Original script · Fictional speakers</span></div>
       </div>
       <div className="listening-bill" role="group" aria-label="Choose a play">
         {museumListeningPlays.map((item, i) => <button key={item.id} type="button"
@@ -244,7 +244,7 @@ export function MuseumListeningRoom({quiet, reduced, returnFocus, onClose}: List
           <span>{i === 0 ? 'I' : 'II'}</span>{item.title}
         </button>)}
       </div>
-      <button type="button" className="listening-exit" aria-label="Leave auditorium" title="Leave auditorium (Esc)"
+      <button type="button" className="listening-exit" aria-label="Close audio plays" title="Close audio plays (Esc)"
         onClick={onClose}><X/></button>
     </div>
     <Performance key={play.id} play={play} quiet={quiet} reduced={reduced}/>

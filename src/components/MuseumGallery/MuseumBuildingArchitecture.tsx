@@ -1,3 +1,6 @@
+import {MuseumAuditorium} from './auditorium/MuseumAuditorium';
+import {AuditoriumScreen} from './auditorium/AuditoriumScreen';
+import {auditoriumId} from '../../data/museum/museumAuditorium';
 import {memo, useEffect, useMemo} from 'react';
 import type {ThreeEvent} from '@react-three/fiber';
 import type {MuseumSceneGesture} from './museumRuntime';
@@ -301,20 +304,23 @@ const CirculationNode = memo(function CirculationNode({node, shadowed, entranceR
   );
   const atrium = Boolean(entranceCell) && museumCollectionStudy();
   const ending = node.id === MUSEUM_BUILDING_MANIFEST.finalThresholdNodeId && museumCollectionStudy();
+  // The raked stalls pass below zero. A depth bias on the horizontal
+  // skirting at the old floor level bleeds through the stage curtain.
   const wallMap = useMuseumPilotWallMap(Boolean(entranceCell) && entranceResident && isMuseumSurfacePilotEnabled() && !atrium);
   return <group
     position={[node.worldTransform.x, 0, node.worldTransform.z]}
     rotation={[0, node.worldTransform.yaw, 0]}
     userData={{museumPhysicalNodeId: node.id}}
   >
-    {node.layout.spatialCells.map((cell) => passage
+    {node.kind === 'auditorium' ? <MuseumAuditorium node={node} resident={entranceResident}/>
+      : node.layout.spatialCells.map((cell) => passage
       ? <Passage key={cell.id} cell={cell} node={node}/>
       : <StructuralCell
       key={cell.id} cell={cell} forum={forum} worldTransform={node.worldTransform}
       atrium={atrium} ending={ending} coherentCirculation={!entranceCell && isMuseumCoherentPilotEnabled()}
       pilotWalls={entranceCell && entranceResident && isMuseumSurfacePilotEnabled() ? architectureWalls : undefined}
     />)}
-    {architectureWalls.map((wall) => passage && isCrosscutLintel(node.id, wall) ? null : <StructuralWall key={wall.id} wall={wall} ending={ending} pilot={Boolean(entranceCell) || isMuseumCoherentPilotEnabled()} map={wallMap}/>)}
+    {architectureWalls.map((wall) => passage && isCrosscutLintel(node.id, wall) ? null : <StructuralWall key={wall.id} wall={wall} ending={ending} pilot={node.kind !== 'auditorium' && (Boolean(entranceCell) || isMuseumCoherentPilotEnabled())} map={wallMap}/>)}
     {node.layout.furnishings
       .filter(({kind}) => kind === 'bench' && !atrium)
       .map((item) => <StructuralBench key={item.id} item={item}/>)}
@@ -354,7 +360,7 @@ export function MuseumBuildingArchitecture({
   onSelectVisitorMap: () => void;
   entranceStop?: MuseumEntranceStop;
   furnishingId?: string;
-  onSelectEntranceStop: (gallery?: number) => void;
+  onSelectEntranceStop: (gallery?: number, station?: 'listening' | 'auditorium') => void;
   onFocusGallery: (gallery?: number) => void;
   onSceneGesture: MuseumSceneGesture;
 }) {
@@ -364,13 +370,16 @@ export function MuseumBuildingArchitecture({
     onSceneGesture(event.point);
   };
   const entranceResident = museumEntranceTexturesResident(activeNodeId);
+  const auditoriumResident = activeNodeId === auditoriumId || activeNodeId === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId;
   const kioskHost = getMuseumRuntimeNode(MUSEUM_VISITOR_MAP_KIOSK.nodeId);
   return <group onClick={activate} userData={{museumBuilding: MUSEUM_BUILDING_MANIFEST.manifestVersion}}>
     {MUSEUM_CIRCULATION_NODES.map((node) => <CirculationNode
       key={node.id}
       node={node}
       visited={node.id === MUSEUM_BUILDING_MANIFEST.finalThresholdNodeId ? visitedGalleryNumbers : undefined}
-      entranceResident={entranceResident && node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId}
+      entranceResident={node.kind === 'auditorium'
+        ? auditoriumResident
+        : entranceResident && node.id === MUSEUM_BUILDING_MANIFEST.mainEntrance.nodeId}
       shadowed={shadowsEnabled && activeNodeId === node.id}
     />)}
     {/* Compact devices omit the entrance shadow light. Keep the unshadowed
@@ -393,17 +402,21 @@ export function MuseumBuildingArchitecture({
         nearby={entranceStop === 'model'} signNearby={entranceStop === 'tour'}
         onSelect={onSelectEntranceStop} onTour={onSelectEntranceStop} onFocusGallery={onFocusGallery}
       />}
-      {entranceStop === 'listening' && <mesh
-        position={[-19.6,1.96,MUSEUM_ATRIUM.auditoriumZ]} rotation={[0,Math.PI/2,0]}
+      {activeNodeId === kioskHost.id && museumCollectionStudy() && <AuditoriumScreen/>}
+      {activeNodeId === kioskHost.id && museumCollectionStudy() &&
+        (['listening','auditorium'] as const).map(station => <mesh key={station}
+        position={[-19.66,station==='listening'?MUSEUM_ATRIUM.listeningY:MUSEUM_ATRIUM.screenY,
+          station==='listening'?MUSEUM_ATRIUM.listeningZ:MUSEUM_ATRIUM.screenZ]}
+        rotation={[0,Math.PI/2,0]}
         onClick={event=>{
-          if (event.delta > 7) return;
+          if (event.delta > 7 || event.distance > (station==='listening' ? 5.5 : MUSEUM_ATRIUM.screenReach)) return;
           event.stopPropagation();
-          onSelectEntranceStop();
+          onSelectEntranceStop(undefined,station);
         }}
       >
-        <planeGeometry args={[4.32,3.88]}/>
+        <planeGeometry args={station==='listening' ? [1.39,1.04] : [MUSEUM_ATRIUM.screenWidth,MUSEUM_ATRIUM.screenHeight]}/>
         <MuseumInteractionMaterial/>
-      </mesh>}
+      </mesh>)}
       {entranceStop === 'reception' && <mesh
         position={[reception.center.x, reception.height / 2, reception.center.z]}
         rotation={[0, reception.rotation, 0]}

@@ -1,7 +1,6 @@
 import {useId, useState} from 'react';
 import {ArrowRight, Landmark, Map, Route, X} from 'lucide-react';
 import type {MuseumPublicHallId, MuseumExhibitId} from '../../data/museumCatalog';
-import {shipyard} from '../../data/museum/museumShipyard';
 import {MuseumReadingRoom} from './MuseumReadingRoom';
 import {MUSEUM_WORKING_VISITS, MUSEUM_MEANING_VISITS, type MuseumTrailStop} from '../../data/museum/museumVisitGuide';
 import {formatMuseumPublicGalleryNumber} from '../../data/museum/museumPublicRoute';
@@ -12,8 +11,7 @@ import type {DocentTour} from '../../data/museum/museumDocentTours';
 import './museumVisitGuide.css';
 
 export function MuseumVisitGuide({panel, initialShelf, href, onClose, onMap, onGuide, onVisit, onBook, returnFocus,
-  onJoin, onListen, onShipyard, quiet, reduced}: {
-  onShipyard: () => void;
+  onJoin, onListen, quiet, reduced}: {
   onListen: () => void;
   panel: 'bookshop' | 'tour' | 'reception' | 'experiments';
   onJoin: (tour: DocentTour, narration: boolean, start?: number) => void;
@@ -54,11 +52,6 @@ export function MuseumVisitGuide({panel, initialShelf, href, onClose, onMap, onG
       <h3>{experiments ? 'What do you expect to happen?' : 'Would you live this life again?'}</h3>
       <p>{experiments ? 'Cast two shadows from one bronze, ring a bell or cross the room with Zeno. Each work puts a question in your hands.' :
         'Three stops about suffering, repetition and the possibility of saying yes to life.'} Choose a stop to begin.</p>
-      {experiments && <button type="button" data-shipyard className="museum-visit-stop" onClick={onShipyard}>
-        <span className="eyebrow">Grand Entrance</span>
-        <span><strong>{shipyard.title}</strong>{shipyard.prompt}</span>
-        <ArrowRight aria-hidden size={19}/>
-      </button>}
       {stops.map(visit => <button key={visit.id} type="button" className="museum-visit-stop" onClick={() => onVisit(visit)}>
         <span className="eyebrow">{formatMuseumPublicGalleryNumber(visit.hallId)}</span>
         <span><strong>{visit.title}</strong>{visit.invitation}</span>

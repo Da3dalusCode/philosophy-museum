@@ -10,7 +10,11 @@ import type {MuseumPlannedHallId} from './museumCanonicalProgram';
 
 export type MuseumPoint = {x: number; z: number};
 export type MuseumPoint3 = {x: number; y: number; z: number};
-export type MuseumPose = MuseumPoint & {
+export type MuseumWalkPoint = MuseumPoint & {
+  /** Only set above the stalls. A new arrival starts on the ground. */
+  auditoriumStorey?: 1 | 2;
+};
+export type MuseumPose = MuseumWalkPoint & {
   yaw: number;
   pitch: number;
   /** Transient focus for a framed exhibit arrival, never saved to storage. */
@@ -893,6 +897,7 @@ export type MuseumPhysicalNodeKind =
   | 'court'
   | 'corridor'
   | 'entrance'
+  | 'auditorium'
   | 'crossing'
   | 'turn-court'
   | 'final-threshold'
@@ -900,6 +905,7 @@ export type MuseumPhysicalNodeKind =
 export type MuseumImplementationStatus = 'live' | 'planned' | 'retired';
 export type MuseumPilotRole =
   | 'public-entrance'
+  | 'grand-auditorium'
   | 'outer-hall'
   | 'forum-hall'
   | 'south-return-sleeve'
@@ -1037,7 +1043,7 @@ export type MuseumSupplementalExhibitRef = {
   supplementalExhibitId: MuseumSupplementalExhibitId;
 };
 
-export type MuseumEntranceStop = 'bookshop' | 'model' | 'tour' | 'reception' | 'listening' | 'shipyard';
+export type MuseumEntranceStop = 'bookshop' | 'model' | 'tour' | 'reception' | 'listening' | 'auditorium';
 
 export type MuseumInteractionTarget =
   | {kind: 'entrance-stop'; nodeId: MuseumPhysicalNodeId; stop: MuseumEntranceStop; furnishingId: string}

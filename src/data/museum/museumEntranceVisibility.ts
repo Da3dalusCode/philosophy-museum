@@ -1,12 +1,14 @@
 import {MUSEUM_BUILDING_MANIFEST} from './museumBuildingManifest';
 
-// The Entrance and Galleries 1 and 2 have solid side walls. A sightline from
+// The auditorium shares only the entrance's x=89 wall, at z=-105.6.
+// It ends at z=-84, two metres short of Gallery 01, with no door into it.
+// Its only view out is back into the Entrance. A sightline from
 // the Entrance into the rest of the building must cross both x=89 and x=5
 // within the same four-metre aperture in z [-72, -68]. Even extrapolated to
 // the far edge at x=-153 it cannot reach z=-56 (the next gallery band).
 // The public exit faces outwards beyond x=129. Keep the entire first band,
 // including both ends of its turn, and fail open on any unaudited plan.
-const auditedPlan = 'ba55cacf5dde934d6af587d0a10e02bad6569f6354a06160c5d132c2af5fff89';
+const auditedPlan = '883329edb7037b34a5bc7ad97abbe2cebd497029df18b7c4257bc8bea8e9004d';
 const auditedNodes = MUSEUM_BUILDING_MANIFEST.source.plan.sha256 === auditedPlan
   ? MUSEUM_BUILDING_MANIFEST.nodes
   : [];

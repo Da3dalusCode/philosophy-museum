@@ -1,3 +1,4 @@
+import {auditoriumObstacles, house as auditorium} from './museumAuditorium';
 import {
   CANONICAL_MUSEUM_HALL_DEFINITIONS,
   type MuseumCanonicalHallContentDefinition,
@@ -236,7 +237,12 @@ const createCirculationWalls = (
         seen.add(key);
         const wall = addWall(edge, start, end, edge.height);
         colliders.push(wall);
-        architecture.push(wall);
+        // The two side walls and the wall behind the stage enclose the
+        // sunken stalls. Keep the shared entrance wall at foyer level.
+        const retaining = node.kind === 'auditorium' && (edge.axis === 'x' || edge.side === 'minimum');
+        architecture.push(retaining
+          ? {...wall, bottom: auditorium.bowl, height: wall.height - auditorium.bowl}
+          : wall);
       }
       for (const opening of openings) {
         if (!opening.renderLintel) continue;
@@ -268,6 +274,9 @@ const toSpatialCells = (node: MuseumManifestNode): readonly MuseumSpatialCell[] 
   const epsilon = .01;
   return (node.geometry?.cells ?? []).map((cell) => {
     const bounds = {...cell.bounds};
+    // Both east doors share the entrance's original wall line and one margin.
+    // Preserve the cumulative end overlaps of the existing multi-cell turns.
+    const edge = node.kind === 'entrance' ? cell.bounds : bounds;
     for (const slot of node.doorwaySlots) {
       // This turn ends after a half-width final arm, so its target threshold
       // needs the complete portal depth in the collision union. Rendering
@@ -275,10 +284,10 @@ const toSpatialCells = (node: MuseumManifestNode): readonly MuseumSpatialCell[] 
       const seamOverlap = node.id === 'turn:band-03-to-04' && slot.id === 'to'
         ? slot.transitionDepth
         : defaultSeamOverlap;
-      if (Math.abs(slot.position.x - cell.bounds.minX) <= epsilon && slot.inwardNormal.x > .5) bounds.minX -= seamOverlap;
-      if (Math.abs(slot.position.x - cell.bounds.maxX) <= epsilon && slot.inwardNormal.x < -.5) bounds.maxX += seamOverlap;
-      if (Math.abs(slot.position.z - cell.bounds.minZ) <= epsilon && slot.inwardNormal.z > .5) bounds.minZ -= seamOverlap;
-      if (Math.abs(slot.position.z - cell.bounds.maxZ) <= epsilon && slot.inwardNormal.z < -.5) bounds.maxZ += seamOverlap;
+      if (Math.abs(slot.position.x - cell.bounds.minX) <= epsilon && slot.inwardNormal.x > .5) bounds.minX = edge.minX - seamOverlap;
+      if (Math.abs(slot.position.x - cell.bounds.maxX) <= epsilon && slot.inwardNormal.x < -.5) bounds.maxX = edge.maxX + seamOverlap;
+      if (Math.abs(slot.position.z - cell.bounds.minZ) <= epsilon && slot.inwardNormal.z > .5) bounds.minZ = edge.minZ - seamOverlap;
+      if (Math.abs(slot.position.z - cell.bounds.maxZ) <= epsilon && slot.inwardNormal.z < -.5) bounds.maxZ = edge.maxZ + seamOverlap;
     }
     const expanded = bounds.minX !== cell.bounds.minX
       || bounds.maxX !== cell.bounds.maxX
@@ -361,7 +370,8 @@ const createNavigationLayout = (
     spatialConnections: createInteriorSpatialConnections(node),
     wallColliders,
     furnishings,
-    obstacleColliders: [...furnishings],
+    obstacleColliders: node.kind === 'auditorium'
+      ? [...furnishings, ...auditoriumObstacles()] : [...furnishings],
     exhibits: [],
     signs: node.geometry?.signs ?? [],
   };

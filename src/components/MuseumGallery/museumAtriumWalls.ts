@@ -6,7 +6,7 @@ import {AtriumSurface, BRASS, STONE, tint, type Point} from './museumAtriumSurfa
 // Each elevation faces local +z. Stay inside the wall's existing player
 // setback below head height. The capitals can project above the visitor.
 export const elevations = [
-  {wall: 'east', x: -19.80, z: 0, yaw: Math.PI/2, width: 56, opening: -MUSEUM_ATRIUM.galleryZ, lamps: [-19.55,-4.98,12.58,25.92]},
+  {wall: 'east', x: -19.80, z: 0, yaw: Math.PI/2, width: 56, opening: -MUSEUM_ATRIUM.galleryZ, lamps: [-19.55,-4.98,12.58,26.1]},
   {wall: 'west', x: 19.80, z: 0, yaw: -Math.PI/2, width: 56, opening: 0, lamps: [-24,-14.5,-8.25,8.25,14.5,24]},
   {wall: 'north', x: 0, z: 27.80, yaw: Math.PI, width: 40, lamps: [-11,0,11]},
   {wall: 'south', x: 0, z: -27.80, yaw: 0, width: 40, lamps: [-11,0,11]},
@@ -89,7 +89,7 @@ export function makeAtriumElevation(e: typeof elevations[number]) {
     return light.add(tint(warm,spill + 1.5*top)).multiplyScalar(shadow * occlusion * falloff);
   }
 
-  // Cut the lining around both actual doorways. The structural walls behind
+  // Cut the lining around every open threshold. The structural walls behind
   // it still own containment, gallery-side finishes and the opening reveals.
   const opening = 'opening' in e ? e.opening : undefined;
   function face(a: number, b: number, bottom: number) {
@@ -115,7 +115,12 @@ export function makeAtriumElevation(e: typeof elevations[number]) {
   else {
     face(-half,opening-2,0);
     face(opening-2,opening+2,3.2);
-    face(opening+2,half,0);
+    if (e.wall === 'east') {
+      const theatre = -MUSEUM_ATRIUM.auditoriumZ;
+      face(opening+2,theatre-2,0);
+      face(theatre-2,theatre+2,3.2);
+      face(theatre+2,half,0);
+    } else face(opening+2,half,0);
   }
   piers.forEach(x => pilaster(s,x));
   e.lamps.forEach(x => sconce(s,x));

@@ -102,7 +102,7 @@ function drawDirectory(context: CanvasRenderingContext2D, canvas: HTMLCanvasElem
 
   MUSEUM_VISITOR_MAP_NODE_PROJECTIONS.forEach((node) => {
     const isEntrance = node.id === MUSEUM_VISITOR_MAP_KIOSK.nodeId;
-    context.fillStyle = isEntrance
+    context.fillStyle = node.kind === 'auditorium' ? '#4a2e32' : isEntrance
       ? '#3d3425'
       : node.kind === 'hall'
         ? '#2b3940'
@@ -111,7 +111,7 @@ function drawDirectory(context: CanvasRenderingContext2D, canvas: HTMLCanvasElem
             : node.pilotRole === 'north-south-crosscut'
               ? '#203438'
               : '#182328';
-    context.strokeStyle = isEntrance
+    context.strokeStyle = node.kind === 'auditorium' ? '#cb8a74' : isEntrance
       ? '#e0b475'
       : node.kind === 'hall'
         ? '#a3845e'
@@ -133,6 +133,14 @@ function drawDirectory(context: CanvasRenderingContext2D, canvas: HTMLCanvasElem
       context.lineTo(mappedEnd.x, mappedEnd.y);
     });
     context.stroke();
+    if (node.kind === 'auditorium') {
+      const center = point(node.labelPoint);
+      context.fillStyle = '#ffe3c6';
+      context.font = '700 13px system-ui, sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(node.label, center.x, center.y, 45 * scale);
+    }
   });
   context.setLineDash([]);
 

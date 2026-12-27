@@ -214,7 +214,7 @@ try {
     assert(studyCases > 0);
     console.log('Inspection checks', {assets: MUSEUM_ASSETS.length, studyCases, studyPeak, noRoom});
   }
-  for (const {id} of nodes) assert.equal(screenResident(id), !coherent || id === entrance.id || id === first.id);
+  for (const {id} of nodes) assert.equal(screenResident(id), !coherent || id === entrance.id || id === first.id || id === 'place:grand-auditorium');
   console.log(`${coherent ? 'Default' : 'Legacy'} Museum passed ${cases} residency cases across ${visited.size} nodes and ${doorways} doorways, peak ${(peak / 2 ** 20).toFixed(3)} MiB.`);
 } finally {
   delete globalThis.window;

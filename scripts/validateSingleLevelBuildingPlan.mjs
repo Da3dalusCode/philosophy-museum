@@ -314,6 +314,9 @@ check('main block, entrance, final threshold, and capacity reserves are dimensio
   assert.equal(plan.grandEntrance.width, 40);
   assert.equal(plan.grandEntrance.depth, 56);
   assert.deepEqual(plan.grandEntrance.bounds, {minX: -129, maxX: -89, minZ: -112, maxZ: -56});
+  assert.deepEqual(plan.grandAuditorium.bounds, {minX: -89, maxX: -37, minZ: -112, maxZ: -84});
+  assert.deepEqual(plan.grandAuditorium.door, {x: -89, z: -105.6});
+  assert.equal(plan.grandAuditorium.ceilingHeight, 21.6);
   assert.deepEqual(plan.finalThreshold.bounds, {minX: -101, maxX: -89, minZ: 56, maxZ: 84});
   assert.equal(plan.expansionReservations.length, 2);
   for (const reserve of plan.expansionReservations) {
@@ -452,8 +455,8 @@ check('compiled runtime manifest is the approved Continuous Enfilade cutover', (
     curatedOpenHallCount: 26,
     plannedWalkableHallCount: 0,
     canonicalRoomCount: 105,
-    nodeCount: 39,
-    connectionCount: 43,
+    nodeCount: 40,
+    connectionCount: 44,
     throughRouteConnectionCount: 37,
     crosscutConnectionCount: 6,
     crosscutIntersectionCount: 6,
@@ -527,8 +530,19 @@ check('compiled runtime binds all 26 transforms and all 105 named rooms exactly'
 
 check('compiled route, crosscut, turn courts, entrance, threshold, and reserves match control geometry', () => {
   const runtimeNodeById = new Map(runtime.nodes.map((node) => [node.id, node]));
-  assert.equal(runtime.nodes.length, 39);
-  assert.equal(runtime.connections.length, 43);
+  const theatre = runtimeNodeById.get(plan.grandAuditorium.id);
+  assert.equal(theatre.kind, 'auditorium');
+  assert.equal(theatre.geometry.cells[0].ceilingHeight, plan.grandAuditorium.ceilingHeight);
+  assert.deepEqual(theatre.bounds, {minX: 37, maxX: 89, minZ: -112, maxZ: -84});
+  assert.equal(theatre.doorwaySlots.length, 1);
+  assert.deepEqual(theatre.doorwaySlots[0].worldPosition, {x: 89, z: -105.6});
+  assert.deepEqual(runtime.connections.filter(c => c.routeRole === 'entrance-link').map(c => [c.a,c.b]), [
+    [{nodeId: plan.grandEntrance.id, slotId: 'auditorium'}, {nodeId: theatre.id, slotId: 'foyer'}],
+  ]);
+  assert(!runtime.throughRoute.nodeOrder.includes(theatre.id));
+  assert(!runtime.crosscut.nodeOrder.includes(theatre.id));
+  assert.equal(runtime.nodes.length, 40);
+  assert.equal(runtime.connections.length, 44);
   assert.equal(runtime.connections.filter(({routeRole}) => routeRole === 'through-route').length, 37);
   assert.equal(runtime.connections.filter(({routeRole}) => routeRole === 'crosscut').length, 6);
   assert.deepEqual(runtime.throughRoute.hallOrder, plan.throughRoute.hallOrder);
@@ -675,8 +689,22 @@ check('scaled drawing and implementation handoff files exist', () => {
   assert.match(drawing, /1:1000/);
   assert.match(drawing, /Core Questions/);
   assert.match(drawing, /Grand Entrance/);
+  const toDrawing = ({x, z}) => ({x: x + 159, y: 140 - z});
+  const {bounds, door} = plan.grandAuditorium;
+  const corner = toDrawing({x: bounds.minX, z: bounds.maxZ});
+  const footprint = [...drawing.matchAll(/<rect class="auditorium" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/gu)]
+    .map((match) => match.slice(1).map(Number));
+  assert.deepEqual(footprint, [[corner.x, corner.y, bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ]],
+    'scaled drawing auditorium footprint differs from the control plan');
+  const {x, y} = toDrawing(door);
+  const halfWidth = runtime.physicalContract.doorClearWidth / 2;
+  const landing = runtime.physicalContract.safeLandingDepth;
+  const aperture = `M${x} ${y - halfWidth}V${y + halfWidth}`;
+  const landings = `M${x} ${y - halfWidth}H${x - landing}V${y + halfWidth}H${x + landing}V${y - halfWidth}Z`;
+  assert(drawing.includes(`<path d="${aperture}"`) && drawing.includes(`<path d="${landings}"`),
+    'scaled drawing auditorium doorway or landings differ from the control plan');
   const expectedTurnPaths = plan.turnCourts.map(({centerline}) => centerline.reduce((path, point, index) => {
-    const projected = {x: point.x + 159, y: 140 - point.z};
+    const projected = toDrawing(point);
     if (index === 0) return `M${projected.x} ${projected.y}`;
     const previous = centerline[index - 1];
     return `${path}${close(point.z, previous.z) ? `H${projected.x}` : `V${projected.y}`}`;

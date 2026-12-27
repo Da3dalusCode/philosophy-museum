@@ -6,7 +6,7 @@ import {MUSEUM_ATRIUM as roof} from '../../data/museum/museumEntranceAtrium';
 import {Stonework} from './MuseumEntranceAtrium';
 import {MuseumInteractionMaterial} from './MuseumInteractionMaterial';
 import {makeOrientationCourt} from './museumOrientationCabinet';
-import {cardHeight, cardOffset, cardWidth, cardY, entranceCard, floorY} from './museumOrientationModel';
+import {cardHeight, cardOffset, cardWidth, cardY, floorY, unnumberedCards} from './museumOrientationModel';
 import {orientationPrint} from './museumOrientationPrint';
 
 type Program = Parameters<MeshBasicMaterial['onBeforeCompile']>[0];
@@ -90,10 +90,12 @@ function galleryAt(halls: Halls, group: Group, eye: Vector3, ray: Vector3) {
       hit = h;
       nearest = t;
     }
-    // The entrance opens the general map, even when a gallery lies behind it.
-    const t = (entranceCard.z - face - eye.z) / ray.z;
-    if (t > 0 && t < nearest && Math.abs(eye.x + t * ray.x - entranceCard.x) <= entranceCard.width / 2 &&
-        Math.abs(eye.y + t * ray.y - entranceCard.y) <= entranceCard.height / 2) return;
+    // A nearer unnumbered placard opens the general map, never the gallery behind it.
+    for (const card of unnumberedCards) {
+      const t = (card.z - face - eye.z) / ray.z;
+      if (t > 0 && t < nearest && Math.abs(eye.x + t * ray.x - card.x) <= card.width / 2 &&
+          Math.abs(eye.y + t * ray.y - card.y) <= card.height / 2) return;
+    }
   }
   if (hit) return hit;
   const fx = eye.x + distance * ray.x, fz = eye.z + distance * ray.z;

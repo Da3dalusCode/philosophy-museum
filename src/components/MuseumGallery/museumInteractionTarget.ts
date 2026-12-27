@@ -1,6 +1,5 @@
 import {visitorMapInteractionAtPose} from '../../data/museum/museumVisitorMap';
 import {facingGoldenTree, MUSEUM_TREE_VISIT} from '../../data/museum/museumTreeGeometry';
-import {facingYard} from '../../data/museum/museumShipyard';
 import {MUSEUM_ATRIUM} from '../../data/museum/museumEntranceAtrium';
 import {facingGreekCase, greekHall} from '../../data/museum/museumGreekCases';
 import {MUSEUM_BOOKSHOP_FURNISHINGS} from '../../data/museum/museumBookshop';
@@ -132,13 +131,24 @@ export const resolveMuseumInteractionTargetAtPose = (
       : {kind:'supplemental-exhibit',hallId,supplementalExhibitId:installation.id};
   }
   if (definition.kind === 'entrance' && museumCollectionStudy()) {
-    if (facingYard(pose)) {
-      return {kind:'entrance-stop',nodeId:definition.id,stop:'shipyard',furnishingId:'theseus-yard'};
-    }
-    const dx = pose.x+19.64, dz = pose.z-MUSEUM_ATRIUM.auditoriumZ;
-    if (dx > .08 && dx < 5.25 && Math.abs(dz) < 2.85 &&
-      Math.cos(pose.yaw-Math.atan2(dx,dz))>.81 && Math.abs(pose.pitch)<.84) {
-      return {kind:'entrance-stop',nodeId:definition.id,stop:'listening',furnishingId:'auditorium-listening'};
+    const {screenZ, screenWidth, screenReach, listeningZ} = MUSEUM_ATRIUM;
+    const dx = pose.x + 19.66;
+    const forward = Math.sin(pose.yaw);
+    if (dx > 0 && forward > 0 && Math.abs(pose.pitch)<1.4) {
+      // Intersect the visitor's sightline with the wall, not a circle
+      // around the portal. The two stations are on opposite sides.
+      const range = dx/forward;
+      const hit = pose.z - range*Math.cos(pose.yaw);
+      const eye = definition.layout.eyeHeight + range*Math.tan(pose.pitch);
+      if (range < screenReach && Math.abs(hit-screenZ) <= screenWidth/2+.14
+          && Math.abs(eye-MUSEUM_ATRIUM.screenY) < MUSEUM_ATRIUM.screenHeight/2+.5) {
+        return {kind:'entrance-stop',nodeId:definition.id,stop:'auditorium',furnishingId:'auditorium-screen'};
+      }
+      if (range < 5.5 && Math.abs(eye-MUSEUM_ATRIUM.listeningY)<1.15 &&
+          (Math.abs(hit-listeningZ) < .78 || (Math.abs(pose.z-listeningZ)<1.4 &&
+            Math.cos(pose.yaw-Math.atan2(dx,pose.z-listeningZ))>.81))) {
+        return {kind:'entrance-stop',nodeId:definition.id,stop:'listening',furnishingId:'auditorium-listening'};
+      }
     }
     let best = Infinity, target: MuseumInteractionTarget | undefined;
     for (const item of definition.layout.furnishings) {

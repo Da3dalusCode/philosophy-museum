@@ -9,7 +9,7 @@
       "path": "docs/museum-masterplan/single-level-building-plan.json",
       "planId": "continuous-enfilade-single-level-v1",
       "schemaVersion": 2,
-      "sha256": "ba55cacf5dde934d6af587d0a10e02bad6569f6354a06160c5d132c2af5fff89"
+      "sha256": "883329edb7037b34a5bc7ad97abbe2cebd497029df18b7c4257bc8bea8e9004d"
     },
     "program": {
       "path": "docs/museum-masterplan/hall-program.json",
@@ -6885,6 +6885,41 @@
             "pitch": 0
           },
           "openingState": "open"
+        },
+        {
+          "id": "auditorium",
+          "position": {
+            "x": -20,
+            "z": -21.6
+          },
+          "worldPosition": {
+            "x": 89,
+            "z": -105.6
+          },
+          "inwardNormal": {
+            "x": 1,
+            "z": 0
+          },
+          "worldInwardNormal": {
+            "x": 1,
+            "z": 0
+          },
+          "clearWidth": 4,
+          "clearHeight": 3.2,
+          "transitionDepth": 1.2,
+          "landingBounds": {
+            "minX": -20,
+            "maxX": -16,
+            "minZ": -23.6,
+            "maxZ": -19.6
+          },
+          "arrivalPose": {
+            "x": -18,
+            "z": -21.6,
+            "yaw": -1.570796326795,
+            "pitch": 0
+          },
+          "openingState": "open"
         }
       ],
       "geometry": {
@@ -9433,6 +9468,93 @@
       },
       "clearWidth": 10,
       "publicLength": 28
+    },
+    {
+      "id": "place:grand-auditorium",
+      "kind": "auditorium",
+      "physicalRole": "grand-auditorium",
+      "title": "Grand Auditorium",
+      "implementationStatus": "live",
+      "levelId": "L0",
+      "transform": {
+        "x": 63,
+        "z": -98,
+        "yaw": 0
+      },
+      "bounds": {
+        "minX": 37,
+        "maxX": 89,
+        "minZ": -112,
+        "maxZ": -84
+      },
+      "map": {
+        "label": "Grand Auditorium",
+        "status": "open"
+      },
+      "doorwaySlots": [
+        {
+          "id": "foyer",
+          "position": {
+            "x": 26,
+            "z": -7.6
+          },
+          "worldPosition": {
+            "x": 89,
+            "z": -105.6
+          },
+          "inwardNormal": {
+            "x": -1,
+            "z": 0
+          },
+          "worldInwardNormal": {
+            "x": -1,
+            "z": 0
+          },
+          "clearWidth": 4,
+          "clearHeight": 3.2,
+          "transitionDepth": 1.2,
+          "landingBounds": {
+            "minX": 22,
+            "maxX": 26,
+            "minZ": -9.6,
+            "maxZ": -5.6
+          },
+          "arrivalPose": {
+            "x": 24,
+            "z": -7.6,
+            "yaw": 1.570796326795,
+            "pitch": 0
+          },
+          "openingState": "open"
+        }
+      ],
+      "geometry": {
+        "coordinateFrame": "node-local",
+        "bounds": {
+          "minX": -26,
+          "maxX": 26,
+          "minZ": -14,
+          "maxZ": 14
+        },
+        "cells": [
+          {
+            "id": "cell:place:grand-auditorium",
+            "kind": "passage",
+            "title": "Grand Auditorium",
+            "bounds": {
+              "minX": -26,
+              "maxX": 26,
+              "minZ": -14,
+              "maxZ": 14
+            },
+            "ceilingHeight": 21.6
+          }
+        ],
+        "interiorOpenings": [],
+        "signs": []
+      },
+      "ceilingHeight": 21.6,
+      "fastTravelEligible": false
     }
   ],
   "connections": [
@@ -10037,6 +10159,20 @@
       "routeRole": "crosscut",
       "accessible": true,
       "implementationStatus": "live"
+    },
+    {
+      "id": "conn:entrance:auditorium",
+      "a": {
+        "nodeId": "place:grand-entrance-orientation",
+        "slotId": "auditorium"
+      },
+      "b": {
+        "nodeId": "place:grand-auditorium",
+        "slotId": "foyer"
+      },
+      "routeRole": "entrance-link",
+      "accessible": true,
+      "implementationStatus": "live"
     }
   ],
   "reserves": [
@@ -10167,8 +10303,8 @@
     "curatedOpenHallCount": 26,
     "plannedWalkableHallCount": 0,
     "canonicalRoomCount": 105,
-    "nodeCount": 39,
-    "connectionCount": 43,
+    "nodeCount": 40,
+    "connectionCount": 44,
     "throughRouteConnectionCount": 37,
     "crosscutConnectionCount": 6,
     "crosscutIntersectionCount": 6,

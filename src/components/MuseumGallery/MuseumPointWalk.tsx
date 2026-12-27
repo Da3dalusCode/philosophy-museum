@@ -90,7 +90,7 @@ export function useMuseumPointWalk({definition, poseRef, inputRef, poseRevision,
       if (path && movement) {
         if (marker) {
           marker.visible = true;
-          marker.position.set(hit.x, .013, hit.z);
+          marker.position.set(hit.x, hit.y+.015, hit.z);
           const radius = Math.min(.53, .24 + path.remaining * .016);
           marker.scale.setScalar(radius);
           marker.material.opacity = reducedMotion ? .84 : Math.min(.92, .48 + path.elapsed * 4, path.remaining / .6);

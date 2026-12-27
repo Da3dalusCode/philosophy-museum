@@ -13,4 +13,12 @@ export const MUSEUM_ATRIUM = {
   horizonRadius: 2.52,
   galleryZ: 14,
   auditoriumZ: -21.6,
+  listeningZ: -25.16,
+  listeningY: 1.9,
+  screenY: 2.23,
+  screenZ: -15.98,
+  screenWidth: 4.96,
+  screenHeight: 2.79,
+  screenReach: 10.5,
+  stationStandOff: .01, // Clear the 7 mm joints between stone courses.
 } as const;

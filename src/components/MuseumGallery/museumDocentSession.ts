@@ -6,7 +6,7 @@ import type {MuseumPose, MuseumRuntimeNodeDefinition} from '../../data/museum/mu
 import {playMuseumInstrument} from './museumInstrumentExperience';
 import {longDisplayReady} from './museumLongVisitDisplays';
 import {createDocentMotion, speakerAt} from './museumDocentMotion';
-import {findTourArrival, localTourView, saveTourBookmark, tourRecordingKey, type TourArrival} from './museumDocentRoute';
+import {findTourArrival, localTourView, saveTourBookmark, tourIncludes, tourRecordingKey, type TourArrival} from './museumDocentRoute';
 import {DocentVoice} from './museumDocentVoice';
 import {walkingSpeechPlan} from './museumWalkingSpeech';
 import {bridgePickup, visitTiming, walkingBridge} from './museumVisitTiming';
@@ -327,7 +327,10 @@ export function createDocentSession(
     const guide = motion.frame.actors[0];
     const local = museumPointFromWorld(location,guide);
     const range = Math.hypot(pose.x-local.x,pose.z-local.z);
-    const stay = phase !== 'finished' && !following && range > (waiting ? 4.6 : 6.1);
+    // Gallery 01 can be within earshot across the auditorium wall. Resume
+    // by proximity only once the visitor is back on the tour route.
+    const stay = phase !== 'finished' && !following &&
+      (range > (waiting ? 4.6 : 6.1) || !tourIncludes(tour,location));
     if (stay !== waiting) {
       if (stay) voice.stop();
       publish({waiting:stay});
@@ -387,13 +390,16 @@ export function createDocentSession(
         motion.rest(index,0,viewer(),undefined,true);
         return 90;
       }
-      // Keep a still view of the destination during Giants' seven spoken
-      // approaches. The opening composition can face the guide instead.
-      if (reduced && (approach?.split || tour.id==='giants') && !elapsed && following) {
+      // Reduced motion holds a single view throughout the passage. Restore
+      // that same view on Rejoin, even partway through the recording.
+      const atDestination = Boolean(approach?.split) || tour.id==='giants';
+      if (reduced && following && (cut || (atDestination && !elapsed))) {
         cut = true;
-        const target=tour.id==='giants' ? motion.exhibitView(index,aspect) : motion.view(index,aspect,0,true);
+        const stopIndex = atDestination ? index : index-1;
+        const at = atDestination ? 0 : leftAt;
+        const target=tour.id==='giants' ? motion.exhibitView(index,aspect) : motion.view(stopIndex,aspect,at,true);
         camera(pose,target,dt,true);
-        motion.rest(index,0,viewer(),undefined,true);
+        motion.rest(stopIndex,at,viewer(),undefined,true);
         if (destinationId) return 0;
       }
       glide = Math.min(1,Math.max(0,glide+(running ? 1 : -1)*dt*2.25));

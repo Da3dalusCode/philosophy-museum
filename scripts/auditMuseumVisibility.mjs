@@ -11,11 +11,12 @@ const server = await createServer({
 try {
   const {MUSEUM_CIRCULATION_NODES, MUSEUM_PERMANENT_STRUCTURAL_HALLS, MUSEUM_RUNTIME_NODES, MUSEUM_DIRECTED_CONNECTIONS} =
     await server.ssrLoadModule('/src/data/museum/museumBuildingRuntime.ts');
-  const {museumWorldWallPlane} = await server.ssrLoadModule('/src/data/museum/museumWallGeometry.ts');
+  const {museumWorldWallPlane, museumWallWorldFootprint} = await server.ssrLoadModule('/src/data/museum/museumWallGeometry.ts');
+  const {auditoriumId, house, museumFloorLevel} = await server.ssrLoadModule('/src/data/museum/museumAuditorium.ts');
   const {MuseumWallOcclusion} = await server.ssrLoadModule('/src/components/MuseumGallery/museumVisibility.ts');
-  const walls = [...MUSEUM_CIRCULATION_NODES, ...MUSEUM_PERMANENT_STRUCTURAL_HALLS.map(({definition}) => definition)]
-    .flatMap(({worldTransform, architectureWalls}) =>
-      (architectureWalls ?? []).map(wall => museumWorldWallPlane(worldTransform, wall)));
+  const structure = [...MUSEUM_CIRCULATION_NODES, ...MUSEUM_PERMANENT_STRUCTURAL_HALLS.map(({definition}) => definition)];
+  const walls = structure.flatMap(({worldTransform, architectureWalls}) =>
+    (architectureWalls ?? []).map(wall => museumWorldWallPlane(worldTransform, wall)));
   const camera = new PerspectiveCamera(66, 1920/1002, .08, 260);
   const occlusion = new MuseumWallOcclusion();
   const frustum = new Frustum(), viewProjection = new Matrix4();
@@ -85,6 +86,42 @@ try {
       }
     }
   }
+  // The camera descends below the rest of the museum. At these heights
+  // walls starting at zero cannot occlude the galleries beyond the room.
+  const auditorium = structure.find(node => node.id === auditoriumId);
+  const retaining = auditorium.architectureWalls.filter(w => w.bottom < 0);
+  assert.equal(retaining.length, 3);
+  for (const wall of retaining) {
+    const collider = auditorium.layout.wallColliders.find(w => w.id === wall.id);
+    assert(collider, wall.id + ' has no matching perimeter collider');
+    assert.notEqual(collider.center.x, house.halfLength, 'Retaining wall on the shared entrance');
+    assert.equal(collider.bottom ?? 0, 0);
+    assert.deepEqual(wall, {...collider, bottom: house.bowl, height: house.height - house.bowl});
+  }
+  const exterior = structure.filter(node => node !== auditorium).flatMap(({worldTransform, architectureWalls}) =>
+    (architectureWalls ?? []).map(wall => {
+      const bottom = wall.bottom ?? 0;
+      return new Box3().setFromPoints(museumWallWorldFootprint(worldTransform, wall).flatMap(({x, z}) =>
+        [new Vector3(x, bottom, z), new Vector3(x, bottom + wall.height, z)]));
+    }));
+  const belowGrade = {};
+  for (const [label, x, yaw] of [
+    ['towardStage', 0, Math.PI/2], ['acrossStalls', 0, Math.PI], ['fromStage', house.lecternV, -Math.PI/2],
+  ]) {
+    const point = {x, z: 0}, p = world(point, auditorium.worldTransform);
+    const floor = museumFloorLevel(auditoriumId, point, true);
+    const eye = camera.position.set(p.x, floor + auditorium.layout.eyeHeight, p.z);
+    assert(eye.y < 0);
+    camera.rotation.set(0, yaw + auditorium.worldTransform.yaw, 0, 'YXZ');
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    occlusion.update(camera, frustum);
+    const candidates = exterior.filter(bounds => frustum.intersectsBox(bounds));
+    const rejected = candidates.filter(bounds => occlusion.hides(bounds));
+    assert(rejected.length > 0, label + ' lost below-grade occlusion');
+    for (const bounds of rejected) assert(walls.some(wall => covers(wall, eye, bounds)), label + ' false rejection');
+    belowGrade[label] = {inFrustum: candidates.length, hidden: rejected.length};
+  }
   // Focused doorway, wall edge and near-clip tests.
   const door = [-1, 1].map(side => ({normal:{x:0,z:1},tangent:{x:1,z:0},coordinate:-5,
     start: side < 0 ? -5 : 1, end: side < 0 ? -1 : 5, bottom:0,top:5.8,thickness:.2}));
@@ -105,7 +142,7 @@ try {
   camera.position.z = -4.9; camera.updateMatrixWorld(); culler.update(camera);
   assert.equal(blocked(3), false);
   assert(hidden > 0 && hidden < total);
-  console.log({walls: walls.length, directedCrossings: MUSEUM_DIRECTED_CONNECTIONS.length, testedViews, total, hidden});
+  console.log({walls: walls.length, directedCrossings: MUSEUM_DIRECTED_CONNECTIONS.length, testedViews, total, hidden, belowGrade});
 } finally {
   await server.close();
 }

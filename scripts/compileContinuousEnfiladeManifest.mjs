@@ -507,6 +507,18 @@ const entranceOrientationLandmark = {
   id: 'entrance-visitor-map-kiosk',
   position: {x: -11.4, z: 6.4},
 };
+const auditorium = plan.grandAuditorium;
+const auditoriumDoor = planPointToRuntime(auditorium.door);
+const auditoriumNode = rectangularNode({
+  id: auditorium.id,
+  kind: 'auditorium',
+  physicalRole: 'grand-auditorium',
+  title: auditorium.title,
+  bounds: planBoundsToRuntime(auditorium.bounds),
+  mapStatus: 'open',
+  slotSpecs: [{id: 'foyer', worldPosition: auditoriumDoor, inwardNormal: {x: -1, z: 0}}],
+  metadata: {ceilingHeight: auditorium.ceilingHeight, fastTravelEligible: false},
+});
 const entranceNode = rectangularNode({
   id: plan.grandEntrance.id,
   kind: 'entrance',
@@ -530,6 +542,7 @@ const entranceNode = rectangularNode({
         .worldPosition,
       inwardNormal: planVectorToRuntime({x: -1, z: 0}),
     },
+    {id: 'auditorium', worldPosition: auditoriumDoor, inwardNormal: {x: 1, z: 0}},
   ],
   metadata: {
     width: plan.grandEntrance.width,
@@ -957,6 +970,7 @@ const nodes = [
   ...turnCourtNodes,
   finalThresholdNode,
   crosscutExtensionNode,
+  auditoriumNode,
 ];
 const nodeById = new Map(nodes.map((node) => [node.id, node]));
 const connections = [];
@@ -984,7 +998,7 @@ const addConnection = (id, a, b, routeRole, targetList) => {
     implementationStatus: 'live',
   };
   connections.push(connection);
-  targetList.push(id);
+  targetList?.push(id);
   return connection;
 };
 
@@ -1110,6 +1124,14 @@ for (let index = 0; index < crosscutChain.length - 1; index += 1) {
     crosscutConnectionIds,
   );
 }
+
+// This spur carries no public gallery number or length of the through-route.
+addConnection(
+  'conn:entrance:auditorium',
+  {nodeId: entranceNode.id, slotId: 'auditorium'},
+  {nodeId: auditoriumNode.id, slotId: 'foyer'},
+  'entrance-link',
+);
 
 const referencedSlotKeys = new Set(connections.flatMap(({a, b}) => [
   `${a.nodeId}/${a.slotId}`,
@@ -1279,7 +1301,13 @@ const validateManifest = (candidate) => {
   assert.equal(candidate.counts.plannedStatusSignCount, 0);
   assert.equal(candidate.counts.throughRouteConnectionCount, 37);
   assert.equal(candidate.counts.crosscutConnectionCount, 6);
-  assert.equal(candidate.counts.connectionCount, 43);
+  assert.equal(candidate.counts.nodeCount, 40);
+  assert.equal(candidate.counts.connectionCount, 44);
+  assert.equal(candidate.connections.filter(c => c.routeRole === 'entrance-link').length, 1);
+  assert.equal(auditoriumNode.bounds.maxX, entranceBounds.minX);
+  assert.equal(auditoriumDoor.x, entranceBounds.minX);
+  assert(containsBounds(auditoriumNode.geometry.bounds, auditoriumNode.doorwaySlots[0].landingBounds));
+  assert(containsBounds(entranceNode.geometry.bounds, getSlot(entranceNode.id, 'auditorium').landingBounds));
   assert.equal(candidate.counts.halls, 26);
   assert.equal(candidate.counts.rooms, 105);
   assert.equal(candidate.counts.curatedOpen, 26);

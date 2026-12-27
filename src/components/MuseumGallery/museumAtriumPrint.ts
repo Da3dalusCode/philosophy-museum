@@ -1,5 +1,6 @@
 import {
-  MUSEUM_VISITOR_MAP_NODE_PROJECTIONS, MUSEUM_VISITOR_MAP_KIOSK_MARKER, MUSEUM_VISITOR_MAP_RESERVATIONS,
+  MUSEUM_VISITOR_MAP_DOORWAYS, MUSEUM_VISITOR_MAP_NODE_PROJECTIONS,
+  MUSEUM_VISITOR_MAP_KIOSK_MARKER, MUSEUM_VISITOR_MAP_RESERVATIONS,
   MUSEUM_VISITOR_MAP_VIEWBOX, projectWorldPoint, type MuseumVisitorMapPoint,
 } from '../../data/museum/museumVisitorMapProjection';
 import {MUSEUM_ROUTE_INLAY} from '../../data/museum/museumRouteInlay';
@@ -108,7 +109,9 @@ export function drawAtriumKiosk(ctx: Pen) {
   ctx.lineWidth = 3;
   for (const node of MUSEUM_VISITOR_MAP_NODE_PROJECTIONS) {
     const entrance = node.id === MUSEUM_VISITOR_MAP_KIOSK_MARKER.nodeId;
-    for (const cell of node.cells) fill(cell.points,entrance ? '#e9ceb0' : node.kind==='hall' ? '#ffefd3' : '#b6c3b4');
+    const paper = entrance ? '#e9ceb0' : node.kind === 'auditorium' ? '#e7ab92'
+      : node.kind === 'hall' ? '#ffefd3' : '#b6c3b4';
+    for (const cell of node.cells) fill(cell.points,paper);
     ctx.beginPath();
     for (const side of node.outline) {
       const a = project(side.start), b = project(side.end);
@@ -144,6 +147,24 @@ export function drawAtriumKiosk(ctx: Pen) {
   }
   ctx.setLineDash([]);
   for (const node of MUSEUM_VISITOR_MAP_NODE_PROJECTIONS) {
+    if (node.kind === 'auditorium') {
+      // An opening in the outline, separate from the numbered brass route.
+      const door = MUSEUM_VISITOR_MAP_DOORWAYS.find(({nodeId}) => nodeId === node.id);
+      if (door) {
+        const a = project(door.start), b = project(door.end);
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle = cream;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+      const p = project(node.labelPoint);
+      ctx.fillStyle = green;
+      ctx.font = '700 21px system-ui, sans-serif';
+      const words = node.label.split(' ');
+      words.forEach((word,i) => ctx.fillText(word,p.x,p.y + (i - (words.length-1)/2)*24,122));
+    }
     if (!node.publicGalleryNumber) continue;
     const p = project(node.labelPoint);
     ctx.beginPath();
