@@ -18,7 +18,7 @@ import {
   type MuseumDecodedTextureSpec,
 } from './museumTexturePolicy';
 import {MUSEUM_WORLD_DEFINITIONS} from './museumWorldDefinitions';
-import {MUSEUM_RUNTIME_NODES} from './museumBuildingRuntime';
+import {getMuseumConnectionTargetHallId, getMuseumNodeConnections, MUSEUM_RUNTIME_NODES} from './museumBuildingRuntime';
 import {
   isMuseumOriginalFirstRoomFloorEnabled,
   MUSEUM_COHERENT_FLOOR_ALBEDO_SPEC,
@@ -77,11 +77,10 @@ const reflectionBytes = decodedTextureBytes(MUSEUM_FLOOR_REFLECTION_SPEC);
 const sumSpecs = (specs: readonly MuseumDecodedTextureSpec[]): number =>
   specs.reduce((sum, spec) => sum + decodedTextureBytes(spec), 0);
 
-const publicHallNodeIds = new Set(
-  MUSEUM_BUILDING_MANIFEST.nodes
-    .filter(({publicHallId}) => Boolean(publicHallId))
-    .map(({id}) => id),
-);
+// Only the current physical node mounts readiness signs. Reserve one for
+// every public hall it can open onto, even if all of those loads fail.
+const readinessGateCounts = new Map<string, number>(MUSEUM_RUNTIME_NODES.map(({id}) =>
+  [id, getMuseumNodeConnections(id).filter(getMuseumConnectionTargetHallId).length]));
 
 /**
  * Conservatively reserve every always-mounted building label and the largest
@@ -144,16 +143,7 @@ export const persistentTextureEstimate = (coherent = isMuseumCoherentPilotEnable
       MUSEUM_TEXTURE_SPECS.reservationSign,
     )), 0);
   const visitorMapKioskBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.visitorMapKiosk);
-  const hallConnectionsByNode = new Map<string, number>();
-  for (const connection of MUSEUM_BUILDING_MANIFEST.connections.filter(({implementationStatus}) => implementationStatus === 'live')) {
-    if (publicHallNodeIds.has(connection.b.nodeId)) {
-      hallConnectionsByNode.set(connection.a.nodeId, (hallConnectionsByNode.get(connection.a.nodeId) ?? 0) + 1);
-    }
-    if (publicHallNodeIds.has(connection.a.nodeId)) {
-      hallConnectionsByNode.set(connection.b.nodeId, (hallConnectionsByNode.get(connection.b.nodeId) ?? 0) + 1);
-    }
-  }
-  const maximumSimultaneousReadinessGates = Math.max(1, ...hallConnectionsByNode.values());
+  const maximumSimultaneousReadinessGates = Math.max(1, ...readinessGateCounts.values());
   const readinessGateBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.readinessSign);
   const totalBytes = coherentWallAtlasBytes + coherentBoundaryWallAtlasBytes + coherentStructureAtlasBytes + coherentSharedFloorBytes + coherentCeilingBytes + surfacePilotBytes + buildingSignBytes
     + grandEntranceOrientationSceneBytes
@@ -386,6 +376,15 @@ const hangingBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.galleryWeave) / 4;
 const atriumDetailBytes = decodedTextureBytes(MUSEUM_TEXTURE_SPECS.receptionPrint) / 4 // R8
   + decodedTextureBytes(MUSEUM_TEXTURE_SPECS.atriumClouds) / 2; // RG8
 
+// Keep the building-wide allowance for content that can outlive a crossing.
+// The optional doorway set only lives at this node, so it can use the
+// difference without making the retained gallery depend on the next exit.
+export function museumUnusedGateBytes(activeNodeId: string) {
+  const estimate = MUSEUM_PERSISTENT_TEXTURE_ESTIMATE;
+  const gates = readinessGateCounts.get(activeNodeId) ?? estimate.maximumSimultaneousReadinessGates;
+  return (estimate.maximumSimultaneousReadinessGates - gates) * estimate.readinessGateBytes;
+}
+
 export function museumPersistentTextureBytes(activeNodeId?: string) {
   const estimate = MUSEUM_PERSISTENT_TEXTURE_ESTIMATE;
   const kiosk = !museumKioskScreenTexturesResident(activeNodeId) ? 0
@@ -423,7 +422,9 @@ export const MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES = 92 * 1024 * 1024;
 /** Keep the guaranteed doorway set. Spend remaining capacity on the actual
  * displays facing the opening and those closest to a visitor walking in.
  * Charge the same image, fallback, label and lighting costs as a full visit. */
-export function planMuseumDoorwayDetail(definition: MuseumHallDefinition, entranceId: string, available: number) {
+export function planMuseumDoorwayDetail(
+  definition: MuseumHallDefinition, entranceId: string, available: number, unusedGateBytes = 0,
+) {
   const {prefetch, layout} = definition;
   const entrance = definition.entrances.find(e => e.id === entranceId);
   if (!entrance) return;
@@ -448,13 +449,21 @@ export function planMuseumDoorwayDetail(definition: MuseumHallDefinition, entran
     })),
   ].sort((a, b) => a.rank - b.rank);
   let bytes = 0;
-  for (const item of candidates) {
+  function add(item: typeof candidates[number], limit: number) {
     const cost = item.assets.reduce((sum, id) => sum + (media.has(id) ? 0 : sceneAssetBytes(id)), item.bytes);
-    if (bytes + cost > available) continue;
+    if (bytes + cost > limit) return false;
     bytes += cost;
     if (item.id) primary.add(item.id);
     for (const id of item.assets) media.add(id);
+    return true;
   }
+  // Fill the normal set first. Otherwise a newly affordable large painting
+  // can displace several smaller ones that were already sharp on approach.
+  const skipped: typeof candidates = [];
+  for (const item of candidates) {
+    if (!add(item, available) && unusedGateBytes > 0) skipped.push(item);
+  }
+  for (const item of skipped) add(item, available + unusedGateBytes);
   return {hallId: definition.id, primary: [...primary], media: [...media], bytes};
 }
 

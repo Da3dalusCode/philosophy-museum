@@ -12,7 +12,7 @@ import {isMuseumExhibitBevelEnabled} from './museumExhibitBevel';
 import {MUSEUM_FAST_WALK_SPEED} from './museumMovement';
 import type {MuseumSceneRuntimeProps} from './museumRuntime';
 import type {MuseumDocentFrame} from './museumDocentFrame';
-import {needsMotionScaling} from './museumMotionPressure';
+import {createMuseumRenderClock, needsMotionScaling} from './museumMotionPressure';
 
 export const museumPreparationEnabled = () => {
   const mode = museumOption('museumProof');
@@ -359,6 +359,7 @@ type MotionResolution = (dpr: number | undefined) => void;
 function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inputRef'], guided: MuseumDocentFrame|undefined, onResolution?: MotionResolution) {
   const state = useMemo(() => ({
     view: camera.matrixWorld.clone(), until: 0, moving: false, guided: false, samples: 0, late: 0, slow: 0,
+    interval: createMuseumRenderClock(),
     timer: undefined as number | undefined,
   }), [camera]);
   useEffect(() => () => {
@@ -366,7 +367,9 @@ function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inpu
     state.timer = undefined;
     state.moving = false;
   }, [state, onResolution]);
-  useFrame(({size, viewport}, delta) => {
+  useFrame(({gl, size, viewport}, delta) => {
+    const interval = state.interval(gl.info.render.frame, delta);
+    if (interval === undefined) return;
     // Parallel compilation affects shader preparation, not how quickly the
     // GPU can draw the next frame. Measure actual consecutive motion here.
     if (state.view.equals(camera.matrixWorld)) {
@@ -378,7 +381,7 @@ function useCameraMotion(camera: Camera, inputRef: MuseumSceneRuntimeProps['inpu
     // frames. Ignore the sleep itself, including the first frame after it.
     const {walkingSpeed,forward,strafe}=inputRef.current;
     const automatic=!!guided && !forward && !strafe;
-    if (!onResolution || !needsMotionScaling(state,performance.now(),delta,automatic,!!guided?.continuousDraw)) return;
+    if (!onResolution || !needsMotionScaling(state,performance.now(),interval,automatic,!!guided?.continuousDraw)) return;
     // Only a fast walk that actually missed frames on a large drawing buffer
     // warrants the lower tier. Keep detail for turns in place and guided visits.
     const pixels = size.width * size.height;

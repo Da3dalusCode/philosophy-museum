@@ -8,6 +8,20 @@ type MotionBudget = {
   timer?:number;
 };
 
+// Only the next useFrame callback can confirm that Three submitted a draw.
+// Include time up to the submitted frame, excluding the interval after it.
+export function createMuseumRenderClock() {
+  let previous: number | undefined;
+  let elapsed = 0;
+  return (frame: number, delta: number) => {
+    const submitted = previous !== undefined && frame !== previous;
+    const interval = elapsed;
+    previous = frame;
+    elapsed = submitted ? delta : elapsed + delta;
+    return submitted ? interval : undefined;
+  };
+}
+
 // A demand-rendered tour has three clocks. The voice supplies the time,
 // the director can deliberately wait between poses, and the GPU can miss a
 // frame. Only a run of missed frames should authorize a smaller buffer.

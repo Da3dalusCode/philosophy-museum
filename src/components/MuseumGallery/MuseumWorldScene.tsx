@@ -71,6 +71,7 @@ import {
   createMuseumArcadeMotionState,
   resolveMuseumArcadeCameraOffset,
 } from './museumMovement';
+import {createMuseumRenderClock} from './museumMotionPressure';
 import {
   museumHallContentIsActive,
   museumHallEntryReadinessKey,
@@ -601,14 +602,15 @@ function HallRenderedSignal({hallId, readinessKey, pending, entryAssets, onReady
       queueMicrotask(() => { if (!notify.current) onUnavailable(hallId, readinessKey); });
     };
   }, [hallId, invalidate, onReady, onUnavailable, readinessKey]);
-  useFrame(() => {
+  useFrame(({gl}) => {
     const ready = notify.current;
     if (!ready) return;
     for (const asset of pending.values()) if (entryAssets?.includes(asset)) return;
-    // useFrame runs just before Three draws. Wait until this frame has been
-    // submitted, and ignore a stale signal if the subtree has since changed.
+    // A deferred draw schedules a retry. Only admit this entrance after
+    // Three has actually submitted a frame with its entry assets ready.
+    const before = gl.info.render.frame;
     queueMicrotask(() => {
-      if (notify.current !== ready) return;
+      if (notify.current !== ready || gl.info.render.frame === before) return;
       notify.current = undefined;
       ready();
     });
@@ -639,6 +641,7 @@ function MuseumPilotSceneBridge() {
   const {camera, gl, scene, size, invalidate} = useThree();
   const activePerformanceSampleRef = useRef<{
     deltas: number[];
+    interval: ReturnType<typeof createMuseumRenderClock>;
     resolve: (result: MuseumPilotPerformanceSample) => void;
   } | undefined>(undefined);
   const lastPerformanceSampleRef = useRef<MuseumPilotPerformanceSample | undefined>(undefined);
@@ -646,7 +649,8 @@ function MuseumPilotSceneBridge() {
   useFrame((_state, delta) => {
     const sample = activePerformanceSampleRef.current;
     if (!sample) return;
-    sample.deltas.push(delta * 1000);
+    const interval = sample.interval(gl.info.render.frame, delta);
+    if (interval !== undefined) sample.deltas.push(interval * 1000);
     if (sample.deltas.length < 660) {
       invalidate();
       return;
@@ -814,7 +818,7 @@ function MuseumPilotSceneBridge() {
         reject(new Error('A Museum performance sample is already running.'));
         return;
       }
-      activePerformanceSampleRef.current = {deltas: [], resolve};
+      activePerformanceSampleRef.current = {deltas: [], interval: createMuseumRenderClock(), resolve};
       invalidate();
     }));
     return () => {
@@ -1092,10 +1096,10 @@ function EntranceFrame({docent, onPaint}: Pick<MuseumSceneRuntimeProps, 'docent'
   return null;
 }
 
-// This pass owns only auditorium frames. A browser can accept dozens of
-// frames of an unchanged view before the GPU catches up. Updating a buffer
-// for the first step then stalls until that whole backlog has drained.
-function AuditoriumFrames() {
+// When GPU work trails the camera, streaming the next room can end up
+// waiting for several obsolete views. Keep the newest pose in the simulation
+// and let the GPU catch up before handing it another complete frame.
+function MuseumFrames({auditorium}: {auditorium: boolean}) {
   const {player, raised, paused, changing} = useContext(CurtainContext);
   const renderer = useThree(s => s.gl);
   const ctx = renderer.getContext();
@@ -1113,7 +1117,8 @@ function AuditoriumFrames() {
 
   useFrame(({scene, camera, invalidate}) => {
     const {pending} = queue;
-    if (!player || !raised || paused || changing || queue.disabled ||
+    const bypass = auditorium && (!player || !raised || paused || changing);
+    if (bypass || queue.disabled ||
         !('fenceSync' in ctx) || ctx.isContextLost() || renderer.getRenderTarget()) {
       clear();
       renderer.render(scene, camera);
@@ -1126,10 +1131,12 @@ function AuditoriumFrames() {
       queue.width = ctx.drawingBufferWidth;
       queue.height = ctx.drawingBufferHeight;
     }
-    if (pending.length >= 4) {
+    if (pending.length >= (auditorium ? 4 : 3)) {
       const first = pending[0];
       const status = ctx.clientWaitSync(first.sync, ctx.SYNC_FLUSH_COMMANDS_BIT, 0);
-      if (status === ctx.TIMEOUT_EXPIRED && performance.now() - first.sent < 200) {
+      // At a sprint, 100 ms covers 90 cm. Don't hide a whole doorway's
+      // worth of movement behind a persistently busy fence.
+      if (status === ctx.TIMEOUT_EXPIRED && performance.now() - first.sent < (auditorium ? 200 : 100)) {
         // The simulation still advanced. Queue a retry even if the user
         // just paused, so a final seek or camera pose always gets drawn.
         invalidate();
@@ -1228,7 +1235,8 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
         onCreated={onCreated}
         onPointerMissed={() => props.onSceneGesture()}
       >
-        {props.definition.kind === 'auditorium' && <AuditoriumFrames/>}
+        {(props.definition.kind === 'auditorium' || (!arrival && !props.docent && props.active && !props.blocked)) &&
+          <MuseumFrames auditorium={props.definition.kind === 'auditorium'}/>}
         <MuseumWorldContents {...props} shadowsEnabled={!lowPower}
           onMotionResolution={adaptive ? setMotionDpr : undefined}/>
         {guidedEntrance && props.docent && !lowPower && !museumPilotDebugEnabled() &&

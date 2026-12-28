@@ -32,6 +32,8 @@ export type MuseumInputState = {
   lookY: number;
   /** Held keyboard turn, from left (−1) to right (+1). */
   turn?: number;
+  /** Smoothed seconds per movement frame for the current uninterrupted walk. */
+  movementInterval?: number;
   /** The pending or active world-space floor hit. Walking still uses the normal collision rig. */
   floorDestination?: MuseumPoint3;
   /** Momentary optical magnification, independent of pose and focus. */

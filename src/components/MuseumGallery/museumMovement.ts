@@ -255,7 +255,15 @@ export function advanceMuseumPlayerFrame({
   floorStep: (delta: number, state: MuseumArcadeMotionState) => MuseumInputState | undefined;
   move: (motion: MuseumArcadeMotionFrame, delta: number) => boolean;
 }): MuseumArcadeMotionFrame {
-  const elapsed = clampFrameDelta(rawDelta, continuing ? MAX_MOVEMENT_CATCH_UP : DEFAULT_MAX_DELTA);
+  // Allow two recent frames plus one physics step. A sprint at 60 Hz can
+  // then move 75 cm after a hitch, while a steady 4 Hz walk keeps its pace.
+  // Smooth the bounded interval so a single stall has little effect on the
+  // next frame. Discard any excess time instead of replaying stale input.
+  const recent = continuing ? input.movementInterval : undefined;
+  const limit = recent === undefined ? MAX_MOVEMENT_CATCH_UP
+    : Math.min(MAX_MOVEMENT_CATCH_UP, 2 * recent + DEFAULT_MAX_DELTA);
+  const elapsed = clampFrameDelta(rawDelta, continuing ? limit : DEFAULT_MAX_DELTA);
+  input.movementInterval = recent === undefined ? elapsed : recent + (elapsed - recent) * .2;
   let count = Math.max(1, Math.ceil(elapsed / DEFAULT_MAX_DELTA));
   const delta = elapsed / count;
   let frame: MuseumArcadeMotionFrame;

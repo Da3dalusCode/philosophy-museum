@@ -86,9 +86,11 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
   const lift=useRef({value:Number(raised)});
   const rig=useRef<ReturnType<typeof reeve>|null>(null);
   const staging=useRef<ReturnType<typeof stageBuffers>|null>(null);
+  const stagedFrame=useRef(-1);
   useLayoutEffect(()=>{
     if(!model)return;
     staging.current=stageBuffers(model);
+    stagedFrame.current=-1;
     invalidate();
     return ()=>{
       staging.current?.restore();
@@ -114,6 +116,10 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
   useLayoutEffect(()=>invalidate(),[steady,reduce,player,paused,invalidate]);
   useFrame((_,dt)=>{
     if(staging.current && model){
+      // Keep the current upload batch exposed if the GPU queue deferred
+      // that frame. Advancing now would hide it before Three saw it.
+      if(stagedFrame.current===gl.info.render.frame){invalidate();return}
+      stagedFrame.current=gl.info.render.frame;
       if(staging.current.advance()){
         // The parent checks readiness on the next tick. Keep the model
         // hidden for this frame regardless of callback ordering.

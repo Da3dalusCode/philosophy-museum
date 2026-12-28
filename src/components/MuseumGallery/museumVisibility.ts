@@ -60,6 +60,7 @@ export class MuseumWallOcclusion {
   private readonly blockers: Blocker[] = [];
   private readonly faces: Blocker[];
   private readonly clipCorner = new Vector3();
+  private readonly halves = [new Box3(), new Box3(), new Box3(), new Box3()];
 
   constructor(walls = permanentWalls()) {
     this.faces = walls.map(createBlocker);
@@ -141,6 +142,26 @@ export class MuseumWallOcclusion {
     if (hint) hint.lastBlocker = undefined;
     return false;
   }
+
+  // A long mesh can straddle the edge of the view, or lie behind several
+  // different walls. Require a complete proof for BOTH halves, including
+  // their common face. The split is only for visibility, never geometry.
+  // Four scratch boxes bound the search to 16 leaves, with no per-frame
+  // allocations. Stop as soon as one piece could be seen.
+  hidesParts(box: Box3, frustum: Frustum, depth = this.halves.length): boolean {
+    if (!depth) return false;
+    const {min, max} = box;
+    const x = max.x - min.x, y = max.y - min.y, z = max.z - min.z;
+    if (Math.max(x, y, z) < 1.6) return false;
+    const axis = x > z ? (x > y ? 'x' : 'y') : (z > y ? 'z' : 'y');
+    const middle = (min[axis] + max[axis]) / 2;
+    const part = this.halves[depth - 1].copy(box);
+    part.max[axis] = middle;
+    if (frustum.intersectsBox(part) && !this.hides(part) && !this.hidesParts(part, frustum, depth - 1)) return false;
+    part.min[axis] = middle;
+    part.max[axis] = max[axis];
+    return !frustum.intersectsBox(part) || this.hides(part) || this.hidesParts(part, frustum, depth - 1);
+  }
 }
 
 /** Keep scene visibility, raycasting and resource ownership independent of a
@@ -152,7 +173,7 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera,
   const hidden: Mesh[] = [];
   const cache = new WeakMap<Mesh, VisibilityBounds & {local: Box3; matrix: Matrix4}>();
   const instanceMatrix = new Matrix4();
-  const fixtureBounds = new WeakMap<InstancedMesh, {
+  const instanceBounds = new WeakMap<InstancedMesh, {
     matrix: Matrix4;
     geometry: InstancedMesh['geometry'];
     version: number;
@@ -160,12 +181,17 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera,
   }>();
   const previousBefore = scene.onBeforeRender, previousAfter = scene.onAfterRender;
 
-  // Light fixtures in several rooms and seating banks on opposite sides of
-  // the auditorium can surround a view while everything is out of sight.
-  // Keep the entire batch if even one instance could contribute to the view.
+  // The box around a batch can span an open doorway or an entire room.
+  // Check only known rigid batches. Keep the original draw and instance
+  // order if even one piece could contribute to the view.
+  function rigidBatch({userData}: Mesh) {
+    return userData.museumPrimaryStructureInstanceIds || userData.museumInstanceIds
+      || userData.museumWallResourcePilot || userData.museumLightingHallId || userData.auditoriumBank;
+  }
+
   function allInstancesHidden(mesh: InstancedMesh) {
     const {geometry, count, matrixWorld, instanceMatrix: {version}} = mesh;
-    let state = fixtureBounds.get(mesh);
+    let state = instanceBounds.get(mesh);
     if (!state || state.geometry !== geometry || state.version !== version
       || state.boxes.length !== count || !state.matrix.equals(matrixWorld)) {
       if (!geometry.boundingBox) geometry.computeBoundingBox();
@@ -176,7 +202,7 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera,
         boxes.push({world: geometry.boundingBox.clone().applyMatrix4(instanceMatrix.premultiply(matrixWorld))});
       }
       state = {matrix: matrixWorld.clone(), geometry, version, boxes};
-      fixtureBounds.set(mesh, state);
+      instanceBounds.set(mesh, state);
     }
     for (const box of state.boxes) {
       if (frustum.intersectsBox(box.world) && !occlusion.hides(box.world, box)) return false;
@@ -205,8 +231,8 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera,
       state.world.copy(local).applyMatrix4(mesh.matrixWorld);
     }
     if (!frustum.intersectsBox(state.world) || occlusion.hides(state.world, state)
-      || ('isInstancedMesh' in mesh && (mesh.userData.museumLightingHallId || mesh.userData.auditoriumBank)
-        && allInstancesHidden(mesh as InstancedMesh))) {
+      || ('isInstancedMesh' in mesh ? rigidBatch(mesh) && allInstancesHidden(mesh as InstancedMesh)
+        : occlusion.hidesParts(state.world, frustum))) {
       mesh.visible = false;
       hidden.push(mesh);
     }

@@ -45,7 +45,7 @@ function makeInk() {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const pen = canvas.getContext('2d')!;
+  const pen = canvas.getContext('2d', {willReadFrequently: true})!;
   pen.fillStyle = '#000';
   pen.fillRect(0, 0, width, height);
   pen.fillStyle = pen.strokeStyle = '#fff';

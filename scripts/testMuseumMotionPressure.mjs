@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict'
-import {needsMotionScaling} from '../src/components/MuseumGallery/museumMotionPressure.ts'
+import {createMuseumRenderClock, needsMotionScaling} from '../src/components/MuseumGallery/museumMotionPressure.ts'
+const interval = createMuseumRenderClock()
+assert.equal(interval(7, 16), undefined)
+assert.equal(interval(8, 17), 16)
+assert.equal(interval(8, 18), undefined)
+assert.equal(interval(8, 19), undefined)
+assert.equal(interval(9, 20), 54, 'Include both skipped callbacks')
+assert.equal(interval(12, 400), 20, 'Several passes still count as one submission')
+assert.equal(interval(13, 10), 400, 'A following idle interval belongs to the next frame')
 const state={moving:false,until:0,samples:0,slow:0,late:0,guided:false}
 let now=0
 function frame(ms,guided=true,render=true){

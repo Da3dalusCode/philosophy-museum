@@ -136,7 +136,7 @@ const {width, height, mipmaps} = MUSEUM_TEXTURE_SPECS.orientationPrint;
 function engrave() {
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
-  const c = canvas.getContext('2d')!;
+  const c = canvas.getContext('2d', {willReadFrequently: true})!;
   c.fillStyle = 'black';
   c.fillRect(0, 0, width, height);
   c.textAlign = 'center';

@@ -28,6 +28,7 @@ try {
   const {MUSEUM_RUNTIME_NODES: nodes, getMuseumNodeConnections: connections,
     getMuseumConnectionTargetHallId: target, getMuseumRuntimeNode} = await data('museumBuildingRuntime');
   const {estimateMuseumHallTextureResidency: estimate, museumPersistentTextureBytes: persistent,
+    MUSEUM_PERSISTENT_TEXTURE_ESTIMATE: building,
     MUSEUM_DECODED_TEXTURE_ADMISSION_BYTES: admission, MUSEUM_DECODED_TEXTURE_BUDGET_BYTES: budget,
     museumKioskScreenTexturesResident: screenResident, planMuseumDoorwayDetail} = await data('museumTextureBudget');
   const {MUSEUM_WORLD_REGISTRY: registry, getMuseumHallRegistration: registration} = await component('museumWorldRegistry.ts');
@@ -38,6 +39,27 @@ try {
   const halls = registry.map(r => r.definition.id);
   const entrance = getMuseumRuntimeNode(manifest.mainEntrance.nodeId);
   const first = manifest.nodes.find(n => n.publicGalleryNumber === 1);
+  if (coherent) {
+    // These two photographs face the same doorway from different cells.
+    // Charging the three-gate hub here left the right frame on its distant
+    // tile until after the visitor had walked past it.
+    const approach = manifest.nodes.find(n => n.publicGalleryNumber === 21);
+    const neighbor = manifest.nodes.find(n => n.publicGalleryNumber === 22);
+    const prev = manifest.nodes.find(n => n.publicGalleryNumber === 20);
+    const entries = new Map(connections(approach.id).filter(target).map(c => [target(c), c.targetEntranceId]));
+    const plan = resolveMuseumHallResidencyPlan({
+      activeNodeId: approach.id, activeHallId: approach.publicHallId, recentHallId: prev.publicHallId,
+      approachedHallId: neighbor.publicHallId, approachedEntranceId: entries.get(neighbor.publicHallId),
+    });
+    const visit = planMuseumContentRetention(
+      [prev, approach].map(n => registration(n.publicHallId)), plan.hallIds.map(registration),
+      approach.publicHallId, entries, approach.id, neighbor.publicHallId,
+    );
+    for (const picture of ['critique-freiburg-university-building', 'critique-adorno-memorial-desk']) {
+      assert(visit.detail?.media.includes(picture), 'Missing Gallery 22 threshold photograph ' + picture);
+    }
+    assert(visit.cost.totalDecodedTextureBytes <= admission);
+  }
   const visited = new Set();
   // Verify every doorway in both modes. The authored entry assets must
   // always fit. Adding all optional detail must reproduce the exact cost
@@ -120,6 +142,9 @@ try {
       }
     }
   }
+  const gateCounts = new Map(nodes.map(n => [n.id, connections(n.id).filter(target).length]));
+  const maxGates = Math.max(...gateCounts.values());
+  assert.equal(maxGates, building.maximumSimultaneousReadinessGates);
   function check(node, owner, recent, history) {
     visited.add(node.id);
     const entries = new Map(connections(node.id).filter(target).map(c => [target(c), c.targetEntranceId]));
@@ -152,6 +177,11 @@ try {
         total += content.sceneBytes + content.generatedBytes;
       }
       assert.equal(plan.decodedTextureBytes, ordinary, node.id);
+      const unused = (maxGates - gateCounts.get(node.id)) * building.readinessGateBytes;
+      if (retention) {
+        assert.equal(retention.cost.unusedGateBytes, unused);
+        total -= unused;
+      }
       if (retention && retention.detail) {
         const detail = retention.detail;
         assert.equal(detail.hallId, approachedHallId);
@@ -171,7 +201,7 @@ try {
           admitted.find(active), entries, node.id, approachedHallId, request);
         const mandatory = total - (retention.detail?.bytes ?? 0);
         assert.deepEqual(study.registrations.map(r => r.definition.id), retained);
-        assert.equal(study.cost.studyBytes, Math.min(request, admission - mandatory));
+        assert.equal(study.cost.studyBytes, Math.min(request, admission - mandatory - unused));
         if (retention.detail) {
           const door = entries.get(approachedHallId);
           const {prefetch} = registration(approachedHallId).definition;

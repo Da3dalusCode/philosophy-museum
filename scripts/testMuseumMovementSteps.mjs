@@ -24,7 +24,7 @@ try {
 
   function frame(pose, rawDelta, keys, options = {}) {
     let result;
-    const input = {...createMuseumInputState(), ...keys};
+    const input = Object.assign(options.input ?? createMuseumInputState(), keys);
     const {definition = entrance, readyHallEntryKeys = new Set()} = options;
     const motion = advanceMuseumPlayerFrame({
       previous: createMuseumArcadeMotionState(), input, pose, zoom: 1, continuing: true,
@@ -41,14 +41,81 @@ try {
     return {result, motion, input};
   }
 
-  for (const fps of [60, 20, 15, 10, 5, 4]) {
+  // Keep the same input object, motion and continuation flag as the live rig.
+  function drive(pose) {
+    const input = {...createMuseumInputState(), forward: 1, walkingSpeed: fast};
+    let previous = createMuseumArcadeMotionState(), continuing = false;
+    return (delta, keys = {}) => {
+      const {motion} = frame(pose, delta, keys, {input, previous, continuing});
+      previous = motion.state;
+      continuing = Boolean(motion.forward || motion.strafe || motion.active || input.turn);
+      return motion;
+    };
+  }
+
+  for (const fps of [120, 60, 30, 20, 15, 10, 8, 5, 4]) {
     for (const walkingSpeed of [walk, fast]) {
       const pose = {...start};
-      for (let i = 0; i < fps; i++) frame(pose, 1 / fps, {forward: 1, walkingSpeed});
+      const input = {...createMuseumInputState(), forward: 1, walkingSpeed};
+      for (let i = 0; i < fps; i++) frame(pose, 1 / fps, {}, {input});
       near(start.x - pose.x, walkingSpeed);
       near(pose.z, start.z);
     }
   }
+
+  // The lobby sprint missed a stop after a 983 ms stall. On the return to
+  // the kiosk two stalls were separated by one short frame. Also test a pair
+  // with no intervening frame to sample a key release.
+  const canStop = distance => {
+    // A stop 19 cm ahead must still be within the 1.2 m arrival radius.
+    assert(distance > 0 && Math.abs(distance - .19) < 1.2, `Moved ${distance} m in one frame`);
+  };
+  for (const fps of [30, 60, 120]) {
+    for (const gaps of [[.9827], [.4928, .0086, .4911], [.5, .5]]) {
+      const p = {...start}, step = drive(p);
+      for (let i = 0; i < 4; i++) step(1 / fps);
+      near(start.x - p.x, 4 * fast / fps);
+      for (const gap of gaps) {
+        const from = p.x;
+        step(gap);
+        canStop(from - p.x);
+      }
+      const end = p.x;
+      step(1 / fps);
+      near(end - p.x, fast / fps);
+      step(.5, {forward: 0});
+      near(end - p.x, fast / fps);
+      step(10, {forward: 1});
+      near(end - p.x, fast / fps + fast * .05);
+    }
+  }
+
+  // Both steady and uneven low frame rates should sustain a full sprint.
+  for (const cadence of [[.25], [.05, .2]]) {
+    const p = {...start}, step = drive(p);
+    for (let i = 0; i < 4; i++) step(cadence[i % cadence.length]);
+    const cruise = p.x;
+    for (let i = 0; i < 4; i++) for (const dt of cadence) step(dt);
+    near(cruise - p.x, fast);
+    step(.5, {forward: 0});
+    step(10, {forward: -1});
+    const restart = p.x;
+    step(.5);
+    canStop(p.x - restart);
+  }
+
+  const interrupted = {...start}, arcadeStep = drive(interrupted);
+  arcadeStep(1 / 60);
+  const lowered = arcadeStep(.4928, {slideRequested: true, lookX: 100});
+  assert.equal(lowered.state.mode, 'sliding');
+  arcadeStep(.0086);
+  const cancelled = arcadeStep(.4911, {forward: 0, jumpRequested: true});
+  assert.equal(cancelled.state.mode, 'jumping');
+  assert(cancelled.state.momentumRemaining > 0);
+  for (let i = 0; i < 60; i++) arcadeStep(1 / 60);
+  assert.equal(arcadeStep(1 / 60).state.mode, 'grounded');
+  near(interrupted.yaw, start.yaw - .235);
+
   const pose = {...start};
   const {input, motion} = frame(pose, .2, {forward: 1, turn: 1, lookX: 200, lookY: -100, jumpRequested: true}, {zoom: 2});
   near(pose.yaw, start.yaw - (.2 * 1.85 + .47) / 2);
@@ -116,7 +183,7 @@ try {
     crossings++;
   }
   assert(crossings && gates);
-  console.log(`Movement passed from 4 to 60 fps, including turn, jump, slide, idle, floor walk, desk, ${crossings} crossings and ${gates} readiness stops.`);
+  console.log(`Movement passed from 4 to 120 fps, including stalls, turn, jump, slide, idle, floor walk, desk, ${crossings} crossings and ${gates} readiness stops.`);
 } finally {
   await server.close();
 }
