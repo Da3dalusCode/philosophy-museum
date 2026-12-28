@@ -1,6 +1,11 @@
+import type {Performance} from '../../../data/museum/museumRehearsal';
+
+export type Staging = 'chair' | 'walk' | 'desk' | 'floor' | 'voice';
+export const castKey = (show: Performance) => JSON.stringify(show.cast);
+
 export const stageCast = [
-  ['Male_Adult_03','male','#354961'],
-  ['Male_Adult_05','male','#854036'],
+  ['kierkegaard','male','#354961'],
+  ['nietzsche','male','#333749'],
 ] as const;
 
 export type Focus = 'partner' | 'house' | 'down';

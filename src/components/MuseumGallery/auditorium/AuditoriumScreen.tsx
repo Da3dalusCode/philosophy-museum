@@ -6,7 +6,8 @@ import {Stonework} from '../MuseumEntranceAtrium';
 import {screenHousing} from './doorJoinery';
 import {DoorContext} from './useHouseDoors';
 import {CurtainContext} from './useHouseCurtain';
-import {timeLabel,type Performance} from '../../../data/museum/museumRehearsal';
+import type {Performance} from '../../../data/museum/museumRehearsal';
+import {debates,editionLabel,runningTime} from './programme';
 import type {DoorStatus} from './doors';
 
 function display() {
@@ -83,15 +84,16 @@ function draw(map:CanvasTexture, status:DoorStatus, show:Performance) {
   ctx.fillText(show.cast.map(p=>p.name).join('   ·   '),cx,380,820);
   ctx.fillStyle='#c9dee0';
   ctx.font='30px system-ui';
-  ctx.fillText('Moderated by '+show.moderator.name,cx,424,820);
-  ctx.fillText(show.disclosure+'    /    '+timeLabel(Math.ceil(show.score.duration)),cx,467,820);
+  ctx.fillText(editionLabel(show)+'    /    '+runningTime(show)+'    /    Moderated by '+show.moderator.name,cx,424,820);
+  ctx.fillText(show.disclosure,cx,467,820);
   ctx.beginPath();
   ctx.roundRect(302,506,548,85,8);
   ctx.fillStyle=open?'#b4e5cf':gold;
   ctx.fill();
   ctx.fillStyle='#0b242c';
   ctx.font='bold 42px system-ui';
-  ctx.fillText(waiting?'Preparing theatre…':moving?'Opening doors':open?'Doors open':'Attend debate   →',cx,545,500);
+  const invitation=debates.length>1?'Browse '+debates.length+' debates   →':'Open programme   →';
+  ctx.fillText(waiting?'Preparing theatre…':moving?'Opening doors':open?'Doors open':invitation,cx,545,500);
   ctx.restore();
   map.needsUpdate = true;
 }

@@ -1,0 +1,93 @@
+import type {Performance} from '../museumRehearsal';
+import {direct} from './stageMarks';
+import academic from './society.json';
+import accessible from './society-accessible.json';
+import longRecording from '../../../assets/museum/voices/debates/society.mp3';
+import shortRecording from '../../../assets/museum/voices/debates/society-accessible.mp3';
+import programme from './societyNotes.json';
+
+const bill = {
+  series:'The Long Argument',
+  topic:'society',
+  title:'Did civilization make us better?',
+  headline:["Did civilization","make us better?"],
+  disclosure:'Imagined debate · AI-generated voices',
+  cast:[
+    {"name":"Thomas Hobbes","surname":"Hobbes","model":["hobbes","male","#62323c"]},
+    {"name":"Jean-Jacques Rousseau","surname":"Rousseau","model":["rousseau","male","#314558"]},
+  ],
+  moderator:{name:'Daniel Mercer',surname:'Mercer'},
+  programme,
+} as const;
+
+export const society:readonly Performance[] = [{
+  ...bill, id:'society', edition:'academic',
+  recording:longRecording, score:academic,
+  directions:direct(academic,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["He asks for a day","partner"],["If I wait till tomorrow","down"],["improving my character","house"],["my neighbor his day","partner"],["a very great improvement","house"]],"gestures":[["who strikes the first blow","offer"],["I can’t afford to give him the day","weigh"],["where would you begin","question"],["a common power","both"]],"replies":[["I shall probably keep my farm","doubt"],["everyone who depends on me","consider"]],"tone":"firm"},
+    3:{"listeningFocus":"house"},
+    4:{"focus":"partner","looks":[["every inch of the country","house"],["in the ruins","partner"],["how much you’d have to take out","down"],["I put forward a conjecture","house"],["getting him to go to war","partner"],["My answer is","house"]],"gestures":[["where should I find one","question"],["pull down the government","cut"],["in my absence","heart"],["a reluctance to see another suffer","offer"]],"replies":[["pull down the government","consider"],["very few wants","doubt"]],"tone":"warm"},
+    5:{"focus":"partner","looks":[["a smile at the wrong moment","house"],["I want to know","partner"]],"tone":"firm","gestures":[["I purposely left it out tonight","cut"]]},
+    6:{"focus":"partner","looks":[["children who strike their parents","house"],["what becomes of his occasion","partner"]],"gestures":[["You left them their farms","cut"],["leave him dependent on his mother","question"]],"replies":[["a child grown strong","doubt"]],"tone":"curious"},
+    7:{"focus":"partner","looks":[["I said a child","house"],["Where did you find me","partner"],["an experiment on my person","house"]],"gestures":[["If he continues","pinch"],["how will you know them","question"]],"replies":[["the objection that I’d made men wicked","consider"]],"tone":"firm"},
+    8:{"focus":"partner","looks":[["First he’ll want","house"],["I give you some credit","partner"],["a regiment on the march","house"]],"gestures":[["the star he sees shining","sweep"],["It took a great many grown people","both"]],"replies":[["I give you some credit","nod"]],"tone":"warm"},
+    9:{"focus":"down","looks":[["A boy breaks","house"],["He cries out","partner"]],"replies":[["in the dark","consider"]],"tone":"quiet","gestures":[["he breaks them again","count"]]},
+    10:{"tone":"firm"},
+    11:{"focus":"partner","looks":[["Someone suggests","house"],["you congratulate him","partner"]],"tone":"curious","gestures":[["whose idea it was","question"]]},
+    12:{"focus":"partner","looks":[["I’m to embrace him","house"],["I tell you a little further","down"],["A boy who wants","house"],["how you’d teach him","partner"]],"gestures":[["I’m bound to keep that agreement","offer"],["the window tomorrow","sweep"]],"replies":[["in itself it’s worth nothing","consider"]],"tone":"quiet"},
+    13:{"focus":"partner","looks":[["A prisoner gives his word","house"],["If fear alone invalidates his promise","partner"]],"tone":"firm","gestures":[["is allowed to go home","weigh"]]},
+    14:{"focus":"partner","looks":[["Go back to those farms","house"],["You shall have your war","partner"],["addressing his neighbors","house"],["I gave him that speech","partner"]],"gestures":[["As one estate comes up against the next","both"],["You shall have your war","cut"],["protect the weak from oppression","offer"]],"replies":[["without losing anything","consider"],["what belongs to him","doubt"]],"tone":"firm"},
+    15:{"focus":"partner","looks":[["Suppose the sovereign is an assembly","house"],["The gentleman protests","partner"]],"gestures":[["What belongs to him","question"],["Against me, certainly","cut"]],"replies":[["unable to maintain themselves","doubt"]],"tone":"firm"},
+    16:{"focus":"partner","looks":[["I go home this evening","house"]],"tone":"firm","gestures":[["They’re working for him","cut"]]},
+    17:{"focus":"partner","replies":[["I’d compel you to work","doubt"]],"tone":"firm","gestures":[["another employer","question"]]},
+    18:{"tone":"curious","gestures":[["hold him to that promise","weigh"]]},
+    19:{"focus":"partner","looks":[["It’s my neighbor","house"],["Now suppose","partner"],["I say he’s broken it","house"],["Give me a court","partner"]],"gestures":[["or of one assembly","sweep"],["I say he’s broken it","weigh"],["this afternoon","both"]],"replies":[["as our own","consider"]],"tone":"firm"},
+    20:{"focus":"down","looks":[["Do you remember","partner"]],"tone":"quiet","gestures":[["Uriah","pinch"]]},
+    21:{"tone":"quiet"},
+    22:{"focus":"house","looks":[["She sends word","down"],["When that fails","house"],["You’ve managed","partner"]],"replies":[["He sends the letter","consider"]],"tone":"quiet","gestures":[["by Uriah","offer"]]},
+    23:{"focus":"partner","looks":[["I know how the word injury sounds","house"],["he’d received from Uriah himself","partner"]],"gestures":[["a thing contrary to equity","weigh"],["he’d received from Uriah himself","offer"]],"replies":[["the violation of a right","doubt"]],"tone":"firm"},
+    24:{"tone":"firm","gestures":[["what further act","question"]]},
+    25:{"focus":"partner","looks":[["The Social Contract","down"],["it’s in the interest of the state","partner"]],"tone":"firm","gestures":[["no further act","heart"]]},
+    26:{"focus":"partner","looks":[["I can’t go to bed","house"],["But what gives the prince","partner"],["If the whole people","house"],["The king’s desire","partner"]],"gestures":[["when my turn comes","heart"],["We citizens together","count"],["they couldn’t make a law","cut"]],"replies":[["He must die","consider"],["a matter common to them all","doubt"]],"tone":"firm"},
+    27:{"focus":"partner","looks":[["the wall of the city","house"],["Must we go","partner"]],"tone":"curious","gestures":[["our two names","count"]]},
+    28:{"tone":"firm"},
+    29:{"tone":"firm","gestures":[["put in the names","cut"]]},
+    30:{"focus":"partner","looks":[["I want to put that evidence","house"],["in his pocket","partner"],["days fixed by law","house"],["getting through that second vote","partner"]],"gestures":[["who’s answerable under the law","offer"],["quite separately","count"]],"replies":[["days fixed by law","consider"]],"tone":"firm"},
+    31:{"focus":"partner","looks":[["to bar the doors","house"],["Which of us","partner"]],"replies":[["I’ve no quarrel with the vote","nod"]],"tone":"quiet","gestures":[["my neighbor","both"]]},
+    32:{"focus":"partner","looks":[["He’ll plead","house"]],"tone":"quiet","gestures":[["our consent","sweep"]]},
+    33:{"listeningFocus":"house"},
+    34:{"focus":"house","looks":[["If you’ve ever had to consider","down"],["of your friends","house"],["I’d trust him further","partner"],["I’m afraid","house"]],"gestures":[["twenty years","offer"],["I’d trust him further","weigh"]],"replies":[["treachery on the part of your friends","consider"]],"tone":"quiet"},
+    35:{"listeningFocus":"house"},
+    36:{"focus":"down","looks":[["In the morning","house"],["David tries","down"],["very much attached","partner"],["How could I possibly","house"],["terrified of what might happen","partner"],["heard Uriah","house"]],"gestures":[["His comrades are sleeping out in the open","heart"],["somebody else’s door","question"],["when it wants its walls defended","offer"]],"replies":[["He sleeps with the servants again","consider"]],"tone":"quiet"},
+    37:{"listeningFocus":"house"},
+  }),
+},{
+  ...bill, id:'society-accessible', edition:'accessible',
+  recording:shortRecording, score:accessible,
+  directions:direct(accessible,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["whether you liked it","down"],["comparing ourselves","house"],["The next evening","partner"],["On the first evening","house"]],"gestures":[["my opera","offer"],["under a big tree","sweep"],["a much finer voice","weigh"],["he has to find out what you think","heart"]],"replies":[["before he can enjoy himself","consider"]],"tone":"warm"},
+    3:{"listeningFocus":"house"},
+    4:{"focus":"partner","looks":[["I have a question","house"],["a vote of confidence","partner"],["Now suppose the laws","house"],["I also know","partner"],["I think a country","house"]],"gestures":[["How many of you locked your doors","sweep"],["even when they’re at home","pinch"],["three fine strong sons","count"],["better men of all of us","both"]],"replies":[["lock their money up","doubt"],["collect my sons","consider"]],"tone":"firm"},
+    5:{"focus":"partner","looks":[["Come again with a letter","house"]],"tone":"firm","gestures":[["in the clothes you work in","sweep"]]},
+    6:{"focus":"partner","looks":[["Suppose a great man","house"],["ought to appeal","partner"]],"gestures":[["the higher his rank","weigh"],["bring the whole country down","sweep"]],"tone":"firm"},
+    7:{"focus":"partner","looks":[["Say I’m a carpenter","house"],["tell her father","partner"],["Tomorrow he’ll remember","house"]],"gestures":[["Say I’m a carpenter","heart"],["He can buy a good table from me","offer"]],"replies":[["a very bad singer","consider"]],"tone":"warm"},
+    8:{"focus":"partner","looks":[["who stood to gain","house"]],"tone":"firm","gestures":[["what each of the witnesses had actually seen","count"]]},
+    9:{"focus":"house","looks":[["I’d stolen it","down"],["She was the cook","partner"],["She asked me to think","house"],["As I remember it","down"],["so many people interested","partner"]],"replies":[["I said Marion gave it to me","consider"]],"tone":"quiet","gestures":[["she looked at me","heart"]]},
+    10:{"tone":"curious"},
+    11:{"focus":"partner","looks":[["The count who’d inherited","down"]],"tone":"quiet"},
+    12:{"tone":"firm"},
+    13:{"focus":"down","looks":[["I’ve thought","partner"],["I was much less afraid","house"]],"replies":[["down on my knees","doubt"]],"tone":"quiet","gestures":[["if the count had taken me aside","heart"]]},
+    14:{"tone":"curious","gestures":[["if you’d stuck to your story","question"]]},
+    15:{"focus":"partner","looks":[["He could afford to","house"],["she comes to you for work","partner"]],"gestures":[["He could afford to","weigh"],["a choice of two servants","offer"]],"tone":"firm"},
+    16:{"focus":"partner","looks":[["in the presence of their own children","house"],["I hope you see","partner"],["When a man does me an injury","house"],["some part of your wages","partner"]],"gestures":[["a right to satisfaction from you","weigh"],["unless I agree to it","cut"]],"replies":[["I’d probably take the other one","consider"]],"tone":"firm"},
+    17:{"tone":"firm"},
+    18:{"tone":"quiet"},
+    19:{"focus":"partner","looks":[["When I wrote my Confessions","down"],["I can see","partner"],["And if a man","house"]],"replies":[["I think I’ve paid","doubt"]],"tone":"quiet","gestures":[["to give to her","heart"]]},
+    20:{"listeningFocus":"house"},
+    21:{"focus":"house","looks":[["a little credit","down"],["If I could arrange a society","house"],["what people really thought of me","partner"]],"gestures":[["people will find you interesting","weigh"],["keeping one particular person pleased","offer"]],"tone":"warm"},
+    22:{"focus":"house","looks":[["There’s a case","down"],["the judge happens to have seen","house"],["I’ll accept you","partner"],["I was so grateful","house"],["the debt had been paid","partner"]],"gestures":[["brush aside the witnesses","cut"],["get out of his chair","weigh"],["I’ll accept you","offer"]],"replies":[["get another judge appointed","consider"]],"tone":"quiet"},
+    23:{"listeningFocus":"house"},
+  }),
+}];

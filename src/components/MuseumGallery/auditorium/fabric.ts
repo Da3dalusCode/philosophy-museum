@@ -1,9 +1,10 @@
 import {DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MeshBasicMaterial, RedFormat} from 'three';
 import {MUSEUM_TEXTURE_SPECS} from '../../../data/museum/museumTexturePolicy';
+import type {HouseLighting} from './houseLighting';
 
 // A single ink plate for the border and the cloth. Translate ink density
 // to dyed silk in the shader, blending all details into the same nap.
-export function wovenFinishes(pixels:Uint8Array) {
+export function wovenFinishes(pixels:Uint8Array, lights:HouseLighting,lift={value:0}) {
   const {width,height}=MUSEUM_TEXTURE_SPECS.auditoriumVelvet;
   const plate=new DataTexture(pixels,width,height,RedFormat);
   plate.magFilter=LinearFilter;
@@ -12,14 +13,32 @@ export function wovenFinishes(pixels:Uint8Array) {
   plate.needsUpdate=true;
   const fabric=(panel:boolean)=>{
     const material=new MeshBasicMaterial({map:plate,vertexColors:true,side:DoubleSide,toneMapped:false});
-    material.customProgramCacheKey=()=>panel?'stage-valance-1':'stage-brocade-3';
+    material.customProgramCacheKey=()=>panel?'stage-valance-2':'stage-brocade-5';
     material.onBeforeCompile=shader=>{
+      shader.uniforms.houseDim=lights.houseDim;
       const io='varying vec3 vCloth;\n';
-      shader.vertexShader=io+shader.vertexShader.replace('#include <begin_vertex>',`
+      // Only a scalar changes during a lift. Keep the GPU cloth on the
+      // same trajectory as the physical curtain in rigging.ts.
+      if(!panel)shader.uniforms.curtainLift=lift;
+      const rig=panel?'':`
+        uniform float curtainLift;
+        attribute vec4 sewn;
+        attribute vec3 raised;
+      `;
+      const shape=panel?'':`
+        float t=curtainLift;
+        float arrival=t*t*(3.-2.*t);
+        float swing=arrival*(1.-arrival);
+        transformed=mix(sewn.xyz,raised,arrival-swing*sewn.w);
+        transformed.z+=swing*.089*sin(dot(sewn.xy,vec2(2.41,1.63))-8.15*t);
+      `;
+      shader.vertexShader=io+rig+shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
-        vCloth=position;
+        ${shape}
+        vCloth=transformed;
       `);
       shader.fragmentShader=io+`
+        uniform float houseDim;
         float speckle(vec2 p) {
           vec3 q=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
           q+=dot(q,q.yzx+33.33);
@@ -70,7 +89,16 @@ export function wovenFinishes(pixels:Uint8Array) {
           if(vColor.b<0.)cloth=vec3(.341,.163,.052);
           `}
           if(!gl_FrontFacing && vCloth.z < -16.18)cloth*=.9;
-          diffuseColor.rgb=cloth*q*(1.+wear*.191+.274*nap)+vec3(.0018,.0009,.00125);
+          // Two low amber floods rake the pile from the apron. The
+          // embroidery travels through this wash as the cloth gathers.
+          float height=max(0.,p.y+3.45);
+          float d=(abs(p.x)-4.3+.22*height)/(1.27+.185*height);
+          float amber=exp(-d*d)/(1.+.034*height*height);
+          vec2 centre=p*vec2(.17,.133)-vec2(0.,.69);
+          float front=exp(-dot(centre,centre));
+          vec3 preset=vec3(.78,.68,.74)+vec3(1.01,.89,.76)*front+amber*vec3(1.93,1.33,.68);
+          vec3 show=vec3(.26,.22,.43)+vec3(.21,.16,.11)*front+amber*vec3(.56,.25,.09);
+          diffuseColor.rgb=cloth*q*(1.+wear*.191+.274*nap)*mix(preset,show,houseDim)+vec3(.0018,.0009,.00125);
         `);
     };
     return material;

@@ -1,0 +1,90 @@
+import type {Performance} from '../museumRehearsal';
+import {direct} from './stageMarks';
+import academic from './anger.json';
+import accessible from './anger-accessible.json';
+import longRecording from '../../../assets/museum/voices/debates/anger.mp3';
+import shortRecording from '../../../assets/museum/voices/debates/anger-accessible.mp3';
+import programme from './angerNotes.json';
+
+const bill = {
+  series:'The Long Argument',
+  topic:'anger',
+  title:'Is anger ever a virtue?',
+  headline:["Is anger ever","a virtue?"],
+  disclosure:'Imagined debate · AI-generated voices',
+  cast:[
+    {"name":"Aristotle","surname":"Aristotle","model":["aristotle","male","#304049"]},
+    {"name":"Seneca","surname":"Seneca","model":["seneca","male","#5a3945"]},
+  ],
+  moderator:{name:'Daniel Mercer',surname:'Mercer'},
+  programme,
+} as const;
+
+export const anger:readonly Performance[] = [{
+  ...bill, id:'anger', edition:'academic',
+  recording:longRecording, score:academic,
+  directions:direct(academic,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["to the difficult word","down"],["catch the eye","partner"],["whose eye I catch","house"]],"gestures":[["I’ll give you one","pinch"],["a second time","offer"],["A feeling comes over me","heart"],["one of the other guests","sweep"]],"replies":[["I hope you’re angry","doubt"],["nothing of this sort","consider"]],"tone":"warm"},
+    3:{"listeningFocus":"house"},
+    4:{"focus":"partner","looks":[["a Roman called Piso","house"],["for the blow","down"],["in camp","house"],["A man of ability","partner"]],"gestures":[["time to search","offer"],["a third man","count"],["Then he added","both"],["the very charge","cut"]],"replies":[["Then he added the centurion","doubt"],["give reasons for what we do","consider"]],"tone":"firm"},
+    5:{"focus":"partner","looks":[["wives and children","down"],["a judge","partner"]],"replies":[["wives and children included","consider"]],"tone":"curious","gestures":[["the very next chapter","weigh"]]},
+    6:{"focus":"partner","looks":[["because their fathers","house"],["Make him tell you","partner"]],"gestures":[["If the need arises","cut"],["what danger","question"]],"tone":"firm"},
+    7:{"replies":[["the change in your voice","doubt"]],"tone":"firm","gestures":[["that particular child","pinch"]]},
+    8:{"focus":"house","looks":[["suddenly up to my eyes","partner"],["about an outrage","house"],["that last state","partner"]],"gestures":[["the wisest man","offer"],["A moment later","pinch"],["whatever he deserves","cut"]],"replies":[["a judgment can undo","consider"]],"tone":"quiet"},
+    9:{"tone":"curious","gestures":[["When can we reason with him","question"]]},
+    10:{"tone":"firm","gestures":[["immediately","cut"]]},
+    11:{"focus":"partner","looks":[["I’ve compared","house"],["If I’m that physician’s friend","partner"],["the care of his daughter","down"]],"gestures":[["you’ll strike him off","both"],["the first knock","pinch"],["in front of his guests","offer"]],"replies":[["stumble a little","doubt"]],"tone":"firm"},
+    12:{"tone":"quiet"},
+    13:{"tone":"quiet"},
+    14:{"focus":"partner","looks":[["he’s done","house"],["Have I cheated you","partner"]],"tone":"firm","gestures":[["I’ll give you the apology","offer"]]},
+    15:{"focus":"down","looks":[["for the grace","house"],["I’ll give it up","partner"]],"replies":[["I’ll give it up","consider"]],"tone":"curious","gestures":[["the difficulty of saying it","weigh"]]},
+    16:{"focus":"partner","gestures":[["What use have you","question"],["to see me disappear","sweep"]],"tone":"firm"},
+    17:{"focus":"house","looks":[["you’re right to hold me","partner"],["the Ethics","down"],["a piece of good fortune","house"],["What use have you","partner"]],"gestures":[["distress as a kind of payment","weigh"],["a purse","offer"],["for his own sake","heart"],["something due to my friend","pinch"]],"replies":[["than to exact revenge","consider"],["something due to my friend","doubt"]],"tone":"firm"},
+    18:{"focus":"house","looks":[["a desire to hurt","partner"]],"gestures":[["I’ll defend him","sweep"],["sitting quite still","pinch"]],"tone":"firm"},
+    19:{"focus":"partner","looks":[["beside the bed","down"],["Shall I show them","partner"]],"replies":[["how he talked that night","consider"]],"tone":"quiet","gestures":[["He may do considerably worse","offer"]]},
+    20:{"focus":"partner","looks":[["my third book","house"],["a king’s daughter","down"],["plain sight","partner"]],"gestures":[["Give me until tomorrow","cut"],["Feign anger yourself","both"],["slipped in the knife","pinch"]],"replies":[["until tomorrow","doubt"],["concealed in a sponge","consider"]],"tone":"quiet"},
+    21:{"tone":"curious"},
+    22:{"focus":"partner","tone":"firm","gestures":[["I deceived you","offer"]]},
+    23:{"focus":"partner","looks":[["A correspondent","down"],["First, though","partner"]],"gestures":[["in the same letter","pinch"],["Once you’re friends","offer"]],"replies":[["Do your judging","consider"]],"tone":"quiet"},
+    24:{"focus":"partner","tone":"firm","gestures":[["He trusted me","both"]]},
+    25:{"focus":"partner","replies":[["a little too sensitive","consider"]],"tone":"quiet","gestures":[["you said you were angry","heart"]]},
+    26:{"tone":"quiet"},
+    27:{"listeningFocus":"house"},
+    28:{"focus":"partner","looks":[["whether I’m treating you again","down"],["I’d pay it","house"],["Forgive me","partner"]],"gestures":[["No, I lied to you","heart"],["a few seconds","pinch"]],"tone":"quiet"},
+    29:{"replies":[["being true","consider"]],"tone":"warm","gestures":[["Come outside with me","offer"]]},
+    30:{"tone":"firm"},
+    31:{"focus":"down","looks":[["for oneself","partner"]],"tone":"quiet","gestures":[["the man beside me","weigh"]]},
+    32:{"focus":"partner","replies":[["the man who was trying to speak","consider"]],"tone":"quiet","gestures":[["the difficult word","pinch"]]},
+    33:{"listeningFocus":"house"},
+    34:{"focus":"house","looks":[["Seneca would like to become","partner"],["getting good news","house"],["the physician’s place","down"],["any resentment towards him","partner"]],"gestures":[["I would trust him","heart"],["carrying the good news","offer"],["noisy room","sweep"]],"replies":[["something wanting in him","doubt"],["night after night","consider"]],"tone":"warm"},
+    35:{"focus":"partner","looks":[["When the light’s gone out","down"],["You wounded him","house"],["could I bear","partner"]],"gestures":[["I’d let him finish","offer"],["I put myself on trial","heart"]],"replies":[["he’d be grateful","consider"]],"tone":"quiet"},
+    36:{"listeningFocus":"house"},
+  }),
+},{
+  ...bill, id:'anger-accessible', edition:'accessible',
+  recording:shortRecording, score:accessible,
+  directions:direct(accessible,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["The boy broke free","down"],["Augustus had him released","house"],["even in a good cause","partner"]],"gestures":[["a crystal cup","pinch"],["a different way to die","offer"],["all the crystal","sweep"],["I’m against anger","cut"]],"replies":[["a different way to die","consider"]],"tone":"firm"},
+    3:{"focus":"partner","looks":[["a poor man’s","down"],["What I’d call a virtue","house"],["why it took","partner"]],"gestures":[["all that precious crystal","weigh"],["one good cup","pinch"],["slow to get angry","both"]],"replies":[["I’d be right to enjoy it","doubt"]],"tone":"curious"},
+    4:{"focus":"partner","tone":"firm","gestures":[["tomorrow night","cut"]]},
+    5:{"tone":"firm","gestures":[["what we enjoy","offer"]]},
+    6:{"replies":[["another cup","consider"]],"tone":"quiet"},
+    7:{"tone":"warm","gestures":[["the first half","pinch"]]},
+    8:{"focus":"house","looks":[["he keeps quiet","partner"],["a fine Roman citizen","house"],["I’ve been practicing","partner"]],"gestures":[["a Roman house","both"],["nobody’s free","sweep"]],"replies":[["Insolence","doubt"]],"tone":"firm"},
+    9:{"focus":"house","looks":[["to the shelf","down"],["that cup","partner"]],"gestures":[["clearing the table","offer"],["older sister","heart"],["She’s the favorite","pinch"]],"replies":[["I never did like","consider"]],"tone":"firm"},
+    10:{"focus":"partner","tone":"curious","gestures":[["the rule","question"]]},
+    11:{"tone":"warm"},
+    12:{"focus":"partner","looks":[["how much she loved him","house"]],"tone":"firm","gestures":[["the cup I broke","offer"]]},
+    13:{"focus":"partner","replies":[["I’m twice his age","consider"]],"tone":"firm","gestures":[["It’s his money","cut"]]},
+    14:{"looks":[["out of that jar","down"],["If it took me","partner"]],"gestures":[["How much in all","pinch"],["count it up","count"]],"tone":"firm"},
+    15:{"focus":"house","looks":[["sees his sister","partner"]],"gestures":[["when nobody asked you to","question"],["for years","heart"]],"replies":[["the wrong person","consider"]],"tone":"quiet"},
+    16:{"focus":"partner","looks":[["They took him home","house"],["which of his quarrels","partner"]],"gestures":[["two lessons","count"],["the look on his sister’s face","offer"]],"tone":"quiet"},
+    17:{"focus":"partner","looks":[["right person","house"],["his first present","partner"]],"tone":"curious","gestures":[["anyone can give money away","offer"]]},
+    18:{"focus":"partner","gestures":[["I know just what I’d say","cut"],["Copy her courage","offer"]],"replies":[["your father to hurt","doubt"]],"tone":"firm"},
+    19:{"focus":"partner","looks":[["expression he’s seen","down"],["he’s understood yet","partner"]],"replies":[["on his son’s","consider"]],"tone":"quiet","gestures":[["I’d like it to hurt him","heart"]]},
+    20:{"focus":"house","looks":[["his father’s unhappy","down"],["just once in his life","partner"]],"replies":[["I don’t mind","consider"]],"tone":"quiet","gestures":[["I’d like to be there","offer"]]},
+    21:{"listeningFocus":"house"},
+  }),
+}];

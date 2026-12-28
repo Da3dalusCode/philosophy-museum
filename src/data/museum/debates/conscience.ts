@@ -1,0 +1,90 @@
+import type {Performance} from '../museumRehearsal';
+import {direct} from './stageMarks';
+import academic from './conscience.json';
+import accessible from './conscience-accessible.json';
+import longRecording from '../../../assets/museum/voices/debates/conscience.mp3';
+import shortRecording from '../../../assets/museum/voices/debates/conscience-accessible.mp3';
+import programme from './conscienceNotes.json';
+
+const bill = {
+  series:'The Long Argument',
+  topic:'conscience',
+  title:'Can you trust a clear conscience?',
+  headline:["Can you trust","a clear conscience?"],
+  disclosure:'Imagined debate · AI-generated voices',
+  cast:[
+    {"name":"Elisabeth of Bohemia","surname":"Elisabeth","model":["elisabeth","female","#914054"]},
+    {"name":"René Descartes","surname":"Descartes","model":["descartes","male","#27394b"]},
+  ],
+  moderator:{name:'Daniel Mercer',surname:'Mercer'},
+  programme,
+} as const;
+
+export const conscience:readonly Performance[] = [{
+  ...bill, id:'conscience', edition:'academic',
+  recording:longRecording, score:academic,
+  directions:direct(academic,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["this gentleman","partner"],["I’ll read you","down"],["by these tiresome visits","partner"],["Well, I’d made","house"],["To this day","down"],["I don’t trust","house"]],"gestures":[["how much of my time","weigh"],["real benefits","pinch"],["more than seven times","count"],["How did I know","question"]],"replies":[["the same category","consider"]],"tone":"warm"},
+    3:{"focus":"partner","looks":[["I will defend","house"],["what I ought to do","down"],["everyone","partner"],["the worst day","house"]],"gestures":[["the testimony of conscience","offer"],["a little vessel","weigh"],["a firm and constant resolution","cut"],["very properly corrected me","heart"]],"replies":[["while I have that use","doubt"]],"tone":"warm"},
+    4:{"focus":"partner","looks":[["The multitude of accidents","down"],["I granted you","partner"],["when conscience bears witness","down"],["The most distressing","partner"]],"gestures":[["the word “well”","pinch"],["infinite knowledge","sweep"],["every possible precaution","count"]],"replies":[["ventured to put","consider"]],"tone":"firm"},
+    5:{"focus":"partner","looks":[["I think too","down"],["For we have to answer","house"],["I object","partner"]],"gestures":[["at the time","cut"],["only for our thoughts","heart"]],"replies":[["plenty of time","doubt"]],"tone":"firm"},
+    6:{"focus":"house","looks":[["until noon","partner"],["quite sincerely","house"]],"gestures":[["six of its people","sweep"],["my brother","offer"]],"tone":"curious"},
+    7:{"tone":"curious"},
+    8:{"focus":"partner","tone":"firm"},
+    9:{"focus":"partner","looks":[["I’d send for your brother","house"],["a man might be worth","partner"]],"gestures":[["his judgment of his pupils","weigh"],["all the rest of his town","sweep"]],"replies":[["says of a weakness","doubt"]],"tone":"firm"},
+    10:{"tone":"firm","gestures":[["He said nothing of a weakness","cut"]]},
+    11:{"tone":"curious","gestures":[["the foundations","pinch"]]},
+    12:{"focus":"partner","looks":[["At dinner","down"],["I’ll allow you","partner"]],"replies":[["two doors away","consider"]],"tone":"quiet","gestures":[["I remember the name","heart"]]},
+    13:{"tone":"firm"},
+    14:{"focus":"partner","tone":"quiet"},
+    15:{"focus":"partner","looks":[["one of the six","house"],["finding you guilty","partner"]],"tone":"quiet","gestures":[["forgotten something","offer"]]},
+    16:{"focus":"partner","gestures":[["the opinion of my brother","both"],["on purpose","cut"]],"replies":[["made no inquiry","doubt"]],"tone":"firm"},
+    17:{"focus":"partner","looks":[["repentance is","house"],["a certain sympathy","partner"]],"gestures":[["No inquiries at all","cut"],["faults committed in ignorance","weigh"]],"replies":[["a Christian virtue","nod"]],"tone":"firm"},
+    18:{"focus":"partner","looks":[["What rule","down"],["my pride","partner"]],"gestures":[["a modest one","weigh"],["catch my pride","pinch"]],"tone":"curious"},
+    19:{"focus":"house","looks":[["If a man suddenly","partner"],["It takes practice","house"]],"gestures":[["the weaker reasons","count"],["there are three of them","both"]],"replies":[["When you feel your blood","consider"]],"tone":"firm"},
+    20:{"focus":"partner","looks":[["There are people","house"],["quite calm","partner"]],"replies":[["the tenth time","consider"]],"tone":"quiet","gestures":[["all my life","question"]]},
+    21:{"focus":"partner","looks":[["Mine even got","house"],["I said I was taking","down"],["It’s one thing","partner"]],"gestures":[["to flatter my own negligence","offer"],["the whole advantage","sweep"]],"replies":[["a certain languor","nod"]],"tone":"quiet"},
+    22:{"focus":"partner","replies":[["in silence","consider"]],"tone":"firm","gestures":[["what troubled you most","pinch"]]},
+    23:{"focus":"partner","looks":[["how little I liked","down"],["At that point","partner"]],"tone":"curious","gestures":[["your silence","offer"]]},
+    24:{"tone":"firm","gestures":[["the very first doubt","cut"]]},
+    25:{"focus":"house","looks":[["Repentance goes further","partner"],["He lets a good opportunity","house"],["Would you take","partner"]],"gestures":[["a very particular sadness","pinch"],["a man who’d have been just as sorry","both"],["that comfort away","question"]],"tone":"firm"},
+    26:{"focus":"partner","looks":[["He goes to church","house"],["What you say","down"],["You’ve put","partner"]],"gestures":[["who’s to decide","question"],["the very next article","sweep"]],"replies":[["He wears his hair short","consider"]],"tone":"curious"},
+    27:{"focus":"partner","looks":[["The peace of conscience","house"],["a penny of the ransom","partner"]],"tone":"firm","gestures":[["the article about himself first","cut"]]},
+    28:{"listeningFocus":"house"},
+    29:{"focus":"house","looks":[["Before excusing","down"],["twice without an answer","partner"],["What I can’t undertake","house"],["so rare a friend","partner"]],"gestures":[["I was wrong about myself","heart"],["the next time","offer"]],"tone":"quiet"},
+    30:{"focus":"partner","looks":[["It took your presence","down"],["How odd","partner"]],"replies":[["your maxims","consider"]],"tone":"warm","gestures":[["more care of my life","offer"]]},
+    31:{"focus":"partner","looks":[["I’d have left","down"],["I would have trusted","partner"]],"tone":"quiet","gestures":[["the cost of coming","weigh"]]},
+    32:{"focus":"partner","looks":[["In Berlin","house"],["You were waiting","partner"],["I’ll give you","down"],["Especially someone","partner"]],"gestures":[["everybody conspired","sweep"],["a fair copy","pinch"],["the changes of pen","heart"]],"replies":[["this rough draft","consider"]],"tone":"warm"},
+    33:{"listeningFocus":"house"},
+  }),
+},{
+  ...bill, id:'conscience-accessible', edition:'accessible',
+  recording:shortRecording, score:accessible,
+  directions:direct(accessible,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["I wish he’d asked me","down"],["Now the sister","house"],["I’ve made the whole thing","partner"],["I would trust","house"]],"gestures":[["a letter in her pocket","pinch"],["no right to show him","cut"],["a very happy marriage","offer"],["A lifetime of happy dinners","heart"]],"replies":[["I did what I believed","consider"]],"tone":"warm"},
+    3:{"focus":"partner","looks":[["When I was ill","house"],["one of his own rules","partner"],["a few words","down"],["Well, I wanted","house"],["a perfectly clear conscience","partner"]],"gestures":[["his sister of all people","question"],["an unkind reader","cut"],["by fire","heart"],["longing to make this match","offer"]],"replies":[["the doctors who saw me","nod"]],"tone":"quiet"},
+    4:{"focus":"partner","replies":[["Why don’t you ask her","doubt"]],"tone":"firm","gestures":[["changed her mind","cut"]]},
+    5:{"focus":"partner","tone":"warm"},
+    6:{"focus":"partner","looks":[["Can we get word","house"],["Has she ever","partner"]],"tone":"curious","gestures":[["put the very same question","weigh"]]},
+    7:{"focus":"house","looks":[["I read the letter","down"],["By the time","partner"],["I think I’ve behaved","house"]],"gestures":[["three days away","sweep"],["the one line","pinch"]],"replies":[["I’m convinced","consider"]],"tone":"firm"},
+    8:{"tone":"curious"},
+    9:{"focus":"partner","tone":"firm"},
+    10:{"focus":"partner","looks":[["There’s one person","house"],["I’d trust you","partner"]],"gestures":[["I’d have let him read it","offer"],["those words","pinch"]],"tone":"quiet"},
+    11:{"focus":"house","looks":[["I could read","partner"]],"replies":[["every letter","consider"]],"tone":"quiet","gestures":[["the length of the baby’s feet","sweep"]]},
+    12:{"tone":"quiet"},
+    13:{"focus":"partner","looks":[["Well, now","down"],["How much attention","partner"]],"tone":"quiet","gestures":[["I wouldn’t have told you","heart"]]},
+    14:{"focus":"partner","looks":[["I’m afraid","house"],["the length of a walk","partner"]],"gestures":[["You did think about it","cut"],["the whole rest of our lives","sweep"]],"tone":"firm"},
+    15:{"focus":"partner","looks":[["I remember that","down"],["This is why","partner"]],"tone":"firm","gestures":[["I liked being the one","offer"]]},
+    16:{"focus":"partner","looks":[["disturbances of the soul","house"],["a curious way","partner"]],"gestures":[["I should have run","offer"],["very sensible things","weigh"]],"replies":[["perfectly innocent","doubt"]],"tone":"warm"},
+    17:{"tone":"firm"},
+    18:{"focus":"partner","tone":"quiet"},
+    19:{"focus":"down","looks":[["Why did I think","partner"],["He might have pressed me","house"],["I missed my friend","partner"]],"gestures":[["ten words I wanted","pinch"],["I’ve had a letter","offer"]],"replies":[["very uncomfortable time","consider"]],"tone":"quiet"},
+    20:{"focus":"partner","looks":[["I’ve seen people","house"]],"tone":"quiet","gestures":[["even I can guess","weigh"]]},
+    21:{"focus":"partner","looks":[["He’s in a position","house"],["Now I want to know","partner"]],"replies":[["before he’s even asked","consider"]],"tone":"quiet","gestures":[["I’d sooner he sailed","heart"]]},
+    22:{"focus":"partner","looks":[["You wondered","down"],["I should be very sorry","partner"]],"tone":"quiet","gestures":[["the one person","heart"]]},
+    23:{"focus":"partner","looks":[["Sometimes I thought","down"],["I sat down","partner"]],"tone":"warm","gestures":[["My conscience","heart"]]},
+    24:{"listeningFocus":"house"},
+  }),
+}];

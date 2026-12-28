@@ -7,8 +7,20 @@ import {
   MUSEUM_PERMANENT_STRUCTURAL_HALLS,
 } from '../../data/museum/museumBuildingRuntime';
 import {isCrosscutLintel} from '../../data/museum/museumCrosscut';
+import {auditoriumId, house} from '../../data/museum/museumAuditorium';
+import type {AuditoriumDoors} from './auditorium/doors';
 import {museumCollectionStudy} from '../../data/museum/museumCoherentPilot';
 import {museumWorldWallPlane, type MuseumWorldWallPlane} from '../../data/museum/museumWallGeometry';
+
+// Below floor level a single gallery wall rarely covers a whole exterior
+// batch. The auditorium has a continuous shell and one pair of solid doors.
+// Bound it in world metres, retaining the shared threshold and its trim.
+const hall = MUSEUM_CIRCULATION_NODES.find(node => node.id === auditoriumId);
+const origin = hall?.worldTransform;
+const shell = origin && origin.yaw === 0 && hall?.entrances.length === 1 ? new Box3(
+  new Vector3(origin.x - house.halfLength, house.bowl, origin.z - house.halfWidth),
+  new Vector3(origin.x + house.halfLength, house.height, origin.z + house.halfWidth),
+).expandByScalar(.2) : undefined;
 
 // Use only the interiors of actual opaque boxes. Never extend a wall across
 // an opening, treat a collider as a wall, or infer visibility from graph hops.
@@ -38,12 +50,13 @@ function createBlocker(wall: MuseumWorldWallPlane) {
 type Blocker = ReturnType<typeof createBlocker>;
 type VisibilityBounds = {world: Box3; lastBlocker?: Blocker};
 
-/** Perspective projection through a single opaque wall rectangle. Every point
+/** First reject boxes outside a sealed auditorium. For individual walls, every point
  * in the candidate box must be behind the wall and inside all four edge planes.
  * A failed proof keeps the object. This works for slanted walls, jump, slide,
  * partial-height fascia and long aligned views through multiple portals. */
 export class MuseumWallOcclusion {
   private readonly eye = new Vector3();
+  private enclosure?: Box3;
   private readonly blockers: Blocker[] = [];
   private readonly faces: Blocker[];
   private readonly clipCorner = new Vector3();
@@ -52,7 +65,7 @@ export class MuseumWallOcclusion {
     this.faces = walls.map(createBlocker);
   }
 
-  update(camera: PerspectiveCamera, frustum?: Frustum) {
+  update(camera: PerspectiveCamera, frustum?: Frustum, doors?: AuditoriumDoors) {
     const eye = this.eye.setFromMatrixPosition(camera.matrixWorld);
     // Ignore any wall which the near clipping plane might cut. Take the
     // largest distance, including zoom, viewport shape and off-axis projection.
@@ -60,6 +73,13 @@ export class MuseumWallOcclusion {
     for (let x = -1; x <= 1; x += 2) for (let y = -1; y <= 1; y += 2) {
       near = Math.max(near, this.clipCorner.set(x, y, -1).applyMatrix4(camera.projectionMatrixInverse).length());
     }
+    // Restore ordinary visibility several metres before the exit sensor.
+    // Read the same frame's leaf position, including during a reversal.
+    const margin = near + .25;
+    this.enclosure = doors?.offset === 0 && origin && shell
+      && eye.x > shell.min.x + margin && eye.x < Math.min(origin.x + house.boxFront, shell.max.x - margin)
+      && eye.z > shell.min.z + margin && eye.z < shell.max.z - margin
+      && eye.y > shell.min.y + margin && eye.y < shell.max.y - margin ? shell : undefined;
     for (const face of this.blockers) face.active = false;
     this.blockers.length = 0;
     for (const face of this.faces) {
@@ -92,6 +112,7 @@ export class MuseumWallOcclusion {
   }
 
   hides(box: Box3, hint?: VisibilityBounds): boolean {
+    if (this.enclosure && !this.enclosure.intersectsBox(box)) return true;
     const {eye} = this;
     const x0 = box.min.x - eye.x, x1 = box.max.x - eye.x;
     const z0 = box.min.z - eye.z, z1 = box.max.z - eye.z;
@@ -125,7 +146,7 @@ export class MuseumWallOcclusion {
 /** Keep scene visibility, raycasting and resource ownership independent of a
  * given view. Three runs these hooks after updating world transforms and after
  * submission. No architectural mesh is unmounted or removed from the scene. */
-export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera) {
+export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera, doors?: AuditoriumDoors) {
   const occlusion = new MuseumWallOcclusion();
   const frustum = new Frustum(), viewProjection = new Matrix4();
   const hidden: Mesh[] = [];
@@ -139,10 +160,10 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera)
   }>();
   const previousBefore = scene.onBeforeRender, previousAfter = scene.onAfterRender;
 
-  // A fixture batch often spans several rooms. If its outer box straddles a
-  // doorway, the individual fixtures can still all be behind solid walls.
+  // Light fixtures in several rooms and seating banks on opposite sides of
+  // the auditorium can surround a view while everything is out of sight.
   // Keep the entire batch if even one instance could contribute to the view.
-  function allFixturesHidden(mesh: InstancedMesh) {
+  function allInstancesHidden(mesh: InstancedMesh) {
     const {geometry, count, matrixWorld, instanceMatrix: {version}} = mesh;
     let state = fixtureBounds.get(mesh);
     if (!state || state.geometry !== geometry || state.version !== version
@@ -184,7 +205,8 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera)
       state.world.copy(local).applyMatrix4(mesh.matrixWorld);
     }
     if (!frustum.intersectsBox(state.world) || occlusion.hides(state.world, state)
-      || ('isInstancedMesh' in mesh && mesh.userData.museumLightingHallId && allFixturesHidden(mesh as InstancedMesh))) {
+      || ('isInstancedMesh' in mesh && (mesh.userData.museumLightingHallId || mesh.userData.auditoriumBank)
+        && allInstancesHidden(mesh as InstancedMesh))) {
       mesh.visible = false;
       hidden.push(mesh);
     }
@@ -200,7 +222,7 @@ export function installMuseumVisibility(scene: Scene, camera: PerspectiveCamera)
     previousBefore.apply(this, args);
     if (args[2] !== camera) return;
     frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    occlusion.update(camera, frustum);
+    occlusion.update(camera, frustum, doors);
     scene.traverseVisible(inspect);
   };
   scene.onAfterRender = function (...args) {

@@ -1,10 +1,11 @@
 import {useFrame, useThree, type RootState} from '@react-three/fiber';
-import {useLayoutEffect, useMemo} from 'react';
+import {useContext, useLayoutEffect, useMemo} from 'react';
 import {Box3, Frustum, Group, MathUtils, Matrix4, Mesh, PerspectiveCamera, Texture, Vector3} from 'three';
 import {MUSEUM_VISITOR_CAST as cast, MUSEUM_VISITOR_ROUTES, museumProcessionReaders, museumVisitReaders, type MuseumVisitorRoute} from '../../data/museum/museumVisitorRoutes';
 import {museumEscortDetail, museumEscortParty, museumLongVisitParty as longVisitParty, museumPeopleCompany,
   museumPeopleVisit, museumProcessionParty, type MuseumPersonDetail} from '../../data/museum/museumPeopleBudget';
 import {MuseumWallOcclusion} from './museumVisibility';
+import {DoorContext} from './auditorium/useHouseDoors';
 import {useAtriumMotion} from './museumAtriumMotion';
 import type {useMuseumPeopleAudio, MuseumAudibleVisitor} from './museumPeopleAudio';
 import {createVisitorMotion} from './museumVisitorMotion';
@@ -230,6 +231,7 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
   escortOnly?: boolean;
 }) {
   const clock = useAtriumMotion();
+  const doors = useContext(DoorContext)?.drive;
   const get = useThree(s => s.get);
   const group = useMemo(() => new Group(), []);
   const company = useMemo(() => collection(group, get), [group, get]);
@@ -243,7 +245,7 @@ export function MuseumPeople({node, running, sound, reduced, compact, audio, esc
     if (!(camera instanceof PerspectiveCamera)) return;
     const {frustum, occlusion, box, projection, audible, nearby} = view;
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    occlusion.update(camera, frustum);
+    occlusion.update(camera, frustum, doors);
     const eye = camera.position;
     company.approach(eye);
     audible.length = nearby.length = 0;

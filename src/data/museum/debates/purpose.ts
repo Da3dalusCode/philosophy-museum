@@ -1,0 +1,91 @@
+import type {Performance} from '../museumRehearsal';
+import {direct} from './stageMarks';
+import academic from './purpose.json';
+import accessible from './purpose-accessible.json';
+import longRecording from '../../../assets/museum/voices/debates/purpose.mp3';
+import shortRecording from '../../../assets/museum/voices/debates/purpose-accessible.mp3';
+import programme from './purposeNotes.json';
+
+const bill = {
+  series:'The Long Argument',
+  topic:'purpose',
+  title:'Is meaning discovered or created?',
+  headline:["Is meaning","discovered or created?"],
+  disclosure:'Imagined debate · AI-generated voices',
+  cast:[
+    {"name":"Viktor Frankl","surname":"Frankl","model":["frankl","male","#40556b"]},
+    {"name":"Jean-Paul Sartre","surname":"Sartre","model":["sartre","male","#563449"]},
+  ],
+  moderator:{name:'Daniel Mercer',surname:'Mercer'},
+  programme,
+} as const;
+
+export const purpose:readonly Performance[] = [{
+  ...bill, id:'purpose', edition:'academic',
+  recording:longRecording, score:academic,
+  directions:direct(academic,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["the doctor to have","partner"],["I told them","house"],["I looked at the card","down"],["word God","house"],["and we’d been wrong","partner"],["A man walks","house"]],"gestures":[["a second life","both"],["the number six hundred","pinch"],["Nine on his side","count"],["what life asks","offer"]],"replies":[["two zeros","consider"],["we can discover","doubt"]],"tone":"warm"},
+    3:{"listeningFocus":"house"},
+    4:{"focus":"house","looks":[["At home there were","down"],["a camp in Spain","house"],["Enough to give up","partner"],["Now he could","house"],["Even in the act","partner"]],"gestures":[["join the Free French","sweep"],["filling in forms","pinch"],["which priest","weigh"],["committing himself","offer"]],"replies":[["She’d lost one son","consider"],["result of the experiment","nod"]],"tone":"firm"},
+    5:{"tone":"curious","gestures":[["the person he lived with","question"]]},
+    6:{"focus":"partner","replies":[["made her pay for it","consider"]],"tone":"firm","gestures":[["I won’t supply one","cut"]]},
+    7:{"focus":"partner","looks":[["a sick man","house"],["Who else","partner"]],"gestures":[["one particular son","offer"],["the brother of","heart"]],"replies":[["another pair of hands","doubt"]],"tone":"firm"},
+    8:{"focus":"partner","looks":[["I grant you","down"],["What I dispute","partner"]],"tone":"firm","gestures":[["another pair of hands","sweep"]]},
+    9:{"focus":"partner","looks":[["Max Scheler","house"],["on the floor","down"],["a list of your values","house"],["by some act of will","partner"]],"gestures":[["two balls","both"],["the distance between them","weigh"],["a gentleman in the front row","offer"],["conscience","heart"]],"replies":[["We see a conflict","consider"],["to be a doctor","doubt"]],"tone":"curious"},
+    10:{"focus":"partner","looks":[["a piece of paper","down"],["people paying","house"],["Do I see","partner"]],"gestures":[["well above the other","pinch"],["the Germans were in France","sweep"]],"tone":"firm"},
+    11:{"focus":"partner","replies":[["His usefulness abroad","doubt"]],"tone":"firm","gestures":[["I think he should stay","cut"]]},
+    12:{"focus":"partner","looks":[["Four men","house"],["indispensable to somebody","partner"]],"gestures":[["a fifth man","count"],["house to house","sweep"]],"tone":"curious"},
+    13:{"tone":"firm"},
+    14:{"tone":"curious"},
+    15:{"tone":"firm","gestures":[["the other forty-nine","offer"]]},
+    16:{"focus":"partner","looks":[["up and down the street","house"],["The reason I’d have","partner"],["I can be held","house"],["will cost my mother","partner"]],"gestures":[["the first man","cut"],["forty-nine people","sweep"],["will cost my mother","heart"]],"replies":[["worth least","consider"]],"tone":"firm"},
+    17:{"focus":"partner","replies":[["a single copy","doubt"]],"tone":"quiet","gestures":[["the last man","weigh"]]},
+    18:{"focus":"partner","looks":[["I’ll go further","house"],["like a bicycle","partner"]],"gestures":[["his freedom","both"],["which of us","weigh"]],"replies":[["his freedom to judge","nod"]],"tone":"firm"},
+    19:{"focus":"partner","tone":"firm","gestures":[["two discoveries","count"]]},
+    20:{"focus":"partner","looks":[["the very thing I detest","down"],["Do you suppose","partner"]],"replies":[["whose mother","consider"]],"tone":"firm","gestures":[["the freedom of both","pinch"]]},
+    21:{"listeningFocus":"house"},
+    22:{"focus":"house","looks":[["He’s reproaching her","down"],["Do you think","partner"],["I’d want to know","house"],["he never troubled","partner"]],"gestures":[["I knew how lonely you were","offer"],["from the beginning","weigh"]],"replies":[["when she first felt","consider"]],"tone":"quiet"},
+    23:{"focus":"partner","tone":"firm","gestures":[["which day","weigh"]]},
+    24:{"tone":"curious"},
+    25:{"focus":"partner","looks":[["Look how you’ve been","down"],["a question about God","house"],["Now you’ve produced","partner"]],"gestures":[["the wish of a mother","heart"],["your card","pinch"],["We can go","offer"]],"replies":[["We know exactly","consider"]],"tone":"quiet"},
+    26:{"focus":"partner","looks":[["I was living in Vienna","house"],["I want you to know","partner"],["I’d been developing","house"],["a piece of marble","down"],["I asked him","partner"]],"gestures":[["My parents were delighted","heart"],["my books written","offer"],["a Hebrew letter","pinch"]],"replies":[["My parents were delighted","consider"]],"tone":"quiet"},
+    27:{"focus":"partner","looks":[["to my immense relief","down"],["I have some difficulty","partner"]],"tone":"quiet","gestures":[["why you should leave","weigh"]]},
+    28:{"focus":"partner","looks":[["in the rubble","down"],["My answer","partner"]],"tone":"quiet","gestures":[["the responsibility","pinch"]]},
+    29:{"focus":"partner","gestures":[["before you noticed it","question"],["One thing was missing","pinch"]],"replies":[["I’m quite willing","consider"]],"tone":"firm"},
+    30:{"focus":"partner","looks":[["I’d known of","down"],["put down every","house"],["I should have to say","partner"]],"replies":[["in perfect good faith","consider"]],"tone":"firm","gestures":[["when I should have gone","offer"]]},
+    31:{"focus":"partner","looks":[["with excellent reasons","house"],["the young doctor","partner"]],"tone":"firm","gestures":[["I won’t grant you that","cut"]]},
+    32:{"focus":"partner","looks":[["I’ve written","down"],["It does make","partner"]],"tone":"quiet","gestures":[["I’d have to listen to you","weigh"]]},
+    33:{"focus":"partner","looks":[["Being and Nothingness","house"],["whether the father","partner"],["Let him adopt","house"],["Now suppose","partner"],["He might persuade me","down"],["I deny","house"],["And I can begin","partner"]],"gestures":[["at fifteen","pinch"],["my pupil","offer"],["twenty years old","offer"]],"replies":[["the beginning of his conversion","consider"],["standard of judgment","doubt"]],"tone":"quiet"},
+    34:{"focus":"partner","looks":[["One would be today","house"],["The other would be","partner"]],"tone":"quiet","gestures":[["two dates","heart"]]},
+    35:{"listeningFocus":"house"},
+  }),
+},{
+  ...bill, id:'purpose-accessible', edition:'accessible',
+  recording:shortRecording, score:accessible,
+  directions:direct(accessible,{
+    1:{"listeningFocus":"house"},
+    2:{"focus":"house","looks":[["up till three","partner"],["a certain number of words","house"],["The author’s seen","partner"],["You arrive","house"]],"gestures":[["a detective story","offer"],["two hundred pages","pinch"],["in a family","both"]],"replies":[["entire household","consider"],["The author’s seen","nod"]],"tone":"curious"},
+    3:{"listeningFocus":"house"},
+    4:{"focus":"house","looks":[["the first to die","partner"],["He shook hands","down"],["I thought I’d helped him","house"],["something left","partner"]],"gestures":[["I asked him","offer"],["a very hard thing","heart"],["He knew her","weigh"]],"replies":[["what this had cost","consider"],["to discover","doubt"]],"tone":"quiet"},
+    5:{"tone":"firm"},
+    6:{"tone":"quiet","gestures":[["the same consideration","offer"]]},
+    7:{"focus":"partner","looks":[["a sacrifice","house"],["it will take","partner"]],"replies":[["I like your suggestion","consider"]],"tone":"firm","gestures":[["he could have gone to bed","cut"]]},
+    8:{"focus":"partner","looks":[["If he’d met","house"],["your own interest","partner"]],"gestures":[["I can’t tell you","weigh"],["his first wife","heart"]],"tone":"quiet"},
+    9:{"focus":"partner","looks":[["Let me invent","house"],["ashamed to ask","down"],["Did her mother","partner"],["He knows","house"],["It’s a very private","partner"]],"gestures":[["all our debts die","offer"],["one day","sweep"],["a drawer full","pinch"]],"replies":[["straight away","consider"],["she keeps waiting","consider"]],"tone":"firm"},
+    10:{"tone":"curious"},
+    11:{"tone":"firm"},
+    12:{"focus":"partner","looks":[["You told me","house"],["May I read","partner"]],"replies":[["I’d show her","doubt"]],"tone":"warm","gestures":[["in her mother’s handwriting","offer"]]},
+    13:{"focus":"partner","looks":[["A woman can be","house"],["he’s the only","partner"]],"gestures":[["downstairs in the kitchen","cut"],["to anybody else","sweep"]],"tone":"firm"},
+    14:{"tone":"firm"},
+    15:{"focus":"partner","replies":[["I hope I shan’t","consider"]],"tone":"quiet","gestures":[["ten years from now","question"]]},
+    16:{"focus":"partner","looks":[["He’s let her","house"],["the better claim","partner"]],"gestures":[["the little girl herself","weigh"],["she walked in the door","offer"]],"replies":[["to make her happy","consider"]],"tone":"quiet"},
+    17:{"focus":"partner","looks":[["Anybody could have","house"],["you’ve persuaded","partner"]],"tone":"firm","gestures":[["what we owe her comes ahead","sweep"]]},
+    18:{"focus":"partner","gestures":[["doing her an injury","heart"],["If he gets to decide","question"]],"tone":"firm"},
+    19:{"focus":"house","looks":[["He may be","partner"]],"replies":[["an honest man","doubt"]],"tone":"quiet","gestures":[["every Sunday","offer"]]},
+    20:{"tone":"firm","gestures":[["the first day","cut"]]},
+    21:{"focus":"partner","looks":[["I liked to think","house"],["by the time","down"],["a woman of thirty","house"],["Have I discovered","partner"]],"gestures":[["his own confession","both"],["might have quite a lot","offer"],["I’m prepared to defend","heart"]],"replies":[["I almost believed","consider"],["start again","nod"]],"tone":"quiet"},
+    22:{"focus":"partner","looks":[["I’d show her","house"],["all those years","partner"]],"tone":"quiet","gestures":[["her mother’s handwriting","offer"]]},
+    23:{"listeningFocus":"house"},
+  }),
+}];

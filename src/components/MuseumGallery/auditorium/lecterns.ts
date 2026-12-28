@@ -1,5 +1,5 @@
 import {house as h, sides,stageY} from '../../../data/museum/museumAuditorium';
-import {type Work,mix,shade,PI,sin,cos,tau,BRASS,TIMBER,LEATHER,bronze,gilt,gold,oak,umber,lamp} from './craft';
+import {type Work,mix,shade,PI,sin,cos,tau,BRASS,TIMBER,LEATHER,bronze,gilt,gold,night,oak,umber,lamp} from './craft';
 
 function cabinet(s:Work,sign:number) {
   const enamel=sign<0?0x6e1c2b:0x13414a;
@@ -62,18 +62,28 @@ function cabinet(s:Work,sign:number) {
     }
     s.box(0,.087,-.293,.711,.047,.025,gold,BRASS);
   });
+  // A shock mount on the outer edge leaves the papers and the aisle
+  // between the actors clear. Aim the grille past the top of the lamp.
+  const x=.37*sign;
+  s.turn(x,1.17,.142,[[0,.05],[.038,.051],[.047,.036],[.071,.022]],night,BRASS);
+  s.turn(x,1.22,.142,[[0,.024],[.015,.022]],gilt);
+  s.sweep(t=>[x-.26*sign*t*t,1.236+.176*sin(PI*.455*t),.142-.214*t*t],.012,0x1c1a20,18,BRASS,9);
+  s.rod([sign*.111,1.409,-.071],[sign*.024,1.427,-.131],.024,night,BRASS);
+  s.rod([sign*.079,1.417,-.094],[sign*.065,1.419,-.103],.026,gilt);
+  s.ball(sign*.024,1.427,-.131,.036,0x25232b,BRASS,14,1.06);
+  s.rod([sign*.104,1.41,-.075],[sign*.09,1.414,-.088],.025,0x8d1c18,BRASS);
   // Shielded gooseneck library lamp; clear of the sightline between faces.
   for(const d of sides) {
     const x=.264*d;
-    s.turn(x,1.185,.245,[[0,.035],[.022,.034],[.039,.018],[.087,.013]],bronze,BRASS);
-    s.sweep(t=>[x,1.267+.099*sin(t*PI*.72),.245-.168*(1-cos(PI*t))*.5],.011,gold,14,BRASS,9);
+    s.turn(x,1.185,.245,[[0,.035],[.022,.034],[.039,.018],[.055,.013]],bronze,BRASS);
+    s.sweep(t=>[x,1.236+.057*sin(t*PI*.72),.245-.168*(1-cos(PI*t))*.5],.011,gold,14,BRASS,9);
   }
   s.grid(2,20,BRASS,(a,b)=>{
     const t=PI*(b-.13);
-    return [[(a-.5)*.626,1.343+.043*sin(t),.077+.051*cos(t)],shade(gold,.31+.89*sin(t)**2)];
+    return [[(a-.5)*.626,1.28+.036*sin(t),.077+.051*cos(t)],shade(gold,.31+.89*sin(t)**2)];
   });
-  s.rod([-.29,1.337,.065],[.29,1.337,.065],.014,lamp,0,12);
-  for(const d of sides)s.ball(.312*d,1.346,.077,.027,gilt,BRASS,12);
+  s.rod([-.29,1.274,.065],[.29,1.274,.065],.014,lamp,0,12);
+  for(const d of sides)s.ball(.312*d,1.283,.077,.027,gilt,BRASS,12);
 }
 
 export function lecterns(s:Work) {

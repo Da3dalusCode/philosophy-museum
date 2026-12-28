@@ -10,6 +10,9 @@ let frames=0;
 mkdirSync(dirname(out),{recursive:true});
 const ff=args=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error',...args],{maxBuffer:64e6});
 const round=n=>+n.toFixed(3);
+// The première uses the guests' initials. Later edit lists use the same
+// slots, with A and B identifying the left and right lecterns respectively.
+const sideOf=who=>({K:0,N:1,A:0,B:1,M:2})[who]??-1;
 const rms=(data,a,b)=>{
   let s=0;
   for(let i=a;i<b;i++)s+=data[i]**2;
@@ -118,7 +121,7 @@ for(const act of acts){
   // Record each voice separately, then restore the playing order.
   for(const [i,name] of act.takes.entries()){
     if(!name)continue;
-    const rows=act.lines.filter(l=>l.who==='KNM'[i]&&!l.insert);
+    const rows=act.lines.filter(l=>sideOf(l.who)===i&&!l.insert);
     extract(name,rows,act.cuts?.[i]).forEach((clip,j)=>clips.set(rows[j],clip));
   }
 }
@@ -127,7 +130,7 @@ script.sort((a,b)=>a.row.turn-b.row.turn);
 for(const {act,row} of script){
   if(row.turn!==lines.length+1)throw Error('Nonsequential cue '+row.turn);
   if(row.chapter)chapters.push({title:row.chapter,at:round(frames/rate),turn:lines.length});
-  const side='KNM'.indexOf(row.who);
+  const side=sideOf(row.who);
   if(side<0)throw Error('Unknown speaker '+row.who);
   let {clip,a,b,file}=clips.get(row)??{};
   const edit=row.edit;

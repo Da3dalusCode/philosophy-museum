@@ -84,7 +84,8 @@ import {MuseumTouchControls} from './MuseumTouchControls';
 import {auditoriumId} from '../../data/museum/museumAuditorium';
 import {rehearsalStart} from './auditorium/rehearsalSeat';
 import {RehearsalPrompt} from './auditorium/RehearsalPrompt';
-import {performances, timeLabel} from '../../data/museum/museumRehearsal';
+import {HouseProgramme} from './auditorium/HouseProgramme';
+import {debates,editionLabel,runningTime} from './auditorium/programme';
 import {CurtainContext, useHouseCurtain} from './auditorium/useHouseCurtain';
 import {DoorContext, useHouseDoors} from './auditorium/useHouseDoors';
 import {MuseumLocation} from './MuseumLocation';
@@ -198,7 +199,7 @@ const LazyMuseumPrimaryInterpretationModal = lazy(() => loadMuseumPrimaryRuntime
 ));
 
 type WelcomePoint = MuseumEntranceStop | 'kiosk';
-type WelcomePanel = 'visitor-map' | 'bookshop' | 'tour' | 'reception' | 'experiments' | 'listening';
+type WelcomePanel = 'visitor-map' | 'bookshop' | 'tour' | 'reception' | 'experiments' | 'listening' | 'auditorium';
 type Overlay = 'room' | 'directory' | 'find' | 'help' | WelcomePanel | null;
 
 // Walking into the auditorium leaves the entrance URL in place. A direct
@@ -1178,7 +1179,6 @@ export function MuseumPage({route, href, push, replace}: {
     if (curtain.action) return curtain.toggle();
     const stop = welcomeRef.current;
     if (stop && activeNodeIdRef.current === MUSEUM_VISITOR_MAP_KIOSK.nodeId) {
-      if (stop === 'auditorium') return doors.enter();
       if (stop === 'bookshop') setShelf(shelfForFurniture(bookcase));
       if (stop === 'kiosk') openVisitorMap();
       else if (stop === 'model') showVisitorMap();
@@ -1192,7 +1192,7 @@ export function MuseumPage({route, href, push, replace}: {
     }
     const reference = nearbyRef.current;
     if (reference?.hallId === activeHallIdRef.current) openExhibit(reference.exhibitId);
-  }, [bookcase, curtain.action, curtain.toggle, doors.enter, openExhibit, openSupplementalExhibit, openVisitorMap, showVisitorMap, showWelcome]);
+  }, [bookcase, curtain.action, curtain.toggle, openExhibit, openSupplementalExhibit, openVisitorMap, showVisitorMap, showWelcome]);
 
   // A room guide can only move the visitor between works mounted in
   // the current hall. Leave the active visit, history and group in place.
@@ -1627,6 +1627,7 @@ export function MuseumPage({route, href, push, replace}: {
     setVisitPhase((phase) => transitionMuseumVisitPhase(phase, 'enter'));
     controls.beginExploring();
   };
+  const preparingHouse = activeNode.kind==='auditorium' && !curtain.roomReady && !curtain.started;
   const resumeVisitOffered = shouldShowMuseumResumeVisit({
     phase: visitPhase,
     controlMode: controls.mode,
@@ -1881,7 +1882,7 @@ export function MuseumPage({route, href, push, replace}: {
   }, [entranceStartOffered]);
 
   useEffect(() => {
-    if (!resumeVisitOffered) return;
+    if (!resumeVisitOffered || preparingHouse) return;
     let frame = 0;
     const focusResume = () => {
       if (document.hidden) return;
@@ -1896,7 +1897,7 @@ export function MuseumPage({route, href, push, replace}: {
       window.removeEventListener('focus', focusResume);
       document.removeEventListener('visibilitychange', focusResume);
     };
-  }, [resumeVisitOffered]);
+  }, [resumeVisitOffered, preparingHouse]);
 
   useEffect(() => {
     if (!modalOpen && overlayReturnFocusPendingRef.current) {
@@ -2503,8 +2504,7 @@ export function MuseumPage({route, href, push, replace}: {
                 if (controls.shouldSuppressActivation()) return;
                 if (station) {
                   if (!atGrandEntrance || !exploring || blocked || docent) return;
-                  if (station === 'auditorium') doors.enter();
-                  else showWelcome('listening');
+                  showWelcome(station);
                   return;
                 }
                 if (!welcomeRef.current) return;
@@ -2552,19 +2552,20 @@ export function MuseumPage({route, href, push, replace}: {
             <button className="museum-pause-button" type="button" onClick={controls.pauseExploring} aria-label="Pause Museum visit" title="Pause & settings (Esc)"><Pause/><span>Menu</span></button>
           </nav>}
           {controls.mode === 'locked' && exploring && !blocked && !curtain.seated && <span className="museum-aim" aria-hidden="true"/>}
-          <RehearsalPrompt house={curtain} touch={controlScheme==='touch'} locked={controls.mode==='locked'} zoom={controls.studying} toggleZoom={controls.toggleZoom}/>
+          <RehearsalPrompt house={curtain} touch={controlScheme==='touch'} locked={controls.mode==='locked'}
+            zoom={controls.studying} toggleZoom={controls.toggleZoom} openProgramme={()=>showWelcome('auditorium')}/>
           {controls.mouseLookError && !blocked && <div className="museum-status-message" role="status">{controls.mouseLookError}</div>}
 
-          {resumeVisitOffered && <section className="museum-resume-visit" aria-labelledby="museum-resume-visit-title">
+          {resumeVisitOffered && <section className="museum-resume-visit" data-preparing-house={preparingHouse||undefined} aria-labelledby="museum-resume-visit-title">
             <div className="museum-resume-visit-card">
               <p className="eyebrow">{docent ? 'Guided tour' : 'Philosophy Museum'}</p>
               <h2 id="museum-resume-visit-title">{docent?.tour.title ?? (atGrandEntrance ? 'Grand Entrance' : sceneLocationLabel)}</h2>
               <p className="museum-resume-visit-support">{activeNode.kind==='auditorium' && !curtain.started
-                ? <>{curtain.show.title}<br/>{curtain.show.disclosure}</>
+                ? <>{curtain.show.title}<br/>{editionLabel(curtain.show)} · {runningTime(curtain.show)}<br/>{curtain.show.disclosure}</>
                 : controlScheme === 'touch' ? 'Tap to continue exploring.' : 'Click to continue walking and looking around.'}</p>
-              <button id="museum-enter-button" ref={resumeButtonRef} type="button" onClick={resumeVisit}
+              <button id="museum-enter-button" ref={resumeButtonRef} type="button" disabled={preparingHouse} onClick={resumeVisit}
                 title={atGrandEntrance ? 'Explore entrance freely' : 'Return to the gallery'}>
-                <DoorOpen size={20}/> Resume Visit
+                <DoorOpen size={20}/> {preparingHouse?'Preparing auditorium…':'Resume Visit'}
               </button>
               <div className="museum-menu-actions">
                 <button type="button" onClick={showVisitorMap} title="Map & curated fast travel"><MapIcon/> Map</button>
@@ -2602,16 +2603,14 @@ export function MuseumPage({route, href, push, replace}: {
 
           {!docent && welcomeStop && exploring && !modalOpen && <aside className="museum-proximity-card museum-map-proximity-card" data-zone={welcome === 'kiosk' ? 'visitor-map' : welcome}>
             {welcome === 'auditorium' ? <>
-              <p><span>Grand Auditorium</span><span>{timeLabel(Math.ceil(curtain.show.score.duration))}</span></p>
-              <h2>{curtain.show.title}</h2>
+              <h2>{doors.cue.status==='closed'||doors.cue.status==='closing' ? curtain.show.series : curtain.show.title}</h2>
               {doors.cue.status!=='closed' && doors.cue.status!=='closing'
                 ? <div role="status">{doors.cue.status==='preparing' ? 'Preparing the auditorium…' : doors.cue.status==='opening' ? 'Opening the doors…' : 'Walk through on the right. Follow the center aisle to row 9 or the front row.'}</div>
                 : <>
-                  <blockquote>{curtain.show.cast.map(p=>p.name).join(' · ')}<br/>
-                    Moderated by {curtain.show.moderator.name}<br/>{curtain.show.disclosure}</blockquote>
-                  <button type="button" onClick={interactNearby}>{controlScheme !== 'touch' && 'E / Enter · '}Attend debate</button>
-                  {performances.filter(p=>p!==curtain.show).map(p=>
-                    <button type="button" key={p.id} onClick={()=>curtain.select(p)}>Select {p.title}</button>)}
+                  <blockquote>{debates.length>1 ? 'Choose a question, performance and moderator position.' : curtain.show.title}</blockquote>
+                  <button type="button" onClick={interactNearby} aria-haspopup="dialog">
+                    {controlScheme !== 'touch' && 'E / Enter · '}{debates.length>1 ? 'Browse '+debates.length+' debates' : 'Open programme'}
+                  </button>
                 </>}
             </> : <>
                 <p><span>Grand Entrance</span><span>{welcome === 'bookshop' ? 'Bookshop' : 'Visitor services'}</span></p>
@@ -2740,6 +2739,8 @@ export function MuseumPage({route, href, push, replace}: {
         {adjacentFailedHallIds.map((hallId) => <button key={hallId} type="button" onClick={() => retryHallContent(hallId)}>Retry {getMuseumHallCatalog(hallId)?.title ?? 'connection'}</button>)}
       </div>}
       {!modalOpen && !activeHallLoadFailed && adjacentLoadingHallIds.length > 0 && <div className="museum-status-message museum-adjacent-load-status" role="status"><span>Preparing {adjacentLoadingHallIds.map((hallId) => getMuseumHallCatalog(hallId)?.title ?? 'an adjacent gallery').join(' and ')}…</span></div>}
+      {!exhibit && !supplementalExhibit && overlay === 'auditorium' &&
+        <HouseProgramme house={curtain} onClose={closeWelcome} admit={doors.enter} returnFocus={overlayOpenerRef.current}/>}
       {!exhibit && !supplementalExhibit && overlay === 'listening' &&
         <Suspense fallback={<MuseumPendingDialog title="Opening audio plays…" onClose={closeWelcome}/>}>
           <LazyMuseumListeningRoom quiet={atmosphere === 'empty'} reduced={reducedMotion}

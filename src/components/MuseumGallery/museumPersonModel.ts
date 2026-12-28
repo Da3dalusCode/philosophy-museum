@@ -255,14 +255,18 @@ function fitFringe(mesh: SkinnedMesh) {
   }
 }
 
-export async function loadMuseumPerson(model: string, lobby: boolean, role: string, coat?: string) {
-  const [{scene}, avatar] = await Promise.all([
+type Wardrobe = {name:string; fit:(scene:Group,suit:Group)=>void};
+
+export async function loadMuseumPerson(model: string, lobby: boolean, role: string, coat?: string, wardrobe?: Wardrobe) {
+  const [{scene}, avatar, suit] = await Promise.all([
     load('models/' + model),
     role === 'docent' ? Promise.all([
       takeGuide().then(bytes => loader.parseAsync(bytes, '')),
       import('./guide/guide.js'),
     ]) : undefined,
+    wardrobe ? load('models/' + wardrobe.name) : undefined,
   ]);
+  if (wardrobe && suit) wardrobe.fit(scene, suit.scene);
   const root = new PersonRoot(), contact = floorContact();
   const expression = new Vector3(), coverage = {value: 1};
   const light = {value: lobby};
@@ -280,7 +284,7 @@ export async function loadMuseumPerson(model: string, lobby: boolean, role: stri
     }
     const full = source.map!;
     const small = smallMap(full, museumPersonMapSize('far',docent,source.name));
-    if (coat && source.name.endsWith('_body')) markCoat(mesh,model,docent);
+    if (coat && source.name.endsWith('_body')) markCoat(mesh,wardrobe?.name ?? model,docent);
     if (docent && source.name.endsWith('_opacity')) fitFringe(mesh);
     // Give the speaker a clear eye line. Keep the original frames in
     // the packed model, with no draw or texture upload for that layer.

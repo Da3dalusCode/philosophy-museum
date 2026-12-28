@@ -122,6 +122,41 @@ try {
     for (const bounds of rejected) assert(walls.some(wall => covers(wall, eye, bounds)), label + ' false rejection');
     belowGrade[label] = {inFrustum: candidates.length, hidden: rejected.length};
   }
+  // At the bottom of the rake a view towards the foyer passes under
+  // the ordinary wall test. Only the complete, shut room can mask it.
+  const {AuditoriumDoors} = await server.ssrLoadModule('/src/components/MuseumGallery/auditorium/doors.ts');
+  const doors = new AuditoriumDoors();
+  const {worldTransform: origin} = auditorium;
+  assert.equal(origin.yaw, 0);
+  assert.deepEqual(auditorium.entrances.map(e => e.id), ['foyer']);
+  camera.position.set(origin.x, -1.7, origin.z);
+  camera.rotation.set(0, -Math.PI/2, 0, 'YXZ');
+  camera.updateMatrixWorld();
+  const foyer = new Box3().setFromCenterAndSize(
+    new Vector3(origin.x + 31, 1, origin.z - house.door), new Vector3(1, 2, 1));
+  const threshold = foyer.clone();
+  threshold.min.x = origin.x + house.halfLength - .1;
+  const aisle = foyer.clone().translate(new Vector3(-27, -2, 0));
+  function blockedFromHouse(expected) {
+    occlusion.update(camera, undefined, doors);
+    assert.equal(occlusion.hides(foyer, hint), expected, 'Foyer visibility with ' + doors.status + ' doors');
+    assert(!occlusion.hides(threshold), 'Batch overlaps the shared doorway');
+    assert(!occlusion.hides(aisle), 'Interior aisle belongs to the room');
+  }
+  occlusion.update(camera);
+  assert(!occlusion.hides(foyer), 'Missing door signal must leave the foyer eligible');
+  blockedFromHouse(true);
+  doors.enter();
+  doors.step(house.door, house.halfLength + 1, 1.7, .05, true, false);
+  assert(doors.offset > 0 && doors.offset < .1);
+  blockedFromHouse(false);
+  doors.reset();
+  blockedFromHouse(true);
+  camera.position.set(origin.x + house.halfLength - 2, 1.7, origin.z - house.door);
+  camera.updateMatrixWorld();
+  occlusion.update(camera, undefined, doors);
+  assert(!occlusion.hides(foyer), 'A visitor at the exit can see through the doorway as it opens');
+
   // Focused doorway, wall edge and near-clip tests.
   const door = [-1, 1].map(side => ({normal:{x:0,z:1},tangent:{x:1,z:0},coordinate:-5,
     start: side < 0 ? -5 : 1, end: side < 0 ? -1 : 5, bottom:0,top:5.8,thickness:.2}));

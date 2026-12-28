@@ -4,6 +4,41 @@ import type {Gesture, StageDirection} from './actorTypes';
 const {smoothstep, lerp} = MathUtils;
 const up = new Vector3(0,1,0), rollAxis = new Vector3(1,0,0), curlAxis = new Vector3(0,0,1);
 
+// Work in the frame of the furniture (or the moving actor). Keep the wrist
+// reachable and solve both segments without stretching either bone.
+export function armReach(scene:Object3D,arm:'L'|'R',scale:number) {
+  const joint=(n:string)=>scene.getObjectByName('Bip01_'+arm+'_'+n)!;
+  const upper=joint('UpperArm'), lower=joint('Forearm'), hand=joint('Hand');
+  const a=scale*lower.position.length(), b=scale*hand.position.length();
+  const side=arm==='L'?1:-1;
+  const shoulder = new Vector3(), elbow = new Vector3(), pole = new Vector3();
+  const reach = new Vector3(), upperX = new Vector3(), lowerX = new Vector3(), normal = new Vector3();
+  const across = new Vector3(), point=new Vector3(), basis = new Matrix4();
+  const first = new Quaternion(), second = new Quaternion(), rotation = new Quaternion();
+
+  function place(frame:Matrix4,world:Quaternion,wrist:Vector3,palm:Quaternion,weight:number) {
+    upper.getWorldPosition(shoulder).applyMatrix4(frame);
+    reach.copy(wrist).sub(shoulder);
+    const d=MathUtils.clamp(reach.length(),Math.abs(a-b)+.01,a+b-.006);
+    reach.normalize();
+    pole.set(side*(.24+.22*weight),-1,-.48);
+    pole.addScaledVector(reach,-pole.dot(reach)).normalize();
+    const run=(d*d+a*a-b*b)/(2*d);
+    elbow.copy(shoulder).addScaledVector(reach,run).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-run*run)));
+    point.copy(shoulder).addScaledVector(reach,d);
+    upperX.copy(elbow).sub(shoulder).normalize();
+    lowerX.copy(point).sub(elbow).normalize();
+    normal.crossVectors(lowerX,upperX).normalize();
+    first.setFromRotationMatrix(basis.makeBasis(upperX,across.crossVectors(normal,upperX),normal));
+    second.setFromRotationMatrix(basis.makeBasis(lowerX,across.crossVectors(normal,lowerX),normal));
+    hand.quaternion.copy(rotation.copy(second).invert().multiply(palm));
+    lower.quaternion.copy(rotation.copy(first).invert().multiply(second));
+    upper.parent!.getWorldQuaternion(rotation);
+    upper.quaternion.copy(rotation.invert().multiply(world).multiply(first));
+  }
+  return {upper,lower,hand,joint,place};
+}
+
 // Positions in metres from the lectern centre. Turn the thumb up before
 // opening the palm. Keep the elbow on the same side of the ribcage.
 type Pose = {
@@ -24,17 +59,14 @@ const poses:Record<Gesture,Pose> = {
   both:     {hand:'pair',    x:.411,height:1.474,z:-.29, across:.12, lift:.52,roll:1.64,curl:.13,rise:.67,fall:.91},
 };
 
-export function actorArms(scene:Object3D, sign:number, scale:number) {
-  const shoulder = new Vector3(), elbow = new Vector3(), wrist = new Vector3(), pole = new Vector3();
-  const reach = new Vector3(), upperX = new Vector3(), lowerX = new Vector3(), normal = new Vector3();
+export function actorArms(scene:Object3D, sign:number, scale:number,palmOffset=0) {
+  const wrist = new Vector3();
   const across = new Vector3(), finger = new Vector3(), bent = new Vector3();
-  const basis = new Matrix4(), first = new Quaternion(), second = new Quaternion(), third = new Quaternion();
+  const basis = new Matrix4(), third = new Quaternion();
   const rotation = new Quaternion(), frame = new Matrix4();
 
   function fit(arm:'L'|'R') {
-    const joint = (n:string)=>scene.getObjectByName('Bip01_'+arm+'_'+n)!;
-    const upper=joint('UpperArm'), lower=joint('Forearm'), hand=joint('Hand');
-    const a=scale*lower.position.length(), b=scale*hand.position.length();
+    const {joint,place}=armReach(scene,arm,scale);
     const side=arm==='L'?1:-1;
     const inside=side===-sign;
     const fingers = [1,2,3,4].map(i=>[joint('Finger'+i),joint('Finger'+i+'1'),joint('Finger'+i+'2')]);
@@ -54,22 +86,8 @@ export function actorArms(scene:Object3D, sign:number, scale:number) {
       const spread=p.x+variation*.025+.018*sign-(gesture==='sweep'?.27*(1-travel):0);
       const arc=weight*(1-weight);
       wrist.set(side*lerp(inside?.206:.234,spread,weight),
-        lerp(1.167+(scale-1.027)*.08,p.height+variation*.026+balance*.066-settle,weight)+arc*.08,
+        lerp(1.167+(scale-1.027)*.08+palmOffset,p.height+variation*.026+balance*.066-settle,weight)+arc*.08,
         lerp(-.305,p.z,weight)-arc*.157);
-      upper.getWorldPosition(shoulder).applyMatrix4(frame);
-      reach.copy(wrist).sub(shoulder);
-      const d=MathUtils.clamp(reach.length(),Math.abs(a-b)+.01,a+b-.006);
-      reach.normalize();
-      pole.set(side*(.24+.22*weight),-1,-.48);
-      pole.addScaledVector(reach,-pole.dot(reach)).normalize();
-      const run=(d*d+a*a-b*b)/(2*d);
-      elbow.copy(shoulder).addScaledVector(reach,run).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-run*run)));
-      wrist.copy(shoulder).addScaledVector(reach,d);
-      upperX.copy(elbow).sub(shoulder).normalize();
-      lowerX.copy(wrist).sub(elbow).normalize();
-      normal.crossVectors(lowerX,upperX).normalize();
-      first.setFromRotationMatrix(basis.makeBasis(upperX,across.crossVectors(normal,upperX),normal));
-      second.setFromRotationMatrix(basis.makeBasis(lowerX,across.crossVectors(normal,lowerX),normal));
       // The palm turns after the elbow moves, and folds in before landing.
       const open=weight-.53*arc;
       const yaw=side*lerp(-.15,p.across,open);
@@ -78,10 +96,7 @@ export function actorArms(scene:Object3D, sign:number, scale:number) {
       across.crossVectors(up,finger).normalize();
       third.setFromRotationMatrix(basis.makeBasis(finger,bent.crossVectors(across,finger),across));
       third.multiply(rotation.setFromAxisAngle(rollAxis,-side*open*p.roll));
-      hand.quaternion.copy(rotation.copy(second).invert().multiply(third));
-      lower.quaternion.copy(rotation.copy(first).invert().multiply(second));
-      upper.parent!.getWorldQuaternion(rotation);
-      upper.quaternion.copy(rotation.invert().multiply(world).multiply(first));
+      place(frame,world,wrist,third,weight);
 
       for(let i=0;i<4;i++){
         const [knuckle, middle, tip]=fingers[i];

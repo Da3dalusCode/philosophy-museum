@@ -2,7 +2,7 @@
 
 *The Long Argument · Second reading · Philosophy Museum*
 
-An imagined debate with a fictional moderator, Daniel Mercer. Times mark the start of each turn in the 22:49 performance. All three voices are AI-generated. Each link marks wording drawn from a source. [The companion](Sources.md) distinguishes published English, direct translations and adaptations. All other speech is dramatized. A speaker can also quote an invented person.
+An imagined debate with a fictional moderator, Daniel Mercer. Times mark the start of each turn in the 22:55 performance. All three voices are AI-generated. Each link marks wording drawn from a source. [The companion](Sources.md) distinguishes published English, direct translations and adaptations. All other speech is dramatized. A speaker can also quote an invented person.
 
 ## The Long Argument
 
@@ -28,7 +28,7 @@ Mr. Nietzsche, the floor is yours.
 
 ## A letter to his sister
 
-### 1:22 · Friedrich Nietzsche
+### 1:27 · Friedrich Nietzsche
 
 *Begin conversationally. Let the words of the letter speak for themselves.*
 
@@ -54,13 +54,13 @@ So my answer is yes. I want a hand in deciding what the next generation will be 
 
 And if Mr. Kierkegaard can persuade me tonight that I’m wrong about humility, I’ll be up early tomorrow morning to find out where I went wrong.
 
-### 3:03 · Daniel Mercer
+### 3:08 · Daniel Mercer
 
 Thank you. Mr. Kierkegaard, you have two minutes.
 
 ## A very quiet loss
 
-### 3:08 · Søren Kierkegaard
+### 3:13 · Søren Kierkegaard
 
 I see no reason why a gifted child shouldn’t know exactly how gifted he is. I’d be interested in whether it ever occurs to him to thank anybody.
 
@@ -82,11 +82,11 @@ I’m interested in what became of him while we were all so well satisfied.
 
 ## Caesar
 
-### 4:58 · Friedrich Nietzsche
+### 5:03 · Friedrich Nietzsche
 
 Well, what did happen to him? I’m suspicious of a diagnosis under which a man’s satisfaction with his work can always be counted as another symptom of his disease.
 
-### 5:09 · Søren Kierkegaard
+### 5:14 · Søren Kierkegaard
 
 Then take a dissatisfied man. The example in the book is an ambitious fellow whose motto is “[Either Caesar or nothing.](Sources.md#passage-7)” He fails to become Caesar and is in despair.
 
@@ -96,7 +96,7 @@ Suppose he tells us, “I can’t bear to look at myself.” It’s this self, t
 
 The empire would have worked beautifully.
 
-### 5:55 · Friedrich Nietzsche
+### 6:00 · Friedrich Nietzsche
 
 I’ll give you your emperor. You’ve made it a condition of the story that he wants to escape. Now suppose he wants the trouble of ruling. Suppose there are things he’d like to attempt which require an empire.
 
@@ -104,17 +104,17 @@ What would satisfy you that here, at any rate, you’d come upon a man who was w
 
 ## The author’s correction
 
-### 6:17 · Søren Kierkegaard
+### 6:22 · Søren Kierkegaard
 
 That he was willing to receive himself from God. I know. It seems I’ve simply defined you out of the running.
 
 There’s a form of despair in which a man is absolutely determined to be himself. He’ll acknowledge any debt you like, provided that in the end he’s the sole author of the person he is. And then he comes upon something in himself he would never have put there.
 
-### 6:47 · Friedrich Nietzsche
+### 6:52 · Friedrich Nietzsche
 
 Such as?
 
-### 6:48 · Søren Kierkegaard
+### 6:53 · Søren Kierkegaard
 
 *The error speaks in his normal voice.*
 
@@ -126,7 +126,7 @@ There’s a picture of him in the book. [Imagine a slip of the pen that became c
 
 I know that man a great deal better than I know Caesar.
 
-### 7:33 · Friedrich Nietzsche
+### 7:39 · Friedrich Nietzsche
 
 Well, I should like to hear the evidence of the misprint.
 
@@ -136,11 +136,11 @@ I’m sorry. I’m on the side of the error.
 
 ## What pain can tell us
 
-### 7:56 · Søren Kierkegaard
+### 8:01 · Søren Kierkegaard
 
 Have you never known a man who had good cause to complain of an injury, and who in the course of years became so attached to his grievance that you hardly dared bring him good news?
 
-### 8:12 · Friedrich Nietzsche
+### 8:17 · Friedrich Nietzsche
 
 Certainly. I’m one of his readers.
 
@@ -154,7 +154,7 @@ An invalid makes some curious discoveries. He gets a single good night’s sleep
 
 I’ve had some use out of those years, as you see. But if you tell me a benefactor arranged them for my education, I’ll want a word with him about his methods.
 
-### 8:59 · Søren Kierkegaard
+### 9:04 · Søren Kierkegaard
 
 I’d be ashamed to sit by your bed and explain what an excellent thing your headache was for philosophy.
 
@@ -162,17 +162,17 @@ I don’t know why you were ill. But you’ve gone a long way toward justifying 
 
 ## A purpose for suffering
 
-### 9:23 · Friedrich Nietzsche
+### 9:28 · Friedrich Nietzsche
 
 *He waits, dissatisfied with his answer.*
 
 I may have to withdraw what I said about depth.
 
-### 9:29 · Søren Kierkegaard
+### 9:34 · Søren Kierkegaard
 
 I’m serious. Suppose that’s how it ends.
 
-### 9:34 · Friedrich Nietzsche
+### 9:39 · Friedrich Nietzsche
 
 Well, then for a long time I may want to die.
 
@@ -184,7 +184,7 @@ But I dispute your right to come in on that last morning and ask me to pronounce
 
 Why should the sickest man I’ve ever been have the deciding vote?
 
-### 10:36 · Søren Kierkegaard
+### 10:41 · Søren Kierkegaard
 
 He shouldn’t. And for exactly the same reason I’d object to letting the most productive man you’ve ever been decide the value of the sick one.
 
@@ -192,17 +192,17 @@ As for your priest, he’d have made a splendid addition to Job’s friends. I�
 
 ## A difficult pupil
 
-### 11:05 · Friedrich Nietzsche
+### 11:10 · Friedrich Nietzsche
 
 Relief is very poor evidence. [Happiness and virtue are no arguments.](Sources.md#passage-14) Suppose that the news about the universe is as bad as it could possibly be. What then?
 
-### 11:17 · Søren Kierkegaard
+### 11:22 · Søren Kierkegaard
 
 Then I may be staking my whole existence on an error.
 
 I wasn’t giving you a proof of the existence of God. I was trying to tell you what difference it makes to believe in him. You told us how a pastor’s son came to love the truth enough to give up his faith for it. Suppose I put a boy in your care. You’re quite free to leave God out of his education. How will you teach him to tell the truth when it costs him something?
 
-### 11:50 · Friedrich Nietzsche
+### 11:56 · Friedrich Nietzsche
 
 I’d be very careful about asking him to swear allegiance to the truth. I wonder how far I’ve got away from your God myself if I still believe the truth is divine. [Even we godless ones still take our fire from the blaze kindled by a faith thousands of years old.](Sources.md#passage-15)
 
@@ -210,7 +210,7 @@ I’d give my pupil a piece of work in which it’s quite impossible to arrive a
 
 Well, is he pleased?
 
-### 12:32 · Søren Kierkegaard
+### 12:37 · Søren Kierkegaard
 
 *Look at Nietzsche.*
 
@@ -218,7 +218,7 @@ I suppose he’s obliged to say he is. Particularly if his professor’s in the 
 
 ## Room to think
 
-### 12:39 · Friedrich Nietzsche
+### 12:44 · Friedrich Nietzsche
 
 I want him to be delighted when I’m out of the room.
 
@@ -232,7 +232,7 @@ I’d like to see what a city built for people like that would look like. Try fi
 
 [Quiet, spacious places for reflection, long, lofty colonnades for bad weather or too much sun](Sources.md#passage-18), where even a priest would have the good manners to say his prayers under his breath. I’d like to give an architect that commission.
 
-### 13:39 · Daniel Mercer
+### 13:44 · Daniel Mercer
 
 May I come in here? Some people use churches exactly that way. They go when the building’s empty. They rather wish they could believe in God. They also suspect the world might be wonderful enough to account for what they feel in there.
 
@@ -240,7 +240,7 @@ How much would you trust that feeling?
 
 ## Bach in Basel
 
-### 14:01 · Friedrich Nietzsche
+### 14:07 · Friedrich Nietzsche
 
 I’d trust the feeling. I wouldn’t trust it to settle the question. I’ve said that even in an empty church the stones talk so insistently about another world that we godless people can hardly hear ourselves think.
 
@@ -248,7 +248,7 @@ I wrote this to a friend of mine when I was teaching in Basel. “[This week I�
 
 I see no reason whatever to surrender that music. But I’d hate to think that a thousand years from now, if a man wanted to hear what reverence sounded like, he’d still have to borrow it from the Christians.
 
-### 14:48 · Søren Kierkegaard
+### 14:54 · Søren Kierkegaard
 
 I wonder whether the man who wishes there were a God ever finds himself addressing that wish to somebody.
 
@@ -262,7 +262,7 @@ At what point do you imagine I’ll change my route back?
 
 ## A question about love
 
-### 15:41 · Friedrich Nietzsche
+### 15:46 · Friedrich Nietzsche
 
 You may go on avoiding him all your life. A passion for Bach will hardly make you fond of a man who interrupts the performance.
 
@@ -276,19 +276,19 @@ Well, I hardly knew the fellow I found in my bed. I’d made all my arrangements
 
 I’d like to know why you think I needed to be told who sent him.
 
-### 16:39 · Søren Kierkegaard
+### 16:45 · Søren Kierkegaard
 
 I envy you that patience. I have very little of it with myself.
 
 And if the sick man happened to be lying in the next bed?
 
-### 16:50 · Friedrich Nietzsche
+### 16:55 · Friedrich Nietzsche
 
 Well, I’m prepared to be civil to him. If I’m to show him the patience I’d show a friend, I’d like some say in the choice. I’ve crossed a good deal of Europe to sit with people I love. There are others I’d go just as far to avoid.
 
 ## The third person
 
-### 17:06 · Søren Kierkegaard
+### 17:12 · Søren Kierkegaard
 
 You didn’t choose the first one either. You’d made other arrangements.
 
@@ -300,17 +300,17 @@ I can love my friend so devotedly I’ll help him keep the whole world at a dist
 
 God has the appalling indiscretion to ask me whether I’m prepared to help him become independent of me. And he’s as much concerned for the man whose claims I resent as he is for my friend.
 
-### 18:06 · Friedrich Nietzsche
+### 18:12 · Friedrich Nietzsche
 
 And if two unbelievers do each other precisely that service, are you going to tell them they’ve never loved one another?
 
-### 18:14 · Søren Kierkegaard
+### 18:19 · Søren Kierkegaard
 
 I can’t look at two people who profess to be atheists and tell you that God’s had nothing to do with their love. I should be claiming a rather intimate knowledge of God’s activities.
 
 ## A pastor’s son
 
-### 18:27 · Friedrich Nietzsche
+### 18:33 · Friedrich Nietzsche
 
 You see my difficulty. You’re very precise about what you’d call it if he had nothing to do with it. Now I can’t produce a single pair of unbelievers who’d count as evidence.
 
@@ -320,7 +320,7 @@ I owe him a good deal of the conscience with which I’ve attacked his faith.
 
 In your book on love there’s an extraordinary chapter on how we’re to love the dead. Do you think I love my father?
 
-### 19:07 · Søren Kierkegaard
+### 19:13 · Søren Kierkegaard
 
 *Take time before the first word.*
 
@@ -330,11 +330,11 @@ And I don’t think for a moment that you’re obliged to believe in God before 
 
 ## The visitor
 
-### 19:26 · Daniel Mercer
+### 19:31 · Daniel Mercer
 
 Mr. Kierkegaard, we have time now for a closing statement from each of you. Would you continue?
 
-### 19:33 · Søren Kierkegaard
+### 19:39 · Søren Kierkegaard
 
 *No appeal for sympathy. Let the refusal stand in silence.*
 
@@ -358,11 +358,11 @@ It’s a terrible thing, in some circumstances, to be given that commandment. It
 
 ## Once more
 
-### 21:04 · Daniel Mercer
+### 21:10 · Daniel Mercer
 
 Mr. Nietzsche.
 
-### 21:07 · Friedrich Nietzsche
+### 21:12 · Friedrich Nietzsche
 
 *He takes his time before answering his own question.*
 
@@ -384,6 +384,6 @@ Even the man in the bed? Well, if I had to leave him out, we’d be back with yo
 
 I want him back too.
 
-### 22:37 · Daniel Mercer
+### 22:42 · Daniel Mercer
 
 Friedrich Nietzsche and Søren Kierkegaard, thank you. And thank you for joining us for The Long Argument. Good night.

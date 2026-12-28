@@ -516,8 +516,11 @@ try {
   const drop=part('House curtain');
   const original=drop.attributes.position.array;
   const cue=reeve(drop);
+  const version=drop.attributes.position.version;
+  assert.equal(drop.attributes.raised.array,original);
   for (const t of [0,.125,.25,.5,.75,.875,1,.25,0,1]) {
     cue.move(t);
+    assert.equal(drop.attributes.position.version,version,'Flight should send one scalar, not another mesh');
     const {min,max}=drop.boundingBox;
     assert(min.y>=-3.451 && max.y<=house.height, 'Flight clear of floor and roof');
     assert(min.x>=-halfDrop-.01 && max.x<=halfDrop+.01, 'Flight clear of posts');
@@ -532,6 +535,7 @@ try {
     }
   }
   cue.release();
+  assert(!drop.hasAttribute('raised'));
   assert.equal(drop.attributes.position.array,original);
 
   const material = houseFinish();

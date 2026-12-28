@@ -1,13 +1,20 @@
 import {DoubleSide, MeshBasicMaterial} from 'three';
+import {HouseLighting} from './houseLighting';
+import {lightingPlot} from './lightingPlot';
 
 // Each patch carries the colour of the incident light at its vertices. The
 // shader adds small-scale finish and view-dependent reflections, entirely
 // in local metres. No image atlas, realtime light slots or screen-space pass.
-export function houseFinish(lift={value:0}){
+export function houseFinish(lift={value:0}, lights=new HouseLighting()){
   const material=new MeshBasicMaterial({vertexColors:true,side:DoubleSide,toneMapped:false});
-  material.customProgramCacheKey=()=> 'auditorium-finishes-11';
+  material.customProgramCacheKey=()=> 'auditorium-finishes-13';
   material.onBeforeCompile=shader=>{
     shader.uniforms.curtainLift=lift;
+    shader.uniforms.houseDim=lights.houseDim;
+    shader.uniforms.stageFocus=lights.focus;
+    shader.uniforms.leftMark=lights.left;
+    shader.uniforms.rightMark=lights.right;
+    shader.uniforms.chairMark=lights.chair;
     const io='varying vec3 vRoomPoint; varying vec3 vDetail; varying vec3 vToEye; varying float vFinish;\n';
     shader.vertexShader=io+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -32,6 +39,7 @@ export function houseFinish(lift={value:0}){
                    mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y);
       }
       float sqr(float x) { return x*x; }
+      ${lightingPlot}
       // Invert dome() in cupola.ts. Paint follows the twelve ribs and
       // two hoops of fresco(), but the plaster texture crosses the seams.
       vec3 mural(vec2 p) {
@@ -160,16 +168,6 @@ export function houseFinish(lift={value:0}){
       vec3 light=vec3(1.,.72,.42);
       float f=vFinish;
       float wing=abs(P.x);
-      float axisLight=exp(-sqr(P.x/7.));
-      float deskPool=exp(-sqr((wing-2.1)/1.68)-sqr((P.z+17.26)/2.05));
-      float lampGlow=exp(-sqr((wing-12.35)/1.76)-sqr((mod(P.z+2.4,4.8)-2.4)/1.25));
-      float cornice=exp(-sqr((P.y-14.75)/1.3));
-      float sideLight=exp(-sqr((wing-10.85)/2.55));
-      float platform=exp(-sqr((P.z+17.1)/1.68)-sqr((P.y-6.2)/5.6));
-      float wash=.255+.121*axisLight+.058*cos(.43*P.z)+.46*lampGlow+.54*cornice
-        +.23*sideLight*(.5+.48*cos(P.z*1.309))+.215*platform+.96*deskPool;
-      float cloth=exp(-sqr((P.z+23.65)/1.21)-sqr((P.y-3.3)/4.));
-      wash+=.62*cloth+.24*axisLight*exp(-sqr((P.z+17.18)/2.8)-sqr((P.y-9.7)/3.36));
       float key=pow(max(0.,dot(reflected,normalize(vec3(2.65,7.,-9.)-P))),31.);
       if(f>.5 && f<1.5) {
         vec2 p=plane*vec2(1.2,3.5);
@@ -257,12 +255,19 @@ export function houseFinish(lift={value:0}){
           float underArch=1.-.69*smoothstep(7.6,11.5,P.y);
           outgoingLight*=underArch;
         }
-        outgoingLight*=f>7.5 && f<8.5?.56:wash;
+        vec3 wash=roomLight(P,f);
+        if(P.z< -11.5 && wing<9.66 && P.y<6.){
+          float deck=(1.-smoothstep(-15.2,-11.5,P.z))*(1.-smoothstep(7.82,9.66,wing));
+          float open=smoothstep(.023,.61,curtainLift)*(1.-smoothstep(2.,6.,P.y));
+          wash=mix(wash,stageLight(P),deck*open);
+        }
+        outgoingLight*=wash;
         if(f>2.5 && f<3.5)outgoingLight*=1.02+.08*cos(P.x*1.12+P.y*.3);
         // A single eclipse patterned on the opposing lectern seals.
         // The gobo falls on the pleats of the upstage cloth only.
         if(f>8.5 && f<9.5 && P.z < -24.72) {
-          vec2 seal=(P.xy-vec2(1.615,-1.35))*1.42;
+          // Keep the eclipse above the moderator from either seated view.
+          vec2 seal=(P.xy-vec2(1.62,-.32))*2.66;
           float r=length(seal);
           float penumbra=exp(-.17*r*r);
           float foldLight=.14+3.05*sqrt(max(.0,outgoingLight.r));
@@ -284,7 +289,7 @@ export function houseFinish(lift={value:0}){
           }
         }
         outgoingLight+=vec3(.0011,.0007,.0017);
-      }
+      } else outgoingLight*=roomLight(P,f);
       if(f>5.5 && f<6.5){
         // Soft-edged shadows on the maple. Work in the desk's actual
         // local axes so the base touches the dark core on all sides.
@@ -311,6 +316,10 @@ export function houseFinish(lift={value:0}){
       }
       // Very slight scattering through the high volume, preserving black
       // in the nearby mouldings and fine contact details at the desk.
+      if(P.z< -14. && wing<10. && P.y<12.){
+        float fly=(1.-smoothstep(-18.,-14.,P.z))*(1.-smoothstep(7.5,10.,wing));
+        outgoingLight+=fly*smoothstep(.16,.72,curtainLift)*crossedKeys(P,E,dist);
+      }
       outgoingLight=mix(outgoingLight,vec3(.152,.116,.109),.018*smoothstep(8.,48.,dist));
       #include <opaque_fragment>
     `);

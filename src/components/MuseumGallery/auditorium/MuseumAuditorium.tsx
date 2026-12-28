@@ -7,6 +7,7 @@ import {soundLock,canSeeHouse,nearHouse,behindScreen} from './foyer';
 import type {Section} from './craft';
 import {unpack} from './packing';
 import {houseFinish} from './finish';
+import {HouseLighting} from './houseLighting';
 import {wovenFinishes} from './fabric';
 import {CurtainContext} from './useHouseCurtain';
 import {Spectators} from './Spectators';
@@ -37,11 +38,11 @@ function prepareHouse() {
   });
 }
 
-function mount({parts,pixels}:HouseData, lift:{value:number}) {
-  const group=new Group(), finish=houseFinish(lift), cloth=wovenFinishes(pixels), glass=guardGlass();
+function mount({parts,pixels}:HouseData, lift:{value:number}, lights:HouseLighting) {
+  const group=new Group(), finish=houseFinish(lift,lights), cloth=wovenFinishes(pixels,lights,lift), glass=guardGlass();
   // compileAsync tracks one program per material. Instanced sections
   // need their own finish so both shader variants are ready on reveal.
-  const repeated=houseFinish(lift);
+  const repeated=houseFinish(lift,lights);
   group.name='Grand Auditorium';
   const m=new Matrix4(), scale=new Vector3(), light=new Color();
   for (const {name,geometry,copies} of parts) {
@@ -53,6 +54,9 @@ function mount({parts,pixels}:HouseData, lift:{value:number}) {
     }
     const mesh=new InstancedMesh(geometry,name===paneName?glass:repeated,copies.length);
     mesh.name=name;
+    // The enclosing box of opposite banks can span the entire stage.
+    // Let the museum check the individual bounds before drawing a batch.
+    mesh.userData.auditoriumBank=true;
     copies.forEach(({x,y,z,yaw=0,size=1,light:q=1},i)=>{
       mesh.setMatrixAt(i,m.makeRotationY(yaw).scale(scale.setScalar(size)).setPosition(x,y,z));
       mesh.setColorAt(i,light.setRGB(q,q,q));
@@ -73,7 +77,8 @@ function mount({parts,pixels}:HouseData, lift:{value:number}) {
 
 function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boolean>}) {
   const [model,setModel]=useState<Group>();
-  const {raised,reduce,paused,arrive,inside,audience}=useContext(CurtainContext);
+  const {raised,reduce,paused,arrive,inside,audience,changing,player,steady,setRoomReady}=useContext(CurtainContext);
+  const lights=useMemo(()=>new HouseLighting(),[]);
   const invalidate=useThree(s=>s.invalidate);
   const gl=useThree(s=>s.gl);
   const camera=useThree(s=>s.camera);
@@ -89,8 +94,9 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
       staging.current?.restore();
       staging.current=null;
       ready.current=false;
+      setRoomReady(false);
     };
-  },[model,ready,invalidate]);
+  },[model,ready,invalidate,setRoomReady]);
   useLayoutEffect(()=>{
     const mesh=model?.getObjectByName('House curtain');
     if(!(mesh instanceof Mesh))return;
@@ -105,6 +111,7 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
     if(lift.current.value===Number(raised))arrive(raised);
     else if(!paused)invalidate();
   },[raised,reduce,paused,arrive,model,invalidate]);
+  useLayoutEffect(()=>invalidate(),[steady,reduce,player,paused,invalidate]);
   useFrame((_,dt)=>{
     if(staging.current && model){
       if(staging.current.advance()){
@@ -113,12 +120,14 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
         model.visible=false;
         staging.current=null;
         ready.current=true;
+        setRoomReady(true);
       }
       invalidate();
     } else if(model) model.visible=true;
+    if(!paused && lights.cue(dt,raised,changing,steady||reduce,player))invalidate();
     const target=Number(raised);
     if(!rig.current||paused||lift.current.value===target)return;
-    const distance=Math.min(dt,.1)/5.8;
+    const distance=Math.min(dt,.1)/(changing ? 2 : 5.8);
     lift.current.value=target?Math.min(1,lift.current.value+distance):Math.max(0,lift.current.value-distance);
     rig.current.move(lift.current.value);
     if(lift.current.value===target)arrive(raised);
@@ -129,7 +138,7 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
     const shadow=prepareShadow(gl,camera,scene);
     promise.then(async parts=>{
       if(!active)return;
-      const house=mount(parts,lift.current);
+      const house=mount(parts,lift.current,lights);
       // Keep the leaves shut while parallel links finish. Three polls
       // these materials, so don't dispose them mid-link on a map jump.
       if(gl.extensions.has('KHR_parallel_shader_compile')){
@@ -144,11 +153,11 @@ function House({promise,ready}:{promise:Promise<HouseData>;ready:RefObject<boole
       mounted?.free();
       if(shadow) void shadow.linked.then(shadow.dispose);
     };
-  },[promise,gl,camera,scene]);
+  },[promise,gl,camera,scene,lights]);
   return model ? <>
     <primitive object={model}/>
-    {inside && <Performers lift={lift.current}/>}
-    {inside && audience && <Spectators/>}
+    {inside && <Performers lift={lift.current} lights={lights}/>}
+    {inside && audience && <Spectators lights={lights}/>}
   </> : null;
 }
 

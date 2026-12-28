@@ -1,7 +1,7 @@
 import type {Performance} from '../../../data/museum/museumRehearsal';
 
 type Phase='ready'|'playing'|'paused'|'ended';
-type Snapshot={phase:Phase; turn:number; cue:number; second:number; identifyUntil:number; unavailable:boolean; muted:boolean; captions:boolean};
+type Snapshot={phase:Phase; applause:boolean; turn:number; cue:number; second:number; identifyUntil:number; unavailable:boolean; muted:boolean; captions:boolean};
 
 export function indexAt(entries:readonly {at:number}[],time:number) {
   let lo=0,hi=entries.length;
@@ -19,6 +19,7 @@ export class DebatePlayback {
   private audio=new Audio();
   private context?:AudioContext;
   private pan?:StereoPannerNode;
+  private gain?:GainNode;
   private listeners=new Set<()=>void>();
   private state:Snapshot;
   private frame=0;
@@ -32,7 +33,7 @@ export class DebatePlayback {
 
   constructor(show:Performance,quiet:boolean) {
     this.show=show;
-    this.state={phase:'ready',turn:0,cue:0,second:0,identifyUntil:22,unavailable:false,muted:quiet,captions:false};
+    this.state={phase:'ready',applause:false,turn:0,cue:0,second:0,identifyUntil:22,unavailable:false,muted:quiet,captions:false};
   }
   get=()=>this.state;
   subscribe=(listener:()=>void)=>{
@@ -60,11 +61,17 @@ export class DebatePlayback {
     a.muted=true;
     a.onerror=this.fallback;
     a.onended=this.finish;
+    // Speech can advance while WebGL is waiting for the next frame.
+    // Read the same media clock without starting a second animation loop.
+    a.ontimeupdate=()=>{
+      if(this.state.phase==='playing' && !this.state.unavailable)this.sync();
+    };
     a.src=this.show.recording;
     try {
       const context=this.context=new AudioContext();
       const pan=this.pan=context.createStereoPanner();
-      context.createMediaElementSource(a).connect(pan).connect(context.destination);
+      const gain=this.gain=context.createGain();
+      context.createMediaElementSource(a).connect(pan).connect(gain).connect(context.destination);
       void context.resume().catch(()=>this.fallback());
     } catch {
       // Browsers without a panner can still play the element directly.
@@ -81,6 +88,11 @@ export class DebatePlayback {
     if(this.pan && this.context)this.pan.pan.setTargetAtTime(Math.max(-.34,Math.min(.34,bearing*.48)),this.context.currentTime,.09);
   }
   toggleCaptions=()=>this.update({captions:!this.state.captions});
+  setLevel(percent:number){
+    const level=Math.max(0,Math.min(percent/100,1));
+    if(this.gain && this.context)this.gain.gain.setTargetAtTime(level,this.context.currentTime,.018);
+    else this.audio.volume=level;
+  }
   setQuiet(quiet:boolean){
     if(quiet===this.state.muted)return;
     this.audio.muted=quiet||this.state.phase==='ready';
@@ -99,7 +111,9 @@ export class DebatePlayback {
     const line=this.show.score.lines[turn];
     const cue=indexAt(line.cues,t-line.at);
     const second=Math.floor(t);
-    if(turn!==this.state.turn||cue!==this.state.cue||second!==this.state.second)this.update({turn,cue,second});
+    const applause=turn===0 && this.show.score.entrance.breaks.some(b=>t>=b.at && t<b.at+b.duration);
+    if(turn!==this.state.turn||cue!==this.state.cue||second!==this.state.second||applause!==this.state.applause)
+      this.update({turn,cue,second,applause});
   };
   private tick=()=>{
     if(this.disposed||this.state.phase!=='playing')return;
@@ -165,11 +179,12 @@ export class DebatePlayback {
     this.disposed=true;
     this.attempt++;
     cancelAnimationFrame(this.frame);
-    this.audio.onended=this.audio.onerror=null;
+    this.audio.onended=this.audio.onerror=this.audio.ontimeupdate=null;
     this.audio.pause();
     this.audio.removeAttribute('src');
     this.audio.load();
     this.pan?.disconnect();
+    this.gain?.disconnect();
     void this.context?.close();
     this.listeners.clear();
   }

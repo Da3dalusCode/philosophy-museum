@@ -202,6 +202,8 @@
 .museum-page .museum-resume-visit {
   place-items:safe center;overflow:auto;padding:18px;background:#040a0f89;
 }
+.museum-page .museum-resume-visit[data-preparing-house] {background:#090e12}
+.museum-page .museum-resume-visit button:disabled {animation:none;cursor:progress;opacity:.72}
 .museum-page .museum-resume-visit-card {
   width:min(510px,100%);padding:clamp(20px,4vw,38px);
   border:1px solid #c7ab78a1;background:linear-gradient(150deg,#162527,#0b1419);

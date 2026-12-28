@@ -13,6 +13,23 @@ await server.close();
 assert.equal(initialPerformance(null),performances[0]);
 assert.equal(initialPerformance('unknown'),performances[0]);
 assert.equal(new Set(performances.map(p=>p.id)).size,performances.length);
+assert.equal(performances[0].id,'meaning');
+assert.equal(new Set(performances.map(p=>p.recording)).size,performances.length);
+for(const show of performances.slice(1)){
+  const {topic,edition}=show;
+  assert.match(topic,/^[a-z-]+$/);
+  assert(['academic','accessible'].includes(edition));
+  assert.equal(show.id,edition==='academic'?topic:topic+'-accessible');
+  const pair=performances.filter(p=>p.topic===topic);
+  assert.equal(pair.length,2,topic+' needs two editions');
+  const [a,b]=pair;
+  assert.equal(a.title,b.title);
+  assert.deepEqual(a.cast,b.cast);
+  assert.notEqual(a.score.lines[1].cues.map(c=>c.text).join(' '),b.score.lines[1].cues.map(c=>c.text).join(' '));
+  assert(show.programme.length>=2 && show.programme.every(entry=>entry.title && entry.note && new URL(entry.url).protocol==='https:'));
+  assert.equal(show.moderator.name,'Daniel Mercer');
+  assert.match(show.disclosure,/AI-generated/);
+}
 
 const frames=new Map();
 let next=0,media,contexts=0;
@@ -36,7 +53,8 @@ globalThis.Audio=class {
 };
 globalThis.AudioContext=class {
   constructor(){contexts++}
-  createStereoPanner(){return {connect(){},disconnect(){},pan:{setTargetAtTime(){}}}}
+  createGain(){return {connect(){},disconnect(){},gain:{setTargetAtTime(level){media.level=level}}}}
+  createStereoPanner(){return {connect:g=>g,disconnect(){},pan:{setTargetAtTime(){}}}}
   createMediaElementSource(a){assert.equal(a,media);return {connect:p=>p}}
   async resume(){}
   async close(){contexts--}
@@ -53,7 +71,10 @@ function checkRecording(show){
   const raw=execFileSync('ffmpeg',['-v','error','-xerror','-i',recording.slice(1),'-ac','1','-ar','24000','-f','s16le','-'],{maxBuffer:120e6});
   const samples=new Int16Array(raw.buffer,raw.byteOffset,raw.length/2);
   assert(Math.abs(samples.length/24000-duration)<.002);
-  const scripts=JSON.parse(readFileSync('scripts/debates/the-long-argument.score.json','utf8'))
+  const premiere=id==='meaning';
+  const editList=premiere?'the-long-argument':id;
+  const readingPath=premiere?'the-long-argument/Script':show.topic+'/'+(show.edition==='academic'?'Academic':'Accessible');
+  const scripts=JSON.parse(readFileSync('scripts/debates/'+editList+'.score.json','utf8'))
     .flatMap(act=>act.lines.filter(row=>!row.skip)).sort((a,b)=>a.turn-b.turn);
   assert.equal(lines.length,scripts.length);
   assert.equal(chapters[0].turn,0);
@@ -64,20 +85,32 @@ function checkRecording(show){
   assert.deepEqual(new Set(lines.map(l=>l.side)),new Set([0,1,moderatorSide]));
   assert.equal(lines[0].side,moderatorSide);
   assert.equal(lines.at(-1).side,moderatorSide);
-  const reading=readFileSync('docs/debates/the-long-argument/Script.md','utf8').replaceAll('\r','')
+  const reading=readFileSync('docs/debates/'+readingPath+'.md','utf8').replaceAll('\r','')
     .split(/^### \d+:\d+ · /m).slice(1).map(section=>{
       const [name,...paragraphs]=section.split('\n');
       return {name,text:paragraphs.filter(p=>p&&!p.startsWith('*')&&!p.startsWith('## '))
         .join(' ').replace(/\[([^\]]+)\]\(Sources\.md#passage-\d+\)/g,'$1').trim()};
     });
-  assert.equal(reading.length,39);
+  if(premiere)assert.equal(reading.length,39);
+  else {
+    assert(chapters.length>=5);
+    assert.equal(Object.keys(show.directions).length,lines.length);
+    for(const [turn,marks] of Object.entries(show.directions)){
+      for(const seq of [marks.gestures,marks.looks,marks.replies]){
+        seq?.forEach(([time],index)=>{
+          assert(time>=0 && time<lines[+turn-1].duration && (!index || time>seq[index-1][0]),
+            id+' invalid stage cue in turn '+turn);
+        });
+      }
+    }
+  }
   assert.equal(lines.length,reading.length);
   let ticks=0,delta=0,cues=0;
   for(const [index,line] of lines.entries()){
     const row=scripts[index];
     const end=lines[index+1]?.at??duration;
     assert.equal(row.turn,index+1);
-    assert.equal(row.who,'KNM'[line.side]);
+    assert.equal(row.who,(premiere?'KNM':'ABM')[line.side]);
     assert.equal(speakerAt(show,line.side).name,reading[index].name);
     assert.equal(row.t,reading[index].text,'script mismatch at turn '+row.turn);
     assert(line.duration>0 && line.at+line.duration<=end);
@@ -121,6 +154,8 @@ for(const show of performances){
   for(const quiet of [false,true])for(const unavailable of [false,true]){
     const player=new stage.DebatePlayback(show,quiet);
     player.prime();
+    player.setLevel(75);
+    assert.equal(media.level,.75);
     await Promise.resolve();
     assert(media.muted&&media.paused&&player.get().phase==='ready');
     if(unavailable)media.onerror();
@@ -129,6 +164,16 @@ for(const show of performances){
     assert.equal(media.paused,unavailable);
     if(!unavailable)assert.equal(media.muted,quiet);
     player.toggleCaptions();
+    // The media clock can move while the browser withholds animation frames.
+    if(!unavailable){
+      const second=show.score.lines[1];
+      media.currentTime=second.at+second.cues[1].at+.01;
+      media.ontimeupdate();
+      assert.equal(player.get().turn,1);
+      assert.equal(player.get().cue,1);
+      assert.equal(player.get().second,Math.floor(media.currentTime));
+      assert.equal(frames.size,1);
+    }
     const midway=show.score.chapters.at(-1);
     player.seek(midway.at);
     tick();
@@ -136,6 +181,9 @@ for(const show of performances){
     assert.equal(player.get().identifyUntil,midway.at+10);
     player.setActive(false);
     assert(media.paused && !frames.size);
+    const frozen=player.get();
+    media.ontimeupdate();
+    assert.equal(player.get(),frozen);
     player.setActive(true);
     assert(player.get().captions);
     assert.equal(player.get().phase,'playing');
@@ -155,7 +203,7 @@ for(const show of performances){
     assert.equal(player.get().turn,0);
     assert.equal(player.get().phase,'playing');
     player.dispose();
-    assert(!frames.size && !contexts && media.paused && !media.onerror && !media.src);
+    assert(!frames.size && !contexts && media.paused && !media.onerror && !media.ontimeupdate && !media.src);
   }
 }
 console.log('Priming, menu hold, visitor pause, captions, seeking, end, replay and teardown passed with sound, quiet and unavailable media.');

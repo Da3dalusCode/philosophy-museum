@@ -1,4 +1,4 @@
-import {BufferAttribute, DynamicDrawUsage, type BufferGeometry} from 'three';
+import {BufferAttribute, type BufferGeometry} from 'three';
 import {stageY,limit} from '../../../data/museum/museumAuditorium';
 import {dropV,halfDrop} from './curtain';
 
@@ -43,8 +43,9 @@ export function dressCurtain(g:BufferGeometry,lines:number[]) {
 // checks and remains unchanged across residency releases.
 export function reeve(g:BufferGeometry) {
   const rest=g.getAttribute('sewn').array,open=g.getAttribute('position');
-  const position=new BufferAttribute(new Float32Array(open.array),3).setUsage(DynamicDrawUsage);
+  const position=new BufferAttribute(new Float32Array(open.array),3);
   const p=position.array;
+  g.setAttribute('raised',open);
   g.setAttribute('position',position);
   function move(t:number){
     const arrival=t*t*(3-2*t), swing=arrival*(1-arrival);
@@ -64,13 +65,15 @@ export function reeve(g:BufferGeometry) {
       if(y>y1)y1=y;
       if(z>z1)z1=z;
     }
-    position.needsUpdate=true;
+    // Position is the CPU raycast surface. The cloth shader reads only
+    // the immutable sewn and raised attributes, so no upload is needed.
     g.boundingBox!.min.set(x0,y0,z0);
     g.boundingBox!.max.set(x1,y1,z1);
     g.boundingBox!.getBoundingSphere(g.boundingSphere!);
   }
   return {move,release(){
     g.dispose();
+    g.deleteAttribute('raised');
     g.setAttribute('position',open);
     g.computeBoundingBox();
     g.boundingBox!.getBoundingSphere(g.boundingSphere!);

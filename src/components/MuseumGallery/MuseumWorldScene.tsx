@@ -8,6 +8,7 @@ import {raphaelLevel, raphaelReservation, raphaelZoom} from './museumRaphaelStud
 import {visitZoom} from './museumVisitFocus';
 import {museumFloorLevel} from '../../data/museum/museumAuditorium';
 import {CurtainContext} from './auditorium/useHouseCurtain';
+import {DoorContext} from './auditorium/useHouseDoors';
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {
   Component,
@@ -861,9 +862,10 @@ function MuseumWorldContents(props: MuseumSceneRuntimeProps & {
   const sound = props.atmosphere === 'sound' && museumCollectionStudy();
   const audio = useMuseumPeopleAudio(sound, running, props.definition.id, props.poseRef);
   const coherentProof = isMuseumCoherentPilotEnabled();
+  const doors = useContext(DoorContext)?.drive;
   useLayoutEffect(() => {
-    if (coherentProof && camera instanceof PerspectiveCamera) return installMuseumVisibility(scene, camera);
-  }, [camera, scene, coherentProof]);
+    if (coherentProof && camera instanceof PerspectiveCamera) return installMuseumVisibility(scene, camera, doors);
+  }, [camera, scene, coherentProof, doors]);
   // MuseumPage creates fresh arrays and action closures when an overlay or
   // proximity card changes. Keep the permanent building independent of those
   // updates while always invoking the latest committed interaction handlers.
@@ -1090,6 +1092,61 @@ function EntranceFrame({docent, onPaint}: Pick<MuseumSceneRuntimeProps, 'docent'
   return null;
 }
 
+// This pass owns only auditorium frames. A browser can accept dozens of
+// frames of an unchanged view before the GPU catches up. Updating a buffer
+// for the first step then stalls until that whole backlog has drained.
+function AuditoriumFrames() {
+  const {player, raised, paused, changing} = useContext(CurtainContext);
+  const renderer = useThree(s => s.gl);
+  const ctx = renderer.getContext();
+  const queue = useMemo(() => ({
+    pending: [] as {sync: WebGLSync; sent: number}[],
+    disabled: false, width: 0, height: 0,
+  }), [ctx]);
+  const clear = useCallback(() => {
+    if ('deleteSync' in ctx && !ctx.isContextLost()) {
+      for (const {sync} of queue.pending) ctx.deleteSync(sync);
+    }
+    queue.pending.length = 0;
+  }, [ctx, queue]);
+  useEffect(() => clear, [clear]);
+
+  useFrame(({scene, camera, invalidate}) => {
+    const {pending} = queue;
+    if (!player || !raised || paused || changing || queue.disabled ||
+        !('fenceSync' in ctx) || ctx.isContextLost() || renderer.getRenderTarget()) {
+      clear();
+      renderer.render(scene, camera);
+      return;
+    }
+
+    // Never defer the first draw into a resized (and thus empty) canvas.
+    if (queue.width !== ctx.drawingBufferWidth || queue.height !== ctx.drawingBufferHeight) {
+      clear();
+      queue.width = ctx.drawingBufferWidth;
+      queue.height = ctx.drawingBufferHeight;
+    }
+    if (pending.length >= 4) {
+      const first = pending[0];
+      const status = ctx.clientWaitSync(first.sync, ctx.SYNC_FLUSH_COMMANDS_BIT, 0);
+      if (status === ctx.TIMEOUT_EXPIRED && performance.now() - first.sent < 200) {
+        // The simulation still advanced. Queue a retry even if the user
+        // just paused, so a final seek or camera pose always gets drawn.
+        invalidate();
+        return;
+      }
+      if (status === ctx.WAIT_FAILED) queue.disabled = true;
+      ctx.deleteSync(first.sync);
+      pending.shift();
+    }
+    renderer.render(scene, camera);
+    const sync = !queue.disabled && ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (sync) pending.push({sync, sent: performance.now()});
+    else queue.disabled = true;
+  }, 1);
+  return null;
+}
+
 /** Owns the one Museum Canvas. Exhibit and future hall route changes must not key this component. */
 export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -1171,6 +1228,7 @@ export function MuseumWorldScene(props: MuseumSceneRuntimeProps) {
         onCreated={onCreated}
         onPointerMissed={() => props.onSceneGesture()}
       >
+        {props.definition.kind === 'auditorium' && <AuditoriumFrames/>}
         <MuseumWorldContents {...props} shadowsEnabled={!lowPower}
           onMotionResolution={adaptive ? setMotionDpr : undefined}/>
         {guidedEntrance && props.docent && !lowPower && !museumPilotDebugEnabled() &&

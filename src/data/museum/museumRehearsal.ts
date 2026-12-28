@@ -4,12 +4,20 @@ import meaning from './debates/meaning.json';
 import recording from '../../assets/museum/voices/debates/meaning.mp3';
 import {directions} from './debates/meaningDirections';
 import {programme} from './debates/meaningNotes';
+import {purpose} from './debates/purpose';
+import {anger} from './debates/anger';
+import {conscience} from './debates/conscience';
+import {truth} from './debates/truth';
+import {society} from './debates/society';
+import {reason} from './debates/reason';
 
 type Speaker = {name:string; surname:string};
 type Part = Speaker & {model:readonly [string,'male'|'female',string]};
 export const moderatorSide=2;
 export type Performance = {
   id:string;
+  topic?:string;
+  edition?:'academic'|'accessible';
   series:string;
   title:string;
   disclosure:string;
@@ -19,6 +27,12 @@ export type Performance = {
   recording:string;
   score:{
     duration:number;
+    entrance:{
+      guests:readonly number[];
+      breaks:readonly {at:number;duration:number}[];
+      returnAt:number;
+      handoff:number;
+    };
     chapters:readonly {title:string; at:number; turn:number}[];
     lines:readonly {side:number; at:number; duration:number; mouth:string; cues:readonly {at:number;text:string}[]}[];
   };
@@ -38,7 +52,7 @@ export const performances:readonly Performance[] = [{
   ],
   moderator:{name:'Daniel Mercer',surname:'Mercer'},
   recording, score:meaning, directions, programme,
-}];
+}, ...purpose, ...anger, ...conscience, ...truth, ...society, ...reason];
 
 export const speakerAt = (show:Performance,side:number):Speaker =>
   side===moderatorSide ? show.moderator : show.cast[side];

@@ -8,6 +8,8 @@ Use Node.js 22 and npm. Run `npm ci`, then `npm run dev`. Open the printed `/phi
 
 The [Pages workflow](../.github/workflows/deploy.yml) lists the release checks in execution order. For tours, run `npm run test:museum-visits` or `npm run test:museum-visits -- --decode --timings` with FFmpeg. Check the cast with `node scripts/validateMuseumPeople.mjs` and `node scripts/validateMuseumEscortCast.mjs`. Use the [tour rehearsal guide](museum-tour-production.md) for visual and playback checks.
 
+For debates, see the [Grand Auditorium guide](grand-auditorium-production.md) for the stage and playback checks. The [season index](debates/README.md) links the scripts and source notes for every performance.
+
 ## Publishing credits
 
 The [project license](../LICENSE), [supplementary notices](../licenses/), local media records and licenses from Vite’s production bundle supply the [published credits](../public/credits/). After a change to those sources, run `npm run compile:credits`, review the diff and commit the updated text files. The production build checks the copies in `dist/credits/` against the bundle and source records.

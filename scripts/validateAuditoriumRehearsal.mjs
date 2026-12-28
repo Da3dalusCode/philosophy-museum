@@ -19,9 +19,18 @@ try {
   const {getMuseumRuntimeNode}=await data('museumBuildingRuntime');
   const {isValidMuseumPosition}=await component('museumMovement');
   const {museumWalkColliders}=await component('museumHallTransitions');
+  const {withCurtain,clearOfModerator,floorMark}=await component('auditorium/curtain');
   const hall=getMuseumRuntimeNode(auditoriumId);
   const {playerRadius,bounds,spatialCells}=hall.layout;
   const valid=p=>isValidMuseumPosition(p,playerRadius,bounds,museumWalkColliders(hall,p),spatialCells);
+  const withHost=withCurtain(hall,true,true);
+  const validWithHost=p=>isValidMuseumPosition(p,playerRadius,bounds,museumWalkColliders(withHost,p),spatialCells);
+  const host={x:floorMark.v,z:-floorMark.u};
+  assert(valid(host)&&!validWithHost(host)&&!clearOfModerator(host,playerRadius),'Missing floor moderator collision');
+  for(let i=-70;i<=70;i++){
+    const crossing={x:-12,z:i/10};
+    assert(validWithHost(crossing)&&clearOfModerator(crossing,playerRadius),'Moderator blocks the front aisle');
+  }
   const stalls=houseSeats().filter(s=>s.tier==='stalls'&&s.u<0);
   const rows=[...new Set(stalls.map(s=>+(s.v-curvedRow(s.u)).toFixed(5)))].sort((a,b)=>a-b);
   for(const z of [-7,7]){
@@ -85,16 +94,22 @@ try {
   console.log(trials+' reversible seat trips, actual rows 1 and 9 left 3, look input and chair collisions passed.');
 
   const {stageMotion}=await component('auditorium/stageMotion');
+  const {portraitFor,sculptPortrait}=await component('auditorium/portraits');
+  const {wardrobeFor}=await component('auditorium/actorCostume');
   const {performances}=await data('museumRehearsal');
   assert(performances.length);
-  for(const play of performances)for(const [side,{model:[name,rig]}] of play.cast.entries()){
+  for(const play of performances)for(const [side,{model:[role,rig]}] of play.cast.entries()){
+    const {source:name}=portraitFor(role);
     const {scene}=await readRig('models/'+name);
+    const wardrobe=wardrobeFor(name);
+    if(wardrobe)wardrobe.fit(scene,(await readRig('models/'+wardrobe.name)).scene);
+    sculptPortrait(scene,role);
     const {animations}=await readRig('motion/'+rig);
     const root=new Group(), houseGroup=new Group();
     houseGroup.add(root);root.add(scene);
     const bone=n=>scene.getObjectByName('Bip01_'+n);
     const expression=new Vector3(),head=bone('Head'),point=new Vector3();
-    const animate=stageMotion({scene,head,root,expression,ground(){}},animations,side);
+    const animate=stageMotion({scene,head,root,expression,ground(){}},animations,side,name);
     let time=0,low=Infinity,spoke=false;
     const peaks=[],rests=[];
     let lastAccent=-Infinity;
